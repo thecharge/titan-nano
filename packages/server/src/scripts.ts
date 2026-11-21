@@ -20,16 +20,78 @@ import {
 import { hash } from "@titan/core";
 import { OperationalError, TitanError } from "@titan/errors";
 import { RunnerMessage } from "@titan/messages";
-import { captureCommand, ownedCommandProcesses, scriptSandbox } from "@titan/process";
-import { Capacity, type Engine } from "@titan/runner";
+import {
+  captureCommand,
+  ownedCommandProcesses,
+  scriptSandbox,
+  withLiveScriptGuard,
+} from "@titan/process";
+import {
+  Capacity,
+  candidatePhaseAction,
+  type Engine,
+  verifyCandidateScriptInputs,
+} from "@titan/runner";
 import {
   type CommandCapture,
   type CommandProcessPort,
+  type Run,
   type ScriptCheck,
   type ScriptExecution,
   ScriptExecutionSchema,
   type Step,
 } from "@titan/types";
+
+function candidateBinding(run: Run, step: Step, execution: ScriptExecution) {
+  const phase = execution.phase;
+  const workerKey = phase.slice(
+    ExecutionPhase.FalsifierPrefix.length,
+    phase.lastIndexOf(TextSymbol.Dot),
+  );
+  const state = executionNode(run, step.id);
+  const worker = state?.phases[workerKey];
+  const action = candidatePhaseAction(run, step, phase);
+  const claim = execution.file_claim;
+  if (
+    !step.files?.length ||
+    !claim ||
+    !phase.startsWith(ExecutionPhase.FalsifierPrefix) ||
+    !action ||
+    !(WorkflowField.Script in action) ||
+    !state ||
+    !worker?.completed ||
+    !worker.candidate_hash ||
+    !worker.execution_id ||
+    (run.config.value.workspace?.mode ?? WorkspaceModeSetting.Live) !== WorkspaceModeSetting.Live
+  )
+    throw new TitanError(ErrorCode.PermissionDenied, RunnerMessage.ScriptApproval);
+  const paths = [...new Set([...claim.paths, ...(claim.read_paths ?? [])])].sort();
+  return {
+    action,
+    paths,
+    verify: verifyCandidateScriptInputs.bind(
+      null,
+      run,
+      step,
+      state,
+      workerKey,
+      worker.candidate_hash,
+      paths,
+    ),
+    candidate: worker.candidate_hash,
+    generation: state.reconciliations?.length ?? 0,
+    claimant: hash(
+      JSON.stringify([
+        run.run_id,
+        run.client_id,
+        worker.execution_id,
+        claim.mode,
+        claim.paths,
+        claim.read_paths,
+      ]),
+    ),
+  };
+}
 
 function authorized(engine: Engine, execution: ScriptExecution, script: string, cwd: string) {
   const run = engine.get(execution.run_id);
@@ -53,6 +115,16 @@ function authorized(engine: Engine, execution: ScriptExecution, script: string, 
   )
     throw new TitanError(ErrorCode.PermissionDenied, RunnerMessage.ScriptApproval);
   const phase = execution.phase;
+  const binding = (step.candidates ?? 1) > 1 ? candidateBinding(run, step, execution) : undefined;
+  if (binding) {
+    if (binding.action.script !== script || resolve(cwd) !== run.project)
+      throw new TitanError(ErrorCode.PermissionDenied, RunnerMessage.ScriptApproval);
+    engine.validateFileExecution(execution);
+    const timeout_ms = Math.ceil(
+      (binding.action.timeout_s ?? Script.ActionTimeoutSeconds) * Script.MillisecondsPerSecond,
+    );
+    return { run, binding, timeout_ms, paths: [] };
+  }
   let command: string | undefined;
   let timeout_ms = Script.ActionTimeoutSeconds * Script.MillisecondsPerSecond;
   let directory = state.work;
@@ -121,11 +193,15 @@ export function scopedScripts(
       throw new TitanError(ErrorCode.PermissionDenied, RunnerMessage.ScriptApproval);
     const execution = parsed.data;
     const engine = owner();
-    const { run, timeout_ms, paths } = authorized(engine, execution, script, cwd);
+    const { run, binding, timeout_ms, paths } = authorized(engine, execution, script, cwd);
     const scope = {
       operation: Script.Operation,
       resource: execution.step_id,
-      content_hashes: { command: hash(script), config: run.config.hash },
+      content_hashes: {
+        command: hash(script),
+        config: run.config.hash,
+        ...(binding ? { candidate: binding.candidate, claimant: binding.claimant } : {}),
+      },
       arguments: [script, resolve(cwd), execution.phase, String(execution.attempt)],
       environment_names: [],
     };
@@ -146,10 +222,19 @@ export function scopedScripts(
       run.run_id,
       signal,
       async () => {
-        authorized(engine, execution, script, cwd);
         await ledger.approved(run.run_id, id, RequestKind.Action, scope);
+        const current = authorized(engine, execution, script, cwd).binding;
+        if (
+          current?.candidate !== binding?.candidate ||
+          current?.claimant !== binding?.claimant ||
+          current?.generation !== binding?.generation
+        )
+          throw new TitanError(ErrorCode.PermissionDenied, RunnerMessage.ScriptApproval);
         signal.throwIfAborted();
-        await engine.recordScript(execution, RunEventKind.ScriptStarted, { request_id: id });
+        const receipt = {
+          request_id: id,
+          ...(current ? { candidate_hash: current.candidate } : {}),
+        };
         const sandbox = await scriptSandbox(
           cwd,
           paths,
@@ -158,7 +243,27 @@ export function scopedScripts(
         );
         let result: CommandCapture;
         try {
-          result = await captureCommand(sandbox.command, cwd, { timeout_ms }, signal, processes);
+          const execute = async (activeSignal: AbortSignal) => {
+            await engine.recordScript(execution, RunEventKind.ScriptStarted, receipt);
+            return captureCommand(sandbox.command, cwd, { timeout_ms }, activeSignal, processes);
+          };
+          result = current
+            ? await withLiveScriptGuard(
+                current.paths,
+                signal,
+                (watchDirectory) => {
+                  const latest = authorized(engine, execution, script, cwd).binding;
+                  if (
+                    latest?.candidate !== current.candidate ||
+                    latest.claimant !== current.claimant ||
+                    latest.generation !== current.generation
+                  )
+                    throw new TitanError(ErrorCode.PermissionDenied, RunnerMessage.ScriptApproval);
+                  return current.verify(watchDirectory);
+                },
+                execute,
+              )
+            : await execute(signal);
         } finally {
           await sandbox.close();
         }
@@ -166,7 +271,7 @@ export function scopedScripts(
         scanner.accept(result.stdout);
         scanner.accept(result.stderr);
         await engine.recordScript(execution, RunEventKind.ScriptCompleted, {
-          request_id: id,
+          ...receipt,
           exit_code: result.exit_code,
         });
         return result;

@@ -1,7 +1,15 @@
 import { SdkProcessFixture, TestSchedule } from "@titan/constants";
 import { unit } from "@titan/test-factories";
-import { candidateCommitmentProcessCases } from "../cases/candidate-commitment.ts";
-import { candidateCommitmentProcess } from "../factories/candidate-commitment-process.ts";
+import {
+  candidateCommitmentProcessCases,
+  candidateDispatchCases,
+  candidateLiveScriptCases,
+} from "../cases/candidate-commitment.ts";
+import {
+  candidateCommitmentProcess,
+  candidateDispatchProcess,
+  candidateLiveScriptProcess,
+} from "../factories/candidate-commitment-process.ts";
 
 unit(
   candidateCommitmentProcess,
@@ -9,3 +17,7 @@ unit(
   SdkProcessFixture.CaseTimeout,
   TestSchedule.Concurrent,
 );
+
+unit(candidateDispatchProcess, candidateDispatchCases, SdkProcessFixture.CaseTimeout);
+
+unit(candidateLiveScriptProcess, candidateLiveScriptCases, SdkProcessFixture.CaseTimeout);

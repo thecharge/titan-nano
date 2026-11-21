@@ -22,7 +22,7 @@ import type {
 } from "@titan/types";
 import { CodexTurnStateSchema } from "@titan/types/codex-turn";
 import { assertCodexEvent, codexAnswer, codexEvent } from "./events.ts";
-import { codexClientOptions, codexThreadOptions } from "./options.ts";
+import { codexClientOptions, codexRequestTurnSchema, codexThreadOptions } from "./options.ts";
 export class CodexBackend implements AgentBackend {
   readonly id = Backend.Codex;
   readonly specificationVersion = BackendContractVersion;
@@ -51,6 +51,8 @@ export class CodexBackend implements AgentBackend {
       throw new OperationalError(ErrorCode.PermissionDenied, NativeToolBridgeMessage.Startup);
     const role = spec.writable && spec.file_scope && bound ? nativeWriteRole(spec.role) : spec.role;
     const options = codexThreadOptions(spec);
+    const requestTurnSchema = codexRequestTurnSchema(spec);
+    const outputSchema = requestTurnSchema ?? spec.output_schema;
     const files = spec.file_scope ? await nativeWritableFiles(spec) : [];
     const client =
       this.client ??
@@ -78,7 +80,7 @@ export class CodexBackend implements AgentBackend {
             : client.startThread(options);
           const stream = await thread.runStreamed(codexPrompt(role, prompt), {
             signal: transport.signal,
-            ...(spec.output_schema ? { outputSchema: spec.output_schema } : {}),
+            ...(outputSchema ? { outputSchema } : {}),
           });
           for await (const event of stream.events) {
             combined.throwIfAborted();
@@ -89,7 +91,7 @@ export class CodexBackend implements AgentBackend {
             assertCodexEvent(event);
           }
           combined.throwIfAborted();
-          return codexAnswer(spec, state);
+          return codexAnswer(spec, state, requestTurnSchema !== undefined);
         } finally {
           combined.removeEventListener(SignalEvent.Abort, abort);
         }

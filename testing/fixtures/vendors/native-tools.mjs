@@ -205,6 +205,18 @@ export async function vendorNativeTools(configuration, args, resources) {
         assert.equal(result.request.scope.resource, url);
       }
     },
+    async candidateFile(content, expected = "original", path = "orders.ts") {
+      const read = await client.callTool({ name: NativeTool.ReadFile, arguments: { path } });
+      assert.equal(read.isError === true, false, JSON.stringify(read));
+      const observed = JSON.parse(read.content[0].text);
+      assert.equal(Buffer.from(observed.content, "base64").toString(), expected);
+      if (content === null) return;
+      const written = await client.callTool({
+        name: NativeTool.WriteFile,
+        arguments: { path, content, expected_version: observed.observation.version },
+      });
+      assert.equal(written.isError === true, false, JSON.stringify(written));
+    },
     async executeFileWrite(writable, refusedScope) {
       const read = await client.callTool({
         name: NativeTool.ReadFile,

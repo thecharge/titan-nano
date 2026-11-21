@@ -1,0 +1,58 @@
+name: Cover shared candidate dispatch in the offline runner
+goal: Close the exact coverage gaps found by the full staged gate.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 24, max_steps: 1 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  developer:
+    description: Adds regression cases for uncovered candidate paths
+    role: Follow DEV_RULES.md. Use the normal engine and assert behavior.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Reviews the candidate coverage repair against the gate output
+    role: Stay read-only. Confirm meaningful tests and unchanged coverage rules.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: cover_candidate_dispatch
+      needs: []
+      files:
+        - testing/cases
+        - testing/factories
+        - testing/integration
+        - testing/unit
+      do:
+        persona: developer
+        task: >
+          The full staged gate passed 7271 cases and failed its coverage check.
+          Read the last lines of /tmp/titan-openspec-journals.SskYdir8/current-product-snapshot-gate.log.
+          Address the reported source gaps in steps.ts, candidates.ts,
+          native-files.ts, artifacts.ts, board index and workflow features
+          (the log is authoritative about paths and functions). The existing
+          process cases execute in child processes and cannot supply coverage
+          for the parent Bun test command. Keep those real daemon cases. Add
+          small in-process contract cases through the existing engine harness,
+          native audit fixtures and workflow cases. Run candidate selection,
+          durable phase resolution, exact candidate review keys and artifact
+          output through product entry points. Cover refusal and recovery as
+          appropriate to the uncovered code. Assert concrete outcomes that
+          fail if the feature is removed or selects the wrong candidate.
+          Keep changes in tests, use shared fixtures and flat case tables,
+          and leave the coverage rules, process tests and product code intact.
+          Do not implement candidate script input or mark OpenSpec tasks.
+          The host will run the standard offline check. Report exact test
+          paths and any uncovered behavior you could not exercise.
+      falsify:
+        - persona: reviewer
+          task: >
+            Check the exact uncovered source in the host gate log. Confirm
+            the added cases execute in the coverage process and fail if
+            behavior regresses. Check live and replay outcomes where the
+            repaired code needs both. Refute branches covered only by
+            irrelevant assertions or any weakened checks. State what the
+            new cases actually exercise and leave the complete coverage
+            result to the host gate.

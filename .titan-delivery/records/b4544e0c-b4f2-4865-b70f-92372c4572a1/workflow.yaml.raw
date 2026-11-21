@@ -1,0 +1,156 @@
+name: Deliver OpenSpec shared checkout and run identity
+goal: >-
+  Deliver OpenSpec tasks 22.8, 26.5 and 31.5 from the current main revision.
+  Titan owns the design, product changes, tests, corrections after review
+  and verification. Work in the live checkout. Keep the installed controller
+  unchanged and produce a reviewable delivery through its normal CLI.
+harness: codex
+workspace:
+  mode: live
+limits:
+  max_parallel: 2
+  max_minutes: 35
+defaults:
+  backend: codex-sdk
+  max_attempts: 2
+recovery:
+  max_retries: 2
+approvals:
+  tool: human
+personas:
+  developer:
+    description: Owns the scoped product implementation and its regression cases
+    role: >-
+      Read DEV_RULES.md and the named OpenSpec tasks. Inspect the production
+      entry points. Design and implement within the same step. Use the reviewer
+      to challenge the resulting patch and tests.
+      Work in the shared checkout and edit only the declared paths. Request
+      additional file scope through Titan if a real dependency requires it.
+      Preserve other work and the untracked model offline probe. Limit shell output
+      to 100 lines and avoid recursive OpenSpec searches. Implement the product code
+      that the spec requires, exercise the real entry points and add precise
+      regression cases. On refutation, read the saved finding and revise the source
+      and tests yourself. Do not commit, push, change policy, replace the controller
+      or launch other agents. Report actual checks and remaining gaps.
+    tools: [Read, Glob, Grep, Write, Edit]
+    skills: [openspec-apply-change]
+    request_turns: true
+    outputs:
+      handoff:
+        type: string
+  verifier:
+    description: Tries to disprove the candidate against the approved requirements
+    role: >-
+      Remain read-only. Read the OpenSpec behavior and the candidate diff. Limit
+      shell output to 100 lines. Find a failing input, omitted normal entry point
+      or plausible incorrect implementation that survives its tests. If you refute
+      it, identify the concrete change that would falsify the bad behavior so the
+      same worker can revise on its next attempt. Report only observed verification.
+    tools: [Read, Glob, Grep]
+steps:
+  - parallel:
+      - id: shared_checkout
+        files:
+          - packages/runner/src
+          - packages/board/src
+          - packages/workspace/src
+          - packages/workflow/src/features.ts
+          - packages/types/src/candidates.ts
+          - testing/cases/workflow-file.ts
+          - testing/cases/live-workspace.ts
+          - testing/factories/live-workspace.ts
+          - testing/integration/live-workspace.test.ts
+          - testing/cases/candidate-commitment.ts
+          - testing/factories/candidate-commitment.ts
+          - testing/factories/candidate-commitment-process.ts
+          - testing/e2e/candidate-commitment.test.ts
+        do:
+          persona: developer
+          task: >-
+            Deliver 22.8 from the active OpenSpec. Implement
+            required source behavior in the shared live checkout. Cover competing
+            candidates for a file, disjoint work progressing, exact generation
+            evidence, stale or rejected output, and a preserved concurrent human
+            edit. Exercise real runner behavior, using barriers and distinct
+            review evidence. Find and repair any runtime cause that violates the
+            contract. Use the prior Titan review findings as acceptance criteria.
+            Through normal admission, exercise one survivor and two surviving
+            candidates with a configured judge. Assert the judge receives exact
+            generations and its winning choice is kept. Check that the dependent
+            receives B's saved bytes and hash even after a distinct live edit.
+            Shell reads can be unobserved. Reject evidence when a shell reads
+            different bytes from the attributed generation. Exercise an unrelated
+            writer separately. Update the candidate after review if needed.
+        falsify:
+          - persona: verifier
+            task: >-
+              Try lost external bytes, moved or swapped review evidence, serial
+              disjoint work and early competing dispatch. Check the normal runner
+              entry points and the actual test assertions.
+      - id: run_identity
+        files:
+          - packages/requests/src
+          - packages/server/src
+          - apps/cli/src
+          - testing/cases/request-turn-process.ts
+          - testing/factories/request-turn-process.ts
+          - testing/e2e/request-turn-process.test.ts
+          - testing/cases/cli-event-follow.ts
+          - testing/factories/cli-event-follow.ts
+          - testing/factories/cli-event-follow-process.ts
+          - testing/integration/cli-event-follow-process.test.ts
+        do:
+          persona: developer
+          task: >-
+            Deliver 26.5 from the active OpenSpec. Work through
+            production CLI, server and request paths. Prove two runs sharing step
+            names continue only the correct native session, distinct cursors
+            reconnect after restart, and accepting an identical command in one run
+            leaves the other waiting for its own approval. Submit the identical
+            second run after the first script starts, so reuse on opening a new
+            request would fail the case. Include a wrong run
+            and request pairing that preserves both ledgers. Exercise Codex and
+            Claude through their SDK stubs. Implement every demonstrated runtime
+            fix in scope, then respond to the independent check.
+        falsify:
+          - persona: verifier
+            task: >-
+              Check actual run and session identities, stale and swapped cursors,
+              a real restart or reconnect, and independent approvals. Determine
+              whether a broken cross-run continuation could still pass the tests.
+  - id: installed_package
+    files:
+      - tooling/scripts/probe-package.ts
+      - tooling/scripts/check-package.ts
+      - docs/self-development.md
+    inputs:
+      workspace: shared_checkout.handoff
+      controls: run_identity.handoff
+    do:
+      persona: developer
+      task: >-
+        Integrate both accepted branches into the installed archive probe. Reuse
+        their cases with the installed CLI and both pinned vendor stubs wherever
+        they use that entry point. Add the smallest needed production integration
+        through the normal installation path. Document how to launch and inspect
+        this run and how to verify the pinned controller stayed unchanged. Do not
+        claim the package passed without package output. Preserve the archive
+        probe's offline isolation. Separately capture this installed controller's
+        live checkout delivery and keep its journal after the package probe.
+        Keep OpenSpec completion
+        tied to observed gates. Leave staged changes, commits and pushes to the
+        authorized operator.
+    falsify:
+      - persona: verifier
+        task: >-
+          Independently check installed archive coverage and actual run controls.
+          Confirm the probe uses an installed executable and stubs, retains
+          distinct run evidence, and the guide reflects supported commands.
+  - id: verify_delivery
+    max_attempts: 1
+    do:
+      script: >-
+        bun run typecheck && bun run check:specs && git diff --check
+    falsify:
+      - script: >-
+          bun run check:docs && bun run check:links

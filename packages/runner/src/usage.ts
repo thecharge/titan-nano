@@ -34,6 +34,7 @@ import {
 } from "@titan/types";
 import { personaAction, resolvedPersona } from "@titan/workflow";
 import { personaBackend } from "./backend-choice.ts";
+import { candidateAttempts, candidatePhaseAction } from "./candidates.ts";
 import { referenceValue } from "./split.ts";
 
 function cumulativeUsage(run: Run, action: StepAction): boolean {
@@ -52,6 +53,21 @@ function usagePolicy(run: Run, step: Step, action: StepAction): UsagePhasePolicy
         (run.picks?.[step.id] === worker.persona ? worker.persona : undefined))
       : undefined,
   };
+}
+
+function candidatePolicy(run: Run, stepId: string, key: string): UsagePhasePolicy | undefined {
+  const step = run.plan.nodes.find((entry) => entry.id === stepId);
+  if (!step) return undefined;
+  const action = candidatePhaseAction(run, step, key);
+  if (action) return usagePolicy(run, step, action);
+}
+
+function candidatePhaseLimit(run: Run, step: Step): number {
+  const count = step.candidates ?? 1;
+  if (count <= 1) return 0;
+  return (
+    count * candidateAttempts(run, step) * (1 + step.falsify.length) + (count * (count - 1)) / 2
+  );
 }
 
 function emptyUsage(run: string, through: number): RunUsage {
@@ -108,6 +124,20 @@ function phasePolicies(run: Run) {
     ),
     ...splitUsage(run, step),
     ...proofUsage(step),
+    ...ordinaryUsage(run, step),
+    ...step.checks.map(
+      (_check, index) =>
+        [
+          JSON.stringify([step.id, `${ScriptExecution.CheckPrefix}${index}`]),
+          { cumulative: false },
+        ] as const,
+    ),
+  ]);
+}
+
+function ordinaryUsage(run: Run, step: Step) {
+  if ((step.candidates ?? 1) > 1) return [];
+  return [
     [JSON.stringify([step.id, ExecutionPhase.Worker]), usagePolicy(run, step, step.do)] as const,
     [
       JSON.stringify([step.id, ExecutionPhase.Worker, true]),
@@ -120,14 +150,7 @@ function phasePolicies(run: Run) {
           usagePolicy(run, step, action),
         ] as const,
     ),
-    ...step.checks.map(
-      (_check, index) =>
-        [
-          JSON.stringify([step.id, `${ScriptExecution.CheckPrefix}${index}`]),
-          { cumulative: false },
-        ] as const,
-    ),
-  ]);
+  ];
 }
 
 export class UsageHistory {
@@ -151,7 +174,13 @@ export class UsageHistory {
     });
     for (const [key, cumulative] of allowed) this.allowed.set(key, cumulative);
     this.cursors = new BoundedStore({
-      maxEntries: allowed.length + RequestLimit.PerRun,
+      maxEntries: Math.min(
+        Number.MAX_SAFE_INTEGER,
+        run.plan.nodes.reduce(
+          (limit, step) => limit + candidatePhaseLimit(run, step),
+          allowed.length + RequestLimit.PerRun,
+        ),
+      ),
       eviction: StoreEviction.Reject,
     });
     this.personas = new BoundedStore({
@@ -173,7 +202,7 @@ export class UsageHistory {
       this.resetClearedPhases(event.state);
     for (const [step, node] of Object.entries(event.state.nodes))
       for (const [key, phase] of Object.entries(node.phases))
-        this.phase(step, node.attempt, node.reconciliations?.length ?? 0, key, phase);
+        this.phase(event.state, step, node.attempt, node.reconciliations?.length ?? 0, key, phase);
   }
   advance(event: RunEvent): void {
     if (event.id !== this.result.through + 1)
@@ -213,13 +242,21 @@ export class UsageHistory {
       if (!run.nodes[step]?.phases[phase]) this.cursors.delete(key);
     }
   }
-  private phase(step: string, attempt: number, generation: number, key: string, phase: Phase) {
+  private phase(
+    run: Run,
+    step: string,
+    attempt: number,
+    generation: number,
+    key: string,
+    phase: Phase,
+  ) {
     const identity = JSON.stringify([step, key]);
     const policy =
       generation && key === ExecutionPhase.Worker ? JSON.stringify([step, key, true]) : identity;
+    const selected = this.allowed.get(policy) ?? candidatePolicy(run, step, key);
     const previous = this.cursors.get(identity);
     if (
-      !this.allowed.has(identity) ||
+      !selected ||
       (previous &&
         (attempt < previous.attempt ||
           (attempt === previous.attempt && generation < previous.generation)))
@@ -243,12 +280,11 @@ export class UsageHistory {
     const addition = emptyUsage(this.result.run_id, this.result.through);
     addition.executions = dispatches - dispatched;
     addition.reported_executions = phase.usage.length - recorded;
-    const selected = this.allowed.get(policy);
     const high_water = cursor?.high_water ?? { input_tokens: 0, output_tokens: 0, cost_usd: 0 };
     for (const usage of phase.usage.slice(recorded))
-      this.measure(usage, high_water, selected?.cumulative === true, addition);
+      this.measure(usage, high_water, selected.cumulative, addition);
     this.accumulate(this.result, addition);
-    if (selected?.persona) {
+    if (selected.persona) {
       const report = this.personas.get(selected.persona) ?? {
         ...emptyUsage(this.result.run_id, this.result.through),
         persona: selected.persona,

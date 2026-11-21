@@ -23,7 +23,7 @@ import {
 } from "@titan/types";
 import { readTree, treeHash, writeTree } from "@titan/workspace";
 import { currentCandidate, verifyCandidate } from "./artifacts.ts";
-import { readRunSnapshot } from "./file-scope.ts";
+import { readRunSnapshot, stepFolder } from "./file-scope.ts";
 import { liveRun, verifyLiveCandidate } from "./live.ts";
 
 export function workerAction(step: Step, state: NodeState) {
@@ -35,17 +35,6 @@ export function workerAction(step: Step, state: NodeState) {
       ? [RunnerMessage.ReconcileReceived, action.task].join(Newline)
       : RunnerMessage.ReconcileReceived,
   };
-}
-
-export function stepFolder(run: Run, step: Step, state: NodeState): string {
-  const folder = resolve(
-    run.root,
-    RunFile.Steps,
-    step.id,
-    `${RunFile.AttemptPrefix}${state.attempt}`,
-  );
-  const generation = state.reconciliations?.length ?? 0;
-  return generation ? resolve(folder, `${RunFile.ReconciliationPrefix}${generation}`) : folder;
 }
 
 function retainedRefutation(state: NodeState): boolean {

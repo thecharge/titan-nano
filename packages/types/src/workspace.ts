@@ -23,6 +23,18 @@ export const WorkspaceOmissionsSchema = z
   .array(WorkspaceRelativePathSchema)
   .max(RuntimeLimit.PendingOperations);
 
+export const DirectoryFilterSchema = z.function({
+  input: [z.string(), z.boolean()],
+  output: z.boolean(),
+});
+export type DirectoryFilter = z.infer<typeof DirectoryFilterSchema>;
+
+export const DirectoryObserverSchema = z.function({
+  input: [z.string(), DirectoryFilterSchema],
+  output: z.void(),
+});
+export type DirectoryObserver = z.infer<typeof DirectoryObserverSchema>;
+
 export const WorkspaceTraversalSchema = z.strictObject({
   limits: WorkspaceLimitsSchema,
   entries: z.number().int().nonnegative(),

@@ -1,5 +1,6 @@
 import { relative, resolve } from "node:path";
 import {
+  BoardLimit,
   ErrorCode,
   ExecutionPhase,
   FileEncoding,
@@ -9,7 +10,7 @@ import {
   ScriptExecution,
   StepStatus,
 } from "@titan/constants";
-import { all } from "@titan/core";
+import { all, hash } from "@titan/core";
 import { OperationalError, TitanError } from "@titan/errors";
 import { fileConflict, RunnerMessage, stepReference } from "@titan/messages";
 import { readFileBytes } from "@titan/streams";
@@ -22,7 +23,7 @@ import {
   type Step,
 } from "@titan/types";
 import { assertManifestBounds, exists, fileIdentity, readTree, treeHash } from "@titan/workspace";
-import { liveRun } from "./live.ts";
+import { liveRun } from "./file-scope.ts";
 import { loadScriptCapture } from "./script-captures.ts";
 
 function scriptCandidates(phases: Record<string, Phase>) {
@@ -117,24 +118,38 @@ function mergeRun(
   }
 }
 
+export async function candidateChecksum(
+  files: FileMap,
+  directoryManifest?: Buffer,
+): Promise<string> {
+  const fileHash = await treeHash(files);
+  return directoryManifest ? hash(JSON.stringify([fileHash, hash(directoryManifest)])) : fileHash;
+}
+
 export async function verifyCandidate(
   run: Run,
   step: Step,
   candidate: string,
   files?: FileMap,
   committed?: string,
-): Promise<void> {
+): Promise<string[] | undefined> {
   const phases = run.nodes[step.id]?.phases ?? {};
+  const selection = run.nodes[step.id]?.candidate_selection;
+  const kept = selection?.candidates.find((entry) => entry.index === selection.kept);
   committed ??=
     scriptCandidates(phases).find(({ retained }) => retained.path === relative(run.root, candidate))
-      ?.retained.hash ?? phases[ExecutionPhase.Worker]?.candidate_hash;
+      ?.retained.hash ?? phases[kept?.phase ?? ExecutionPhase.Worker]?.candidate_hash;
   if (
     !(await exists(candidate)) ||
     !(await exists(resolve(candidate, PathPart.Parent, RunFile.CandidateHash)))
   )
     throw new TitanError(ErrorCode.MissingCheckpoint, step.id);
   files ??= await readTree(candidate, run.config.value.limits);
-  const checksum = await treeHash(files);
+  const manifestPath = resolve(candidate, PathPart.Parent, RunFile.CandidateDirectories);
+  const manifest = (await exists(manifestPath))
+    ? await readFileBytes(manifestPath, BoardLimit.RecordBytes)
+    : undefined;
+  const checksum = await candidateChecksum(files, manifest);
   if (
     checksum !==
       (
@@ -146,6 +161,14 @@ export async function verifyCandidate(
     (committed !== undefined && checksum !== committed)
   )
     throw new TitanError(ErrorCode.CheckpointChanged, step.id);
+  if (!manifest) return undefined;
+  const directories: unknown = JSON.parse(manifest.toString(FileEncoding.Utf8));
+  if (
+    !Array.isArray(directories) ||
+    !directories.every((path) => typeof path === typeof PathPart.Current)
+  )
+    throw new TitanError(ErrorCode.CheckpointChanged, step.id);
+  return directories;
 }
 
 export async function currentCandidate(
@@ -161,8 +184,10 @@ export async function currentCandidate(
   )
     throw new OperationalError(ErrorCode.SnapshotChanged, RunnerMessage.CapturePending);
   let candidate = resolve(folder, RunFile.Candidate);
+  const selection = run.nodes[step.id]?.candidate_selection;
+  const kept = selection?.candidates.find((entry) => entry.index === selection.kept);
   let checksum =
-    phases[ExecutionPhase.Worker]?.candidate_hash ??
+    phases[kept?.phase ?? ExecutionPhase.Worker]?.candidate_hash ??
     (await treeHash(await readTree(candidate, run.config.value.limits)));
   await verifyCandidate(run, step, candidate, undefined, checksum);
   const receipts = scriptCandidates(phases);

@@ -1,0 +1,57 @@
+name: Verify two live sessions and two reconnecting watches
+goal: Complete the remaining execution identity cases for OpenSpec task 26.5.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 16, max_steps: 1 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  developer:
+    description: Implements exact run identity acceptance cases
+    role: >
+      Follow DEV_RULES.md. Reuse the existing Codex and Claude SDK stubs
+      and fixture helpers. Preserve the independent approval replay tests.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Checks routing at the process and event stream boundaries
+    role: Stay read-only. Use concrete assertions and the OpenSpec scenarios.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: prove_execution_identity
+      needs: []
+      files:
+        - apps/cli/src/commands
+        - packages/runner/src
+        - packages/server/src
+        - testing/cases/request-turn-parallel.ts
+        - testing/e2e/request-turn-parallel.test.ts
+        - testing/factories/request-turn-parallel.ts
+        - testing/factories/sdk-process.ts
+        - testing/fixtures/vendors
+      do:
+        persona: developer
+        task: >
+          Read the exact persona-board and approvals scenarios for task
+          26.5. The four existing mixed SDK cases passed through the real
+          SDKs with stubs. Keep their same-run joins and the later script
+          approval isolation cases. Add the missing cross-run native
+          continuation: two runs submit the same local step and request
+          names and reverse answer order; one native session consumes only
+          its own answer while the other remains waiting. Use the existing
+          actual streaming entry point to reconnect both watches from
+          different saved cursors, with exact event membership and order
+          after daemon restart. Current sequential event pages for settled
+          runs do not by themselves prove both active watches. Verify real
+          CLI/server paths, not mocks of the router. Fix any observed
+          product issue within the declared paths. Leave completion marks
+          open pending the normal host offline and package gates.
+      falsify:
+        - persona: reviewer
+          task: >
+            Verify each run and native session identity and show that
+            named runs cannot receive each other's answers. Verify both
+            streams reconnect from different last positions with no
+            cross-run events, missing events or duplicate events.

@@ -12,6 +12,7 @@ import { all, filePathCovers } from "@titan/core";
 import { TitanError } from "@titan/errors";
 import { snapshotSpecialFile, snapshotSymlink, WorkspaceMessage } from "@titan/messages";
 import {
+  type DirectoryObserver,
   type FileMap,
   FileReadPathsSchema,
   type SecretScannerFactory,
@@ -58,28 +59,34 @@ async function collectTree(
   selected?: readonly string[],
   snapshotIncludes?: readonly string[],
   insideGenerated = false,
+  observeDirectory?: DirectoryObserver,
 ): Promise<void> {
-  const directory = await opendir(resolve(root, prefix));
-  for await (const item of directory) {
-    if (!WorkspaceEntryNameSchema.safeParse(item.name).success) continue;
-    const path = prefix ? [prefix, item.name].join(PathPart.Separator) : item.name;
-    if (state.omitted.includes(path)) continue;
+  const childPath = (name: string) => (prefix ? [prefix, name].join(PathPart.Separator) : name);
+  const includes = (name: string, directory: boolean) => {
+    if (!WorkspaceEntryNameSchema.safeParse(name).success) return false;
+    const path = childPath(name);
+    if (state.omitted.includes(path)) return false;
     const generated =
-      insideGenerated || (item.isDirectory() && WorkspaceGeneratedDirectories.includes(item.name));
+      insideGenerated || (directory && WorkspaceGeneratedDirectories.includes(name));
     if (
       snapshotIncludes &&
       generated &&
       !snapshotIncludes.some((entry) => filePathCovers(entry, path) || filePathCovers(path, entry))
     )
-      continue;
-    if (
-      selected &&
-      !selected.some(
+      return false;
+    return (
+      !selected ||
+      selected.some(
         (entry) =>
           entry === PathPart.Current || filePathCovers(entry, path) || filePathCovers(path, entry),
       )
-    )
-      continue;
+    );
+  };
+  if (observeDirectory) await observeDirectory(prefix || PathPart.Current, includes);
+  const directory = await opendir(resolve(root, prefix));
+  for await (const item of directory) {
+    if (!includes(item.name, item.isDirectory())) continue;
+    const path = childPath(item.name);
     admit(state, depth);
     scanner?.().accept(Buffer.from(path));
     if (item.isSymbolicLink()) throw new TitanError(ErrorCode.UnsafeSymlink, snapshotSymlink(path));
@@ -93,7 +100,8 @@ async function collectTree(
         scanner,
         selected,
         snapshotIncludes,
-        generated,
+        insideGenerated || WorkspaceGeneratedDirectories.includes(item.name),
+        observeDirectory,
       );
     else if (item.isFile()) inventory.set(path, TextSymbol.Empty);
     else throw new TitanError(ErrorCode.UnsupportedFile, snapshotSpecialFile(path));
@@ -107,6 +115,7 @@ async function inventoryTree(
   omitted: readonly string[] = [],
   selected?: readonly string[],
   snapshotIncludes?: readonly string[],
+  observeDirectory?: DirectoryObserver,
 ): Promise<Map<string, string>> {
   const inventory = new Map<string, string>();
   try {
@@ -119,6 +128,8 @@ async function inventoryTree(
       scanner,
       selected,
       snapshotIncludes,
+      false,
+      observeDirectory,
     );
     await all(
       [...inventory.keys()].map((path) => async () => {
@@ -178,12 +189,36 @@ async function capture(
   omitted: readonly string[] = [],
   selected?: readonly string[],
   snapshotIncludes?: readonly string[],
+  observeDirectory?: DirectoryObserver,
 ): Promise<FileMap> {
   const selection = selected === undefined ? undefined : FileReadPathsSchema.parse(selected);
-  const before = await inventoryTree(root, limits, scanner, omitted, selection, snapshotIncludes);
+  const beforeDirectories = observeDirectory ? new Set<string>() : undefined;
+  const afterDirectories = observeDirectory ? new Set<string>() : undefined;
+  const scan = (directories?: Set<string>) =>
+    inventoryTree(
+      root,
+      limits,
+      scanner,
+      omitted,
+      selection,
+      snapshotIncludes,
+      observeDirectory &&
+        ((path, includes) => {
+          directories?.add(path);
+          return observeDirectory(path, includes);
+        }),
+    );
+  const before = await scan(beforeDirectories);
   const files = await captureTree(root, before, traversal(limits), scanner);
   const verified = await captureTree(root, before, traversal(limits), scanner);
-  const after = await inventoryTree(root, limits, scanner, omitted, selection, snapshotIncludes);
+  const after = await scan(afterDirectories);
+  if (
+    beforeDirectories &&
+    afterDirectories &&
+    (beforeDirectories.size !== afterDirectories.size ||
+      !beforeDirectories.isSubsetOf(afterDirectories))
+  )
+    throw new TitanError(ErrorCode.SnapshotChanged, root);
   if (
     before.size !== after.size ||
     before.size !== Object.keys(files).length ||
@@ -204,8 +239,10 @@ export function readTree(
   scanner?: SecretScannerFactory,
   omitted?: readonly string[],
   selected?: readonly string[],
+  observeDirectory?: DirectoryObserver,
+  snapshotIncludes?: readonly string[],
 ): Promise<FileMap> {
-  return capture(root, limits, scanner, omitted, selected);
+  return capture(root, limits, scanner, omitted, selected, snapshotIncludes, observeDirectory);
 }
 
 export function readWorkspaceSnapshot(

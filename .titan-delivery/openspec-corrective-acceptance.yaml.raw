@@ -1,0 +1,87 @@
+name: Close installed shared claims and exact request ordering
+goal: Use the retained Titan candidates to fix two specific acceptance gaps.
+harness: codex
+limits: { max_parallel: 2, max_minutes: 20, max_steps: 2 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  developer:
+    description: Repairs a concrete acceptance failure
+    role: Follow DEV_RULES.md. Keep existing behavior and reuse retained Titan changes.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Reviews only the acceptance criterion for the assigned step
+    role: Remain read-only and use exact test and journal evidence.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: exact_native_request_order
+      needs: []
+      files:
+        - testing/cases/request-turn-parallel.ts
+        - testing/factories/request-turn-parallel.ts
+      do:
+        persona: developer
+        task: >
+          Restore the two exact retained fixture files from run
+          5e2a4ac7-e772-4285-8742-0082e9b42b4f, whose ten focused
+          host tests passed. Fix its only review finding. In the equal
+          ID cases continue the older run first in one and the newer
+          run first in the other. While both requests are waiting,
+          select by run ID and verify only the selected native
+          session receives its actual distinct answer. Check the
+          other run stays waiting and both per-run streams use their
+          own cursor. Keep the production router, persisted ledger
+          and both real SDKs with local stubs. The existing tests for
+          generated IDs should stay. Run changed-file static checks
+          only. The host runs the standard offline suite.
+      falsify:
+        - persona: reviewer
+          task: >
+            Resolve the exact blind spot from 5e2a4ac7-e772-4285-8742-0082e9b42b4f.
+            Confirm the test answers the earlier run first in one
+            equal-ID case and the later run first in the other.
+            Verify the other run really remains waiting in both cases,
+            with actual native answers and retained run and session
+            identities. Review only this scope.
+    - id: installed_shared_claim
+      needs: []
+      files:
+        - tooling/scripts/probe-package.ts
+        - testing/cases/candidate-commitment.ts
+        - testing/factories/candidate-commitment-process.ts
+        - testing/fixtures/vendors/native-tools.mjs
+      do:
+        persona: developer
+        task: >
+          Restore the narrowly scoped installed claim fixture from
+          run 334559ab-497c-44e0-8e87-a4e0f64a76fd and restore its
+          installed invocation, leaving its requestTurnCrossRun
+          invocation out. Do not edit the other step's request fixture.
+          The installed package ran four parallel request turn cases
+          through both SDK stubs. Those are the cases that check
+          typed inputs, not the separate file-only mixed graph.
+          The host log at /tmp/titan-openspec-journals.SskYdir8/installed-shared-self-development-host-check.log
+          failed at verifyScopeContention waiting for the first live
+          writer marker. Preserve the real daemon and installed binary
+          in that check. Diagnose why the writer missed the marker.
+          Report early terminal run and phase errors with existing
+          diagnostics. Fix the observed mismatch if recoverable in
+          these paths. Retain the exact installed build digest before
+          and after, live bytes, journal ordering, committed candidate
+          digest and disjoint progress. Do not weaken the assertions.
+          If more product files are needed, report exact evidence.
+          The host runs the normal package gate. Do not launch it
+          again from this worker.
+      falsify:
+        - persona: reviewer
+          task: >
+            Trace only the installed shared claim fixture. Verify it
+            launches the package CLI with the prepared SDK stub and
+            can report the actual phase failure if its live writer
+            does not start. Check that the real live sequence and
+            committed candidate bytes are proved with an unchanged
+            installed runtime. Do not assess the other graph node.

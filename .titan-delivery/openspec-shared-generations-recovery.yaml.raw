@@ -1,0 +1,107 @@
+name: Keep the reviewed generation when live candidates share files
+goal: >
+  Complete the shared-file acceptance scenario for OpenSpec task 22.8
+  through the normal Titan run path and retain immutable evidence.
+harness: codex
+workspace:
+  mode: live
+limits:
+  max_parallel: 1
+  max_minutes: 30
+  max_steps: 1
+defaults:
+  backend: codex-sdk
+  max_attempts: 2
+recovery:
+  max_retries: 1
+approvals:
+  tool: human
+personas:
+  developer:
+    description: Makes reviewed candidate files survive live contention
+    role: >
+      Read DEV_RULES.md, the workflow-run change spec and task 22.8.
+      Work on the normal entry point and use existing claim and snapshot
+      services. Edit declared paths and preserve other work. Run compatible
+      static checks. Leave task completion to observed acceptance evidence.
+      Do not edit workflow records, approvals or the installed controller.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff:
+        type: string
+  reviewer:
+    description: Challenges file ownership and the reviewed bytes
+    role: >
+      Stay read-only. Find an assertion or source path that allows the
+      wrong bytes, the wrong winner, or loss of an external edit. Separate
+      observed checks from source inspection.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: shared_generations
+      needs: []
+      files:
+        - packages/runner/src
+        - packages/workflow/src
+        - packages/board/src
+        - packages/workspace/src
+        - packages/types/src
+        - packages/constants/src
+        - packages/messages/src
+        - testing/cases/live-workspace.ts
+        - testing/factories/live-workspace.ts
+        - testing/integration/live-workspace.test.ts
+        - testing/cases/candidate-commitment.ts
+        - testing/factories/candidate-commitment.ts
+        - testing/factories/candidate-commitment-process.ts
+        - testing/factories/request-turn-parallel.ts
+        - testing/e2e/candidate-commitment.test.ts
+        - testing/fixtures/vendors
+      do:
+        persona: developer
+        task: >
+          Restore the latest Titan-authored accounting and replay changes
+          from the retained candidate tree in
+          .titan/runs/ac46f3b3-9f25-4b49-8468-e0fb32c41ec2/steps/repair_review_findings/attempt-1/candidate.
+          Restore only usage.ts, candidate-commitment-process.ts and
+          request-turn-parallel.ts from that tree. The reviewer rejected
+          this snapshot because a failed history read could hide a known
+          diagnostic. Keep the run and phase error even if supplemental
+          history is unavailable. The shell tests already passed all four
+          mixed SDK cases against this snapshot.
+          Start with the observed blocker. The new diagnostics show all
+          four candidate cases stopped with "Cannot find module
+          '@modelcontextprotocol/sdk/client/index.js'" in the copied
+          native-tools.mjs. Use the existing prepareVendorFixtures helper
+          to bundle that dependency before customizing the fixture. Keep
+          the existing SDK contract and deadlines. The mixed SDK cases
+          passed 4/4. The exact host output is retained in
+          /tmp/titan-openspec-journals.SskYdir8/candidate-terminal-host-check.log.
+          Finish the fixture preparation first so the host can retest it.
+          Read the maintained candidate and claim paths first. The prior
+          dispatch checkpoint writes an input tree to the kept candidate
+          snapshot. Make the kept generation retain the winner's actual
+          changed bytes and bind each review to its exact generation.
+          Candidates A and B must edit orders.ts through the same live tree
+          in claim order. A waiting candidate must leave other scopes free
+          and consume no vendor execution or attempt. A deterministic
+          barrier must prove disjoint progress and a concurrent external
+          edit surviving scoped restoration. Prove that a downstream step
+          consumes B's frozen bytes and hash after another live edit.
+          Test one survivor and two survivors with the judge. A script
+          whose actual reads cannot be tied to the frozen generation
+          cannot produce accepted evidence. Check a replacement restored
+          before exit and a transient new path. Reuse existing script
+          trust boundaries and never weaken them. Use deterministic
+          fixtures through the normal runner, including the existing
+          SDK stubs. Preserve current approval and recovery behavior.
+          Report any remaining failed criterion explicitly.
+      falsify:
+        - persona: reviewer
+          task: >
+            Check the barriers and exact dispatch IDs. Trace the distinct
+            generation hashes to their reviews and the dependent step.
+            Try to construct overwritten external bytes, crossed review
+            receipts or a script that accepts unrelated live bytes.

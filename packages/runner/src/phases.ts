@@ -39,6 +39,8 @@ import {
   type AsyncTask,
   type BackendFactory,
   FalsifierAnswerSchema,
+  JudgeAnswerSchema,
+  JudgeOutput,
   type NativeToolExecutionOwner,
   type OperationRequest,
   type Persona,
@@ -60,6 +62,7 @@ import {
 } from "@titan/workflow";
 import { readTree, treeHash, writeTree } from "@titan/workspace";
 import { personaBackend } from "./backend-choice.ts";
+import { isJudgeKey } from "./candidates.ts";
 import type { Capacity } from "./capacity.ts";
 import { accessMode, type FileAccess } from "./file-access.ts";
 import { readRunSnapshot, writePaths } from "./file-scope.ts";
@@ -117,11 +120,15 @@ function specification(
     ),
     model: effectiveModel(persona, context.run.config.value.defaults),
     tools,
-    output_schema: persona.request_turns
-      ? requestTurnOutputSchema(isWorkerKey(context.key) ? outputSchema(persona) : FalsifierOutput)
-      : isWorkerKey(context.key)
-        ? outputSchema(persona)
-        : FalsifierOutput,
+    output_schema: isJudgeKey(context.key)
+      ? JudgeOutput
+      : persona.request_turns
+        ? requestTurnOutputSchema(
+            isWorkerKey(context.key) ? outputSchema(persona) : FalsifierOutput,
+          )
+        : isWorkerKey(context.key)
+          ? outputSchema(persona)
+          : FalsifierOutput,
     writable:
       isWorkerKey(context.key) &&
       tools.some((tool) => tool === AgentTool.Write || tool === AgentTool.Edit),
@@ -130,6 +137,11 @@ function specification(
 }
 
 function validateAnswer(context: PhaseExecution, persona: Persona, value: unknown): void {
+  if (isJudgeKey(context.key)) {
+    if (!JudgeAnswerSchema.safeParse(value).success)
+      throw new OperationalError(ErrorCode.CheckerProtocol, RunnerMessage.InvalidJudgement, true);
+    return;
+  }
   if (!isWorkerKey(context.key)) {
     if (!FalsifierAnswerSchema.safeParse(value).success)
       throw new OperationalError(ErrorCode.CheckerProtocol, RunnerMessage.InvalidVerdict, true);
@@ -172,6 +184,7 @@ async function persistTask(context: PhaseExecution, task: string): Promise<strin
           goal: run.plan.workflow.goal,
           task,
           inputs: context.inputs,
+          ...((context.step.candidates ?? 1) > 1 && isWorkerKey(key) ? { candidate_id: key } : {}),
           ...(state.reconciliations
             ? {
                 reconciliation: {
@@ -233,7 +246,11 @@ export class AgentPhases {
     this.helpers = new HelperTurns((context) => this.execute(context), requests, commit, clock);
   }
 
-  async execute(context: PhaseContext, prepare?: AsyncTask<void>): Promise<unknown> {
+  async execute(
+    context: PhaseContext,
+    prepare?: AsyncTask<void>,
+    capture?: AsyncTask<void>,
+  ): Promise<unknown> {
     const { run, state, key, signal } = context;
     state.phases[key] ??= initialPhase();
     const phase = state.phases[key];
@@ -302,9 +319,10 @@ export class AgentPhases {
           })),
           (requests) => this.publish(execution, requests),
         );
-        return this.execute(context, prepare);
+        return this.execute(context, prepare, capture);
       }
       phase.answer = result.value;
+      await capture?.();
       delete phase.capture_pending;
       phase.completed = true;
       phase.error = null;

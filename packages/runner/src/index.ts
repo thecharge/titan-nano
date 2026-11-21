@@ -7,6 +7,7 @@ export { improveLoop } from "./improve-loop.ts";
 export { evaluateImprovement } from "./improvement.ts";
 export { runKnowledgeScope } from "./knowledge.ts";
 export { leanCheck } from "./lean-check.ts";
+export { verifyCandidateScriptInputs } from "./live.ts";
 export { effectiveModel } from "./models.ts";
 export { projectNativeEvent } from "./native-events.ts";
 export { answerRequest, resumeRun, runWorkflow } from "./program.ts";

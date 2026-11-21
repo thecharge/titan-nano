@@ -114,6 +114,7 @@ import { RunKnowledge } from "./knowledge.ts";
 import { nativeToolBoard } from "./native-audit.ts";
 import {
   listNativeFiles,
+  nativeDependencyRoot,
   nativeFileRoot,
   readNativeFile,
   retainNativeRead,
@@ -714,7 +715,9 @@ export class Engine {
       return readSkill(run, path, resolvedPersona(run.plan.workflow, identity.from));
     }
     const root = nativeFileRoot(run, scope);
-    return readNativeFile(run, root, path, true);
+    const step = run.plan.nodes.find((node) => node.id === scope.step_id);
+    const source = step ? await nativeDependencyRoot(run, step, root, path) : root;
+    return readNativeFile(run, source, path, source === root);
   }
 
   async listNativeFiles(scope: NativeToolScope, directory: string) {
@@ -1107,8 +1110,11 @@ export class Engine {
       }
       if (!(await this.prepareCall(run, step, state, controller))) continue;
       state.state = StepStatus.Running;
-      const task = this.steps
-        .execute(run, step, state, controller.signal)
+      const execution =
+        (step.candidates ?? 1) > 1
+          ? this.steps.executeCandidates(run, step, state, controller.signal)
+          : this.steps.execute(run, step, state, controller.signal);
+      const task = execution
         .catch((error: unknown) => this.stepFailure(run, step, state, controller, error))
         .finally(() => {
           running.delete(step.id);

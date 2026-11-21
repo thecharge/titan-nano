@@ -260,6 +260,11 @@ function validateRecord(run: Run, root: string, cache: RunValidationCache): void
           (run.schema_version < RunFormat.CaptureReceipts ||
             (key !== ExecutionPhase.Worker &&
               !(
+                key.startsWith(ExecutionPhase.PartPrefix) &&
+                phase.execution_id &&
+                run.plan.nodes.some((entry) => entry.id === step && (entry.candidates ?? 1) > 1)
+              ) &&
+              !(
                 run.schema_version >= RunFormat.ScriptCandidates &&
                 phase.execution_id &&
                 (key.startsWith(ScriptExecution.CheckPrefix) ||

@@ -6,9 +6,11 @@ export const JudgeAnswerSchema = z.strictObject({
   reason: z.string().trim().min(1),
 });
 export type JudgeAnswer = z.infer<typeof JudgeAnswerSchema>;
+export const JudgeOutput = z.toJSONSchema(JudgeAnswerSchema);
 
 export const CandidateOutcomeSchema = z.strictObject({
   index: z.number().int().nonnegative(),
+  phase: z.string().min(1).optional(),
   survived: z.boolean(),
   evidence: z.array(z.string()),
   result: z.unknown(),

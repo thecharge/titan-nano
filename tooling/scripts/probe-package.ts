@@ -80,7 +80,10 @@ import { exists } from "@titan/workspace";
 import { resolveCommand } from "../../apps/cli/src/catalog.ts";
 import { activeProcessRecoveryCases } from "../../testing/cases/active-process.ts";
 import { attemptInputProcessCases } from "../../testing/cases/attempt-input.ts";
-import { candidateCommitmentProcessCases } from "../../testing/cases/candidate-commitment.ts";
+import {
+  candidateCommitmentProcessCases,
+  candidateScopeCase,
+} from "../../testing/cases/candidate-commitment.ts";
 import { claudeBackoffCases } from "../../testing/cases/claude-backoff.ts";
 import { claudeBackoffBranchCases } from "../../testing/cases/claude-backoff-branch.ts";
 import { claudeProcessRetryCases } from "../../testing/cases/claude-retry-process.ts";
@@ -157,7 +160,10 @@ import {
 import { cliSubmissionReceiptCases } from "../../testing/cases/submission-receipts.ts";
 import { activeProcessRecovery } from "../../testing/factories/active-process.ts";
 import { attemptInputProcess } from "../../testing/factories/attempt-input-process.ts";
-import { candidateCommitmentProcess } from "../../testing/factories/candidate-commitment-process.ts";
+import {
+  candidateCommitmentProcess,
+  candidateDispatchProcess,
+} from "../../testing/factories/candidate-commitment-process.ts";
 import { claudeBackoff, claudeBackoffBranch } from "../../testing/factories/claude-backoff.ts";
 import { claudeProcessRetry } from "../../testing/factories/claude-retry-process.ts";
 import { claudePersona } from "../../testing/factories/claude-transport.ts";
@@ -1212,6 +1218,17 @@ for (const scenario of [
   assert.deepEqual(result, scenario.expected, scenario.name);
 }
 console.log(JSON.stringify({ installed_parallel_request_turn_cases: 4, native_backends: 2 }));
+
+const installedPaths = { cli, vendors: resolve(Packaging.VendorStubs) };
+assert.deepEqual(
+  await Reflect.apply(candidateDispatchProcess, undefined, [
+    ...candidateScopeCase.args,
+    installedPaths,
+  ]),
+  candidateScopeCase.expected,
+  candidateScopeCase.name,
+);
+console.log(JSON.stringify({ installed_shared_claim_cases: 1 }));
 
 await all(
   [...scriptProcessCases.positive, ...scriptProcessCases.negative].map((scenario) => async () => {

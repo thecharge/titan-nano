@@ -1,0 +1,87 @@
+name: Verify the shared-tree increment through an installed Titan
+goal: >
+  Exercise the package acceptance for task 31.5 and make the installed
+  Codex and Claude SDK fixture behavior inspectable.
+harness: codex
+workspace:
+  mode: live
+limits:
+  max_parallel: 1
+  max_minutes: 19
+  max_steps: 1
+defaults:
+  backend: codex-sdk
+  max_attempts: 1
+recovery:
+  max_retries: 1
+approvals:
+  tool: human
+personas:
+  developer:
+    description: Extends the installed CLI acceptance probe
+    role: >
+      Use the repository tests and OpenSpec distribution requirement.
+      Edit declared paths only. Preserve the live controller. Reuse
+      existing fixtures and assert observed production entry points.
+      Leave unchecked tasks open until their real gates pass.
+    skills: [titan, openspec-apply-change, plain-language-specs]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff:
+        type: string
+  reviewer:
+    description: Checks that package probes bind to the installed controller
+    role: >
+      Stay read-only. Check the runnable package and both stub transport
+      paths. Report paths and assertions that prove or refute the claim.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: installed_package
+      needs: []
+      files:
+        - tooling/scripts/probe-package.ts
+        - tooling/scripts/check-package.ts
+        - testing/factories/candidate-commitment-process.ts
+        - testing/factories/request-turn-parallel.ts
+        - testing/fixtures/vendors
+        - docs/self-development.md
+        - testing/cases/candidate-commitment.ts
+        - testing/e2e/candidate-commitment.test.ts
+        - testing/cases/request-turn-parallel.ts
+      do:
+        persona: developer
+        task: >
+          Restore the verified shared claim case from the real retained
+          candidate of run 4d41645e-7d9e-424c-9b56-b1c08a3ef8c7.
+          Titan rolled it back because a separate identity scenario lacked
+          exact coverage. Inspect that candidate against its base and
+          restore only its fixture changes in the permitted files.
+          Implement the installed-archive acceptance of the agreed chunk.
+          Reuse the installed CLI probes and shared scenarios. Show pinned
+          Codex and Claude SDK stubs pass typed values both ways in the
+          same workflow. Prove one changed candidate from the real shared
+          project tree was verified, with competing writers and the retained
+          generation, while the active installed runtime kept its digest.
+          Reuse the proven host scope fixture where possible. Make it
+          accept the installed CLI and prepared vendor paths instead of
+          adding another daemon harness. Preserve the four existing mixed
+          cases and add one cross-run case if it can use the installed CLI.
+          Preserve restart and package isolation checks. Document where to
+          inspect the live Codex SDK runs separately. The host will call the
+          unchanged package gate because this installed controller cannot
+          start nested Podman. Run only typecheck and formatting inside
+          the worker. State any criterion awaiting a Titan-approved
+          check explicitly. Never write run records or change approvals.
+      falsify:
+        - persona: reviewer
+          task: >
+            Confirm the probe starts the installed binary and both pinned
+            SDK stubs, verifies the shared-tree output, and measures the
+            exact controller digest before and after. Check that fixture
+            success cannot substitute for a live SDK or approved gate claim.
+            Verify the restored live disjoint claim fixture against run
+            4d41645e-7d9e-424c-9b56-b1c08a3ef8c7 and its 11 passing host
+            cases. Exact equal request IDs remain a separate scenario.
+        - script: bun run typecheck && bun run check:specs && git diff --check

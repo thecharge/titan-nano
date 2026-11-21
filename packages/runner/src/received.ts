@@ -1,5 +1,5 @@
 import { initialPhase } from "@titan/board";
-import { ErrorCode, ExecutionPhase, RunEventKind, RunFormat } from "@titan/constants";
+import { ErrorCode, RunEventKind, RunFormat } from "@titan/constants";
 import { OperationalError } from "@titan/errors";
 import { RunnerMessage } from "@titan/messages";
 import type { Phase, PhaseContext, RunCommit } from "@titan/types";
@@ -16,7 +16,7 @@ export async function sealWorker(
   await commit(context.run, RunEventKind.PhaseCaptured, {
     step_id: context.step.id,
     attempt: context.state.attempt,
-    phase: ExecutionPhase.Worker,
+    phase: context.key,
     execution_id: phase.execution_id,
     candidate_hash: checksum,
   });
@@ -26,12 +26,13 @@ export async function restoreCaptured(
   context: PhaseContext,
   candidate: string,
   commit: RunCommit,
+  verify = () => verifyLiveCandidate(context.run, candidate, context.step),
 ): Promise<boolean> {
-  const phase = context.state.phases[ExecutionPhase.Worker];
+  const phase = context.state.phases[context.key];
   if (!phase?.capture_pending) return false;
   if (!phase.candidate_hash) assertCaptured(phase);
-  await verifyCandidate(context.run, context.step, candidate);
-  await verifyLiveCandidate(context.run, candidate, context.step);
+  await verifyCandidate(context.run, context.step, candidate, undefined, phase.candidate_hash);
+  await verify();
   delete phase.capture_pending;
   phase.completed = true;
   phase.error = null;
@@ -39,7 +40,7 @@ export async function restoreCaptured(
   await commit(context.run, RunEventKind.PhaseCompleted, {
     step_id: context.step.id,
     attempt: context.state.attempt,
-    phase: ExecutionPhase.Worker,
+    phase: context.key,
     execution_id: phase.execution_id,
     candidate_hash: phase.candidate_hash,
   });

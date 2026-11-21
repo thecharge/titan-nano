@@ -1,18 +1,16 @@
-import { dirname, resolve } from "node:path";
-import { ErrorCode, PathPart, RunFile, WorkspaceModeSetting } from "@titan/constants";
+import { dirname, relative, resolve } from "node:path";
+import { ErrorCode, PathPart, RunFile } from "@titan/constants";
 import { OperationalError } from "@titan/errors";
 import { liveCandidateConflict, rollbackConflict } from "@titan/messages";
-import type { FileMap, NodeState, Run, Step } from "@titan/types";
+import type { DirectoryObserver, FileMap, NodeState, Run, Step } from "@titan/types";
 import { fileIdentity, putBack, readTree } from "@titan/workspace";
-import { readRunSnapshot, scopeCovers, writePaths } from "./file-scope.ts";
+import { verifyCandidate } from "./artifacts.ts";
+import { liveRun, readRunSnapshot, scopeCovers, stepFolder, writePaths } from "./file-scope.ts";
 import { isWorkerKey } from "./native-execution.ts";
 import { verifyNativeReads } from "./native-files.ts";
 import { withWriteInputs } from "./write-inputs.ts";
 
-export function liveRun(run: Run): boolean {
-  const mode = run.config.value.workspace?.mode ?? WorkspaceModeSetting.Live;
-  return mode === WorkspaceModeSetting.Live;
-}
+export { liveRun } from "./file-scope.ts";
 
 export function scoped(run: Run, step: Step, files: FileMap): FileMap {
   if (!step.files || !liveRun(run)) return files;
@@ -80,4 +78,53 @@ export async function rollBack(
     else removals.push(path);
   }
   await putBack(run.project, restored, removals);
+}
+
+export async function verifyCandidateScriptInputs(
+  run: Run,
+  step: Step,
+  state: NodeState,
+  workerKey: string,
+  checksum: string,
+  paths: readonly string[],
+  watchDirectory?: DirectoryObserver,
+): Promise<string[]> {
+  const snapshot = resolve(stepFolder(run, step, state), workerKey, RunFile.Candidate);
+  const limits = run.config.value.limits;
+  const retained = await readTree(snapshot, limits);
+  const expectedDirectories = await verifyCandidate(run, step, snapshot, retained, checksum);
+  const names = paths.map((path) => relative(run.project, path) || PathPart.Current);
+  const directories = new Set<string>();
+  const current = await readTree(
+    run.project,
+    limits,
+    undefined,
+    run.runtime_paths,
+    names,
+    (path, includes) => {
+      if (!directories.has(path)) watchDirectory?.(resolve(run.project, path), includes);
+      directories.add(path);
+    },
+    run.omit_generated_workspace
+      ? run.plan.nodes.flatMap((node) => [
+          ...(node.files ?? []),
+          ...(run.nodes[node.id]?.write_paths ?? []),
+        ])
+      : undefined,
+  );
+  for (const name of names)
+    if (!directories.has(name) && !Object.hasOwn(retained, name))
+      throw new OperationalError(ErrorCode.FileConflict, liveCandidateConflict(name));
+  const relevant = (path: string) => names.some((name) => scopeCovers(name, path));
+  const expected = new Set(expectedDirectories?.filter(relevant));
+  for (const path of directories)
+    if (expectedDirectories && relevant(path) && !expected.delete(path))
+      throw new OperationalError(ErrorCode.FileConflict, liveCandidateConflict(path));
+  for (const path of expected)
+    throw new OperationalError(ErrorCode.FileConflict, liveCandidateConflict(path));
+  const scopedNames = Object.keys(retained).filter(relevant);
+  for (const name of new Set([...scopedNames, ...Object.keys(current)]))
+    if (fileIdentity(retained[name]) !== fileIdentity(current[name]))
+      throw new OperationalError(ErrorCode.FileConflict, liveCandidateConflict(name));
+  return Object.keys(current).map((name) => resolve(run.project, name));
 }

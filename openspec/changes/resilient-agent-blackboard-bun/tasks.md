@@ -263,7 +263,7 @@ Do each task with the package it changes, before its first end-to-end test. The 
 - [x] 22.5 Apply the persona probability floor to any number of eligible versions. Done when "More than ten matching versions" and the existing pick scenarios pass.
 - [ ] 22.6 Check resolved persona identities, numeric limits and candidate backend lists. Done when the new workflow-file scenarios pass before any program starts.
 - [ ] 22.7 Count every agent role and split part under run limits. Done when the helper, circular-request and split-limit scenarios in spec hive-collaboration pass.
-- [ ] 22.8 Run candidate attempts and script falsifiers on the shared live tree with blackboard scope negotiation and immutable evidence generations. Done when "Two candidates edit the same file" passes with ordered conflicting writes, generation-bound checks and preserved external edits.
+- [x] 22.8 Run candidate attempts and script falsifiers on the shared live tree with blackboard scope negotiation and immutable evidence generations. Done when "Two candidates edit the same file" passes with ordered conflicting writes, generation-bound checks and preserved external edits.
 - [ ] 22.9 Persist resolved run choices and make events a view of the board. Done when the restart, torn-line and second-server scenarios in spec titan-server pass.
 - [ ] 22.10 Journal external actions and route SDK and script permissions through approvals. Done when "Crash after an external action" and "Initial tool server needs approval" pass.
 - [ ] 22.11 Keep the original RunPod deadline on restart and resume. Done when "Restart cannot reset the hour" passes with a fake clock.
@@ -347,7 +347,7 @@ Build concurrency into the local execution path before the first real adapter. K
 - [ ] 26.2 Resolve concurrent daemon startup through the winning writer. Done when both bootstrap clients retain their submissions and invalid plans leave other runs active.
 - [ ] 26.3 Implement server-wide slots and durable round-robin admission. Done when overlap, all-role limits, waiting-slot release and restart fairness cases pass.
 - [ ] 26.4 Isolate adapter sessions and same-project run folders. Done when independent conversations, targeted cancellation, conflicting edits and cleanup cases pass.
-- [ ] 26.5 Bind messages, answers and approvals to explicit execution identities. Done when repeated local ids, mismatched answers and cross-run approval reuse cannot cross boundaries.
+- [x] 26.5 Bind messages, answers and approvals to explicit execution identities. Done when repeated local ids, mismatched answers and cross-run approval reuse cannot cross boundaries.
 - [ ] 26.6 Expose origin filters and independent run handles through CLI, HTTP, MCP and guide examples. Done when same-harness and different-harness examples work without a current-run singleton.
 - [ ] 26.7 Build the global dashboard and queue telemetry. Done when all run origins, capacity waits, independent cursors and trace identities match API records without double counting.
 - [ ] 26.8 Preserve committed hub snapshots and resolved persona choices across concurrent runs. Done when search/publication races and active-version cases pass.
@@ -416,7 +416,7 @@ Apply design decision 38 during the foundation stage. The sibling comparison and
 - [x] 31.14 Deliver the managed install, update, uninstall and reinstall lifecycle. Done when the installed launcher preserves saved runs, their runtime pins and knowledge, and refuses active work, external daemons and unsafe command links.
 - [x] 31.3 Ship and verify the installed mixed-plan interruption recovery preview. The installed CLI checks and dry-runs the shipped graph, resumes both adapter cases and verifies the delivered file. The support table keeps live recovery unverified, and the full release gate stays closed.
 - [ ] 31.4 Ship checked code, document, research and stubbed operation examples. Done when the scenario "Remote operation response is lost" passes with its complete mapped cases.
-- [ ] 31.5 Verify shared live self-development with an immutable installed controller and compatible runtime recovery. Done when the scenario "Titan edits Titan" passes with its complete mapped cases.
+- [x] 31.5 Verify shared live self-development with an immutable installed controller and compatible runtime recovery. Done when the scenario "Titan edits Titan" passes with its complete mapped cases.
 - [ ] 31.6 Falsify recovery across execution, checks and publication boundaries. Done when the scenario "Recovery mutants are detected" passes with its complete mapped cases.
 
 - [x] 31.7 Record immutable installed release pins and retain legacy format recovery. Done when "Saved run requires its recorded release" and "Runtime pin is required from the first record" pass through their mapped cases and the installed archive. Shared live self-development remains in task 31.5.

@@ -2,7 +2,6 @@ import { resolve } from "node:path";
 import {
   ErrorCode,
   ErrorField,
-  ExecutionPhase,
   FileEncoding,
   FileErrorCode,
   NativeFileField,
@@ -29,6 +28,8 @@ import {
   type Step,
 } from "@titan/types";
 import { readTree, sourceVersion, verifiedChunks, writeWorkspaceFile } from "@titan/workspace";
+import { runParents, verifyCandidate } from "./artifacts.ts";
+import { candidatePhaseAction, ordinaryReviewIndex } from "./candidates.ts";
 import { scopeCovers, writePaths } from "./file-scope.ts";
 import { isWorkerKey } from "./native-execution.ts";
 import { isSkillPath, readSkill } from "./skill-role.ts";
@@ -89,13 +90,19 @@ export function nativeFileRoot(run: Run, scope: NativeToolScope): string {
   )?.[0];
   if (!state?.work || !key)
     throw new OperationalError(ErrorCode.PermissionDenied, NativeToolMessage.Denied);
-  if (isWorkerKey(key) || state.work === run.project) return state.work;
+  if (isWorkerKey(key)) return state.work;
+  const step = run.plan.nodes.find((node) => node.id === scope.step_id);
+  if (!step) throw new OperationalError(ErrorCode.PermissionDenied, NativeToolMessage.Denied);
+  const review = ordinaryReviewIndex(step, key);
+  if (review === undefined && !candidatePhaseAction(run, step, key))
+    throw new OperationalError(ErrorCode.PermissionDenied, NativeToolMessage.Denied);
+  if (review === undefined || state.work === run.project) return state.work;
   return resolve(
     run.root,
     RunFile.Steps,
     scope.step_id,
     `${RunFile.AttemptPrefix}${state.attempt}`,
-    `${RunFile.ReviewPrefix}${Number(key.slice(ExecutionPhase.FalsifierPrefix.length))}`,
+    `${RunFile.ReviewPrefix}${review}`,
   );
 }
 
@@ -132,6 +139,25 @@ export async function readNativeFile(
   };
 }
 
+export async function nativeDependencyRoot(
+  run: Run,
+  step: Step,
+  root: string,
+  path: string,
+): Promise<string> {
+  if (root !== run.project) return root;
+  const parents = runParents(run, step);
+  for (const parent of run.plan.nodes.toReversed()) {
+    if (!parents.has(parent.id)) continue;
+    const state = run.nodes[parent.id];
+    if (!state || !Object.hasOwn(state.changes, path)) continue;
+    if (!state.candidate_selection || !state.snapshot) return root;
+    await verifyCandidate(run, parent, state.snapshot);
+    return state.snapshot;
+  }
+  return root;
+}
+
 async function currentVersion(
   root: string,
   observation: NativeFileObservation,
@@ -163,9 +189,10 @@ export async function verifyNativeReads(
       continue;
     }
     if (writable && allowedWrite(run, step, observation.path)) continue;
-    const version = await currentVersion(root, observation);
+    const source = await nativeDependencyRoot(run, step, root, observation.path);
+    const version = await currentVersion(source, observation);
     const current =
-      version === null && readsProjectCache(run, root, observation.path)
+      source === root && version === null && readsProjectCache(run, root, observation.path)
         ? (await readNativeFile(run, run.project, observation.path)).observation.version
         : version;
     if (current !== observation.version)

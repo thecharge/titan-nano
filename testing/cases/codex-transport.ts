@@ -1,5 +1,48 @@
-import { SnapshotMutation, VendorStubMode } from "@titan/constants";
-import { positive, rejected } from "@titan/test-factories";
+import { ErrorCode, SnapshotMutation, VendorStubMode } from "@titan/constants";
+import { negative, positive, rejected } from "@titan/test-factories";
+
+const digest = "ab".repeat(32);
+
+export const codexRequestSchemaCases = {
+  positive: [
+    positive("empty scope hashes normalize and the answered request resumes", [[]], {}),
+    positive("populated scope hashes normalize", [[{ key: "reference", hash: digest }]], {
+      reference: digest,
+    }),
+    positive(
+      "ordinary result and requests fields retain the declared schema",
+      [{ reference: digest }, true],
+      { ordinary: true },
+    ),
+    positive(
+      "canonical scope hashes from existing executable fixtures remain valid",
+      [{ reference: digest }],
+      {
+        reference: digest,
+      },
+    ),
+  ],
+  negative: [
+    negative(
+      "duplicate scope hash keys fail",
+      [
+        [
+          { key: "reference", hash: digest },
+          { key: "reference", hash: "cd".repeat(32) },
+        ],
+      ],
+      { code: ErrorCode.CodexOutput },
+    ),
+    negative("malformed scope hash fails", [[{ key: "reference", hash: "invalid" }]], {
+      code: ErrorCode.CodexOutput,
+    }),
+    negative(
+      "unexpected hash entry field fails",
+      [[{ key: "reference", hash: digest, extra: true }]],
+      { code: ErrorCode.CodexOutput },
+    ),
+  ],
+};
 
 export const codexTransportCases = {
   positive: [

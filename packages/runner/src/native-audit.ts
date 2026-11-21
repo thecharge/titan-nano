@@ -1,10 +1,4 @@
-import {
-  ErrorCode,
-  ExecutionPhase,
-  NativeToolAudit,
-  NativeToolRole,
-  WorkflowField,
-} from "@titan/constants";
+import { ErrorCode, NativeToolAudit, NativeToolRole, WorkflowField } from "@titan/constants";
 import { TitanError } from "@titan/errors";
 import { NativeToolMessage } from "@titan/messages";
 import {
@@ -13,6 +7,7 @@ import {
   type NativeToolScope,
   type Run,
 } from "@titan/types";
+import { candidatePhaseAction, ordinaryReviewIndex } from "./candidates.ts";
 import { runKnowledgeScope } from "./knowledge.ts";
 import { isWorkerKey } from "./native-execution.ts";
 import { workerAction } from "./reconciliation.ts";
@@ -34,11 +29,14 @@ export function nativeToolBoard(run: Run, scope: NativeToolScope, record: Native
     scope.role !== (isWorkerKey(phase[0]) ? NativeToolRole.Worker : NativeToolRole.Checker)
   )
     throw new TitanError(ErrorCode.PermissionDenied, NativeToolMessage.Denied);
+  const review = ordinaryReviewIndex(step, phase[0]);
   const action = phase[1].helper
     ? { persona: phase[1].helper.persona, task: phase[1].helper.question }
     : isWorkerKey(phase[0])
       ? workerAction(step, state)
-      : step.falsify[Number(phase[0].slice(ExecutionPhase.FalsifierPrefix.length))];
+      : review === undefined
+        ? candidatePhaseAction(run, step, phase[0])
+        : step.falsify[review];
   if (!action || !(WorkflowField.Persona in action))
     throw new TitanError(ErrorCode.PermissionDenied, NativeToolMessage.Denied);
   return NativeToolBoardSchema.parse({

@@ -4,6 +4,7 @@ import {
   codexIdentityCases,
   codexIsolationCases,
   codexRecoveryCases,
+  codexRequestSchemaCases,
   codexTransportCases,
 } from "../cases/codex-transport.ts";
 import {
@@ -11,6 +12,7 @@ import {
   codexIdentity,
   codexIsolation,
   codexRecovery,
+  codexRequestSchema,
   codexTransport,
 } from "../factories/codex-transport.ts";
 
@@ -23,3 +25,5 @@ unit(codexContinuation, codexContinuationCases);
 unit(codexRecovery, codexRecoveryCases);
 
 unit(codexIdentity, codexIdentityCases);
+
+unit(codexRequestSchema, codexRequestSchemaCases);

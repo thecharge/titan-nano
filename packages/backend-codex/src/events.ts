@@ -8,15 +8,17 @@ import {
   HashAlgorithm,
   IoLimit,
   NativeEventField,
+  RequestLimit,
 } from "@titan/constants";
 import { retainSessionId } from "@titan/core";
 import { OperationalError } from "@titan/errors";
 import { CodexMessage, codexTruncatedOutput } from "@titan/messages";
-import type { CodexTurnState } from "@titan/types";
+import { type CodexTurnState, OperationScopeSchema } from "@titan/types";
 import {
   type AgentAnswer,
   type AgentEvent,
   type AgentSpec,
+  ObjectSchema,
   UsageSchema,
 } from "@titan/types/agents";
 
@@ -87,13 +89,44 @@ export function assertCodexEvent(event: ThreadEvent): void {
     );
 }
 
-export function codexAnswer(spec: AgentSpec, state: CodexTurnState): AgentAnswer {
+function normalizeRequest(value: unknown) {
+  const request = ObjectSchema.parse(value);
+  const scope = ObjectSchema.parse(request.scope);
+  const entries: unknown = scope.content_hashes;
+  if (!Array.isArray(entries)) return { ...request, scope: OperationScopeSchema.parse(scope) };
+  if (entries.length > RequestLimit.ScopeEntries) throw new Error(CodexMessage.InvalidOutput);
+  const hashes = new Map<string, string>();
+  for (const entry of entries) {
+    const { key: rawKey, hash: rawHash, ...extra } = ObjectSchema.parse(entry);
+    const key = OperationScopeSchema.shape.operation.parse(rawKey);
+    const hash = OperationScopeSchema.shape.operation.parse(rawHash);
+    if (Object.keys(extra).length || hashes.has(key)) throw new Error(CodexMessage.InvalidOutput);
+    hashes.set(key, hash);
+  }
+  return {
+    ...request,
+    scope: OperationScopeSchema.parse({ ...scope, content_hashes: Object.fromEntries(hashes) }),
+  };
+}
+
+function normalizeRequestTurn(value: unknown) {
+  const turn = ObjectSchema.parse(value);
+  if (!Array.isArray(turn.requests)) throw new Error(CodexMessage.InvalidOutput);
+  return { ...turn, requests: turn.requests.map(normalizeRequest) };
+}
+
+export function codexAnswer(
+  spec: AgentSpec,
+  state: CodexTurnState,
+  requestTurn: boolean,
+): AgentAnswer {
   if (!state.complete || !state.session_id)
     throw new OperationalError(ErrorCode.CodexIncomplete, CodexMessage.Incomplete);
   let json: unknown = null;
   if (spec.output_schema) {
     try {
       json = JSON.parse(state.text);
+      if (requestTurn) json = normalizeRequestTurn(json);
     } catch {
       throw new OperationalError(ErrorCode.CodexOutput, CodexMessage.InvalidOutput);
     }

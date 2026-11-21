@@ -1,3 +1,4 @@
+import { AgentTool } from "@titan/constants";
 import { negative, positive, rejected } from "@titan/test-factories";
 
 const fixer = { description: "Fixes", role: "Fix the file" };
@@ -294,8 +295,35 @@ const pending = (id: string, feature: string) => ({
   message: `${id}: ${feature} is not built yet in this preview`,
 });
 
+const candidateStep = (extra: object = {}) => step({ candidates: 2, judge: "reviewer", ...extra });
+const candidatePersonas = (workerTools: AgentTool[], reviewTools: AgentTool[]) => ({
+  personas: {
+    fixer: { ...fixer, tools: workerTools },
+    reviewer: { ...reviewer, tools: reviewTools },
+  },
+});
+
 export const workflowBuiltCases = {
   positive: [
+    positive(
+      "read-only candidates and reviewers are built",
+      [
+        workflow(
+          candidatePersonas([AgentTool.Read], [AgentTool.Read, AgentTool.Glob, AgentTool.Grep]),
+          [candidateStep()],
+        ),
+      ],
+      { ok: true, nodes: 1 },
+    ),
+    positive(
+      "candidates may edit a declared path",
+      [
+        workflow(candidatePersonas([AgentTool.Edit], [AgentTool.Read]), [
+          candidateStep({ files: ["source.txt"] }),
+        ]),
+      ],
+      { ok: true, nodes: 1 },
+    ),
     positive("a plain checked step is built", [workflow()], { ok: true, nodes: 1 }),
     positive(
       "a goal script proof check is built",
@@ -323,8 +351,23 @@ export const workflowBuiltCases = {
   ],
   negative: [
     rejected(
-      "several candidates are refused before work",
-      [workflow({}, [step({ candidates: 2, judge: "reviewer" })])],
+      "candidate writers need declared paths",
+      [workflow(candidatePersonas([AgentTool.Write], [AgentTool.Read]), [candidateStep()])],
+      pending("one", "several candidates"),
+    ),
+    rejected(
+      "candidate reviewers cannot edit files",
+      [workflow(candidatePersonas([AgentTool.Read], [AgentTool.Edit]), [candidateStep()])],
+      pending("one", "several candidates"),
+    ),
+    rejected(
+      "an open call cannot run several candidates",
+      [workflow({}, [candidateStep({ do: { call: { tags: ["code"], task: "Fix" } } })])],
+      pending("one", "several candidates"),
+    ),
+    rejected(
+      "several candidates with script checks are refused before work",
+      [workflow({}, [step({ candidates: 2, judge: "reviewer", checks: ["bun test"] })])],
       pending("one", "several candidates"),
     ),
     rejected(

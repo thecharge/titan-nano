@@ -87,3 +87,6 @@ export const rollbackConflict = (path: string): string =>
 
 export const liveCandidateConflict = (path: string): string =>
   `${path}: live files differ from the retained candidate; no checked result was published and current files were preserved`;
+
+export const watchErrorPath = (path: string, ...codes: number[]): string =>
+  `${path} (${codes.join(", ")})`;

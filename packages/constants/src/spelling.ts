@@ -78,6 +78,8 @@ export const SpellingConfiguration = {
     "ESRCH",
     "evals",
     "extensionless",
+    "fanotify",
+    "fcntl",
     "frontmatter",
     "Gelernter",
     "genai",

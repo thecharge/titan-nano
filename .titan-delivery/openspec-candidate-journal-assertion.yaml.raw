@@ -1,0 +1,54 @@
+name: Match the durable candidate block diagnostic
+goal: Finish the two observed in-process test assertions using the exact durable message.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 9, max_steps: 2 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  implementer:
+    description: Corrects two assertions in one fixture
+    role: Read and write the one fixture through Titan's managed file tools.
+    skills: [titan]
+    tools: [Read, Glob, Grep, Edit, Write]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Independently checks the exact diagnostic and unchanged cases
+    role: Read the diff and the captured diagnostic. Judge only this correction.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: match_recorded_diagnostic
+      needs: []
+      files: [testing/factories/candidate-commitment.ts]
+      do:
+        persona: implementer
+        task: >
+          Read testing/factories/candidate-commitment.ts near the
+          candidateScriptEngine blocked branch. Replace the three
+          details/includes lines with one exact deepEqual of the durable
+          blockedEvent.data. It contains step_id deliver and error from
+          liveCandidateConflict in @titan/messages. For changed file use
+          the existing relative name. For a directory use
+          resolve(project, "inputs"). The observed errors are exact in
+          /tmp/titan-openspec-journals.SskYdir8/live-script-runner-blocked-diagnostic.log
+          lines 34 and 51. Retain the dispatch count, preserved bytes,
+          waiting approvals and generation assertions. Remove an import
+          only if no remaining case uses it. Do not run full Podman in
+          this worker; the operator handles the offline check separately.
+          Run typecheck and Biome for this one file. Use versioned file
+          tools rather than shell writes. Keep this narrow.
+      falsify:
+        - persona: reviewer
+          task: >
+            Compare the fixture against the exact captured durable
+            errors. Confirm both assertions use the complete event
+            and exact path. Verify the remaining behavior checks are
+            intact. Repeat targeted Biome and typecheck only.
+    - id: approved_static_checkpoint
+      needs: [match_recorded_diagnostic]
+      do:
+        script: bun run typecheck && bun run check:specs && git diff --check
+      falsify:
+        - persona: reviewer
+          task: Verify the exact approved script completed and report its journaled exit code.

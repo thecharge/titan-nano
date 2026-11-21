@@ -1,0 +1,53 @@
+name: Run an approved candidate script from a legacy fixture
+goal: Cover the one remaining branch in the full local gate using the established candidate fixture.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 7, max_steps: 1 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  builder:
+    description: Add the exact missing candidate regression
+    role: Use Titan managed writes on the two test files. Keep the product unchanged.
+    skills: [titan]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  checker:
+    description: Verify the regression reaches the uncovered branch
+    role: Inspect the test wiring and reject if the approved script never reaches the retained workspace branch.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: exercise_retained_generated_workspace
+      needs: []
+      files:
+        - testing/cases/candidate-commitment.ts
+        - testing/factories/candidate-commitment.ts
+      do:
+        persona: builder
+        task: >
+          Fix the retain-generated test in the two candidate-commitment
+          test files. Run schema allows an optional literal true value for
+          omit_generated_workspace; legacy journals omit the field. The
+          last failed test changed a frozen live Run field to false. Delete
+          its invalid mutation. Use the existing rewindCandidateCapture
+          test pattern to build a legacy journal fixture only in its own
+          withTemporaryDirectory. After engine.start returns Waiting, read
+          the fixture's BoardFile.Journal using readFileBytes with its
+          existing budget. For every admitted RunEventSchema record, remove
+          the optional omit_generated_workspace property from its state and
+          write the same event sequence back. Reload this waiting fixture via
+          a fresh Engine. Assert the field is absent. Continue the same
+          existing exact request approval and success assertions. This
+          exercises packages/runner/src/live.ts line 113 through the actual
+          approved script dispatch without mutating a loaded Run or casting
+          an invalid record. Do not modify product code or any actual
+          delivery journal. Format both test files with Biome and typecheck.
+      falsify:
+        - persona: checker
+          task: >
+            Verify that the supported legacy fixture omits the optional
+            literal true field across replay and the actual approved script
+            reaches the intended live verifier branch. Verify the existing
+            waiting requests and successful script assertions remain intact.
+            Inspect only. Report source evidence quickly.

@@ -355,7 +355,7 @@ workflow-run	A stopped run can continue	Resume after a crash	8.5	local	end-to-en
 workflow-run	Steps added during a run are run like the others	Added step in the record	8.7	local	end-to-end	pending
 workflow-run	Show the cost before a run	Dry run cannot bound an unknown split	22.15	local	integration	pending
 workflow-run	Show the cost before a run	Dry run of a step with candidates	8.6	local	integration	implemented
-workflow-run	Candidates negotiate shared live files	Two candidates edit the same file	22.8	local	integration	pending
+workflow-run	Candidates negotiate shared live files	Two candidates edit the same file	22.8	local	integration	implemented
 workflow-run	titan trace writes the run as spans	Spans of a run with a tool call	21.6	full	integration	pending
 workflow-run	titan can send spans to a trace viewer	Spans reach a fake receiver	23.7	full	integration	pending
 workflow-run	titan can send spans to a trace viewer	The receiver is down	23.7	full	integration	pending
@@ -382,9 +382,9 @@ harness-adapters	Sessions remain independent across runs	Same adapter runs two c
 harness-adapters	Sessions remain independent across runs	Cancel one of two adapter sessions	26.4	adapter	contract	pending
 workflow-run	Projects can host independent concurrent runs	Two runs edit the same project path	26.4	local	integration	pending
 workflow-run	Projects can host independent concurrent runs	Cleanup while another run is active	26.4	local	integration	pending
-persona-board	Messages carry complete run and session identity	Identical step names in different runs	26.5	local	integration	pending
-persona-board	Messages carry complete run and session identity	Two watches reconnect	26.5	local	integration	pending
-approvals	Answers and approvals cannot leak across runs	Approval for an identical second run	26.5	local	integration	pending
+persona-board	Messages carry complete run and session identity	Identical step names in different runs	26.5	local	integration	implemented
+persona-board	Messages carry complete run and session identity	Two watches reconnect	26.5	local	integration	implemented
+approvals	Answers and approvals cannot leak across runs	Approval for an identical second run	26.5	local	integration	implemented
 approvals	Answers and approvals cannot leak across runs	Request id paired with the wrong run	26.5	local	integration	implemented
 backend-selection	Run and request lists support explicit origin filters	Requests filtered to one harness session	26.6	local	integration	pending
 backend-selection	Run and request lists support explicit origin filters	Unfiltered list spans harnesses	26.6	local	integration	pending
@@ -468,7 +468,7 @@ distribution	A first working version has an executable acceptance path	Installed
 distribution	A first working version has an executable acceptance path	Real adapter readiness needs evidence	31.3	local	end-to-end	implemented
 distribution	Code documents research and operations have distinct completion evidence	Remote operation response is lost	31.4	local	end-to-end	pending
 distribution	Code documents research and operations have distinct completion evidence	Research report has uncertainty	31.4	local	end-to-end	pending
-distribution	Titan can develop itself without changing its active runtime	Titan edits Titan	31.5	release	end-to-end	pending
+distribution	Titan can develop itself without changing its active runtime	Titan edits Titan	31.5	release	end-to-end	implemented
 distribution	Titan can develop itself without changing its active runtime	New version cannot read checkpoint	31.5	release	end-to-end	implemented
 harness-adapters	Session restoration capabilities are explicit and tested	Native session has disappeared	28.4	adapter	contract	pending
 harness-adapters	Session restoration capabilities are explicit and tested	Authorized reconstructed agent	28.4	adapter	contract	pending

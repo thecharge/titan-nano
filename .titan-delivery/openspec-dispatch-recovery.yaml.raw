@@ -1,0 +1,79 @@
+name: Repair candidate accounting and SDK approval replay
+goal: >
+  Recover the two observed failures in the current Titan-authored candidate.
+  Preserve shared execution and separate Codex and Claude SDK identities.
+harness: codex
+workspace:
+  mode: live
+limits:
+  max_parallel: 1
+  max_minutes: 20
+  max_steps: 1
+defaults:
+  backend: codex-sdk
+  max_attempts: 2
+recovery:
+  max_retries: 1
+approvals:
+  tool: human
+personas:
+  developer:
+    description: Repairs the exact observed integration failures
+    role: >
+      Read DEV_RULES.md and OpenSpec tasks 22.8 and 26.5. Edit only declared
+      paths in the shared checkout. Preserve the existing Titan-authored
+      candidate and unrelated user files. Run compatible static checks where
+      available. Report observed checks and checks that need the host runner.
+      Keep OpenSpec tasks open until all acceptance evidence exists.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff:
+        type: string
+  reviewer:
+    description: Checks accounting and cross-run replay against observed failures
+    role: >
+      Stay read-only. Trace the normal production and SDK paths. Identify
+      concrete remaining defects and name the failing assertions. Distinguish
+      executed checks from source inspection.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: repair_observed_failures
+      needs: []
+      files:
+        - packages/runner/src
+        - packages/types/src
+        - testing/cases/candidate-commitment.ts
+        - testing/factories/candidate-commitment-process.ts
+        - testing/e2e/candidate-commitment.test.ts
+        - testing/factories/request-turn-parallel.ts
+        - testing/fixtures/vendors
+      do:
+        persona: developer
+        task: >
+          Repair two observed failures from the existing checkout. The host
+          command TITAN_TEST_FAST=1 bun run test testing/e2e/candidate-commitment.test.ts
+          testing/e2e/request-turn-parallel.test.ts returned four new candidate
+          process failures with "Usage history is inconsistent with its run
+          and phase accounting". Trace the candidate phases and persisted
+          usage on the ordinary run path. Correct the accounting rather than
+          relaxing validation. The mixed native SDK case passed its
+          preceding handoff checks, then failed verifyScriptReplay because
+          it compared two complete scopes with different run-specific work
+          directories. Assert equal command and approval payload where
+          intended, both exact run-bound working directories, independent
+          approvals and rejection of replay. Preserve the existing typed
+          handoffs in both directions. Preserve all process cases and their
+          assertions, sandboxing and deadlines. Do not run nested Podman,
+          commit, push or edit journal files. The operator will run the
+          existing host gate and record the observed results.
+      falsify:
+        - persona: reviewer
+          task: >
+            Trace the actual persisted candidate usage and compare it to phase
+            validation. Check judge B, one survivor and zero survivors.
+            Confirm approval replay still fails and both native handoff
+            directions remain asserted. Flag any changed expectation that
+            could accept cross-run approval or mismatched accounting.

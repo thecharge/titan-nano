@@ -31,6 +31,26 @@ export const candidateCommitmentProcessCases = {
   ],
 };
 
+export const candidateScopeCase = positive(
+  "an independent live candidate finishes while an overlapping candidate waits",
+  [[1], 1, undefined, true],
+  true,
+);
+
+export const candidateDispatchCases = {
+  positive: [
+    positive("the judge keeps B from two survivors", [[0, 1], 1], true),
+    positive("B survives without invoking the judge", [[1], 1], true),
+    positive("a captured live worker resumes without dispatch", [[1], 1, true], true),
+    positive("a completed live review replays after the next capture", [[1], 1, false], true),
+    candidateScopeCase,
+  ],
+  negative: [
+    rejected("no survivors leave the step failed", [[], null], true),
+    rejected("A survives without invoking the judge", [[0], 0], true),
+  ],
+};
+
 export const candidateCommitmentPhaseCases = {
   positive: [
     positive("legacy phase can omit its candidate commitment", [undefined], true),
@@ -50,5 +70,80 @@ export const candidateCommitmentPublicationCases = {
   negative: [
     rejected("checker cannot replace ordinary candidate and sidecar", [false, true], true),
     rejected("checker cannot replace executable candidate and sidecar", [true, true], true),
+  ],
+};
+
+export const candidateEngineSelectionCases = {
+  positive: [
+    positive(
+      "the judge keeps the second candidate and publishes its bytes",
+      [[0, 1], 1, false, 7],
+      true,
+    ),
+    positive("the second review resumes without rerunning its worker", [[1], 1, true, 9], true),
+    positive(
+      "the second candidate resumes from its sealed capture without rerunning its worker",
+      [[1], 1, true, 8, false, true],
+      true,
+    ),
+  ],
+  negative: [
+    rejected("both candidates exhaust their reviews", [[], null, false, 8], true),
+    rejected("an invalid judgement blocks publication", [[0, 1], null, false, 5, true], true),
+  ],
+};
+
+export const candidateLiveScriptCases = {
+  positive: [
+    positive(
+      "live script reads its candidate while a sibling is edited",
+      ["disjoint", false],
+      true,
+    ),
+    positive(
+      "live script uses the retained approval request after restart",
+      ["disjoint", true],
+      true,
+    ),
+  ],
+  negative: [
+    rejected("an in-place editor save blocks a running candidate check", ["write", false], true),
+    rejected("an atomic editor save blocks a running candidate check", ["replace", false], true),
+  ],
+};
+
+export const candidateScriptEngineCases = {
+  positive: [
+    positive("each candidate waits for its own script approval", [false, "none"], true),
+    positive("reloaded approval continues into the candidate reviewer", [true, "none"], true),
+    positive("an approved directory claim reads the live candidate", [true, "directory"], true),
+    positive(
+      "reloaded legacy approval runs with generated workspace files retained",
+      [true, "retain-generated"],
+      true,
+    ),
+  ],
+  negative: [
+    rejected("an external edit blocks dispatch and is preserved", [true, "file"], true),
+    rejected(
+      "removing a nested empty directory between inventory scans blocks capture",
+      [false, "directory-scan"],
+      true,
+    ),
+    rejected(
+      "removing a sealed empty directory while approval is pending blocks dispatch after restart",
+      [true, "directory-removed"],
+      true,
+    ),
+    rejected(
+      "a transient entry in a nested empty directory blocks script publication",
+      [false, "directory-transient"],
+      true,
+    ),
+    rejected(
+      "replacing and restoring a directory entry blocks script publication",
+      [false, "directory-replaced"],
+      true,
+    ),
   ],
 };

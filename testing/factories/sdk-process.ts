@@ -231,6 +231,7 @@ export async function prepareSdkProject(
   missing = false,
   vendors = resolve("testing/fixtures/vendors"),
   transport?: NativeToolTransport,
+  workspaceMode = WorkspaceModeSetting.Isolated,
 ) {
   const home = resolve(root, "home");
   const project = resolve(root, "project");
@@ -259,7 +260,7 @@ export async function prepareSdkProject(
     Buffer.from(
       JSON.stringify({
         server,
-        workspace: { mode: WorkspaceModeSetting.Isolated },
+        workspace: { mode: workspaceMode },
         defaults: { claude_max_turns: 3 },
         recovery: {
           max_retries: allowance,

@@ -1,9 +1,11 @@
 import { relative, resolve } from "node:path";
 import { atomicWrite, initialPhase } from "@titan/board";
 import {
+  BoardLimit,
   ErrorCode,
   ExecutionPhase,
   type FailureKind,
+  FileAccessMode,
   FileEncoding,
   ProofAnswer,
   ProofReportFormat,
@@ -23,7 +25,9 @@ import { hash, newId } from "@titan/core";
 import { OperationalError, TitanError } from "@titan/errors";
 import { liveCandidateConflict, RunnerMessage, stepReference } from "@titan/messages";
 import type { RequestLedger } from "@titan/requests";
+import { jsonBytes } from "@titan/streams";
 import {
+  type CandidateOutcome,
   type CommandCapture,
   type FalsifierAnswer,
   FalsifierAnswerSchema,
@@ -41,7 +45,7 @@ import {
   type Split,
   type Step,
 } from "@titan/types";
-import { personaAction } from "@titan/workflow";
+import { assertBuiltFeatures, personaAction } from "@titan/workflow";
 import {
   createWorkspace,
   exists,
@@ -52,27 +56,31 @@ import {
 } from "@titan/workspace";
 import {
   assembleRun,
+  candidateChecksum,
   currentCandidate,
   runParents,
   verifyAttemptInput,
   verifyCandidate,
 } from "./artifacts.ts";
+import { candidateReviewKey, candidateWorkerKey, judgeKey, runCandidates } from "./candidates.ts";
 import type { Capacity } from "./capacity.ts";
-import type { FileAccess } from "./file-access.ts";
+import { accessMode, type FileAccess } from "./file-access.ts";
 import { reconcileFiles } from "./file-reconciliation.ts";
-import { readRunSnapshot } from "./file-scope.ts";
+import { readRunSnapshot, stepFolder } from "./file-scope.ts";
 import type { RunKnowledge } from "./knowledge.ts";
-import { liveRun, readLiveWriteTree, scoped, verifyLiveCandidate, workPath } from "./live.ts";
+import {
+  liveRun,
+  readLiveWriteTree,
+  rollBack,
+  scoped,
+  verifyLiveCandidate,
+  workPath,
+} from "./live.ts";
 import { recordPersonaQuality } from "./persona-quality.ts";
 import type { AgentPhases } from "./phases.ts";
 import { assertProofCheckers } from "./proof-checkers.ts";
 import { assertCaptured, receiveWorker, restoreCaptured, sealWorker } from "./received.ts";
-import {
-  reconcileReceived,
-  stepFolder,
-  verifyReconciliation,
-  workerAction,
-} from "./reconciliation.ts";
+import { reconcileReceived, verifyReconciliation, workerAction } from "./reconciliation.ts";
 import type { RunHubFlow } from "./run-hub-flow.ts";
 import { loadScriptCapture, saveScriptCapture } from "./script-captures.ts";
 import { scriptVerdict } from "./script-verdict.ts";
@@ -155,11 +163,10 @@ export class RunSteps {
     await verifyCandidate(run, step, candidate, everything);
     await verifyLiveCandidate(run, candidate, step);
     const after = scoped(run, step, everything);
-    state.changes = {};
-    for (const path of new Set([...Object.keys(before), ...Object.keys(after)])) {
-      if (fileIdentity(before[path]) !== fileIdentity(after[path]))
-        state.changes[path] = fileIdentity(after[path]) ?? null;
-    }
+    state.changes =
+      !liveRun(run) || accessMode(run, step) === FileAccessMode.Write
+        ? candidateChanges(before, after)
+        : {};
     if (!(await this.knowledge.keep(run, step, state))) return;
     signal.throwIfAborted();
     if (liveRun(run)) await recordWrittenFiles(run.project, Object.keys(state.changes));
@@ -653,7 +660,8 @@ export class RunSteps {
       return true;
     }
     await this.knowledge.discard(run, step, state);
-    if (liveRun(run)) await reconcileFiles(run, step, state, candidate, this.requests());
+    if (liveRun(run) && accessMode(run, step) === FileAccessMode.Write)
+      await reconcileFiles(run, step, state, candidate, this.requests());
     state.evidence.push(...falsified.evidence);
     await this.hub.keep(
       run,
@@ -702,4 +710,254 @@ export class RunSteps {
       if (done) return;
     }
   }
+
+  private async reviewCandidate(
+    context: PhaseContext,
+    index: number,
+    max: number,
+  ): Promise<CandidateOutcome> {
+    let outcome: CandidateOutcome = { index, survived: false, evidence: [], result: null };
+    for (let attempt = 1; attempt <= max; attempt++) {
+      const key = candidateWorkerKey(index, attempt);
+      const worker = { ...context, key, candidate: null };
+      const folder = resolve(stepFolder(context.run, context.step, context.state), key);
+      const snapshot = resolve(folder, RunFile.Candidate);
+      const live =
+        liveRun(context.run) && accessMode(context.run, context.step) === FileAccessMode.Write;
+      const input = resolve(folder, RunFile.Input);
+      const verify = () => this.verifyCandidateWork(worker, snapshot);
+      const current = context.state.phases[key];
+      if (!current?.completed && !(await restoreCaptured(worker, snapshot, this.commit, verify))) {
+        if (live && !(await exists(input)))
+          await writeTree(
+            input,
+            await readLiveWriteTree(context.run, context.step),
+            context.run.config.value.limits,
+          );
+        await this.phases.execute(worker, undefined, () =>
+          this.captureCandidate(worker, folder, snapshot),
+        );
+      }
+      const result = context.state.phases[key]?.answer;
+      const checksum = context.state.phases[key]?.candidate_hash;
+      if (!checksum) throw new TitanError(ErrorCode.MissingCheckpoint, key);
+      const evidence = await this.candidateReviews(context, key, result, snapshot, checksum);
+      if (
+        live &&
+        (await exists(input)) &&
+        !(await this.laterCandidateStarted(context, index, attempt))
+      )
+        await rollBack(context.run, context.step, input, snapshot, true);
+      outcome = { index, phase: key, result, survived: !evidence.length, evidence };
+      if (outcome.survived) break;
+    }
+    return outcome;
+  }
+
+  private async laterCandidateStarted(context: PhaseContext, index: number, attempt: number) {
+    const { run, step, state } = context;
+    const folder = stepFolder(run, step, state);
+    return (
+      (await exists(resolve(folder, candidateWorkerKey(index, attempt + 1), RunFile.Input))) ||
+      (await exists(resolve(folder, candidateWorkerKey(index + 1, 1), RunFile.Input)))
+    );
+  }
+
+  private async verifyCandidateWork(context: PhaseContext, snapshot: string): Promise<void> {
+    const { run, step } = context;
+    const retained = await readTree(snapshot, run.config.value.limits);
+    const current =
+      liveRun(run) && accessMode(run, step) === FileAccessMode.Write
+        ? await readLiveWriteTree(run, step)
+        : await readRunSnapshot(run, context.cwd);
+    if (
+      (await treeHash(scoped(run, step, retained))) !== (await treeHash(scoped(run, step, current)))
+    )
+      throw new OperationalError(ErrorCode.SnapshotChanged, step.id);
+  }
+
+  private async captureCandidate(context: PhaseContext, folder: string, snapshot: string) {
+    const { run, key, state, step } = context;
+    const phase = state.phases[key];
+    if (!phase) throw new TitanError(ErrorCode.MissingCheckpoint, key);
+    await receiveWorker(context, phase.answer, this.commit);
+    const directories = new Set<string>();
+    const bindDirectories =
+      liveRun(run) && step.falsify.some((action) => WorkflowField.Script in action);
+    const files = await readRunSnapshot(
+      run,
+      context.cwd,
+      undefined,
+      bindDirectories ? (path) => directories.add(path) : undefined,
+    );
+    const manifest = bindDirectories
+      ? await jsonBytes([...directories].sort(), BoardLimit.RecordBytes)
+      : undefined;
+    await writeTree(snapshot, files, run.config.value.limits);
+    if (manifest) await atomicWrite(resolve(folder, RunFile.CandidateDirectories), manifest);
+    const checksum = await candidateChecksum(
+      await readTree(snapshot, run.config.value.limits),
+      manifest,
+    );
+    await atomicWrite(resolve(folder, RunFile.CandidateHash), checksum);
+    await sealWorker(context, phase, checksum, this.commit);
+  }
+
+  private async candidateReviews(
+    context: PhaseContext,
+    workerKey: string,
+    result: unknown,
+    snapshot: string,
+    checksum: string,
+  ) {
+    const { run, step, state } = context;
+    await verifyCandidate(run, step, snapshot, undefined, checksum);
+    const verify = async () => {
+      await verifyCandidate(run, step, snapshot, undefined, checksum);
+      await this.verifyCandidateWork(context, snapshot);
+    };
+    const evidence: string[] = [];
+    for (const [index, action] of context.step.falsify.entries()) {
+      const key = candidateReviewKey(workerKey, index);
+      const candidate = { result, hash: checksum };
+      const phase = state.phases[key];
+      const answer = FalsifierAnswerSchema.parse(
+        phase?.completed
+          ? phase.answer
+          : WorkflowField.Script in action
+            ? await this.reviewCandidateScript(context, key, action.script, checksum)
+            : await this.phases.execute({ ...context, key, action, candidate }, verify, verify),
+      );
+      if (WorkflowField.Script in action && phase?.completed && phase.candidate_hash !== checksum)
+        throw new OperationalError(ErrorCode.SnapshotChanged, key);
+      if (answer.verdict === Verdict.Refuted) evidence.push(answer.evidence);
+    }
+    return evidence;
+  }
+
+  private async reviewCandidateScript(
+    context: PhaseContext,
+    phase: string,
+    script: string,
+    checksum: string,
+  ) {
+    const { run, step, state, signal } = context;
+    if (!this.scripts || !this.files || !liveRun(run))
+      throw new OperationalError(ErrorCode.ScriptApprovalRequired, RunnerMessage.ScriptApproval);
+    const origin = {
+      step_id: step.id,
+      attempt: state.attempt,
+      phase,
+      execution_id: newId(),
+    };
+    state.phases[phase] ??= initialPhase();
+    const file_claim = await this.files.bind(run, step, origin);
+    try {
+      const capture = await this.scripts(script, run.project, signal, {
+        run_id: run.run_id,
+        ...origin,
+        file_claim,
+      });
+      const answer = scriptVerdict(capture);
+      state.phases[phase] = {
+        ...initialPhase(),
+        execution_id: origin.execution_id,
+        file_claim,
+        candidate_hash: checksum,
+        answer,
+        completed: true,
+      };
+      await this.commit(run, RunEventKind.PhaseCompleted, { ...origin, candidate_hash: checksum });
+      return answer;
+    } catch (error) {
+      if (error instanceof TitanError && error.code === ErrorCode.RequestWaiting)
+        state.state = StepStatus.Waiting;
+      throw error;
+    }
+  }
+
+  async executeCandidates(
+    run: Run,
+    step: Step,
+    state: NodeState,
+    signal: AbortSignal,
+  ): Promise<void> {
+    assertBuiltFeatures({ ...run.plan, nodes: [step] });
+    const work = () => this.selectCandidates(run, step, state, signal);
+    if (this.files) await this.files.use(run, step, signal, work);
+    else await work();
+  }
+
+  private async selectCandidates(run: Run, step: Step, state: NodeState, signal: AbortSignal) {
+    if (!step.judge)
+      throw new TitanError(ErrorCode.CheckerProtocol, RunnerMessage.InvalidJudgement);
+    const judge = step.judge;
+    const folder = stepFolder(run, step, state);
+    await this.prepare(run, step, state, folder);
+    if (!state.work || !state.input) throw new TitanError(ErrorCode.MissingWorkspace, step.id);
+    const files = await this.verifyInput(run, step, state.input, signal);
+    const context = {
+      run,
+      step,
+      state,
+      signal,
+      folder,
+      cwd: state.work,
+      action: step.do,
+      inputs: this.inputs(run, step),
+    };
+    const selection = await runCandidates(
+      step.candidates ?? 1,
+      (index) =>
+        this.reviewCandidate(
+          { ...context, key: ExecutionPhase.Worker, candidate: null },
+          index,
+          step.max_attempts ?? run.config.value.defaults.max_attempts,
+        ),
+      (first, second) =>
+        this.phases.execute({
+          ...context,
+          key: judgeKey(first.index, second.index),
+          action: { persona: judge, task: personaAction(step.do)?.task ?? step.id },
+          candidate: [first, second],
+        }),
+      1,
+    );
+    signal.throwIfAborted();
+    const kept = selection.candidates.find((candidate) => candidate.index === selection.kept);
+    if (kept?.phase) {
+      const snapshot = resolve(folder, kept.phase, RunFile.Candidate);
+      const checksum = state.phases[kept.phase]?.candidate_hash;
+      if (!checksum) throw new TitanError(ErrorCode.MissingCheckpoint, step.id);
+      const retained = await readTree(snapshot, run.config.value.limits);
+      await verifyCandidate(run, step, snapshot, retained, checksum);
+      const after = scoped(run, step, retained);
+      const candidateInput = resolve(folder, kept.phase, RunFile.Input);
+      const materialize = liveRun(run) && (await exists(candidateInput));
+      const before = materialize ? await readTree(candidateInput, run.config.value.limits) : files;
+      if (materialize) await rollBack(run, step, snapshot, candidateInput, true);
+      state.changes =
+        !liveRun(run) || accessMode(run, step) === FileAccessMode.Write
+          ? candidateChanges(before, after)
+          : {};
+      state.snapshot = snapshot;
+      state.output = kept.result;
+    }
+    state.candidate_selection = selection;
+    state.refutations = selection.candidates.filter((candidate) => !candidate.survived).length;
+    state.evidence = selection.candidates.flatMap((candidate) => candidate.evidence);
+    state.state = selection.state;
+    await this.commit(run, kept ? RunEventKind.StepPassed : RunEventKind.StepFailed, {
+      step_id: step.id,
+      attempt: state.attempt,
+    });
+  }
+}
+
+function candidateChanges(before: FileMap, after: FileMap) {
+  return Object.fromEntries(
+    [...new Set([...Object.keys(before), ...Object.keys(after)])]
+      .filter((path) => fileIdentity(before[path]) !== fileIdentity(after[path]))
+      .map((path) => [path, fileIdentity(after[path]) ?? null]),
+  );
 }

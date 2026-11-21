@@ -21,6 +21,7 @@ import {
 import { z } from "zod";
 import { FailureKindSchema, UsageSchema } from "./agents.ts";
 import { ArtifactHashSchema } from "./artifacts.ts";
+import { CandidateRecordSchema } from "./candidates.ts";
 import { EffectiveConfigSchema } from "./config.ts";
 import {
   FileExecutionClaimSchema,
@@ -114,6 +115,7 @@ export const ReconciliationGenerationSchema = z
   });
 export type ReconciliationGeneration = z.infer<typeof ReconciliationGenerationSchema>;
 export const NodeStateSchema = z.strictObject({
+  candidate_selection: CandidateRecordSchema.optional(),
   reconciliations: z
     .array(ReconciliationGenerationSchema)
     .min(1)

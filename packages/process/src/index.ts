@@ -123,3 +123,5 @@ export function leanRunner(processes: CommandProcessPort = ownedCommandProcesses
   return (command, cwd, timeout_ms, signal) =>
     captureCommand([...LeanCheck.Sandbox, ...command], cwd, { timeout_ms }, signal, processes);
 }
+
+export { withLiveScriptGuard } from "./live-script-guard.ts";
