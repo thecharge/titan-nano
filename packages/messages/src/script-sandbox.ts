@@ -3,6 +3,8 @@ export const ScriptSandboxMessage = {
   Unsafe: "The script scope contains a linked, protected or unsafe path.",
   Capacity: "The script scope exceeds the bounded sandbox policy budget.",
   Unsupported: "Scoped script execution requires Linux or macOS.",
+  ReadClaimPlatform:
+    "This script review requires Linux to guard live reads of the candidate files.",
   Build:
     "Preparing the pinned Linux script sandbox. The first source build needs a C compiler, patch and Linux 6.12 or newer. Rust is installed in Titan's private dependency cache when needed.",
   Distribution:

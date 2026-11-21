@@ -9,6 +9,16 @@ export const workflowSkillPreflightCases = {
   negative: [
     rejected("refuses a missing Codex skill before dispatch", [Harness.Codex, false], true),
     rejected("refuses a missing Claude skill before dispatch", [Harness.Claude, false], true),
+    rejected(
+      "refuses the orchestration skill on a Codex persona",
+      [Harness.Codex, true, true],
+      true,
+    ),
+    rejected(
+      "refuses a Claude persona alias of the orchestration skill",
+      [Harness.Claude, true, true],
+      true,
+    ),
   ],
 };
 
@@ -36,6 +46,16 @@ export const projectSkillCases = {
     ),
   ],
   negative: [
+    negative(
+      "Codex force preserves the target of a linked skill directory",
+      [Harness.Codex, false, false, true, true],
+      { code: ErrorCode.Exists },
+    ),
+    negative(
+      "Claude force preserves the target of a linked skill directory",
+      [Harness.Claude, false, false, true, true],
+      { code: ErrorCode.Exists },
+    ),
     negative(
       "Codex preserves a linked skill even with identical text",
       [Harness.Codex, true, true],

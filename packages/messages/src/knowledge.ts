@@ -1,4 +1,6 @@
 export const KnowledgeMessage = {
+  PortableVectorRepair:
+    "Run Titan with a current native Bun build for macOS. Word search stays available.",
   PersonaInspection:
     "Persona inspection requires a valid selector and bounded positive version and page size",
   PendingInspectionUnavailable: "This knowledge view cannot inspect private pending entries",

@@ -27,6 +27,7 @@ export const Packaging = {
   LegalFiles: ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"],
   PreviewGuide: "docs/preview.md",
   Guide: "guide.txt",
+  SkillAsset: "assets/titan-skill.md",
   WorkflowSchema: "workflow.schema.json",
   ConfigSchema: "config.schema.json",
   TextExtension: ".txt",

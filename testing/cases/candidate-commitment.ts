@@ -125,6 +125,7 @@ export const candidateScriptEngineCases = {
   ],
   negative: [
     rejected("an external edit blocks dispatch and is preserved", [true, "file"], true),
+    rejected("macOS refuses a live candidate script before approval", [false, "mac"], true),
     rejected(
       "removing a nested empty directory between inventory scans blocks capture",
       [false, "directory-scan"],

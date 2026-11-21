@@ -39,7 +39,7 @@ export function spawnAgentHost(
   platform: string = process.platform,
   settings: AgentHostSettings = AgentHostSettingsSchema.parse({}),
 ) {
-  if (platform !== AgentHost.Platform)
+  if (!AgentHost.Platforms.some((supported) => supported === platform))
     throw new OperationalError(ErrorCode.ExecutionInterrupted, AgentHostMessage.Platform);
   const entry = resolve(
     import.meta.dir,

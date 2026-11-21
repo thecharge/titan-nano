@@ -2,13 +2,15 @@
 
 ## Purpose
 
-TBD - created by archiving change improve-workspace-agent-experience. Update Purpose after archive.
+Let Titan personas use the skills they need from the project and the configured user directories. Retain the instructions each run received.
 
 ## Requirements
 
 ### Requirement: Repository and user skill discovery
 
 Titan SHALL discover canonical repository and configured user skills and show each selected skill's name, description, origin and duplicate resolution.
+
+Titan SHALL reserve its orchestration skill for the outer harness session. Persona skill discovery excludes that skill and its linked aliases. A workflow that requests it as a persona skill fails before execution.
 
 #### Scenario: A project overrides a user skill
 

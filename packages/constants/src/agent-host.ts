@@ -1,3 +1,4 @@
+import { ScriptSandbox } from "./script-sandbox.ts";
 import { ProcessSignal } from "./transport.ts";
 
 export enum AgentHostKind {
@@ -40,5 +41,5 @@ export const AgentHost = {
   Disconnect: "disconnect",
   Message: "message",
   Kill: ProcessSignal.Kill,
-  Platform: "linux",
+  Platforms: [ScriptSandbox.Linux, ScriptSandbox.Mac],
 } as const;

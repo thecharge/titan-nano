@@ -17,17 +17,11 @@ import {
   TitanRelease,
 } from "@titan/constants";
 import { TitanError } from "@titan/errors";
-import {
-  CliDiagnostic,
-  CliMessage,
-  existingSkill,
-  installedSkill,
-  missingRequired,
-} from "@titan/messages";
+import { CliDiagnostic, CliMessage, existingSkill, missingRequired } from "@titan/messages";
 import { atomicWrite, readBytes } from "@titan/streams";
 import type { CliServices, CommandHandler } from "@titan/types";
 import { sourceChunks } from "@titan/workspace";
-import { renderGuide } from "../guide.ts";
+import { renderSkill } from "../guide.ts";
 import { checkPrerequisites } from "../prerequisites.ts";
 import { modelStatus } from "./model.ts";
 
@@ -77,6 +71,17 @@ async function matchingFile(path: string, text: string): Promise<boolean> {
     if (error instanceof Error && Reflect.get(error, ErrorField.Code) === FileErrorCode.Missing)
       return false;
     throw error;
+  }
+}
+
+async function checkInstallDirectory(path: string): Promise<void> {
+  const directory = dirname(path);
+  try {
+    if ((await lstat(directory)).isSymbolicLink())
+      throw new TitanError(ErrorCode.Exists, existingSkill(directory));
+  } catch (error) {
+    if (!(error instanceof Error) || Reflect.get(error, ErrorField.Code) !== FileErrorCode.Missing)
+      throw error;
   }
 }
 
@@ -175,24 +180,28 @@ export const installSkill: CommandHandler = async ({ options, project, services,
     throw new TitanError(ErrorCode.Harness, missingRequired(missing.map((check) => check.name)));
   const force = options[CliOption.Force] === true;
   const path = resolve(project, HarnessSkillDirectory[harness], CliRuntime.SkillFile);
-  const skill = installedSkill(await renderGuide());
+  const skill = await renderSkill();
   const registeredServices = {
     ...services,
     executable: await registrationExecutable(services),
   };
   const files: (readonly [string, string])[] = [
-    [path, skill],
+    [path, skill.text],
     ...(harness === Harness.Claude
       ? [
           [
             resolve(project, HarnessPlugin.Folder, HarnessPlugin.PluginSkill, CliRuntime.SkillFile),
-            skill,
+            skill.text,
           ] as const,
         ]
       : []),
     ...(harness === Harness.Codex ? [] : pluginFiles(project, registeredServices, home)),
   ];
-  if (!force) for (const [target, text] of files) await matchingFile(target, text);
+  for (const [target, text] of files) {
+    if (target === skill.source) throw new TitanError(ErrorCode.Exists, existingSkill(target));
+    await checkInstallDirectory(target);
+    if (!force) await matchingFile(target, text);
+  }
   const model = await modelStatus(services, home, options[CliOption.NoModel] !== true);
   for (const [target, text] of files) await writeFileAt(target, text, force);
   const mcp = await connect(harness, registeredServices, project, home);

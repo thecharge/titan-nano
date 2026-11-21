@@ -1,6 +1,6 @@
 import { lstat, opendir, realpath } from "node:fs/promises";
 import { homedir } from "node:os";
-import { isAbsolute, relative, resolve } from "node:path";
+import { basename, isAbsolute, relative, resolve } from "node:path";
 import {
   ErrorCode,
   ErrorField,
@@ -8,6 +8,7 @@ import {
   FileErrorCode,
   IoLimit,
   PathPart,
+  SkillDocument,
   TextSymbol,
   WorkspaceFileLinks,
   WorkspaceSkill,
@@ -91,13 +92,19 @@ export async function discoverWorkspaceSkills(
     for await (const entry of await opendir(folder)) {
       if (++entries > WorkspaceSkill.Entries) throw new TitanError(ErrorCode.Capacity, originRoot);
       if (
+        entry.name === SkillDocument.Name ||
         !WorkspaceEntryNameSchema.safeParse(entry.name).success ||
         (!entry.isDirectory() && !entry.isSymbolicLink())
       )
         continue;
       const origin = resolve(originRoot, entry.name);
       const directory = await canonical(resolve(folder, entry.name));
-      if (!directory || !contained(boundary, directory)) continue;
+      if (
+        !directory ||
+        !contained(boundary, directory) ||
+        basename(directory) === SkillDocument.Name
+      )
+        continue;
       const instruction = await canonical(resolve(directory, WorkspaceSkill.Instructions));
       if (!instruction || !contained(directory, instruction)) continue;
       const existing = catalog.get(entry.name);

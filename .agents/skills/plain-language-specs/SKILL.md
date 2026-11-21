@@ -45,7 +45,7 @@ Before you write, write down for yourself, in one line each:
 - Define every technical term the first time you use it, in the same sentence or the next one. Write: "A *lease* is a time limit on a claim." Keep a short word list in design.md's Context.
 - Use one word for one thing in the whole change. Do not switch between "worker", "agent" and "knowledge source" for the same thing.
 - Do not use internal codes as words. A ledger id (L25) or a review code (F-01) can be added at the end as a reference, but the sentence must make sense without it.
-- Write the full name of a short form the first time, unless the short form is the known name and the full name helps no one (for example SQLite, JSON, URL). If you do not know the full name, do not guess. Write what the thing does and name the source.
+- Write the full name the first time you use a short form. Keep familiar names such as SQLite, JSON and URL. If you do not know the full name, describe what the thing does and name the source.
 
 **Sentences**
 - Keep sentences short. Aim for 20 words or fewer. More than 30 words is an error that the checker reports.
@@ -57,7 +57,8 @@ Before you write, write down for yourself, in one line each:
 
 **Vague words are not allowed**
 Do not write vague words. Say the exact thing. The checker reports these words:
-"robust", "seamless", "leverage", "appropriate", "as needed", "various", "etc.", "and so on", "efficient", "properly", "relevant" (as an empty adjective), "handle" (as in "handles errors": say what happens), "support" (say what it does), "optimal", "best-in-class", "state-of-the-art", "simply", "just", "obviously", "clearly", "basically".
+
+> "robust", "seamless", "leverage", "appropriate", "as needed", "various", "etc.", "and so on", "efficient", "properly", "relevant" (as an empty adjective), "handle" (as in "handles errors": say what happens), "support" (say what it does), "optimal", "best-in-class", "state-of-the-art", "simply", "just", "obviously", "clearly", "basically".
 
 **Numbers**
 - Each number is either measured, with the file that holds the measurement, or labelled as a guess: "a guess that has not been measured".
@@ -77,7 +78,7 @@ openspec validate <change> --strict
 
 Then read the document once as the reader from step 2 would. Ask: can I do the purpose with only this text? If not, fix it.
 
-When the change has a research ledger, also run the ledger and quote checks, and confirm that no requirement, scenario, ledger id or review id was lost compared with the last commit.
+When the change has a research ledger, also run the ledger and quote checks. Compare with the last commit to confirm that requirements, scenarios, ledger IDs and review IDs are still present.
 
 ### 6. Report
 - State the checker's output, with its numbers, before you claim the text is plain.

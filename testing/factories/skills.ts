@@ -6,14 +6,13 @@ import {
   CliInvocationKind,
   CliRuntime,
   ExitCode,
-  type Harness,
+  Harness,
   HarnessPlugin,
   HarnessSkillDirectory,
   IoLimit,
   SkillDocument,
 } from "@titan/constants";
 import { TitanError } from "@titan/errors";
-import { installedSkill } from "@titan/messages";
 import { readFileBytes } from "@titan/streams";
 import { withTemporaryDirectory } from "@titan/test-framework/files";
 import { CliOutputSchema, SkillHeaderSchema, WorkflowCheckItemSchema } from "@titan/types";
@@ -21,7 +20,7 @@ import { validateWorkflow } from "@titan/workflow";
 import { createCli } from "../../apps/cli/src/application.ts";
 import { defaultServices } from "../../apps/cli/src/bootstrap.ts";
 import { resolveCommand } from "../../apps/cli/src/catalog.ts";
-import { renderGuide } from "../../apps/cli/src/guide.ts";
+import { renderGuide, renderSkill } from "../../apps/cli/src/guide.ts";
 import { parseInvocation } from "../../apps/cli/src/parser.ts";
 import { captureCli } from "../support/command.ts";
 
@@ -29,11 +28,17 @@ const PresentTool = "/usr/bin/tool";
 const OldBunName = "bun";
 const OldBunVersion = "1.3.9";
 
-export async function workflowSkillPreflight(harness: Harness, present: boolean) {
+export async function workflowSkillPreflight(
+  harness: Harness,
+  present: boolean,
+  orchestrator = false,
+) {
   return withTemporaryDirectory(async (project) => {
-    const skill = "editorial-review-fixture";
+    const skill =
+      orchestrator && harness === Harness.Codex ? SkillDocument.Name : "editorial-review-fixture";
     const origin = resolve(project, dirname(HarnessSkillDirectory[harness]), skill);
-    const canonical = resolve(project, "shared-skill");
+    const canonical = resolve(project, orchestrator ? SkillDocument.Name : "shared-skill");
+    const available = present && !orchestrator;
     if (present) {
       await mkdir(dirname(origin), { recursive: true });
       await mkdir(resolve(canonical, "references"), { recursive: true });
@@ -77,7 +82,7 @@ export async function workflowSkillPreflight(harness: Harness, present: boolean)
       ["check", ...selectors],
       ["run", ...selectors, "--dry-run"],
     ]) {
-      if (present) assert.equal(await main(args), ExitCode.Success);
+      if (available) assert.equal(await main(args), ExitCode.Success);
       else {
         await assert.rejects(
           () => main(args),
@@ -92,10 +97,10 @@ export async function workflowSkillPreflight(harness: Harness, present: boolean)
       const envelope = CliOutputSchema.parse(JSON.parse(output));
       assert.equal(
         result.code,
-        present ? ExitCode.Success : ExitCode.Input,
+        available ? ExitCode.Success : ExitCode.Input,
         envelope.error?.message ?? result.error.toString(),
       );
-      if (present) {
+      if (available) {
         const checked = WorkflowCheckItemSchema.omit({ path: true }).parse(envelope.data);
         assert.deepEqual(checked.skills?.personas, { reviewer: [skill] });
         assert.equal(checked.skills?.origins[0]?.origin, origin);
@@ -122,12 +127,18 @@ export function checkSkillDocument(text: string, canonical: string): string {
   const plan = validateWorkflow(Bun.YAML.parse(yaml));
   assert.equal(plan.nodes.length, 1);
   assert.notEqual(plan.nodes[0]?.do, plan.nodes[0]?.falsify[0]);
-  const commands = SkillDocument.Commands.exec(canonical)?.[1];
-  assert.ok(commands);
-  for (const line of commands.split("\n")) {
-    const parsed = parseInvocation(line.split(" ").slice(1));
+  const commands = Array.from(canonical.matchAll(SkillDocument.Commands), (block) =>
+    (block[1] ?? "").split("\n"),
+  ).flat();
+  assert.ok(commands.length);
+  for (const line of commands) {
+    const args = line
+      .split(" ")
+      .slice(1)
+      .map((argument) => argument.replace(/^"\$([a-zA-Z]\w*)"$/, "$1"));
+    const parsed = parseInvocation(args);
     assert.equal(parsed.kind, CliInvocationKind.Command);
-    assert.ok(resolveCommand(line.split(" ").slice(1)).definition?.handler);
+    assert.ok(resolveCommand(args).definition?.handler);
   }
   return yaml;
 }
@@ -137,13 +148,20 @@ export async function projectSkill(
   existing: boolean,
   linked = false,
   force = false,
+  linkedDirectory = false,
 ) {
   return withTemporaryDirectory(async (project) => {
     const path = resolve(project, HarnessSkillDirectory[harness], CliRuntime.SkillFile);
     const before = Buffer.from(
-      linked && !force ? installedSkill(await renderGuide()) : "A person's existing skill\n",
+      linked && !force ? (await renderSkill()).text : "A person's existing skill\n",
     );
-    if (existing) {
+    if (linkedDirectory) {
+      const target = resolve(project, "shared-skill");
+      await mkdir(target);
+      await writeFile(resolve(target, CliRuntime.SkillFile), before);
+      await mkdir(dirname(dirname(path)), { recursive: true });
+      await symlink(target, dirname(path));
+    } else if (existing) {
       await mkdir(dirname(path), { recursive: true });
       await writeFile(linked ? `${path}.target` : path, before);
       if (linked) await symlink(`${path}.target`, path);
@@ -178,6 +196,10 @@ export async function projectSkill(
       assert.equal((await stat(path)).mtimeMs, beforeRepeat.mtimeMs);
       return true;
     } finally {
+      if (linkedDirectory) {
+        assert.equal((await lstat(dirname(path))).isSymbolicLink(), true);
+        assert.deepEqual(await readFileBytes(path, IoLimit.DataBytes), before);
+      }
       if (existing && !force)
         assert.deepEqual(await readFileBytes(path, IoLimit.DataBytes), before);
       if (linked && force) {

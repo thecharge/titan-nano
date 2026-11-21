@@ -6,13 +6,18 @@ import {
   HookCheckCommands,
   HookLimit,
   HookRevisionFixture,
+  HookSkillLink,
   HookSnapshotFixture,
 } from "@titan/constants";
 import { withTemporaryDirectory } from "@titan/test-framework/files";
 import { exists } from "@titan/workspace";
 import { checkHookSnapshot } from "../../tooling/scripts/hook-checks.ts";
 import { linkOutgoingDependencies } from "../../tooling/scripts/hook-dependencies.ts";
-import { commandOutput, verificationCommandStatus } from "../../tooling/scripts/hook-process.ts";
+import {
+  commandOutput,
+  commandStatus,
+  verificationCommandStatus,
+} from "../../tooling/scripts/hook-process.ts";
 import { outgoingCommits } from "../../tooling/scripts/hook-revisions.ts";
 import { checkCommitMessage, scanSnapshotFiles } from "../../tooling/scripts/hook-secrets.ts";
 import { withGitSnapshot } from "../../tooling/scripts/hook-snapshot.ts";
@@ -29,6 +34,22 @@ async function initialize(root: string): Promise<void> {
   await git(root, "add", "entry.txt");
 }
 
+async function stageSkillLinks(root: string, mode: HookSnapshotFixture): Promise<void> {
+  const skill = "fixture-skill";
+  const canonical = join(root, HookSkillLink.CanonicalRoot, skill);
+  if (mode !== HookSnapshotFixture.MissingSkill) {
+    await mkdir(canonical, { recursive: true });
+    await writeFile(join(canonical, "SKILL.md"), "skill");
+  }
+  await mkdir(join(root, ".claude/skills"), { recursive: true });
+  await mkdir(join(root, HookSkillLink.PluginRoot), { recursive: true });
+  const target =
+    mode === HookSnapshotFixture.WrongSkillTarget ? "/etc" : HookSkillLink.HarnessTarget + skill;
+  await symlink(target, join(root, ".claude/skills", skill));
+  await symlink(HookSkillLink.PluginTarget + skill, join(root, HookSkillLink.PluginRoot, skill));
+  await git(root, "add", "--all");
+}
+
 export async function snapshotIsolation(mode: HookSnapshotFixture): Promise<unknown> {
   return withTemporaryDirectory(async (root) => {
     await initialize(root);
@@ -40,12 +61,38 @@ export async function snapshotIsolation(mode: HookSnapshotFixture): Promise<unkn
       await symlink("/etc/passwd", join(root, "external"));
       await git(root, "add", "external");
     }
+    if (
+      mode === HookSnapshotFixture.SkillLinks ||
+      mode === HookSnapshotFixture.WrongSkillTarget ||
+      mode === HookSnapshotFixture.MissingSkill
+    )
+      await stageSkillLinks(root, mode);
+    if (mode === HookSnapshotFixture.Submodule) {
+      const object = await revision(root, "submodule");
+      const code = await commandStatus(
+        ["git", "update-index", "--index-info"],
+        root,
+        Buffer.from(`160000 ${object}\texternal\n`),
+      );
+      if (code !== 0) throw new Error("could not stage test submodule");
+    }
     const tree = await git(root, "write-tree");
     await writeFile(join(root, "entry.txt"), Buffer.from("unstaged"));
     let exported = "";
     const result = await withGitSnapshot(root, tree, async (snapshot) => {
       exported = snapshot;
       if (mode === HookSnapshotFixture.CallbackFailure) throw new Error("snapshot callback failed");
+      if (mode === HookSnapshotFixture.SkillLinks) {
+        const harness = await readFile(
+          join(snapshot, ".claude/skills/fixture-skill/SKILL.md"),
+          "utf8",
+        );
+        const plugin = await readFile(
+          join(snapshot, HookSkillLink.PluginRoot, "fixture-skill/SKILL.md"),
+          "utf8",
+        );
+        return [harness, plugin];
+      }
       return (await exists(join(snapshot, "entry.txt")))
         ? readFile(join(snapshot, "entry.txt"), "utf8")
         : null;

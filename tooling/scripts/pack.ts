@@ -8,6 +8,7 @@ import {
   DashboardPolicy,
   DashboardRoute,
   FileEncoding,
+  GuideExamples,
   HookFile,
   IoLimit,
   KnowledgeMeaningLocal,
@@ -32,10 +33,11 @@ import { verifySandboxDistribution } from "./sandbox-distribution.ts";
 
 const root = resolve(import.meta.dir, HookFile.RepositoryRoot);
 const distribution = resolve(root, process.argv[2] ?? Packaging.Distribution);
+const linux = process.platform === ScriptSandbox.Linux;
 const destination = resolve(distribution, basename(Packaging.Destination));
 await rm(destination, { recursive: true, force: true });
 await mkdir(destination, { recursive: true });
-await prepareScriptSandbox(root, destination);
+if (linux) await prepareScriptSandbox(root, destination);
 const build = await Bun.build({
   entrypoints: [resolve(root, Packaging.CliSource)],
   outdir: destination,
@@ -104,11 +106,15 @@ await writeFile(
         Packaging.Answers,
         Packaging.Assets,
         ...Packaging.LegalFiles,
-        ScriptSandbox.Binary,
-        ScriptSandbox.Source.LicenseOutput,
-        ScriptSandbox.Source.Archive,
-        ScriptSandbox.Source.NoticesOutput,
-        ScriptSandbox.Source.InventoryOutput,
+        ...(linux
+          ? [
+              ScriptSandbox.Binary,
+              ScriptSandbox.Source.LicenseOutput,
+              ScriptSandbox.Source.Archive,
+              ScriptSandbox.Source.NoticesOutput,
+              ScriptSandbox.Source.InventoryOutput,
+            ]
+          : []),
       ],
       engines: { bun: Packaging.BunEngine },
       os: [process.platform],
@@ -139,6 +145,7 @@ await cp(resolve(root, Packaging.Answers), resolve(destination, Packaging.Answer
 await cp(resolve(root, Packaging.PreviewGuide), resolve(destination, Packaging.Readme));
 for (const file of Packaging.LegalFiles) await cp(resolve(root, file), resolve(destination, file));
 await mkdir(resolve(destination, Packaging.Assets));
+await cp(resolve(root, GuideExamples.SkillSource), resolve(destination, Packaging.SkillAsset));
 const dashboard = await Bun.build({
   entrypoints: [resolve(root, DashboardBuild.Source)],
   target: DashboardBuild.Target,

@@ -66,10 +66,29 @@ export const hookSnapshotCases = {
       indexUnchanged: true,
       working: "unstaged",
     }),
+    positive("skill aliases resolve to the tracked definition", [HookSnapshotFixture.SkillLinks], {
+      result: ["skill", "skill"],
+      cleaned: true,
+      indexUnchanged: true,
+      working: "unstaged",
+    }),
   ],
   negative: [
     negative("tracked symbolic link cannot escape snapshot", [HookSnapshotFixture.SymbolicLink], {
-      message: "Hook snapshots do not accept tracked symbolic links or submodules",
+      message: HookMessage.UnsafeSnapshot,
+    }),
+    negative(
+      "skill alias cannot point outside the snapshot",
+      [HookSnapshotFixture.WrongSkillTarget],
+      {
+        message: HookMessage.UnsafeSnapshot,
+      },
+    ),
+    negative("skill alias requires a tracked definition", [HookSnapshotFixture.MissingSkill], {
+      message: HookMessage.UnsafeSnapshot,
+    }),
+    negative("submodules are refused", [HookSnapshotFixture.Submodule], {
+      message: HookMessage.UnsafeSnapshot,
     }),
     negative(
       "failed checker cannot produce a successful result",

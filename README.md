@@ -6,16 +6,18 @@ Give Codex or Claude Code a task in plain English. Your agent plans the workflow
 
 ## Install
 
-Clone the repository and run the installer. Git is required. The optional flag installs Bun when it is missing.
+Use Git and Bun to install Titan on Linux or an Apple Silicon Mac.
 
 ```sh
 git clone https://github.com/thecharge/titan-nano.git
 cd titan-nano
-sh install.sh --install-bun --harness both
+sh install.sh
 export PATH="$HOME/.bun/bin:$HOME/.local/bin:$PATH"
 ```
 
-The installer creates a managed release under `~/titan`, links `~/.local/bin/titan`, checks prerequisites and connects both agents in the current project. Choose `--harness codex` or `--harness claude` for one agent. Add `--project /path/to/project` to connect another project. Existing unrelated commands are preserved. The PATH line makes Bun and Titan available in the current shell. Keep it in your shell profile for future terminals. Read the [installation guide](docs/install.md) for another installation folder, package installation and release checks.
+The installer checks prerequisites and installs Titan under `~/titan`. Add `--install-bun` if you need Bun. The PATH line makes Bun and Titan available in the current shell. Keep it in your shell profile for future terminals.
+
+Use `sh install.sh --update` to update from a configured Git release source. See the [installation guide](docs/install.md) for prerequisites and first use.
 
 ## Connect your agent
 

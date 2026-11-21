@@ -49,7 +49,7 @@ Installation documentation SHALL specify a tested OS, architecture, Bun version 
 
 ### Requirement: A start script works before Bun exists
 
-The repository SHALL contain `install.sh`, a plain `sh` script that needs only a POSIX shell to start. It MUST check Bun at the version the package asks for, and Git. It MUST name each missing tool and print how to install it. It MUST exit with code 2 when a required tool is missing. It MUST NOT install anything unless the person passes `--install-bun`, and then it MUST only run the official Bun installer and say so first. When the required tools exist, it MUST install the repository packages, build the package with `bun run pack:preview`, add it to the chosen folder and run `titan doctor`.
+The repository SHALL contain `install.sh`, a plain `sh` script that starts in a POSIX shell. It MUST check the required Bun version and Git. It MUST name each missing tool, explain how to install it and exit with code 2. With `--install-bun`, it MUST announce and run the official Bun installer if Bun is missing or too old. The script MUST install from the Git checkout on Apple Silicon without a separate toolchain or SQLite installation. It MUST run the installed `titan doctor` before switching the launcher.
 
 #### Scenario: Bun absent at start
 
@@ -91,7 +91,7 @@ Titan SHALL compare its own version with the newest version at the update source
 
 ### Requirement: The start script only starts the install
 
-`install.sh` SHALL do only what cannot be done by a command, because Titan does not exist yet: check Bun and Git, build and add the package. Every later step, including checks, updates and repair, MUST be a `titan` command. People and agents MUST run the installed `titan` command, not a source script.
+`install.sh` SHALL prepare and install Titan from the source checkout. With `--update`, it MUST call the installed `titan update` command and pass the selected home or check option. Later checks and repairs MUST use the installed `titan` command.
 
 #### Scenario: Later steps are commands
 

@@ -12,6 +12,7 @@ import {
   RunFile,
   RunStatus,
   ScriptExecution as Script,
+  ScriptSandbox,
   TextSymbol,
   VerifyKind,
   WorkflowField,
@@ -19,7 +20,7 @@ import {
 } from "@titan/constants";
 import { hash } from "@titan/core";
 import { OperationalError, TitanError } from "@titan/errors";
-import { RunnerMessage } from "@titan/messages";
+import { RunnerMessage, ScriptSandboxMessage } from "@titan/messages";
 import {
   captureCommand,
   ownedCommandProcesses,
@@ -185,6 +186,7 @@ export function scopedScripts(
   active: number,
   pending: number,
   processes: CommandProcessPort = ownedCommandProcesses,
+  platform: string = process.platform,
 ): ScriptCheck {
   const capacity = new Capacity(active, pending);
   return async (script, cwd, signal, input) => {
@@ -194,6 +196,11 @@ export function scopedScripts(
     const execution = parsed.data;
     const engine = owner();
     const { run, binding, timeout_ms, paths } = authorized(engine, execution, script, cwd);
+    if (binding && platform !== ScriptSandbox.Linux)
+      throw new OperationalError(
+        ErrorCode.PermissionDenied,
+        ScriptSandboxMessage.ReadClaimPlatform,
+      );
     const scope = {
       operation: Script.Operation,
       resource: execution.step_id,
@@ -240,6 +247,7 @@ export function scopedScripts(
           paths,
           (run.runtime_paths ?? []).map((path) => resolve(run.project, path)),
           script,
+          platform,
         );
         let result: CommandCapture;
         try {

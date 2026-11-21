@@ -106,7 +106,7 @@ If the user mentions a change or you detect one is relevant:
    - `openspec/changes/<name>/proposal.md`
    - `openspec/changes/<name>/design.md`
    - `openspec/changes/<name>/tasks.md`
-   - etc.
+   - Other artifacts relevant to the question
 
 2. **Reference them naturally in conversation**
    - "Your design mentions using Redis, but we just realized SQLite fits better..."

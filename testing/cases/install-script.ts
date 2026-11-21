@@ -5,6 +5,17 @@ const AssertionFailure = { code: "ERR_ASSERTION" };
 const FailingScript = resolve(import.meta.dir, "../fixtures/exit-one.sh");
 const EmptyScript = "/dev/null";
 
+export const bootstrapUpdateCases = {
+  positive: [
+    positive("dispatches an update check through the selected launcher", ["check"], 0),
+    positive("passes the Titan home without building a checkout", ["update"], 0),
+  ],
+  negative: [
+    rejected("an update without a managed launcher stops", ["missing"], 2),
+    rejected("an archive is not an install.sh argument", ["conflict"], 2),
+  ],
+};
+
 export const installScriptCases = {
   positive: [
     positive("Bun absent: exit 2, names bun and offers --install-bun", [null, false], {

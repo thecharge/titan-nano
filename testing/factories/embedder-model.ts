@@ -6,6 +6,7 @@ import {
   KnowledgeSearchMode,
   LocalEmbedder,
   LocalModel,
+  ScriptSandbox,
 } from "@titan/constants";
 import { KnowledgeHub, localMeaning } from "@titan/knowledge";
 import { createHomeEmbedder } from "@titan/runtime";
@@ -22,24 +23,30 @@ export async function realModelFindsRelated(): Promise<void> {
   expect(await embedder.embed(KnowledgeMeaningFixture.Related)).toHaveLength(
     LocalEmbedder.Dimension,
   );
-  await withTemporaryDirectory(async (home) => {
-    const hub = await KnowledgeHub.open(home, {}, undefined, localMeaning(home, embedder));
-    try {
-      const added = await hub.add({
-        kind: KnowledgeKind.Lesson,
-        title: KnowledgeMeaningFixture.Title,
-        tags: [],
-        body: KnowledgeMeaningFixture.Body,
-      });
-      const page = KnowledgeSearchPageSchema.parse(
-        await hub.search({
-          question: KnowledgeMeaningFixture.Related,
-          mode: KnowledgeSearchMode.Meaning,
-        }),
+  for (const platform of [ScriptSandbox.Linux, ScriptSandbox.Mac])
+    await withTemporaryDirectory(async (home) => {
+      const hub = await KnowledgeHub.open(
+        home,
+        {},
+        undefined,
+        localMeaning(home, embedder, platform),
       );
-      expect(page.results[0]?.id).toBe(added.entry.id);
-    } finally {
-      await hub.close();
-    }
-  });
+      try {
+        const added = await hub.add({
+          kind: KnowledgeKind.Lesson,
+          title: KnowledgeMeaningFixture.Title,
+          tags: [],
+          body: KnowledgeMeaningFixture.Body,
+        });
+        const page = KnowledgeSearchPageSchema.parse(
+          await hub.search({
+            question: KnowledgeMeaningFixture.Related,
+            mode: KnowledgeSearchMode.Meaning,
+          }),
+        );
+        expect(page.results[0]?.id).toBe(added.entry.id);
+      } finally {
+        await hub.close();
+      }
+    });
 }

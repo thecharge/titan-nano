@@ -167,7 +167,8 @@ export async function scriptSandbox(
   root = await realpath(root);
   const denied = await inspect(root, paths, excluded);
   const ancestors = await parents(root, paths);
-  const directory = await mkdtemp(resolve(tmpdir(), ScriptSandbox.Prefix));
+  const temporaryRoot = platform === ScriptSandbox.Mac ? await realpath(tmpdir()) : tmpdir();
+  const directory = await mkdtemp(resolve(temporaryRoot, ScriptSandbox.Prefix));
   const temporary = resolve(directory, ScriptSandbox.Temporary);
   const close = () => rm(directory, { recursive: true, force: true });
   try {

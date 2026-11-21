@@ -14,7 +14,7 @@ export const HookMessage = {
   TooManyCommits: "Push exceeds the bounded commit inventory; split the push before retrying",
   MissingRemote:
     "The advertised remote commit is unavailable locally. Fetch the remote, then retry.",
-  UnsafeSnapshot: "Hook snapshots do not accept tracked symbolic links or submodules",
+  UnsafeSnapshot: "Hook snapshots allow only checked skill links and refuse submodules",
   Snapshot: "Checking Git snapshot",
   AlreadyVerified: "This exact tree already passed every check; checks are skipped",
   FullScope: "Full scope: all checks run",

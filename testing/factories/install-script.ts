@@ -83,6 +83,37 @@ export async function startScript(script: string | null, withBun: boolean) {
   });
 }
 
+export async function bootstrapUpdate(mode: string) {
+  return withTemporaryDirectory(async (root) => {
+    const target = resolve(root, "managed release");
+    const bin = resolve(root, "bin");
+    const record = resolve(root, "calls");
+    const home = resolve(root, "project home");
+    await mkdir(target);
+    await mkdir(bin);
+    await symlink(process.execPath, resolve(bin, BunLink));
+    const entry = resolve(target, "entry");
+    await copyFile(resolve(import.meta.dir, "../fixtures/install-doctor.sh"), entry);
+    await chmod(entry, 0o755);
+    if (mode !== "missing") await symlink(entry, resolve(target, "titan"));
+    const flags = mode === "check" ? ["--check"] : [];
+    if (mode === "conflict") flags.push("--from", "new release.tgz");
+    const child = Bun.spawn([Shell, Script, "--update", ...flags, "--home", home, target], {
+      cwd: root,
+      env: { PATH: `${bin}:/usr/bin:/bin`, HOME: root, TITAN_TEST_INSTALL_RECORD: record },
+      stdout: "ignore",
+      stderr: "ignore",
+    });
+    const code = await child.exited;
+    const received = await readFile(`${record}.update`, "utf8").catch(() => null);
+    assert.equal(
+      received,
+      code === 0 ? [root, "update", ...flags, "--home", home, ""].join("\n") : null,
+    );
+    return code;
+  });
+}
+
 export async function installBootstrap(scenario: string) {
   return withTemporaryDirectory(async (root) => {
     await using ownership = new AsyncDisposableStack();

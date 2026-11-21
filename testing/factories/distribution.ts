@@ -8,8 +8,10 @@ import {
   KnowledgeMemoryDatabase,
   PackageRegistryGate,
   Packaging,
+  ScriptSandbox,
 } from "@titan/constants";
 import { openVectorIndex } from "@titan/knowledge";
+import { KnowledgeMessage } from "@titan/messages";
 import { captureCommand } from "@titan/process";
 import { readFileBytes } from "@titan/streams";
 import { processExited } from "@titan/test-framework";
@@ -113,6 +115,12 @@ export async function distributionOutputAdmission(options: unknown) {
 
 export async function nativeDistributionProbe(mode: string) {
   if (mode === "native") return checkSqliteVector();
+  if (mode === "portable-fault")
+    return checkSqliteVector(async (path, platform) => {
+      assert.equal(path, KnowledgeMemoryDatabase);
+      assert.equal(platform, ScriptSandbox.Mac);
+      throw new Error(KnowledgeMessage.PortableVectorRepair);
+    }, ScriptSandbox.Mac);
   let closed = false;
   const result = await checkSqliteVector(async (path) => {
     assert.equal(path, KnowledgeMemoryDatabase);

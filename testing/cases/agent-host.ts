@@ -156,11 +156,11 @@ export const hostTransportCases = {
 export const hostPlatformCases = {
   positive: [
     positive("Linux process host", ["linux"], true),
-    positive("second Linux process host", ["linux"], true),
+    positive("macOS platform enters the managed IPC launch path", ["darwin"], true),
   ],
   negative: [
     negative("Windows is unsupported", ["win32"], { code: "execution_interrupted" }),
-    negative("macOS is unverified", ["darwin"], { code: "execution_interrupted" }),
+    negative("FreeBSD is unsupported", ["freebsd"], { code: "execution_interrupted" }),
   ],
 };
 export const hostedNativeCases = {

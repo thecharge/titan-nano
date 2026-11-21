@@ -247,6 +247,7 @@ export const FakeCodexInstall = {
 } as const;
 export const GuideExamples = {
   Folder: "examples",
+  SkillSource: ".agents/skills/titan/SKILL.md",
   Extension: ".yaml",
   RootPaths: [".", "../../.."],
   Joiner: "",
@@ -265,7 +266,7 @@ export const CliRuntime = {
 export const SkillDocument = {
   Header: /^---\n([\s\S]*?)\n---\n\n([\s\S]*)$/,
   Workflow: /```yaml\n([\s\S]*?)\n```/,
-  Commands: /```sh\n([\s\S]*?)\n```/,
+  Commands: /```sh\n([\s\S]*?)\n```/g,
   Schema: /```json\n([\s\S]*?)\n```/,
   Examples: /```yaml\n([\s\S]*?)\n```/g,
   Name: "titan",

@@ -65,7 +65,8 @@ export const GitHookArgument = {
   CommitSuffix: "^{commit}",
   TreeSuffix: "^{tree}",
   Range: "..",
-  Inventory: ["ls-tree", "-r"],
+  Inventory: ["ls-tree", "-rz"],
+  ReadBlob: ["cat-file", "blob"],
   Files: ["ls-tree", "-rz", "--name-only"],
   Message: ["show", "-s", "--format=%B"],
 } as const;
@@ -80,11 +81,20 @@ export const HookEnvironment = {
 export const GitHookFormat = {
   Newline: "\n",
   Null: "\0",
+  Tab: "\t",
   FieldSeparator: /\s+/,
   Whitespace: /\s+/,
   SymbolicLink: "120000",
   Submodule: "160000",
-  TreeMode: /^(120000|160000) /m,
+} as const;
+
+export const HookSkillLink = {
+  Alias: /^(?:\.(?:agent|claude|codex)\/skills\/|\.titan\/plugin\/skills\/)([a-z0-9][a-z0-9-]*)$/,
+  CanonicalRoot: ".agents/skills/",
+  Definition: "/SKILL.md",
+  PluginRoot: ".titan/plugin/skills/",
+  HarnessTarget: "../../.agents/skills/",
+  PluginTarget: "../../../.agents/skills/",
 } as const;
 
 export const HandChange = {
@@ -180,6 +190,7 @@ export const HookConfigArgument = { Secrets: "--secretlintrc", Commits: "--confi
 export const HookSecretCommand = [
   "bun",
   "x",
+  "--bun",
   "--no-install",
   "secretlint",
   "--no-gitignore",

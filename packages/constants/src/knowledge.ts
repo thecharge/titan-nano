@@ -379,7 +379,11 @@ export const KnowledgeMemoryDatabase = ":memory:";
 
 export const KnowledgeMeaningLocal = {
   SqliteVec: "sqlite-vec",
+  Portable: "sqlite-vectors",
   VectorFile: "knowledge-vectors.db",
+  PortableFile: "knowledge-vectors-portable.db",
+  PortableCreateSql: "CREATE TABLE entry_vectors (id TEXT PRIMARY KEY, embedding BLOB NOT NULL)",
+  PortableRowsSql: "SELECT id, embedding FROM entry_vectors ORDER BY id",
   DropSql: "DROP TABLE IF EXISTS entry_vectors",
   CreateSql:
     "CREATE VIRTUAL TABLE entry_vectors USING vec0(id TEXT PRIMARY KEY, embedding float[384])",

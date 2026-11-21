@@ -20,13 +20,19 @@ import {
   RunEventKind,
   RunFile,
   RunStatus,
+  ScriptSandbox,
   StepStatus,
   Verdict,
   WorkspaceMode,
   WorkspaceModeSetting,
 } from "@titan/constants";
 import { OperationalError } from "@titan/errors";
-import { executionFailure, liveCandidateConflict, RunnerMessage } from "@titan/messages";
+import {
+  executionFailure,
+  liveCandidateConflict,
+  RunnerMessage,
+  ScriptSandboxMessage,
+} from "@titan/messages";
 import { ownedCommandProcesses } from "@titan/process";
 import { Engine } from "@titan/runner";
 import { scopedScripts } from "@titan/server";
@@ -480,6 +486,7 @@ export function candidateScriptEngine(restart: boolean, change: string) {
     const transient = change === "directory-transient";
     const replaced = change === "directory-replaced";
     const removed = change === "directory-removed";
+    const platform = change === "mac" ? ScriptSandbox.Mac : ScriptSandbox.Linux;
     const overlaps = transient || replaced;
     const directory = change === "directory" || overlaps || removed;
     const name = directory ? "inputs/source.txt" : "source.txt";
@@ -522,41 +529,50 @@ export function candidateScriptEngine(restart: boolean, change: string) {
         () => backend,
         {},
         {
-          scripts: scopedScripts(() => engine, 1, 1, {
-            spawn(command, cwd) {
-              assert.equal(cwd, project);
-              assert.equal(command.at(-1), commandText);
-              scripts++;
-              if (directory && !overlaps) return ownedCommandProcesses.spawn(command, cwd);
-              const exited = async () => {
-                if (directory)
-                  assert.equal(await readFile(resolve(cwd, name), "utf8"), `part-${scripts - 1}.1`);
-                if (transient) {
-                  const extra = resolve(nested, "transient.txt");
-                  await writeFile(extra, "created during the check");
-                  await rm(extra);
-                }
-                if (replaced) {
-                  const original = resolve(nested, "original.txt");
-                  await rename(input, original);
-                  await writeFile(input, "replacement");
-                  await rename(original, input);
-                }
-                return 0;
-              };
-              return {
-                pid: 1,
-                stdout: new Blob(["checked"]).stream(),
-                stderr: new Blob([]).stream(),
-                exited: exited(),
-                signalCode: null,
-                kill() {},
-              };
+          scripts: scopedScripts(
+            () => engine,
+            1,
+            1,
+            {
+              spawn(command, cwd) {
+                assert.equal(cwd, project);
+                assert.equal(command.at(-1), commandText);
+                scripts++;
+                if (directory && !overlaps) return ownedCommandProcesses.spawn(command, cwd);
+                const exited = async () => {
+                  if (directory)
+                    assert.equal(
+                      await readFile(resolve(cwd, name), "utf8"),
+                      `part-${scripts - 1}.1`,
+                    );
+                  if (transient) {
+                    const extra = resolve(nested, "transient.txt");
+                    await writeFile(extra, "created during the check");
+                    await rm(extra);
+                  }
+                  if (replaced) {
+                    const original = resolve(nested, "original.txt");
+                    await rename(input, original);
+                    await writeFile(input, "replacement");
+                    await rename(original, input);
+                  }
+                  return 0;
+                };
+                return {
+                  pid: 1,
+                  stdout: new Blob(["checked"]).stream(),
+                  stderr: new Blob([]).stream(),
+                  exited: exited(),
+                  signalCode: null,
+                  kill() {},
+                };
+              },
+              stop(pid) {
+                if (directory && !overlaps) ownedCommandProcesses.stop(pid);
+              },
             },
-            stop(pid) {
-              if (directory && !overlaps) ownedCommandProcesses.stop(pid);
-            },
-          }),
+            platform,
+          ),
         },
       );
     let engine = create();
@@ -582,6 +598,20 @@ export function candidateScriptEngine(restart: boolean, change: string) {
       submission_id: "candidate-script",
     });
     await engine.start(run.run_id);
+    if (platform === ScriptSandbox.Mac) {
+      const current = engine.get(run.run_id);
+      assert.equal(current.state, RunStatus.Blocked, current.error ?? "");
+      const events = (await engine.events(run.run_id)).events;
+      assert.deepEqual(events.findLast(({ type }) => type === RunEventKind.StepBlocked)?.data, {
+        step_id: "deliver",
+        error: ScriptSandboxMessage.ReadClaimPlatform,
+      });
+      assert.equal((await engine.requests.list(run.run_id)).length, 0);
+      assert.equal(workers, 1);
+      assert.equal(scripts, 0);
+      assert.equal(reviewers, 0);
+      return true;
+    }
     assert.equal(engine.get(run.run_id).state, RunStatus.Waiting, run.error ?? "");
     assert.equal(scripts, 0);
     assert.equal(reviewers, 0);

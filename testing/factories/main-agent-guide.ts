@@ -17,7 +17,6 @@ import {
   SkillDocument,
 } from "@titan/constants";
 import { all } from "@titan/core";
-import { installedSkill } from "@titan/messages";
 import { withTemporaryDirectory } from "@titan/test-framework/files";
 import {
   type CliServices,
@@ -28,7 +27,7 @@ import {
 } from "@titan/types";
 import { createCli } from "../../apps/cli/src/application.ts";
 import { defaultServices, renderOutput } from "../../apps/cli/src/bootstrap.ts";
-import { renderGuide } from "../../apps/cli/src/guide.ts";
+import { renderGuide, renderSkill } from "../../apps/cli/src/guide.ts";
 import { launch } from "../../apps/cli/src/launch.ts";
 import { captureCli } from "../support/command.ts";
 
@@ -161,8 +160,7 @@ export function installCodex(
     );
     if (part === InstallPart.Skill)
       return (
-        (await Bun.file(skillPath(project, Harness.Codex)).text()) ===
-        installedSkill(await renderGuide())
+        (await Bun.file(skillPath(project, Harness.Codex)).text()) === (await renderSkill()).text
       );
     if (part === InstallPart.Status) return InstallResultSchema.parse(JSON.parse(out)).mcp;
     if (part === InstallPart.Calls)
@@ -259,7 +257,7 @@ export function installForce(harness: Harness, force: boolean): Promise<string> 
       project,
       ...(force ? [`--${CliOption.Force}`] : []),
     ]);
-    return (await Bun.file(planted).text()) === installedSkill(await renderGuide())
+    return (await Bun.file(planted).text()) === (await renderSkill()).text
       ? SkillDocument.Name
       : "";
   });
@@ -378,7 +376,7 @@ export function installClaudeConnection(
         : [],
     );
     const native = await Bun.file(skillPath(project, Harness.Claude)).text();
-    assert.equal(native, installedSkill(await renderGuide()));
+    assert.equal(native, (await renderSkill()).text);
     assert.equal(
       await Bun.file(
         resolve(project, HarnessPlugin.Folder, HarnessPlugin.PluginSkill, CliRuntime.SkillFile),

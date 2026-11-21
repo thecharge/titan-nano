@@ -117,9 +117,6 @@ export const experimentalBackend = (backend: string): string => `${backend} (exp
 export const cliFailure = (code: string, reason: string): string => `${code}: ${reason}`;
 export const cliRunEvent = (id: number, type: string, data: unknown): string =>
   `${id} ${type} ${JSON.stringify(data)}`;
-export const installedSkill = (guide: string): string =>
-  `---\nname: titan\ndescription: Plan, run and recover local Titan workflows with independent falsification for Codex or Claude Code.\n---\n\n${guide}`;
-
 export const WorkflowFactoryMessage = {
   PersonaDescription: "Reusable reviewer",
   PersonaRole: "Review the supplied work against its requirements and report concrete findings.",

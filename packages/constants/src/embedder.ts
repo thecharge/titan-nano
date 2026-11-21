@@ -36,6 +36,7 @@ export const EmbedderFixture = {
 } as const;
 
 export enum VectorIndexSetup {
+  Ranked = "ranked",
   Stored = "stored",
   Removed = "removed",
   Garbage = "garbage",

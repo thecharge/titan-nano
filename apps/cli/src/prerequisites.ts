@@ -6,9 +6,15 @@ import {
   OptionalPrerequisites,
   PrerequisiteName,
   RequiredPrerequisites,
+  ScriptSandbox,
 } from "@titan/constants";
 import { openVectorIndex } from "@titan/knowledge";
-import { harnessRepair, prerequisiteRepair, sqliteVectorRepair } from "@titan/messages";
+import {
+  harnessRepair,
+  KnowledgeMessage,
+  prerequisiteRepair,
+  sqliteVectorRepair,
+} from "@titan/messages";
 import type { CliServices, PrerequisiteStatus } from "@titan/types";
 import { compareRelease, releaseVersion } from "./updates.ts";
 
@@ -50,17 +56,18 @@ export function checkPrerequisites(
   return [...tools, ...agent];
 }
 
-export async function checkSqliteVector(load = openVectorIndex): Promise<PrerequisiteStatus> {
+export async function checkSqliteVector(
+  load = openVectorIndex,
+  platform: NodeJS.Platform = process.platform,
+): Promise<PrerequisiteStatus> {
+  const portable = platform === ScriptSandbox.Mac;
+  const name = portable ? KnowledgeMeaningLocal.Portable : KnowledgeMeaningLocal.SqliteVec;
   try {
-    const index = await load(KnowledgeMemoryDatabase);
+    const index = await load(KnowledgeMemoryDatabase, platform);
     await index.close();
-    return { name: KnowledgeMeaningLocal.SqliteVec, required: false, ready: true, repair: null };
+    return { name, required: false, ready: true, repair: null };
   } catch {
-    return status(
-      KnowledgeMeaningLocal.SqliteVec,
-      false,
-      false,
-      sqliteVectorRepair(process.platform, process.arch),
-    );
+    if (portable) return status(name, false, false, KnowledgeMessage.PortableVectorRepair);
+    return status(name, false, false, sqliteVectorRepair(platform, process.arch));
   }
 }

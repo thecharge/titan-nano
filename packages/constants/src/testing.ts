@@ -41,6 +41,10 @@ export enum HookSnapshotFixture {
   StagedContent = "staged_content",
   StagedDeletion = "staged_deletion",
   SymbolicLink = "symbolic_link",
+  SkillLinks = "skill_links",
+  WrongSkillTarget = "wrong_skill_target",
+  MissingSkill = "missing_skill",
+  Submodule = "submodule",
   CallbackFailure = "callback_failure",
 }
 

@@ -5,7 +5,7 @@ import {
   PackageRegistryGate,
   Packaging,
 } from "@titan/constants";
-import { VerificationMessage } from "@titan/messages";
+import { KnowledgeMessage, VerificationMessage } from "@titan/messages";
 import { negative, positive, rejected } from "@titan/test-factories";
 
 export const distributionVersionCases = {
@@ -152,6 +152,12 @@ export const nativeDistributionCases = {
       ...optionalVector,
       ready: false,
       repair: true,
+    }),
+    rejected("gives the macOS repair when portable SQLite fails", ["portable-fault"], {
+      name: KnowledgeMeaningLocal.Portable,
+      required: false,
+      ready: false,
+      repair: KnowledgeMessage.PortableVectorRepair,
     }),
   ],
 };

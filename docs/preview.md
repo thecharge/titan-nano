@@ -4,7 +4,7 @@ Titan Nano runs local workflows through Codex and Claude Code. This guide covers
 
 The knowledge hub has final-entry commands, operator MCP tools and host-owned private attempt storage. The runner publishes a checked private set before step success and discards refuted attempts. Native workers stage project knowledge through execution-scoped tools. Checkers read committed knowledge. The runner publishes or discards the private proposals with the checked result. Use the local daemon for the public commands below.
 
-Use Bun 1.3.10 on Linux. Node is also needed by the vendor agent programs. Run `bun install --frozen-lockfile` from the repository. Read `bun run titan --help` and `bun run titan doctor`. Commands using `bun run titan` below assume a repository checkout. For an archive installation, use `./node_modules/.bin/titan` instead. The doctor reports programs it finds. It does not verify authentication or native sandbox behavior.
+Follow the [installation guide](install.md) to get the `titan` command. Read `titan --help` and `titan doctor`. Commands below that start with `bun run titan` use the repository checkout. With Titan installed, start those commands with `titan`. Doctor reports the programs it finds. Authentication and sandbox enforcement need separate checks.
 
 Run commands start the local engine automatically. To keep it in the foreground for development, use the following command.
 
@@ -42,7 +42,7 @@ Every operation accepts --home HOME. Updates and deletes refuse stale versions w
 
 Persona searches hide retired and deleted entries. Add --all to inspect them with their retained state and history. Direct reads by id remain available. Saved registered definitions require a new version when their role or other definition fields change.
 
-Search uses SQLite FTS5 and marks matching words. Each result includes id, kind, title, version, tags, path, matched and score; word scores are null. The response reports the committed revision. Both mode combines word and meaning search when the local model is ready. Missing model files leave word results available with a warning. Explicit meaning mode reports that setup is required. Use `titan doctor --fetch-model` to fetch the verified files, as described in the [installation guide](install.md). Normal meaning search uses those local files offline. Results are capped at 200, with at most 1 MiB of result metadata; truncated reports a byte cutoff. These are count and byte bounds, not a cursor API.
+Search uses SQLite FTS5 and marks matching words. Each result includes id, kind, title, version, tags, path, matched and score; word scores are null. The response reports the committed revision. Both mode combines word and meaning search when the local model is ready. Missing model files leave word results available with a warning. Explicit meaning mode reports that setup is required. Use `titan doctor --fetch-model` to fetch the verified files, as described in the [installation guide](install.md). Normal meaning search uses those local files offline. On macOS, Titan stores the vectors in standard SQLite rows and finds the closest results in Bun. Results are capped at 200, with at most 1 MiB of result metadata; truncated reports a byte cutoff. These are count and byte bounds, not a cursor API.
 
 Set home-owned limits in HOME/config.yaml, then restart the daemon:
 
@@ -91,7 +91,13 @@ bun run titan install --harness claude --project /path/to/project
 
 These commands create `.agents/skills/titan/SKILL.md` for Codex or `.claude/skills/titan/SKILL.md` for Claude Code and refuse to overwrite an existing skill. Load `$titan` in Codex or `/titan` in Claude Code after the harness discovers project skills. Live harness discovery is still an acceptance gate.
 
-The installed body is the canonical `titan guide`, including a checked starter workflow and explicit project, home, backend and run selectors. Routine hooks parse the header, compile the workflow, validate command availability and prove preservation of existing files for both harnesses. The archive probe repeats installation and workflow checks outside the checkout. Harness installation registers the local MCP command when the selected vendor program is available and reports registration failures. The stdio MCP endpoint is `titan mcp --home HOME`. Connect it through your harness settings. It exposes schema, validation, submission, run queries and pause, resume and cancellation tools. The CLI starts the local server when needed before serving MCP. The MCP endpoint is a client of that server. MCP request and decision tools are described below; approved script actions use the scoped approval path described below. Broader external operations remain pending.
+The installed skill uses the same instructions as `titan guide`, including a checked starter workflow and explicit project, home, backend and run selectors. Use it in the outer Codex or Claude session to plan and operate Titan workflows. Persona skill discovery excludes this orchestration skill. Select task-specific skills for workers and reviewers.
+
+For work in one repository, start with `titan runs --scope project --project PROJECT --home HOME`. Select a dedicated project-local home before reading lessons or plans when you want to keep that work separate from your usual Titan home. With that home selected, knowledge search reads the project hub and the selected home hub. Workers still share the project tree.
+
+When sharing a run trail, match the workflow, run IDs and approvals to the requested change. Keep the original records local and inspect the exact outgoing files for private data. Include relevant failed attempts when sharing the full trail. Identify any authorized edited export and state what was omitted.
+
+The archive probe repeats installation and workflow checks outside the checkout. Installation registers the local MCP command when the selected vendor program is available and reports registration failures. The stdio endpoint is `titan mcp --home HOME`. It exposes schema, validation, submission, run queries, pause, resume and cancellation. The CLI starts the local server when needed. MCP is a client of that server. Approval requests and approved script actions use the scoped approval path described below.
 
 Validate the supplied examples without starting an agent:
 
@@ -215,7 +221,7 @@ Status, submission, control responses and run-list rows return detached committe
 
 ## Managed agent processes
 
-The native Codex and Claude preview currently requires Linux. Agents stay on the same machine and operate on their candidate files. Each native turn has a managed process group and workspace lease; daemon loss or cancellation stops that group before explicit recovery. The archive includes the required `agent-host.js` asset beside the CLI. Keep both files together.
+The Codex and Claude agent launcher accepts Linux and macOS. Native macOS execution still needs verification. Agents work in the project on the same machine. Each turn uses a managed process group and holds a workspace lease. Daemon loss or cancellation stops that group before recovery. The archive includes `agent-host.js` alongside the CLI. Keep both files together.
 
 Home-owner settings can tune host overhead:
 

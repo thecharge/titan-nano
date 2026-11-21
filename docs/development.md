@@ -16,7 +16,7 @@ List each manually changed file with a `Written by hand` trailer in the commit m
 
 The commit hook exports the index into a temporary directory with a separate Git index. Checks read that exported content. An unstaged fix cannot hide a staged defect; an unstaged recreation cannot undo a staged deletion. The snapshot checks preserve the working files and index. Before that export, the commit hook formats staged source and documents, then stages its formatting changes. Temporary exports are removed when a check succeeds or throws.
 
-Workspace dependencies in the export resolve to exported workspace code. External dependencies come from the prepared cache and must match the declared pinned versions. The snapshot lockfile must match the prepared checkout. Symbolic links and submodules in tracked content are currently rejected because snapshot containment for them is not implemented.
+Workspace dependencies in the export resolve to exported workspace code. External dependencies come from the prepared cache and must match the declared pinned versions. The snapshot lockfile must match the prepared checkout. The hook checks skill links before export. A skill link must point to its checked-in definition under `.agents/skills/`. The hook rejects all other links and submodules.
 
 The message hook scans for secrets before checking Conventional Commits. The push hook reads Git's advertised updates and inventories every outgoing commit, including an earlier commit followed by a fix. It exports and checks each revision. A branch with no remote base includes its history; a missing advertised remote object requires fetching before retrying. A successful complete gate records its exact Git tree locally. The push hook can reuse that result for the identical tree after validating the hook policy and commit metadata. Changed content requires a new complete gate.
 
@@ -96,7 +96,13 @@ Backend launch settings are home-owner configuration. Schema tests reject relati
 
 ## Installed skill contracts
 
-`packages/messages/src/index.ts` owns the canonical guide body. The CLI guide output, packaged guide asset and installed Codex and Claude skills share that source. Shared skill cases parse YAML frontmatter, require body equality, compile the starter workflow and parse the documented commands against implemented handlers. Both harness paths reject replacement while preserving existing bytes. These cases run in normal hooks; the installed archive probe also installs both skills and checks their workflow with the packaged CLI. Live harness discovery and Titan developing Titan remain separate acceptance tests.
+Edit repository skills under `.agents/skills/<name>/`. Codex can read that directory directly. The legacy agent, Codex and Claude paths that need aliases use relative directory links. The checked-in Titan plugin also links to the same Titan skill. Link the directory so the harness sees its instructions and any supporting files together.
+
+The [Titan skill source](../.agents/skills/titan/SKILL.md) owns the frontmatter and instructions. The release package includes that Markdown as an asset. The CLI appends the current workflow schema and example files when it renders `titan guide`. The release guide and skill installer use that output. Installations in other projects write standalone files so the project can load its skill without this checkout. In Titan's own checkout, use the skill paths Git provides.
+
+The Titan skill belongs to the outer harness session. Titan excludes it from persona skill discovery and rejects a persona that requests it by name or through a linked alias. Give personas the skills for their assigned work, such as repository review or testing.
+
+Skill tests parse frontmatter, check the rendered body, compile the starter workflow and verify documented commands. The archive probe repeats the installation checks outside the checkout. These checks use offline harness fixtures. Native harness discovery remains a separate acceptance test.
 
 ## Bounded event inspection
 
