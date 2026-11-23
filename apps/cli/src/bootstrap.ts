@@ -155,6 +155,16 @@ async function recordHome(home: string): Promise<void> {
   });
 }
 
+async function writeRenderedLines(
+  value: unknown,
+  json: boolean,
+  context?: CliOutputContext,
+): Promise<void> {
+  const lines: string[] = [];
+  renderCommandOutput(value, json, context, (line) => lines.push(String(line)));
+  for (const line of lines) await writeStdoutLine(line);
+}
+
 export const defaultServices: CliServices = {
   updateNotice: checkUpdateNotice,
   autoUpdate: runAutomaticUpdate,
@@ -171,7 +181,7 @@ export const defaultServices: CliServices = {
     if (json && context?.operation !== CliCommand.Serve)
       return writeStdoutLine(JSON.stringify(boundedJsonOutput(value, context)));
     if (!json && typeof value === DataKind.String) return writeStdoutLine(String(value));
-    renderCommandOutput(value, json, context);
+    return writeRenderedLines(value, json, context);
   },
   knownHomes,
   existingRunClient: (home) => createRunClient(home),

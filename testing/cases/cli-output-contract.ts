@@ -15,7 +15,7 @@ import {
   SubmissionUncertainError,
   TitanError,
 } from "@titan/errors";
-import { positive, rejected } from "@titan/test-factories";
+import { negative, positive, rejected } from "@titan/test-factories";
 
 const installation = {
   installed: "/project/.agents/skills/titan/SKILL.md",
@@ -392,5 +392,16 @@ export const cliOutputFailureCases = {
         state: null,
       },
     ),
+  ],
+};
+
+export const cliOutputAwaitedCases = {
+  positive: [
+    positive("small output is written completely", [3], true),
+    positive("output beyond the pipe buffer is written completely", [12000], true),
+  ],
+  negative: [
+    negative("empty output is refused", [0], { name: "AssertionError" }),
+    negative("negative row count is refused", [-1], { name: "AssertionError" }),
   ],
 };

@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { CliCommand, DataKind } from "@titan/constants";
 import { TitanError } from "@titan/errors";
 import { CliOutputSchema, type EventPage } from "@titan/types";
-import { renderCommandOutput } from "../../apps/cli/src/bootstrap.ts";
+import { defaultServices, renderCommandOutput } from "../../apps/cli/src/bootstrap.ts";
 import { failureEnvelope } from "../../apps/cli/src/output.ts";
 
 export function cliOutputRenderer(
@@ -51,4 +51,28 @@ export function cliOutputFailure(error: unknown, operation: string) {
 
 export function cliOutputContract(value: unknown): boolean {
   return CliOutputSchema.safeParse(value).success;
+}
+
+export async function cliOutputAwaited(rows: number): Promise<boolean> {
+  assert.ok(rows > 0);
+  const value = { rows: Array.from({ length: rows }, (_, index) => `row-${index}`) };
+  const original = process.stdout.write.bind(process.stdout);
+  const written: string[] = [];
+  let finished = 0;
+  process.stdout.write = ((chunk: string, callback?: () => void) => {
+    written.push(String(chunk));
+    setTimeout(() => {
+      finished += 1;
+      callback?.();
+    }, 1);
+    return true;
+  }) as typeof process.stdout.write;
+  try {
+    await defaultServices.output(value, false);
+  } finally {
+    process.stdout.write = original;
+  }
+  assert.equal(written.join(""), `${JSON.stringify(value, null, 2)}\n`);
+  assert.equal(finished, written.length);
+  return true;
 }
