@@ -41,6 +41,7 @@ export const SpellingConfiguration = {
     "openspec/changes/*/research/user-instructions-*.md",
   ],
   words: [
+    "sndv",
     "velite",
     "mkfifo",
     "mknod",

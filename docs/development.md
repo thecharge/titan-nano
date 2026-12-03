@@ -1,6 +1,18 @@
 # Development and verification
 
+The [v2 proposal](../openspec/changes/pivot-to-shared-swarm-service-v2/proposal.md) requires Docker, PostgreSQL, and the complete scratch-pad end-to-end delivery flow. Its documentation is generated from passing end-to-end scenarios and checked source inputs. Failed runs publish no new documentation. V2 also requires a redesigned dashboard based on the sibling sndv.xyz blog. The instructions below describe the legacy implementation until those migration tasks are complete.
+
+All project documentation uses ISO 24495-1:2023 plain language and ASD-STE100 Simplified Technical English. V2 checks authored inputs, generated pages, and MCP instructions before publication. Skills are capabilities of the same MCP service, with discovery, reads, and authoring on the same endpoint. See the [language and MCP revision](../openspec/changes/pivot-to-shared-swarm-service-v2/research/language-and-mcp-skills.md) for scope and verification limits.
+
+The [full calibration contract](../openspec/changes/pivot-to-shared-swarm-service-v2/research/full-calibration.md) captures the complete agreed v2 scope in the existing change. Titan owns native specifications, priorities, backlog, channels, blackboards, continuous delivery, and operations. It requires no external planning tool for normal use. Runtime selection waits for the full TypeScript, Python, Go, and Rust assessment. Mandatory delivery includes reference compliance, private SDK acceptance, streaming, formal verification, and integrated multiplayer journeys.
+
+The [steering and operations revision](../openspec/changes/pivot-to-shared-swarm-service-v2/research/steering-and-operations.md) requires live recalibration, harness and swarm steering, mandatory OpenTelemetry, every dashboard capability and setting, and rolling-release discovery with controlled self-upgrade. These are v2 delivery requirements, not implemented behavior in the legacy instructions below.
+
 The current delivery scope is Codex and Claude Code. The fake backend is for offline tests. The repair is incomplete; see the [implementation record](../openspec/changes/resilient-agent-blackboard-bun/research/implementation-state.md) for observed failures.
+
+The same change requires planned demand turns, pinned persona duties, structured requests, independent falsification, correction rounds, and Titan arbitration. See the [turn and delivery plan](../openspec/changes/pivot-to-shared-swarm-service-v2/research/turns-and-arbitration.md). These are planned v2 requirements.
+
+V2 also requires independently packaged extensions and updates without repeating qualification of unchanged core. The initial adapters cover GitHub, GitLab, Jira Cloud, and Slack. See the [extension research and delivery plan](../openspec/changes/pivot-to-shared-swarm-service-v2/research/extensions-and-integrations.md) for contracts, examples, and qualification boundaries.
 
 ## Setup
 

@@ -1,17 +1,77 @@
 schema: spec-driven
 
 context: |
-  Project: titan-nano. Tech stack (mandatory, set by the user): Bun JS monorepo
-  using Bun workspaces (packages/* and apps/*), TypeScript, bun:sqlite, bun test.
+  Project: titan-nano. Existing legacy code uses Bun and TypeScript.
+  The v2 backend remains undecided pending an equal-scope assessment of
+  TypeScript, Python, Go, and Rust with one justified winner.
+  Preserve the monorepo and complete engineering practices across languages.
+  No candidate may drop mandatory product capabilities or reference layers.
+  V2 uses PostgreSQL in every mode and Docker Compose for orchestration.
+  SQLite is excluded from all v2 runtime storage, caches, and coordination.
+  Existing SQLite code belongs to the legacy runtime, not the v2 target.
+  V2 provides local and hosted deployment for one or multiple users.
+  Skills are capabilities of the same MCP service, following scratch-pad.
+  One operation registry feeds HTTP, MCP tools, skill guidance, and docs.
+  One MCP includes KB, personas, skills, workflows, channels, blackboards,
+  native specifications, priorities, backlog, tasks, campaigns, evidence,
+  verification, continuous delivery, and operations with full lifecycles.
+  Demands use planned persona turns, structured requests, independent
+  falsification, correction, and Titan arbitration under current evidence.
+  Acceptance cannot bypass mandatory gates or imply publication authority.
+  Versioned extensions use stable contracts, isolated Docker workers, and
+  scoped conformance without repeating qualification of unchanged Titan core. Ship GitHub,
+  GitLab, Jira Cloud, and Slack adapters plus checked authoring examples.
+  Extension updates have separate policies, authority, and dependency checks.
+  Titan requires no OpenSpec or external planning service for normal use.
+  People and local or distributed harnesses collaborate under current grants.
+  Async processing, streams, SSE, replay, and bounded scaling are mandatory.
+  Isolated local authentication is optional; distributed authentication is
+  mandatory through Dex or a checked JWT layer with encrypted ingress.
+  Normal skill use requires no separate service or filesystem installation.
+  Multiplayer calibration, recalibration, and live steering are built in.
+  Directives retain requested, acknowledged, applied, and uncertain states.
+  Every capability, operation, setting, and configuration field requires
+  a usable dashboard control, with effective values and managed apply plans.
+  Knowledge inspection and work or workflow steering are prominent dashboard
+  functions. Current grants and revision checks apply to every change.
+  OpenTelemetry traces, metrics, and logs, local collection and queryable
+  storage, and scoped dashboard views are mandatory across the lifecycle.
+  Titan checks rolling releases itself. Automatic installation is opt-in;
+  manual dashboard upgrade uses the same verified recoverable operation.
+  A restricted deployment controller applies approved plans without giving
+  ordinary product containers unrestricted Docker access.
+  Formal verification covers coordination models and selected critical code,
+  alongside source-grounded ingestion checks. Evidence states its proof limits.
+  Delivery requires retained Docker acceptance results on macOS, Windows,
+  and Linux. A container build alone does not establish host compatibility.
   The product is a command-line tool (`titan`), packages, a local HTTP server
   (`titan serve`), and MCP tool servers (`titan mcp` and `titan tool-server`).
-  It has no admin console. `titan serve` also serves a read-only dashboard page
-  of runs on 127.0.0.1, which the user asked for on 2026-11-06. End-to-end tests
-  cover the CLI, the local server with its dashboard, and the tool servers with
-  fake backends and stubbed vendor responses. Documentation is maintained and
-  checked independently; end-to-end tests do not generate it. Local hooks use
-  scoped checks; continuous integration runs complete offline verification.
-  Writing standard: ISO 24495-1:2023 (plain language). Readers must be able to
+  V2 requires a full dashboard for native planning, collaboration, delivery,
+  operations, catalogs, and evidence with authorized human controls.
+  Its colors and component language follow the sndv.xyz sibling blog.
+  Existing legacy dashboard behavior remains readable during migration.
+  V2 adopts the scratch-pad end-to-end flow through real container ingress,
+  packaged CLI and SDK consumers, MCP clients, and browser acceptance.
+  Every scratch-pad capability and layer is mandatory, alongside all Titan
+  monorepo rules, coding standards, formal checks, and delivery practices.
+  The generated SDK has a private local npm delivery and consumer pipeline.
+  A local registry test never authorizes external publication.
+  Ingestion requires provenance and independent corroboration in addition
+  to source-grounded formal, mutation, and calibrated language evidence.
+  All shipped or published documentation is generated from passing end-to-end
+  scenarios and checked source inputs. Failed generation publishes nothing.
+  OpenSpec and scenario narratives remain authoring inputs, not evidence that
+  unimplemented behavior passed. Generated output receives all document checks.
+  Automated model work uses fake backends and stubbed vendor responses.
+  No paid inference or GitHub Actions is implied. Local hooks use
+  scoped checks; local release gates run complete offline verification.
+  GitHub Actions requires explicit user authorization and is otherwise forbidden.
+  All documentation uses ISO 24495-1:2023 plain language and ASD-STE100
+  Simplified Technical English with a pinned issue and approved domain terms.
+  This covers authored inputs, generated output, and MCP skill instructions.
+  Check vocabulary, rule coverage, and reader understanding before promotion.
+  Partial automated checks cannot establish complete standards compliance.
+  Readers must be able to
   find what they need, understand what they find, and use that information.
   Readers are developers who will build and review this project.
 

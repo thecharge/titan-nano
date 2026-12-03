@@ -1,6 +1,28 @@
 # Development rules
 
-The first runtime was rejected. This is the required repair contract, not a claim that the current tree satisfies it. The reference is the sibling scratch-pad repository. Faster end-to-end verification is the intended deviation. Documentation verification stays independent of stubbed vendor end-to-end tests.
+The first runtime was rejected. This is the required repair contract, not a claim that the current tree satisfies it. The reference is the sibling scratch-pad repository.
+
+V2 plans each demand as bounded persona turns with structured requests, independent falsification, and correction rounds. Titan arbitrates current evidence against agreed gates. Acceptance, publication authority, and deployed verification remain separate. Changed candidates require fresh affected checks.
+
+V2 extensions use stable versioned contracts, isolated workers, and independent updates. Private third-party extensions pass scoped conformance and affected dependency checks without repeating whole-product qualification. Changed core and shared contracts retain their applicable gates. Bundled adapters follow repository rules; private extension authors need not adopt internal Titan implementation rules.
+
+V2 adopts the complete scratch-pad end-to-end delivery flow under Docker and PostgreSQL. All shipped or published documentation is generated from passing scenarios and checked source inputs. Failed scenarios or document checks block publication. OpenSpec artifacts and scenario narratives remain authored inputs. The earlier separation between documentation and end-to-end generation applies only to the retained legacy runtime.
+
+All project documentation uses ISO 24495-1:2023 plain language and ASD-STE100 Simplified Technical English. This includes OpenSpec, authoring inputs, generated output, and MCP skill and workflow instructions. Pin the writing rules and approved technical terms. Check both source text and rendered output; retain reader review. Missing required checks block promotion. A partial checker cannot establish complete standards compliance.
+
+Skills are capabilities of the same MCP service. The operation registry supplies MCP tools, skill guidance, HTTP contracts, and checked documentation. Normal discovery, retrieval, and authoring require no separate skill service or file installation.
+
+V2 owns the complete specification, priority, backlog, delivery, and operations lifecycle through its MCP. Channels, per-problem blackboards, people, and distributed harness teams use that same service. OpenSpec is used to record this repository change; it is not a required Titan runtime dependency.
+
+Every scratch-pad capability and layer and every Titan engineering practice remains mandatory. Compare TypeScript, Python, Go, and Rust against that complete scope before backend selection. Preserve the monorepo and map each existing ownership, type, boundary, hook, coverage, and coding rule to the selected language. Existing TypeScript-specific rules below still bind the legacy tree.
+
+Isolated local authentication is optional. Distributed access requires Dex or a checked JWT layer and encrypted ingress. Async work, streams, SSE, durable recovery, and measured scaling are required. The dashboard includes authorized human collaboration controls. The generated SDK requires private local npm installation and end-to-end acceptance; external publication remains separately authorized. No partial slice establishes complete delivery.
+
+Every Titan capability, operation, setting, and configuration field needs a discoverable working dashboard control and browser acceptance. Cover immediate, secret, restart, environment, and deployment settings with guided edits, current grants, desired and effective values, validation, history, and recovery. Missing control mappings fail delivery.
+
+Multiplayer calibration, recalibration, and live steering are required, with explicit directive acknowledgement and safe active-work transitions. KB context and workflow inspection remain prominent. OpenTelemetry traces, metrics, logs, local collection, queryable storage, and scoped dashboard inspection cover the complete lifecycle.
+
+Titan checks rolling releases automatically. Installation is manual from the dashboard or automatic under an explicitly enabled policy. Verify release artifacts, compatibility, backups, active-work draining, migrations, readiness, and recovery. A restricted deployment controller applies approved plans; ordinary product containers retain their no-socket boundary.
 
 A rule is complete only when a blocking check and a negative fixture prove it. Missing jobs must fail the rule registry check. Do not add broad ignores to make the repair pass.
 
