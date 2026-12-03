@@ -8,6 +8,8 @@ A demand is a versioned requested outcome. A turn is a bounded work step with a 
 
 The reference architecture declares one capability and invokes it through a shared pipeline. Its in-memory event bus is useful for live observation, but cannot preserve work across a crash. See [research and counterexamples](research/assessment.md) for inspected files, sources, experiments, and limits.
 
+A federation is a network of independent Titan installations with explicit sharing agreements. An authority domain is shared scope with one recorded owner. An authority term identifies its current owner generation. A quorum is the required agreeing set of coordinator voters. A graph projection contains only selected nodes, edges, and permitted evidence. A deletion marker records withdrawal without silently losing required audit history.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -15,6 +17,7 @@ The reference architecture declares one capability and invokes it through a shar
 - Keep the monorepo, required harness behavior, and full engineering practices. Select the backend only after the equal-scope language assessment.
 - Make specifications, priorities, backlog, delivery, and operations native Titan capabilities without an external planning dependency.
 - Include channels, per-problem blackboards, people, and distributed harness teams in the same MCP.
+- Join independent local and hosted Titans into scoped organization networks with graph exchange and shared work.
 - Require complete scratch-pad capability and layer parity, private SDK delivery, and integrated fitness evidence.
 - Require Docker orchestration and PostgreSQL in every v2 mode, with no SQLite fallback.
 - Offer built-in skill and workflow authoring through MCP.
@@ -35,7 +38,7 @@ The reference architecture declares one capability and invokes it through a shar
 - Automatic promotion from model agreement, mutation score, or a majority vote.
 - A hosted endpoint that executes arbitrary commands on the service machine.
 - Autonomous resumption of a disconnected chat without a connected executor.
-- Offline editing with automatic merging between independent service databases.
+- Unrestricted database merging that bypasses shared ownership, revision checks, or explicit conflict resolution.
 - Replacing existing checks with generated tests or adding dashboard actions outside the declared service permissions.
 - Deploying infrastructure or running paid models as part of this proposal.
 - Claiming that bounded models prove the entire runtime, Docker, database, or operating-system behavior correct.
@@ -102,9 +105,47 @@ Each problem blackboard records the current specification, context, hypotheses, 
 
 People and harnesses join the same teams with explicit roles and grants. They can propose work, contribute evidence, ask questions, discuss, assign, challenge, approve, pause, and resolve disputes through MCP or the dashboard. Record whether each contribution came from a person, harness, imported source, or verifier. A persona name is a role definition, not an independent identity or proof of independence.
 
-Executors advertise capabilities, capacity, availability, repository scope, and compatible protocols. Scheduling intersects these with task requirements and current grants. Local and distributed executors claim the same durable work through outbound connections. Heartbeats describe availability; disconnects preserve uncertain attempts and reservations. Reassignment fences previous attempts. Different authoritative installations do not silently merge databases; a team selects its workspace authority and explicitly shares permitted records.
+Executors advertise capabilities, capacity, availability, repository scope, and compatible protocols. Scheduling intersects these with task requirements and current grants. Local and distributed executors claim the same durable work through outbound connections. Heartbeats describe availability; disconnects preserve uncertain attempts and reservations. Reassignment fences previous attempts. Independent installations join through federation agreements and retain separate private databases. Each shared authority domain names one owner and exchanges only permitted records. See the federation decision below.
 
 Alignment sessions establish specification revision, acceptance rules, authority, budgets, roles, and stop conditions before dispatch. Calibrate evaluators on separate held-out cases and retain exposure records. Participants see disagreements and unanswered questions. A scope change invalidates affected alignment and acceptance evidence. Human approval is attributable and revisable; it does not turn an unsupported assertion into proof.
+
+### Join independent Titans into organization networks
+
+Local and hosted Titans are complete installations, not only remote harness clients. Hosted here means network-accessible deployment, including an organization server on a private local network. It does not require public cloud hosting. Both can join a hosted organization network. A hosted Titan can also join another hosted network or cooperate with a hosted peer. Membership retains local state and private work. One installation can join several networks when their shared authority domains do not conflict.
+
+Record the network, installation identity, owning authority, parent relationship, delegated scope, grants, protocol versions, and authority term. Hierarchical membership gives the designated hosted parent priority for admitted organizational work. A parent can set shared priorities, dispatch turns, request recalibration, and arbitrate shared acceptance. It cannot grant itself access to a private repository or widen an agreed budget. Membership admission binds that delegation explicitly. Reject cycles and competing owners for the same shared scope.
+
+Hosted peers have equal standing until they agree the owner of their shared problem or resource. A nested organization can delegate narrower scope to a child organization. Cross-network work names its owning authority before dispatch. Parent priority follows that agreement; server location, advertised capacity, or a peer's self-description cannot create authority. Retain appeals, human decisions, and policy revisions in the shared problem history.
+
+Use authenticated outbound connections for local members so a laptop needs no public listener. Federation always checks service identity, current grants, encryption, key rotation, and revocation. An unauthenticated loopback owner interface remains local. Joining does not turn its owner identity into a network credential. Peer discovery reveals only permitted topology and capabilities. Credentials and private provider tokens stay at their installation.
+
+Independent installations exchange versioned operations and events through the same registry. Each keeps its own Docker-managed PostgreSQL storage. Do not mount another member's database or replicate private databases across the network. A member can contribute capacity, evidence, knowledge, and planned turns. The owning authority issues leases and budget reservations and commits acceptance under its current term. Other Titans retain their contributions and the resulting decision without minting competing acceptance records.
+
+### Separate organization priority from consensus
+
+Replicas within one authority domain differ from independent federation members. Use a mature consensus implementation for replicated coordinator succession. Assess Raft against the selected runtime, required failure model, PostgreSQL transaction boundary, and complete operational cost before selecting the component. Do not write a new consensus algorithm or use message majority as work acceptance.
+
+The designated hosted coordinator remains the preferred organizational authority. Its service replicas can succeed it only through the configured quorum protocol. Joining a laptop or hosted peer does not make it a voter. Voter membership changes require explicit approved configuration and protocol-safe transition. A single-coordinator deployment records that it has no replicated failover guarantee.
+
+Bind every shared mutation to the owning domain and authority term. PostgreSQL transactions check current ownership and task fencing before committing. A succession design must prove how its quorum decision and database write fence remain coherent across crashes. A separate lock service alone does not establish that property. Retain tested authority-transfer journals, transaction traces, and broken variants before declaring the path qualified.
+
+Without the required quorum, no side can create new shared commitments or acceptance decisions. A disconnected local Titan keeps private work available and can retain bounded pending contributions. Previously granted work follows its expiry, budget, and offline policy. It cannot extend its own authority. On reconnect, reconcile actual effects, revocations, policy revisions, leases, and reservations before applying results. A delayed result remains evidence even when its acceptance is rejected.
+
+Raft governs an agreed replicated log under its stated fault assumptions. It does not establish that an independent peer is honest or that a contributed claim is true. Untrusted federation members remain outside coordinator voting by default. Check their messages, resource bounds, grants, and evidence independently. The [Raft paper](https://raft.github.io/raft.pdf) explains quorum availability and membership safety; see [federation research](research/federation-and-authority.md).
+
+### Exchange graph contributions without losing evidence
+
+Share explicit graph projections, not entire private graphs. A projection records permitted nodes, edges, source spans, derivations, rights, contributor, origin identity, revision, digest, and trust state. Use signed contribution envelopes with versioned schemas, origin identities, and content digests. A receiver checks attribution, digests, schema, and scope before storing candidates, then applies its own ingestion and calibration policy. Quarantine unverifiable lineage. An origin signature establishes attribution, not factual accuracy. A remote passing verdict remains attributed evidence and cannot replace the receiver's gates. Copies arriving through multiple networks retain one source lineage and do not become independent corroboration.
+
+Use durable outgoing events and receiving deduplication records with origin identifiers and revision guards. Bound buffers, batches, retries, snapshots, and pending contributions. Cursors and permitted snapshots recover missed changes and expired replay history. Concurrent incompatible edits remain proposals or disputes; arrival order cannot silently choose truth. Shared source revisions can converge while receiver trust decisions remain distinct. Track the last confirmed revision and actual synchronization lag.
+
+Propagate retractions, revoked sharing, deletion markers, and affected evidence invalidation. Apply received invalidation before accepting later dependent results and revisit affected approvals. Show the last confirmed origin revision and distinguish local invalidation from acknowledged remote propagation. Network delivery does not provide instantaneous global revocation. Declared freshness policies govern trusted use while updates are pending. Revocation blocks future disclosure and acceptance under that grant. It cannot guarantee that an unavailable or hostile peer erased previously disclosed bytes. Show pending acknowledgements and retained-copy limits honestly. Avoid exporting a private dependency just because a permitted node refers to it.
+
+Expose topology, admission, scope, capability negotiation, work contribution, graph exchange, disputes, lag, revocation, departure, and authority transfer through MCP, API, installed SDK, and working dashboard controls. Local and hosted Titans use the same contracts. Trace cross-installation requests with checked context and scoped OpenTelemetry queries. Manage independent version changes with compatibility checks rather than forcing every installation to upgrade at once.
+
+Model hierarchy cycles, unique authority, term fencing, partition refusal, budgets, graph invalidation, and revocation. Bind selected executable admission guards to proofs and compare real database transitions with the models. Docker journeys include local-to-hosted and hosted-to-hosted cooperation, nested organizations, malformed peers, key rotation, quorum loss, delayed events, crashes, and transfer recovery. Generate network guides from those passing results. Measure complete convergence and recovery workloads; actual host and live qualification remain separate evidence.
+
+A global Raft group containing every laptop was rejected because intermittent members and distinct trust domains need independent availability and grants. Unrestricted database merging was rejected because it loses scoped authority and private boundaries. Automatic preference for any advertised hosted server was rejected because it permits authority takeover. Explicit hierarchy, scoped graph exchange, and quorum-backed succession preserve the requested organizational priority.
 
 ### Recalibrate and steer work while it runs
 
@@ -426,6 +467,10 @@ Porting may be required by the selected runtime. Reuse contracts and retained be
 
 ## Risks / Trade-offs
 
+- Network partitions can create competing authority → Fence shared commits by domain and term and require quorum for replicated succession.
+- Graph replication can amplify false trust → Preserve source lineage and apply receiver ingestion gates without counting copied corroboration.
+- Withdrawn data may remain at a disconnected peer → Stop trusted reuse and future disclosure while exposing unconfirmed removal.
+
 - Broad configuration controls can misrepresent applied state → Separate desired and effective revisions and retain verified recovery.
 - Self-upgrade crosses deployment authority → Use restricted approved plans, signed artifacts, durable journals, and explicit automatic policy.
 - Sampling can hide operational facts → Keep authoritative evidence separate and show telemetry loss.
@@ -461,12 +506,15 @@ The numbered task groups retain earlier identifiers. Execute the complete refere
 7. Add source-grounded ingestion and advisory calibration. Enable confidence gates only after held-out evaluation passes their declared policy.
 8. Complete team identities, hosted ingress, artifact storage, workspace isolation, backup restore, and all deployment-mode checks.
 9. Offer a preview-first importer for existing knowledge, personas, skills, workflows, and historical run references. Prefer portable exports. Keep any legacy database reader outside the v2 runtime and its container dependencies. Never rewrite live legacy journals or promote old claims as newly verified.
-10. Deliver the extension contract, independent lifecycle, conformance kit, four provider adapters, and clean-consumer examples. Build complete dashboard controls, live steering, OTel collection, rolling updates, the private SDK pipeline, and the scenario recorder. Generate all delivery documentation from the checked scenarios and source inputs.
+10. Deliver Titan federation with local and hosted membership, scoped organization hierarchy, graph exchange, authority fencing, and partition recovery. Deliver the extension contract, independent lifecycle, conformance kit, four provider adapters, and clean-consumer examples. Build complete dashboard controls, live steering, OTel collection, rolling updates, the private SDK pipeline, and the scenario recorder. Generate all delivery documentation from the checked scenarios and source inputs.
 11. Run the complete Docker verification command and collect actual host acceptance evidence. Promote generated documentation only after site and browser checks pass. Production deployment remains a separate authorized action.
 
 Rollback selects the previous service version and preserved database backup after a rehearsed restore. Versioned clients refuse newer incompatible storage formats before writing. An import failure leaves v1 intact; partial imports resume by retained identifiers or are removed within the new import scope. Do not downgrade a database in place or run both versions as competing writers.
 
 ## Open Questions
+
+- Which mature consensus component and PostgreSQL fencing protocol satisfy the selected runtime, availability targets, and organization topology? Qualification requires measured failure evidence.
+- Which organization-specific delegation, retention, residency, offline-use limits, and voter set will each network agreement declare? Network membership itself remains mandatory.
 
 - Which queryable telemetry backend and trusted signed release feed will be bundled, and how will restricted deployment-controller bootstrap work on each host? These are required delivery decisions.
 

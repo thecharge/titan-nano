@@ -8,6 +8,7 @@ Titan must provide a complete workspace where people and harnesses specify, prio
 - Include knowledge base (KB), personas, skills, workflows, channels, problem blackboards, tasks, campaigns, evidence, and verification within that MCP.
 - Add native specifications, priorities, backlog management, continuous delivery, and operations. OpenSpec import and export remain optional.
 - Let people and harnesses calibrate, recalibrate, steer, pause, redirect, reassign, review, and resolve disputes, including during active distributed work.
+- Let local and hosted Titans join networks, contribute work, and exchange permitted graph records under an agreed organizational authority.
 - **BREAKING**: Require Docker Compose and PostgreSQL in every mode. Exclude SQLite from the v2 runtime, caches, locks, and coordination.
 - Make async work and server-sent events (SSE) mandatory, including durable replay, cancellation, bounded queues, and measured scaling.
 - Make authentication optional for isolated local use and mandatory for distributed use, using Dex or a checked JSON Web Token (JWT) layer.
@@ -57,6 +58,8 @@ Titan must provide a complete workspace where people and harnesses specify, prio
 - `titan-turn-arbitration`: Planned demands, durable persona turns, independent falsification, authoritative decisions, and evidence-bound delivery.
 
 - `independent-titan-extensions`: Stable extension contracts, isolated workers, scoped qualification, independent updates, provider adapters, and executable examples.
+
+- `federated-titan-network`: Local and hosted membership, organizational authority, shared work, graph exchange, partition recovery, and network controls.
 
 ### Modified Capabilities
 

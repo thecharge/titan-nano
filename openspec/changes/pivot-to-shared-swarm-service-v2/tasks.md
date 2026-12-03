@@ -185,14 +185,14 @@
 
 - [ ] 18.1 Inventory every scratch-pad capability and layer, Titan rule, and calibrated requirement before runtime implementation; map owners, acceptance, and evidence without scope cuts.
 - [ ] 18.2 Implement blocking practice checks and negative fixtures across the selected language and monorepo; run required local gates without GitHub Actions or paid inference.
-- [ ] 18.3 Execute complete human, local-harness, and remote-harness journeys through specification, ingestion, SDK, dashboard, delivery, and operational recovery; include failures, concurrency, restart, and upgrade.
+- [ ] 18.3 Execute complete human, local-harness, and remote-harness journeys through specification, ingestion, federation, SDK, dashboard, delivery, and operational recovery; include failures, concurrency, restart, and upgrade.
 - [ ] 18.4 Produce the full compliance, fit-for-purpose, fit-for-use, and deliverability report; distinguish measured results, pending evidence, defects, and blocked release conditions.
 
 - [ ] 18.5 Run complete steering, recalibration, telemetry, settings, discovery, upgrade, failure, and recovery journeys with installed SDK and browser consumers; generate their guides from the same results.
 
 ## 19. Equal-scope language assessment before backend selection
 
-- [ ] 19.1 Compare TypeScript, Python, Go, and Rust using the complete inventory and equivalent pipeline workloads including extensions and provider synchronization; retain source research, versions, raw measurements, and all worker costs.
+- [ ] 19.1 Compare TypeScript, Python, Go, and Rust using the complete inventory and equivalent pipeline workloads including federation, extensions, and provider synchronization; retain source research, versions, raw measurements, and all worker costs.
 - [ ] 19.2 Apply predeclared mandatory gates and decision criteria; report one justified winner, migration effort, risks, proof integration, and delivery plan without reducing scope.
 
 ## 20. SDK and private local npm delivery
@@ -255,3 +255,20 @@
 - [ ] 26.10 Deliver the Slack adapter with local Socket Mode, hosted HTTP delivery, linked threads, and scoped request responses; test actor mapping, replay, reconnect, and rate limits.
 - [ ] 26.11 Deliver declarative and isolated-worker starters, package manifests, fixtures, and generated authoring guides; prove clean-consumer install, update, rollback, and removal without core edits.
 - [ ] 26.12 Run complete provider and multiplayer journeys through packaged clients; retain simulation and live-qualification evidence separately and generate fit-for-use reports without external publication.
+
+## 27. Federated Titan networks and organization authority
+
+- [ ] 27.1 Define installation identities, network agreements, join previews, and local or hosted membership; test local-to-hosted and hosted-to-hosted admission without merging private stores.
+- [ ] 27.2 Implement authenticated outbound federation with Dex or checked JWT, encrypted transport, scoped grants, and key rotation; reject revoked identities while retaining optional local loopback login.
+- [ ] 27.3 Implement scoped organization hierarchies, owning authorities, and authority terms; reject cycles, competing ownership, and attempts to expand member grants.
+- [ ] 27.4 Assess and integrate a mature quorum protocol for replicated coordinator succession; prove PostgreSQL commit fencing and reject obsolete leaders without making member laptops automatic voters.
+- [ ] 27.5 Implement graph projections with checked origin signatures, content digests, provenance, source rights, and receiver ingestion gates; prove copied claims do not inflate corroboration or leak private evidence.
+- [ ] 27.6 Implement bounded graph events, snapshot recovery, cursors, deduplication, and revision disputes; test reordered delivery and incompatible schemas.
+- [ ] 27.7 Implement retraction, sharing withdrawal, deletion markers, stale-copy status, and downstream invalidation; test disconnected receivers without claiming unconfirmed remote erasure.
+- [ ] 27.8 Implement cross-Titan planned turns, leases, budgets, calibration, steering, independent challenges, and owner arbitration; reject stale results and duplicate settlement.
+- [ ] 27.9 Implement partition and reconnect reconciliation with bounded pending contributions; prove private offline progress and refusal of new shared commitments without current authority.
+- [ ] 27.10 Implement capability negotiation, suspension, leave, removal, and authority transfer with work draining and recovery; reject unsupported membership and interrupted transfer activation.
+- [ ] 27.11 Model hierarchy, term fencing, revocation, graph invalidation, budgets, and partitions; retain failing variants and prove selected admission guards bound to running code.
+- [ ] 27.12 Deliver every network control through MCP, API, installed SDK, dashboard, and scoped OpenTelemetry; test operator workflows and cross-installation trace links.
+- [ ] 27.13 Run complete Docker network journeys with local and hosted Titans, nested organizations, malicious peers, partitions, quorum loss, retractions, upgrades, and restart; generate guides and retain actual host evidence.
+- [ ] 27.14 Measure full federation workloads in every language candidate and selected release; report convergence, contention, capacity, failure recovery, and pending qualification without scope cuts.

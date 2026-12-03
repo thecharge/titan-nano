@@ -60,6 +60,8 @@ The service SHALL bind executor grants to identity, workspace, repository, permi
 
 An isolated loopback owner installation SHALL permit normal use without authentication while retaining an explicit local identity. Enabling authentication SHALL preserve existing workspace authority and operation contracts.
 
+A local Titan joining a network SHALL authenticate its federation link with a distinct service identity. Its loopback owner interface SHALL retain optional login without exporting unauthenticated owner access.
+
 #### Scenario: Local use without login
 
 - **WHEN** an owner starts the isolated local mode without an identity server or token

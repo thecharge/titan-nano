@@ -280,3 +280,27 @@ independent-titan-extensions	Initial work tracking and collaboration integration
 independent-titan-extensions	Initial work tracking and collaboration integrations	Slack response to a waiting turn	26.10	release	end-to-end	pending
 independent-titan-extensions	Executable extension authoring examples	Create and update a private extension	26.11	release	end-to-end	pending
 independent-titan-extensions	Executable extension authoring examples	Simulation mistaken for live delivery	26.12	release	end-to-end	pending
+federated-titan-network	Independent local and hosted membership	Local Titan joins hosted network	27.1	full	integration	pending
+federated-titan-network	Independent local and hosted membership	Hosted Titans join one organization	27.1	full	integration	pending
+federated-titan-network	Authenticated federation links	Local owner uses authenticated link	27.2	full	integration	pending
+federated-titan-network	Authenticated federation links	Revoked installation reconnects	27.2	full	integration	pending
+federated-titan-network	Explicit organization hierarchy	Organization steers member work	27.3	full	integration	pending
+federated-titan-network	Explicit organization hierarchy	Parent requests private resource	27.3	full	integration	pending
+federated-titan-network	Unambiguous shared authority	Hosted peers agree shared owner	27.3	full	integration	pending
+federated-titan-network	Unambiguous shared authority	Conflicting hierarchy or owners	27.3	full	integration	pending
+federated-titan-network	Fenced coordinator succession	Coordinator changes safely	27.4	full	integration	pending
+federated-titan-network	Fenced coordinator succession	Partitioned former coordinator writes	27.4	full	integration	pending
+federated-titan-network	Provenance preserving graph exchange	Graph contribution retains origin	27.5	full	integration	pending
+federated-titan-network	Provenance preserving graph exchange	Private graph dependency	27.5	full	integration	pending
+federated-titan-network	Resumable graph synchronization	Reconnect resumes graph exchange	27.6	full	integration	pending
+federated-titan-network	Resumable graph synchronization	Conflicting graph revisions	27.6	full	integration	pending
+federated-titan-network	Retraction and sharing withdrawal	Source retraction crosses networks	27.7	full	integration	pending
+federated-titan-network	Retraction and sharing withdrawal	Disconnected revoked copy returns	27.7	full	integration	pending
+federated-titan-network	Cross Titan work and arbitration	Mixed installations complete shared work	27.8	full	integration	pending
+federated-titan-network	Cross Titan work and arbitration	Remote result outlives assignment	27.8	full	integration	pending
+federated-titan-network	Partition and offline boundaries	Local private work continues offline	27.9	full	integration	pending
+federated-titan-network	Partition and offline boundaries	No quorum for shared authority	27.9	full	integration	pending
+federated-titan-network	Controlled network lifecycle	Member leaves with active work	27.10	full	integration	pending
+federated-titan-network	Controlled network lifecycle	Incompatible member attempts transfer	27.10	full	integration	pending
+federated-titan-network	Complete network delivery evidence	Complete organization journey	27.13	release	end-to-end	pending
+federated-titan-network	Complete network delivery evidence	Missing partition or host evidence	27.13	release	end-to-end	pending

@@ -24,6 +24,12 @@ context: |
   Extension updates have separate policies, authority, and dependency checks.
   Titan requires no OpenSpec or external planning service for normal use.
   People and local or distributed harnesses collaborate under current grants.
+  Independent local and hosted Titans can join organizational networks.
+  Designated hosted coordinators govern admitted shared scope through explicit
+  authority terms. Graph exchange preserves provenance, permissions, and conflicts.
+  Offline members cannot replace organizational authority or accept shared work.
+  Federation links require authenticated service identities even when local
+  loopback use has no login. Consensus replicas and independent members differ.
   Async processing, streams, SSE, replay, and bounded scaling are mandatory.
   Isolated local authentication is optional; distributed authentication is
   mandatory through Dex or a checked JWT layer with encrypted ingress.

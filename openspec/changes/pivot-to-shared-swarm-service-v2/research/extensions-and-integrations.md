@@ -90,7 +90,7 @@ Offline fixtures establish protocol simulation only. Live qualification requires
 
 ## Verification record
 
-The full change now contains 25 capabilities, 140 requirements, 281 scenarios, and 167 pending implementation tasks. This revision added nine requirements, eighteen scenarios, and twelve tasks. Every earlier requirement and scenario name remains present. Every scenario has one pending acceptance entry with a valid task owner.
+At this extension revision, the change contained 25 capabilities, 140 requirements, 281 scenarios, and 167 pending implementation tasks. This revision added nine requirements, eighteen scenarios, and twelve tasks. Every earlier requirement and scenario name remains present. Every scenario has one pending acceptance entry with a valid task owner.
 
 Observed checks:
 

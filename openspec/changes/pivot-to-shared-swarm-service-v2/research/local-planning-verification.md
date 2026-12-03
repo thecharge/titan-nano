@@ -38,4 +38,4 @@ The message hook then required the repository's declaration for files written ou
 
 The final evidence note is a documentation-only amendment under the normal hooks. No check, hook, or permission boundary was bypassed. The existing linked-worktree receipt limitation remains; the regular clone avoided it without a source change.
 
-The v2 plan still has 25 capabilities, 140 requirements, 281 scenarios, and 167 pending implementation tasks. Local legacy verification cannot establish that the proposed v2 product is implemented or qualified.
+At this planning commit, the v2 plan had 25 capabilities, 140 requirements, 281 scenarios, and 167 pending implementation tasks. Local legacy verification cannot establish that the proposed v2 product is implemented or qualified.
