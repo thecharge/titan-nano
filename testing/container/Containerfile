@@ -1,9 +1,0 @@
-FROM docker.io/oven/bun@sha256:367842b35abbdf23f39e23c71f3a08eee940ff2679a14e08a5afcf4a1436cd89 AS runtime
-FROM docker.io/library/postgres@sha256:748a18a54d3842d43bc156f0840d78029b8d349e0feca98c12b9c4ce3404a6b3
-COPY --from=runtime /usr/local/bin/bun /usr/local/bin/bun
-RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
-RUN groupadd --gid 1000 titan && useradd --uid 1000 --gid 1000 --no-create-home titan
-ENV HOME=/tmp/titan-home
-USER 1000:1000
-WORKDIR /workspace
-ENTRYPOINT []
