@@ -2,7 +2,7 @@ import { HookEnvironment, HookLimit, OfflineTest, ProcessIo, TextSymbol } from "
 import { HookMessage, hookCommandFailed } from "@titan/messages";
 import type { HookProcessOptions } from "@titan/types";
 
-async function readOutput(source: AsyncIterable<Uint8Array>): Promise<string> {
+export async function readOutput(source: AsyncIterable<Uint8Array>): Promise<string> {
   const chunks: Buffer[] = [];
   let bytes = 0;
   for await (const chunk of source) {

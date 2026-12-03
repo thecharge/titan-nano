@@ -58,6 +58,7 @@ export * from "./source-comments.ts";
 export * from "./spelling.ts";
 export * from "./streams.ts";
 export * from "./submissions.ts";
+export * from "./test-cleanup.ts";
 export * from "./updates.ts";
 export * from "./verification.ts";
 export * from "./workflow.ts";

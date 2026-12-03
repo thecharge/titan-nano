@@ -102,6 +102,7 @@ export * from "./statements.ts";
 export * from "./step-listing.ts";
 export * from "./store.ts";
 export * from "./submission-receipts.ts";
+export * from "./test-cleanup.ts";
 export * from "./test-structure.ts";
 export * from "./testing.ts";
 export * from "./transport.ts";

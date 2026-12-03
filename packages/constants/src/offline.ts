@@ -24,6 +24,7 @@ export const OfflineTest = {
 export const OfflineRunArguments = [
   "run",
   "--rm",
+  "--label=dev.titan.test=true",
   "--init",
   "--pull=never",
   "--network=none",
@@ -33,9 +34,9 @@ export const OfflineRunArguments = [
   "--cap-drop=ALL",
   "--security-opt=no-new-privileges",
   "--pids-limit=4096",
-  "--memory=24g",
-  "--cpus=14",
-  "--tmpfs=/tmp:rw,exec,nosuid,nodev,size=8g,mode=1777",
+  "--memory=4g",
+  "--cpus=2",
+  "--tmpfs=/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777",
 ] as const;
 
 export const OfflineTestRoots = TestLayout.TierDirectories.map((directory) => `./${directory}`);

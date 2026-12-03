@@ -137,6 +137,7 @@ export * from "./statements.ts";
 export * from "./step-start.ts";
 export * from "./store.ts";
 export * from "./submissions.ts";
+export * from "./test-cleanup.ts";
 export * from "./test-process.ts";
 export * from "./test-structure.ts";
 export * from "./testing.ts";

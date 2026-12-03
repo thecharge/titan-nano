@@ -55,7 +55,8 @@
     "check:lint-policy": "bun tooling/scripts/check-lint-policy.ts",
     "check:schemas": "bun tooling/scripts/check-schemas.ts",
     "check:source-comments": "bun tooling/scripts/check-source-comments.ts",
-    "check:flat-tests": "bun tooling/scripts/check-flat-tests.ts"
+    "check:flat-tests": "bun tooling/scripts/check-flat-tests.ts",
+    "test:cleanup": "bun tooling/scripts/test-cleanup.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
