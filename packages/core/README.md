@@ -10,6 +10,8 @@ Import utilities from the root export. `all` accepts lazy tasks, caps active wor
 
 `jsonByteLength` counts strict JSON bytes in bounded string segments without retaining the encoded document. `jsonStringChunks`, `ownJsonValue` and `invalidJson` share encoding and validation primitives with the streams package. `validateByteLimit` rejects invalid allowances before work starts. These helpers use foundation dependencies and perform no filesystem or network I/O.
 
+`independentEvidenceGroups` groups bounded source records through shared document digests and trusted origin identities. It counts only groups containing eligible evidence. Ineligible history still joins related sources, so withdrawal cannot make known copies independent. Callers must supply the complete scoped lineage and checked review results. This pure function does not establish source authority or admit claims to the KB.
+
 ## Verification
 
 File claim helpers compare bounded read and write scopes. Overlapping readers share admission. Writes conflict with both write paths and additional read dependencies, including parent paths in either arrival order. Path coverage respects directory separators and the filesystem root.

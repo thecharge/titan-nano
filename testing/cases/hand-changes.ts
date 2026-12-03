@@ -3,6 +3,12 @@ import { positive, rejected } from "@titan/test-factories";
 
 export const handChangeCases = {
   positive: [
+    positive("a continued path retains exact attribution", [HandChangeFixture.PathWrapped], 0),
+    positive(
+      "a continued path accepts Windows line endings",
+      [HandChangeFixture.PathWrappedWindows],
+      0,
+    ),
     positive(
       "an indented path retains explicit hand-change attribution",
       [HandChangeFixture.Wrapped],
@@ -20,6 +26,12 @@ export const handChangeCases = {
     positive("a valid subject with its hand change listed", [HandChangeFixture.PolicyListed], 0),
   ],
   negative: [
+    rejected("a path continuation needs indentation", [HandChangeFixture.PathUnindented], 1),
+    rejected(
+      "a continued different path cannot claim the file",
+      [HandChangeFixture.PathChanged],
+      1,
+    ),
     rejected(
       "an unrelated following line cannot acknowledge a hand change",
       [HandChangeFixture.Unindented],

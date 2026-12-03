@@ -30,7 +30,7 @@ The service SHALL provide local owner, local team, hosted owner, and hosted team
 
 ### Requirement: Durable startup and recovery
 
-Compose SHALL manage migrations, readiness, internal database networking, named data volumes, and non-destructive shutdown. The application SHALL recover from dependency restarts beyond initial startup ordering.
+Compose SHALL manage migrations, readiness, internal database networking, explicit local state folders mounted as volumes, and non-destructive shutdown. The application SHALL recover from dependency restarts beyond initial startup ordering.
 
 #### Scenario: Database restart
 
@@ -83,3 +83,41 @@ The stack SHALL provide a documented containerized verification entry point that
 
 - **WHEN** a required host run is unavailable or a proof tool cannot complete
 - **THEN** the summary identifies the missing result and does not report complete release readiness
+
+### Requirement: Explicit persistent local spaces
+
+Every installation SHALL retain a configured user home and registered project spaces outside disposable containers. PostgreSQL, knowledge files, artifacts, backups, telemetry, and configuration SHALL use explicit local folders mounted into their assigned containers. Container replacement SHALL preserve those folders. Engine-managed volumes SHALL NOT be the only durable storage location.
+
+#### Scenario: Replace dedicated containers
+
+- **WHEN** an owner replaces the application and database containers using the same approved storage plan
+- **THEN** retained PostgreSQL records and user and project artifacts remain available at their recorded local roots
+
+#### Scenario: Unavailable state folder
+
+- **WHEN** a configured persistent folder is missing, unavailable, or mounted at the wrong destination after setup
+- **THEN** readiness fails without selecting another folder or initializing an empty replacement database
+
+#### Scenario: Hosted user spaces
+
+- **WHEN** members use a hosted Titan with an operator-owned local state root
+- **THEN** each private user scope remains separate and caller-supplied paths cannot create host mounts
+
+### Requirement: Checked storage mounts
+
+The deployment controller SHALL check local roots, installation ownership, permissions, mount destinations, and access modes before startup or relocation. PostgreSQL data SHALL mount only into its database container. Applications and executors SHALL NOT gain access to another scope through a parent directory mount.
+
+#### Scenario: Inspect effective storage
+
+- **WHEN** an authorized owner inspects storage through the dashboard or MCP
+- **THEN** Titan shows user and project scope, configured roots, effective mounts, owners, health, and permitted recovery actions
+
+#### Scenario: Unsafe or competing root
+
+- **WHEN** a storage plan uses a symbolic link, an overlapping private mount, or a database root owned by another live installation
+- **THEN** setup refuses the plan without changing either installation's data
+
+#### Scenario: Relocate persistent data
+
+- **WHEN** an owner approves moving a state root
+- **THEN** Titan checks a backup, drains affected work, verifies copied state, and retains a tested recovery path before switching mounts

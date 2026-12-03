@@ -1,0 +1,59 @@
+{
+  "kind": "nli-artifact-and-confidence-counterexamples",
+  "cases": [
+    {
+      "case": "unchanged-model-artifacts",
+      "passed": true
+    },
+    {
+      "case": "unchanged-human-labeled-data",
+      "passed": true
+    },
+    {
+      "case": "changed-model-pin-refused",
+      "passed": true
+    },
+    {
+      "case": "changed-dataset-revision-refused",
+      "passed": true
+    },
+    {
+      "case": "large-perfect-sample-precision-bound",
+      "passed": true
+    },
+    {
+      "case": "large-high-precision-sample-bound",
+      "passed": true
+    },
+    {
+      "case": "small-perfect-sample-is-insufficient",
+      "passed": true
+    },
+    {
+      "case": "uncertain-sample-is-insufficient",
+      "passed": true
+    },
+    {
+      "case": "balanced-scores-are-normalized",
+      "passed": true
+    },
+    {
+      "case": "softmax-is-shift-invariant",
+      "passed": true
+    },
+    {
+      "case": "nonfinite-model-score-refused",
+      "passed": true
+    },
+    {
+      "case": "invalid-temperature-refused",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "runner_sha256": "39d9a16fdce818b0181d076c06e12c841e215f3183ddeab9c20d2eaf69844ed2",
+  "limits": [
+    "These are integrity and mathematical checks, not new semantic model labels.",
+    "Domain admission remains disabled."
+  ]
+}

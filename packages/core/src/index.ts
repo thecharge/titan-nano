@@ -55,6 +55,7 @@ export function runExitCode(state: RunStatus): ExitCode {
 
 export * from "./bytes.ts";
 export * from "./concurrency.ts";
+export * from "./evidence-groups.ts";
 export * from "./file-access.ts";
 export { invalidJson, jsonByteLength, jsonStringChunks, ownJsonValue } from "./json.ts";
 export * from "./native-binding.ts";

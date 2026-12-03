@@ -50,7 +50,7 @@ The restricted deployment controller is separate from ordinary product container
 - Verify the combined SDK, MCP, browser, telemetry, configuration, steering, and upgrade journey with failures and recovery.
 - Generate the corresponding user and operator guides from those passing scenarios.
 
-The language comparison remains mandatory across the expanded scope. No backend winner is claimed. No live OpenTelemetry or upgrade run, deployment, npm publication, GitHub Actions run, or paid inference occurred in this revision.
+The user has since selected TypeScript for the whole owned stack. Complete qualification remains mandatory across the expanded scope. No live OpenTelemetry or upgrade run, deployment, npm publication, GitHub Actions run, or paid inference occurred in this revision.
 
 ## Revision verification record
 

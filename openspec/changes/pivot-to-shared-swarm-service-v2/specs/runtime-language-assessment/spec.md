@@ -1,29 +1,34 @@
 ## ADDED Requirements
 
-### Requirement: Identical scope language comparison
+### Requirement: Whole stack TypeScript ownership
 
-The assessment SHALL compare TypeScript, Python, Go, and Rust against the same complete compliance matrix, workloads, resources, and acceptance criteria. The workloads SHALL include extension admission, independent updates, and provider synchronization. No candidate SHALL omit required capabilities or exclude external worker costs from pipeline measurements.
+Titan SHALL use TypeScript for its entire owned application and delivery stack in one monorepo. This includes services, workers, ingestion, orchestration, dashboard, CLI, SDK, plugins, adapters, tests, document generation, and release tooling. Production paths SHALL exclude separate Python, Go, and Rust application services and scripts. SQL, declarative infrastructure, formal models, proof source, and packaged vendor engines SHALL retain checked dependency boundaries. Historical research SHALL remain outside production dependency paths.
+
+#### Scenario: Complete ownership inventory
+
+- **WHEN** the delivery check inspects all runtime, build, test, document, and release entry points
+- **THEN** each owned executable implementation uses TypeScript and each permitted dependency has a recorded boundary
+
+#### Scenario: Hidden second application language
+
+- **WHEN** a TypeScript worker delegates ingestion or document generation to a custom Python script
+- **THEN** the ownership check fails even when that script runs inside the same container
+
+### Requirement: Complete stack qualification
+
+The assessment SHALL qualify the complete TypeScript stack against every mandatory capability and practice. Workloads SHALL include MCP, SSE, storage, ingestion, evidence, proof integration, SDK, extensions, federation, provider synchronization, and recovery. Measurements SHALL include all worker and vendor engine costs. Missing or failed evidence SHALL block the affected fitness and release claim. The earlier four-language comparison SHALL NOT remain a prerequisite for implementation.
 
 #### Scenario: Comparable complete workloads
 
-- **WHEN** candidate runs exercise MCP, SSE, storage, ingestion, evidence, proof integration, SDK, and failure recovery
-- **THEN** the report retains versions, hardware, inputs, raw results, and comparable resource accounting
+- **WHEN** the release workload exercises the complete declared pipeline
+- **THEN** its report retains versions, hardware, inputs, raw results, resource accounting, and mandatory acceptance outcomes
 
 #### Scenario: Scope reduced for candidate
 
-- **WHEN** a candidate benchmark leaves out provenance, streaming, or another mandatory layer
-- **THEN** that result cannot establish compliance or win the complete-system assessment
+- **WHEN** a release measurement leaves out provenance, streaming, or another mandatory layer
+- **THEN** that result cannot establish complete compliance or fitness
 
-### Requirement: One justified runtime decision
+#### Scenario: Language decision without delivery evidence
 
-The assessment SHALL name one winner with evidence, mandatory gate results, scoring, trade-offs, migration effort, maintainability, and deliverability. Backend selection SHALL wait for this report, and missing evidence SHALL remain pending.
-
-#### Scenario: Evidence based winner
-
-- **WHEN** all mandatory comparison evidence is available under predeclared decision rules
-- **THEN** the report selects one runtime and explains why the others lose without changing scope
-
-#### Scenario: Unmeasured language preference
-
-- **WHEN** a candidate is preferred based only on language reputation or existing repository code
-- **THEN** the decision remains pending rather than treating that preference as the required assessment
+- **WHEN** the report records the user-selected TypeScript stack before full acceptance passes
+- **THEN** it records the language decision as settled and the missing delivery evidence as pending

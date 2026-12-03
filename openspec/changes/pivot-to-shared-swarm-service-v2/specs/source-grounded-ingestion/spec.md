@@ -88,6 +88,8 @@ Ingestion SHALL link source versions, bytes, spans, transformations, extractor a
 
 Corroboration SHALL compare claim scope, units, dates, context, source authority, and shared origin before counting independent evidence. Reports SHALL retain support, contradiction, insufficient evidence, and unresolved disagreement without treating majority agreement as proof.
 
+Titan SHALL group sources through all known shared origins and copied document digests before counting independent evidence. Ineligible source history SHALL retain its lineage links. New trusted review evidence SHALL invalidate affected acceptance and downstream work before trusted retrieval or dispatch.
+
 #### Scenario: Corroborate scoped evidence
 
 - **WHEN** independent sources bear on the same scoped claim under the current policy
@@ -97,6 +99,21 @@ Corroboration SHALL compare claim scope, units, dates, context, source authority
 
 - **WHEN** several articles copy the same source and appear to agree
 - **THEN** the report identifies their shared origin and cannot count them as independent corroboration
+
+#### Scenario: Overlapping origin and document links
+
+- **WHEN** two different documents share an origin and a third document copies the first under another origin
+- **THEN** Titan counts one connected evidence group, despite two distinct origins and two distinct document digests
+
+#### Scenario: Withdrawn source retains copy links
+
+- **WHEN** two eligible sources remain connected through the lineage of an ineligible source
+- **THEN** that history still prevents counting the eligible sources as independent
+
+#### Scenario: Later review changes accepted evidence
+
+- **WHEN** a trusted review adds a contradiction or joins previously separate source groups after claim acceptance
+- **THEN** affected claims and work lose current acceptance until reassessment passes the current evidence and policy gates
 
 ### Requirement: Complete ingestion research minimum
 

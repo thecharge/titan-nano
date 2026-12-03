@@ -10,11 +10,13 @@ Titan must provide a complete workspace where people and harnesses specify, prio
 - Let people and harnesses calibrate, recalibrate, steer, pause, redirect, reassign, review, and resolve disputes, including during active distributed work.
 - Let local and hosted Titans join networks, contribute work, and exchange permitted graph records under an agreed organizational authority.
 - **BREAKING**: Require Docker Compose and PostgreSQL in every mode. Exclude SQLite from the v2 runtime, caches, locks, and coordination.
+- Preserve separate user and project knowledge spaces. Mount explicit local folders for PostgreSQL, knowledge files, artifacts, backups, and telemetry.
 - Make async work and server-sent events (SSE) mandatory, including durable replay, cancellation, bounded queues, and measured scaling.
 - Make authentication optional for isolated local use and mandatory for distributed use, using Dex or a checked JSON Web Token (JWT) layer.
-- Treat every scratch-pad capability and layer, plus Titan delivery practices, as mandatory. No language candidate may reduce scope.
-- Assess TypeScript, Python, Go, and Rust against that complete scope and name one evidence-based winner before choosing the backend.
+- Treat every scratch-pad capability and layer, plus Titan delivery practices, as mandatory. Keep the complete scope.
+- Use TypeScript for the whole stack: services, workers, ingestion, orchestration, dashboard, CLI, SDK, plugins, tests, document generation, and release tooling.
 - Deliver the generated SDK through a private local npm pipeline, with package consumers and registry installation tested end to end.
+- Verify provider adapters through mocked servers and installed SDK clients against pinned provider contracts. Require no live accounts or sandboxes.
 - Preserve the supplied ingestion research as minimum scope: provenance, corroboration, bounded formal checks, deterministic mutations, calibrated language evidence, and quarantine.
 - Plan demands as bounded persona turns with structured requests, independent falsification, correction rounds, and Titan arbitration before acceptance and delivery.
 - Add independently versioned plugins and declarative additions with stable contracts, scoped conformance, and updates without repeating whole-product qualification.
@@ -48,7 +50,7 @@ Titan must provide a complete workspace where people and harnesses specify, prio
 - `multiplayer-problem-spaces`: Channels, problem blackboards, people, distributed harness teams, and alignment sessions.
 - `async-swarm-scaling`: Mandatory streaming, replay, bounded workers, replica coordination, and measured capacity.
 - `full-reference-delivery`: Complete reference compliance, engineering practices, integrated acceptance, and fitness reports.
-- `runtime-language-assessment`: Equal-scope TypeScript, Python, Go, and Rust comparison with one justified winner.
+- `runtime-language-assessment`: Whole-stack TypeScript ownership, checked dependency boundaries, and complete fitness and delivery evidence.
 - `private-sdk-delivery`: Generated SDK, private local npm pipeline, installed consumers, and controlled promotion.
 - `swarm-live-steering`: Multiplayer calibration, recalibration, live harness and swarm directives, and inspectable plan changes.
 - `otel-swarm-observability`: Required telemetry, cross-process context, local collection, and scoped dashboard views.
@@ -67,8 +69,8 @@ None. Baseline specs remain legacy history. All v2 requirements stay in this sin
 
 ## Impact
 
-The existing monorepo, execution contracts, backend adapters, catalog, dashboard, tests, and delivery tooling need migration review. The backend language remains undecided. The browser and npm SDK can use TypeScript without selecting the service runtime.
+The existing monorepo, execution contracts, backend adapters, catalog, dashboard, tests, and delivery tooling need migration review. TypeScript covers the entire Titan-owned stack. SQL migrations, formal models, declarative infrastructure, and packaged vendor engines remain checked dependencies.
 
 Every deployment includes Docker-managed PostgreSQL. Distributed modes add authenticated encrypted ingress. Worker pools, proof tools, document producers, a private registry, telemetry collection and storage, and a restricted update controller participate in the complete local delivery flow.
 
-The sibling repositories provide mandatory capability and practice references, not runtime dependencies. Titan must work without those checkouts or an external planning tool. No implementation, completed language assessment, release qualification, or production readiness is claimed by this proposal.
+The sibling repositories provide mandatory capability and practice references, not runtime dependencies. Titan must work without those checkouts or an external planning tool. The TypeScript decision replaces the earlier four-language selection process. This decision does not establish implementation, release qualification, or production readiness.

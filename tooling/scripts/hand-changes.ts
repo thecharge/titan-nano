@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { GitHookFormat, HandChange, HookCommand } from "@titan/constants";
+import { GitHookFormat, HandChange, HookCommand, TextSymbol } from "@titan/constants";
 import { HookMessage, handChangesMissing } from "@titan/messages";
 import { RunWrittenFilesSchema } from "@titan/types";
 import { commandOutput, reportHookFailure } from "./hook-process.ts";
@@ -9,6 +9,7 @@ function listedByHand(message: string): Set<string> {
   const listed = new Set<string>();
   for (const line of message
     .replace(HandChange.WrappedPrefix, HandChange.Prefix)
+    .replace(HandChange.PathContinuation, TextSymbol.Empty)
     .split(GitHookFormat.Newline)) {
     if (!line.startsWith(HandChange.Prefix)) continue;
     for (const file of line.slice(HandChange.Prefix.length).split(HandChange.Separator))

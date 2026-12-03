@@ -1,0 +1,27 @@
+{
+  "command": [
+    "uv",
+    "run",
+    "--isolated",
+    "--no-project",
+    "--python",
+    "/usr/bin/python3",
+    "--with",
+    "z3-solver==4.16.0.0",
+    "python",
+    "-I",
+    "openspec/changes/pivot-to-shared-swarm-service-v2/research/probes/mutation-counterexamples.py"
+  ],
+  "exit_code": 0,
+  "results": {
+    "correct_boundary_and_source_violation": "unsat",
+    "inconsistent_base_and_arbitrary_mutant": "unsat",
+    "prepended_duplicate_declaration": "parser_rejected",
+    "underconstrained_candidate_and_source_violation": "sat",
+    "valid_boundary_and_weaker_mutant": "sat",
+    "wrong_boundary_and_own_negation": "unsat",
+    "z3_version": "4.16.0"
+  },
+  "scope": "Host research probe only; not Docker, runtime, or complete ingestion qualification.",
+  "source_sha256": "963053a6290115a367e035afb48f25dcb63f5d313f07f4458b199e3e84aea8eb"
+}

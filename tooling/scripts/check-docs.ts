@@ -1,18 +1,9 @@
-import { Development, ProcessIo } from "@titan/constants";
+import { Development } from "@titan/constants";
+import { runPlainCheck } from "./check-plain.ts";
 
-const child = Bun.spawn(
-  [
-    Development.Python,
-    Development.IsolatedPython,
-    Development.PlainCheck,
-    Development.Specs,
-    Development.Docs,
-    Development.CodexSkills,
-    Development.ClaudeSkills,
-  ],
-  {
-    stdout: ProcessIo.Inherit,
-    stderr: ProcessIo.Inherit,
-  },
-);
-process.exit(await child.exited);
+process.exitCode = await runPlainCheck([
+  Development.Specs,
+  Development.Docs,
+  Development.CodexSkills,
+  Development.ClaudeSkills,
+]);

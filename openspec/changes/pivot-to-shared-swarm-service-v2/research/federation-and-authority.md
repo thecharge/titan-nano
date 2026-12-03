@@ -34,7 +34,7 @@ The new lifecycle includes joining, admission, graph contributions, shared work,
 
 Formal work covers unique authority, hierarchy cycles, obsolete terms, partition refusal, budgets, grants, and graph invalidation. Retain failing variants and evidence bound to executable admission guards. Docker acceptance must cross independent local and hosted installations. Include nested organizations, malformed peers, quorum loss, partitions, retraction, upgrade, and recovery. Generate the guides from passing journeys.
 
-The complete reference inventory and equal-scope language assessment now include federation and its full resource costs. No language candidate can omit the network layer. Actual Mac, Windows, Linux, and live qualification results remain separate release evidence.
+The complete TypeScript qualification includes federation and its full resource costs. The language decision cannot omit the network layer. Actual Mac, Windows, Linux, and live qualification results remain separate release evidence.
 
 ## Verification record
 

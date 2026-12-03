@@ -216,6 +216,16 @@
         "@titan/types": "workspace:*",
       },
     },
+    "packages/postgres": {
+      "name": "@titan/postgres",
+      "version": "0.1.0-alpha.1",
+      "dependencies": {
+        "@titan/constants": "workspace:*",
+        "@titan/errors": "workspace:*",
+        "@titan/messages": "workspace:*",
+        "@titan/types": "workspace:*",
+      },
+    },
     "packages/process": {
       "name": "@titan/process",
       "version": "0.1.0-alpha.1",
@@ -380,6 +390,7 @@
         "@titan/knowledge": "workspace:*",
         "@titan/logger": "workspace:*",
         "@titan/messages": "workspace:*",
+        "@titan/postgres": "workspace:*",
         "@titan/process": "workspace:*",
         "@titan/requests": "workspace:*",
         "@titan/runner": "workspace:*",
@@ -960,6 +971,8 @@
     "@titan/messages": ["@titan/messages@workspace:packages/messages"],
 
     "@titan/policy": ["@titan/policy@workspace:packages/policy"],
+
+    "@titan/postgres": ["@titan/postgres@workspace:packages/postgres"],
 
     "@titan/process": ["@titan/process@workspace:packages/process"],
 

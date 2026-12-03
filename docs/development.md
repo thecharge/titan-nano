@@ -22,7 +22,7 @@ The prepared test model lives under node_modules/.bun/titan-model. Staged export
 
 Routine commit and push checks do not install dependencies, pull images, build the product or call vendors. Missing tools or a changed lockfile stop verification and give setup instructions.
 
-List each manually changed file with a `Written by hand` trailer in the commit message. For a long path, put `Written by hand:` on its own line and indent the complete path on the next line. Each file still needs its exact path. An unindented following line and an empty continuation provide no attribution.
+List each manually changed file with a `Written by hand` trailer in the commit message. For a long path, put `Written by hand:` on its own line and indent the complete path on the next line. To split the path itself, end a line with a backslash and indent its continuation. The parser removes that backslash, line ending, and indentation before comparing the exact path. Each file still needs its exact path. An unindented following line and an empty continuation provide no attribution.
 
 ## What the hooks check
 

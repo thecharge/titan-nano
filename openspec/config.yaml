@@ -2,11 +2,17 @@ schema: spec-driven
 
 context: |
   Project: titan-nano. Existing legacy code uses Bun and TypeScript.
-  The v2 backend remains undecided pending an equal-scope assessment of
-  TypeScript, Python, Go, and Rust with one justified winner.
-  Preserve the monorepo and complete engineering practices across languages.
-  No candidate may drop mandatory product capabilities or reference layers.
+  V2 uses TypeScript for the whole Titan-owned stack in one monorepo.
+  This includes services, workers, ingestion, dashboard, CLI, SDK, plugins,
+  tests, documentation generation, and release tooling. No separate Python,
+  Go, or Rust application services or delivery scripts are permitted.
+  SQL, declarative infrastructure, formal models, and packaged vendor engines
+  remain checked dependencies. Historical research is not a runtime dependency.
+  Preserve every mandatory product capability, reference layer, and practice.
   V2 uses PostgreSQL in every mode and Docker Compose for orchestration.
+  Preserve user-home and project-space knowledge scopes. Mount explicit local
+  folders for PostgreSQL, knowledge, artifacts, backups, telemetry, and config.
+  Disposable containers never replace persistent user and project spaces.
   SQLite is excluded from all v2 runtime storage, caches, and coordination.
   Existing SQLite code belongs to the legacy runtime, not the v2 target.
   V2 provides local and hosted deployment for one or multiple users.
@@ -69,6 +75,10 @@ context: |
   OpenSpec and scenario narratives remain authoring inputs, not evidence that
   unimplemented behavior passed. Generated output receives all document checks.
   Automated model work uses fake backends and stubbed vendor responses.
+  Provider acceptance uses mocked servers and installed SDK clients against
+  pinned provider documentation and schemas. Reject contract drift and external
+  connections. Live provider accounts, sandboxes, credentials, approvals, and
+  marketplace distribution are not delivery prerequisites.
   No paid inference or GitHub Actions is implied. Local hooks use
   scoped checks; local release gates run complete offline verification.
   GitHub Actions requires explicit user authorization and is otherwise forbidden.

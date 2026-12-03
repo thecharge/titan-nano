@@ -8,6 +8,8 @@ Independent local and hosted Titans can join organization networks, contribute w
 
 V2 extensions use stable versioned contracts, isolated workers, and independent updates. Private third-party extensions pass scoped conformance and affected dependency checks without repeating whole-product qualification. Changed core and shared contracts retain their applicable gates. Bundled adapters follow repository rules; private extension authors need not adopt internal Titan implementation rules.
 
+Provider acceptance uses isolated mocked servers and services with pinned provider documentation, schemas, and installed SDK clients. Reject contract drift and external connections. Live accounts, sandboxes, credentials, approvals, and marketplace distribution are not delivery prerequisites. Reports label live provider use as untested.
+
 V2 adopts the complete scratch-pad end-to-end delivery flow under Docker and PostgreSQL. All shipped or published documentation is generated from passing scenarios and checked source inputs. Failed scenarios or document checks block publication. OpenSpec artifacts and scenario narratives remain authored inputs. The earlier separation between documentation and end-to-end generation applies only to the retained legacy runtime.
 
 All project documentation uses ISO 24495-1:2023 plain language and ASD-STE100 Simplified Technical English. This includes OpenSpec, authoring inputs, generated output, and MCP skill and workflow instructions. Pin the writing rules and approved technical terms. Check both source text and rendered output; retain reader review. Missing required checks block promotion. A partial checker cannot establish complete standards compliance.
@@ -16,7 +18,7 @@ Skills are capabilities of the same MCP service. The operation registry supplies
 
 V2 owns the complete specification, priority, backlog, delivery, and operations lifecycle through its MCP. Channels, per-problem blackboards, people, and distributed harness teams use that same service. OpenSpec is used to record this repository change; it is not a required Titan runtime dependency.
 
-Every scratch-pad capability and layer and every Titan engineering practice remains mandatory. Compare TypeScript, Python, Go, and Rust against that complete scope before backend selection. Preserve the monorepo and map each existing ownership, type, boundary, hook, coverage, and coding rule to the selected language. Existing TypeScript-specific rules below still bind the legacy tree.
+Every scratch-pad capability and layer and every Titan engineering practice remains mandatory. Use TypeScript for the whole Titan-owned stack in one monorepo. This includes services, workers, ingestion, orchestration, dashboard, CLI, SDK, plugins, tests, document generation, and release tooling. Do not add separate Python, Go, or Rust application services or delivery scripts. SQL migrations, declarative infrastructure, formal models, and vendor solver or inference engines remain checked dependencies. Historical research is not a production dependency. Apply every ownership, type, boundary, hook, coverage, and coding rule to v2 and the retained legacy tree.
 
 Isolated local authentication is optional. Distributed access requires Dex or a checked JWT layer and encrypted ingress. Async work, streams, SSE, durable recovery, and measured scaling are required. The dashboard includes authorized human collaboration controls. The generated SDK requires private local npm installation and end-to-end acceptance; external publication remains separately authorized. No partial slice establishes complete delivery.
 
@@ -57,3 +59,5 @@ Package direction includes runtime and development manifests. Core uses only sha
 GitHub Actions requires explicit user authorization. Keep repository Actions disabled and verify that setting before each push. The local hook-policy gate rejects injected workflow files. General commit and push authorization does not authorize Actions.
 
 Public offline example answer documents live under tests/*.answers.yaml to preserve the specified first-use commands. They ship with the examples. Test registrations, case tables, factories and support remain under testing.
+
+User homes and project spaces remain required under Docker. Preserve distinct user and project knowledge scopes, explicit local state folders, and checked volume mounts. PostgreSQL data, knowledge files, artifacts, backups, telemetry, and configuration survive container replacement. Parent-directory mounts cannot bypass scope.

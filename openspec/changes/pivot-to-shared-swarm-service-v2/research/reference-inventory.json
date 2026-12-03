@@ -1,0 +1,17 @@
+{
+  "publication": "Aggregate counts only. Detailed source paths, contents, digests, rules, and mappings remain local.",
+  "qualification": "No runtime qualification. This summary cannot replay the private source inventory.",
+  "counts": {
+    "reference_files": 11490,
+    "reference_workspaces": 44,
+    "reference_capabilities": 34,
+    "reference_rules": 51,
+    "reference_specs": 91,
+    "titan_files": 2811,
+    "traceability_rows": 2329,
+    "mapping_gaps": 0,
+    "requirements": 155,
+    "scenarios": 321,
+    "tasks": 190
+  }
+}

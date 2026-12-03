@@ -100,6 +100,7 @@ export const HookSkillLink = {
 export const HandChange = {
   Prefix: "Written by hand: ",
   WrappedPrefix: /^Written by hand:[ \t]*\r?\n[ \t]+/gm,
+  PathContinuation: /\\\r?\n[ \t]+/g,
   Separator: ", ",
   RunRecord: ".titan/written-by-runs.json",
   Staged: ["diff", "--cached", "--name-only", "-z", "--no-renames"],
@@ -126,6 +127,10 @@ export enum HandChangeFixture {
   WrappedWindows = "wrapped-windows",
   Unindented = "unindented",
   EmptyWrapped = "empty-wrapped",
+  PathWrapped = "path-wrapped",
+  PathWrappedWindows = "path-wrapped-windows",
+  PathUnindented = "path-unindented",
+  PathChanged = "path-changed",
   Unlisted = "unlisted",
   WrittenByRun = "written-by-run",
   Mixed = "mixed",

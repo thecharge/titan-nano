@@ -4,7 +4,7 @@
 
 Reader: a developer or owner checking the full agreed product scope. Purpose: locate every calibrated requirement, its acceptance cases, and remaining delivery work in this single OpenSpec change.
 
-The active change remains `pivot-to-shared-swarm-service-v2`. No second change was created. This revision captures the complete agreed outcome, not a reduced implementation slice. Earlier reports describe earlier decisions. This contract supersedes the fixed Bun backend, mandatory isolated-local authentication, and read-only-only dashboard assumptions.
+The active change remains `pivot-to-shared-swarm-service-v2`. No second change was created. This revision captures the complete agreed outcome, not a reduced implementation slice. Earlier reports describe earlier decisions. The current contract uses TypeScript for the whole owned stack. It replaces the four-language selection, mandatory isolated-local authentication, and read-only-only dashboard assumptions.
 
 ## Required product and delivery scope
 
@@ -25,7 +25,7 @@ The active change remains `pivot-to-shared-swarm-service-v2`. No second change w
 | Full scratch-pad and Titan practices                                            | full-reference-delivery                                           | Every reference capability, layer, monorepo rule, coding standard, and gate mapped without exclusions          |
 | Complete SDK and private local npm pipeline                                     | private-sdk-delivery                                              | Packed artifact, private registry installation, clean consumer, streams, parity, and integrity                 |
 | Generated documentation in the required language                                | scenario-generated-documentation                                  | Passing scenarios, complete producer coverage, ISO and STE rule review, and site acceptance                    |
-| Full language assessment and one winner                                         | runtime-language-assessment                                       | Same scope, comparable measurements, primary research, proof integration, risks, and a justified decision      |
+| Whole-stack TypeScript and full qualification                                   | runtime-language-assessment                                       | Complete ownership checks, all-worker measurements, proof integration, risks, and delivery evidence            |
 | Whole-product fitness and deliverability                                        | full-reference-delivery                                           | Integrated intended-use journeys, failures, recovery, evidence limits, and explicit release blockers           |
 
 Every scenario maps to one pending implementation task in [the acceptance map](acceptance-map.tsv). All capabilities remain part of one complete delivery even when implementation uses ordered stages. The report and matrix must cover each reference item individually; this summary table is not that completed audit.
@@ -38,7 +38,7 @@ The native lifecycle is problem, specification, alignment, prioritized backlog, 
 
 ## Assessment and compliance boundaries
 
-TypeScript, Python, Go, and Rust remain candidates. No winner has been measured or selected. The complete reference inventory and comparison precede backend implementation. The browser and npm SDK can use TypeScript independently of the backend choice. Proof-tool integration must be checked against the selected runtime, not assumed from the earlier JavaScript candidate.
+The user selected TypeScript for the whole application and delivery stack to reduce moving parts. This includes workers, ingestion, orchestration, dashboard, CLI, SDK, plugins, tests, document generation, and release tooling. Historical comparison prototypes remain research only. Qualification still covers every reference layer and all worker costs. The language decision does not establish passing product acceptance.
 
 The supplied ingestion research defines minimum capabilities, not permission to adopt incorrect acceptance logic. Retain its AST, numeric, modal, quantifier, async, solver, and language-evidence depth while correcting source omissions and vacuous verification. Copies of one source do not become independent corroboration. Statistical contradiction does not become a formal proof. Unsupported required operators remain visible qualification gaps until implemented and tested.
 
@@ -46,7 +46,7 @@ No GitHub Actions, paid inference, external publication, or production access is
 
 ## Delivery state
 
-This revision changes only planning artifacts and documentation rules. No runtime code, deployment stack, database, container, or service was changed or restarted. The full language assessment, reference audit, native lifecycle, streaming service, SDK pipeline, and integrated qualification remain implementation work. Specification validation cannot establish product readiness, full standards compliance, or actual host performance.
+The initial revision changed only planning artifacts and documentation rules. No runtime code, deployment stack, database, container, or service was changed or restarted. The full TypeScript implementation, native lifecycle, streaming service, SDK pipeline, and integrated qualification remain delivery work. Specification validation cannot establish product readiness, full standards compliance, or actual host performance.
 
 ## Revision verification record
 

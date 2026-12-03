@@ -1,4 +1,6 @@
 capability	requirement	scenario	task	stage	test_level	status
+independent-titan-extensions	Executable extension authoring examples	Provider mock disagrees with pinned contract	26.12	release	end-to-end	pending
+independent-titan-extensions	Executable extension authoring examples	Provider test attempts an external connection	26.12	release	end-to-end	pending
 aligned-swarm-campaigns	Bounded campaign execution	Competing budget reservations	8.2	local	integration	pending
 aligned-swarm-campaigns	Bounded campaign execution	Pause and resume	8.3	local	integration	pending
 aligned-swarm-campaigns	Evidence-based campaign decision	Accepted candidate	8.5	local	integration	pending
@@ -170,18 +172,18 @@ async-swarm-scaling	Bounded independent worker pools	Slow subscriber and busy so
 async-swarm-scaling	Bounded independent worker pools	Admission capacity exhausted	17.3	release	end-to-end	pending
 async-swarm-scaling	Measured replica and pipeline scaling	Replica loss during ingestion	17.4	release	end-to-end	pending
 async-swarm-scaling	Measured replica and pipeline scaling	Insufficient capacity evidence	17.4	release	end-to-end	pending
-full-reference-delivery	Complete reference compliance inventory	Audit all reference layers	18.1	release	end-to-end	pending
-full-reference-delivery	Complete reference compliance inventory	Unmapped reference capability	18.1	release	end-to-end	pending
+full-reference-delivery	Complete reference compliance inventory	Audit all reference layers	18.1	release	end-to-end	implemented
+full-reference-delivery	Complete reference compliance inventory	Unmapped reference capability	18.1	release	end-to-end	implemented
 full-reference-delivery	Blocking engineering and formal practices	Complete local verification	18.2	release	end-to-end	pending
 full-reference-delivery	Blocking engineering and formal practices	Bypassed required engineering gate	18.2	release	end-to-end	pending
 full-reference-delivery	Integrated complete user journeys	Complete collaborative delivery and recovery	18.3	release	end-to-end	pending
 full-reference-delivery	Integrated complete user journeys	Passing isolated components only	18.3	release	end-to-end	pending
 full-reference-delivery	Fitness and deliverability report	Review actual product fitness	18.4	release	end-to-end	pending
 full-reference-delivery	Fitness and deliverability report	Missing intended use evidence	18.4	release	end-to-end	pending
-runtime-language-assessment	Identical scope language comparison	Comparable complete workloads	19.1	release	end-to-end	pending
-runtime-language-assessment	Identical scope language comparison	Scope reduced for candidate	19.1	release	end-to-end	pending
-runtime-language-assessment	One justified runtime decision	Evidence based winner	19.2	release	end-to-end	pending
-runtime-language-assessment	One justified runtime decision	Unmeasured language preference	19.2	release	end-to-end	pending
+runtime-language-assessment	Complete stack qualification	Comparable complete workloads	19.2	release	end-to-end	pending
+runtime-language-assessment	Complete stack qualification	Scope reduced for candidate	19.2	release	end-to-end	pending
+runtime-language-assessment	Whole stack TypeScript ownership	Complete ownership inventory	19.1	release	end-to-end	pending
+runtime-language-assessment	Whole stack TypeScript ownership	Hidden second application language	19.1	release	end-to-end	pending
 private-sdk-delivery	SDK from complete service contracts	Installed SDK drives native lifecycle	20.1	release	end-to-end	pending
 private-sdk-delivery	SDK from complete service contracts	SDK misses a capability	20.1	release	end-to-end	pending
 private-sdk-delivery	Private local npm pipeline	Clean private registry consumer	20.2	release	end-to-end	pending
@@ -304,3 +306,17 @@ federated-titan-network	Controlled network lifecycle	Member leaves with active w
 federated-titan-network	Controlled network lifecycle	Incompatible member attempts transfer	27.10	full	integration	pending
 federated-titan-network	Complete network delivery evidence	Complete organization journey	27.13	release	end-to-end	pending
 federated-titan-network	Complete network delivery evidence	Missing partition or host evidence	27.13	release	end-to-end	pending
+runtime-language-assessment	Complete stack qualification	Language decision without delivery evidence	19.2	release	end-to-end	pending
+source-grounded-ingestion	Independent corroboration and conflict	Overlapping origin and document links	9.8	local	integration	pending
+source-grounded-ingestion	Independent corroboration and conflict	Withdrawn source retains copy links	9.8	local	integration	pending
+source-grounded-ingestion	Independent corroboration and conflict	Later review changes accepted evidence	9.7	local	integration	pending
+docker-swarm-deployment	Explicit persistent local spaces	Replace dedicated containers	1.9	foundation	integration	pending
+docker-swarm-deployment	Explicit persistent local spaces	Unavailable state folder	1.9	foundation	integration	pending
+docker-swarm-deployment	Explicit persistent local spaces	Hosted user spaces	1.8	foundation	integration	pending
+docker-swarm-deployment	Checked storage mounts	Inspect effective storage	1.9	foundation	integration	pending
+docker-swarm-deployment	Checked storage mounts	Unsafe or competing root	1.8	foundation	integration	pending
+docker-swarm-deployment	Checked storage mounts	Relocate persistent data	1.9	foundation	integration	pending
+versioned-swarm-catalog	User and project knowledge spaces	User knowledge across projects	4.15	foundation	integration	pending
+versioned-swarm-catalog	User and project knowledge spaces	Combined knowledge query	4.15	foundation	integration	pending
+versioned-swarm-catalog	User and project knowledge spaces	Explicit scope promotion	4.15	foundation	integration	pending
+versioned-swarm-catalog	User and project knowledge spaces	Foreign project query	4.15	foundation	integration	pending

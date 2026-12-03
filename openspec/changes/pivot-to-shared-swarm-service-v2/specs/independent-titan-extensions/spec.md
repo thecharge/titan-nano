@@ -114,7 +114,7 @@ The initial delivery SHALL include separately packaged Jira Cloud and Slack adap
 
 ### Requirement: Executable extension authoring examples
 
-Delivery SHALL include a declarative extension example, an isolated adapter starter, and complete examples for each initial provider. A local conformance kit SHALL check schemas, grants, events, faults, upgrades, rollback, client controls, and affected evidence without GitHub Actions. Generated guides SHALL come from clean-consumer Docker journeys. Provider simulation, live provider qualification, and marketplace distribution SHALL have distinct evidence states.
+Delivery SHALL include a declarative extension example, an isolated adapter starter, and complete examples for each initial provider. A local conformance kit SHALL check schemas, grants, events, faults, upgrades, rollback, client controls, and affected evidence without GitHub Actions. Generated guides SHALL come from clean-consumer Docker journeys. Provider acceptance SHALL use mocked servers and services based on pinned provider documentation, schemas, and SDK contracts. Installed SDK clients SHALL exercise the mocks over real transport, including authentication, pagination, retries, webhooks, and Socket Mode where declared. Missing vendor SDKs SHALL require an explicit client contract and evidence rather than a silent skipped check. Contract drift and unexpected external network access SHALL fail acceptance. Live provider accounts, sandboxes, credentials, approvals, and marketplace distribution SHALL NOT be delivery prerequisites. Reports SHALL distinguish verified mocked contracts from untested live providers and external distribution.
 
 #### Scenario: Create and update a private extension
 
@@ -123,5 +123,15 @@ Delivery SHALL include a declarative extension example, an isolated adapter star
 
 #### Scenario: Simulation mistaken for live delivery
 
-- **WHEN** provider fixtures pass but required live credentials or provider approval are unavailable
-- **THEN** the report marks live qualification or distribution pending and refuses to claim those gates passed
+- **WHEN** documented provider mocks pass through installed SDK clients without live credentials or provider approval
+- **THEN** the report records contract acceptance, labels live use as untested, and does not require external accounts to deliver the adapters
+
+#### Scenario: Provider mock disagrees with pinned contract
+
+- **WHEN** a mock accepts a malformed request or emits a response that conflicts with the pinned provider schema or SDK contract
+- **THEN** acceptance fails and retains the mismatched field and contract version without generating a passing guide
+
+#### Scenario: Provider test attempts an external connection
+
+- **WHEN** an installed provider SDK tries to contact a real provider during the mocked journey
+- **THEN** the isolated test network refuses the connection and the required journey fails instead of reaching an external service

@@ -1,12 +1,14 @@
 ## 1. Docker and PostgreSQL foundation
 
 - [ ] 1.1 After completing the reference inventory and language decision, record the current commands, journal formats, dirty-work boundaries, and verification baseline; review the inventory before implementation.
-- [ ] 1.2 Define pinned application, PostgreSQL, migration, and executor images and Compose services; check readiness, named volumes, and internal database networking.
+- [ ] 1.2 Define pinned application, PostgreSQL, migration, and executor images and Compose services; check readiness, explicit local folder mounts, and internal database networking.
 - [ ] 1.3 Define PostgreSQL storage contracts and migrations in Docker; prove interrupted migration recovery without changing legacy storage.
 - [ ] 1.4 Inventory and replace SQLite storage, caches, locks, and coordination in the v2 dependency graph; prove a reintroduced dependency fails verification.
 - [ ] 1.5 Run storage contracts against real containerized PostgreSQL; prove conflict, duplicate delivery, and restart behavior in local and hosted configurations.
 - [ ] 1.6 Define local owner, local team, hosted owner, and hosted team configuration contracts; prove mode changes preserve workspace privacy.
 - [ ] 1.7 Add multi-architecture image and containerized MCP bridge definitions; prove protocol output excludes logs and privileged Docker access is absent.
+- [ ] 1.8 Implement user-home and project-space storage plans with explicit local PostgreSQL, knowledge, artifact, backup, telemetry, and configuration folders; reject unsafe paths and competing installation ownership.
+- [ ] 1.9 Wire approved local folders into dedicated Compose containers and dashboard inspection; prove replacement, missing mounts, permission refusal, relocation, and recovery on every declared host.
 
 ## 2. Shared service contracts
 
@@ -20,7 +22,7 @@
 
 ## 3. Formal verification foundation
 
-- [ ] 3.1 Run the selected executable-proof compatibility spike under the winning runtime on both container architectures; retain proved output, exact arithmetic checks, and runtime dependencies.
+- [ ] 3.1 Run the executable-proof compatibility checks under the TypeScript runtime on both container architectures; retain proved output, exact arithmetic checks, and runtime dependencies.
 - [ ] 3.2 Define TLA+ coordination models and finite TLC configurations; check ownership, cancellation, revocation, budgets, specification invalidation, backlog readiness, blackboard conflicts, streams, and release authorization.
 - [ ] 3.3 Add deliberately broken model variants; prove each affected safety property yields a retained counterexample.
 - [ ] 3.4 Implement and prove executable grant intersection, lease-result acceptance, and budget arithmetic; generate or verify the executable modules used by the selected service runtime.
@@ -50,6 +52,7 @@
 - [ ] 4.13 Implement complete persona authoring, evaluation, publication, assignment, retirement, and history; reject inherited evaluation after a revision changes.
 
 - [ ] 4.14 Add prominent KB inspection and versioned knowledge attachment to work directives; prove source, trust, and evidence links survive steering.
+- [ ] 4.15 Preserve user and project KB scopes through MCP, SDK, CLI, dashboard, and storage; test combined queries, same-name entries, explicit promotion, and foreign-project refusal.
 
 ## 5. Identity and controlled sharing
 
@@ -183,17 +186,24 @@
 
 ## 18. Full reference compliance and integrated delivery
 
-- [ ] 18.1 Inventory every scratch-pad capability and layer, Titan rule, and calibrated requirement before runtime implementation; map owners, acceptance, and evidence without scope cuts.
-- [ ] 18.2 Implement blocking practice checks and negative fixtures across the selected language and monorepo; run required local gates without GitHub Actions or paid inference.
+- [x] 18.1 Inventory every scratch-pad capability and layer, Titan rule, and calibrated requirement before runtime implementation; map owners, acceptance, and evidence without scope cuts.
+- [ ] 18.2 Implement blocking practice checks and negative fixtures across the TypeScript stack and monorepo; run required local gates without GitHub Actions or paid inference.
 - [ ] 18.3 Execute complete human, local-harness, and remote-harness journeys through specification, ingestion, federation, SDK, dashboard, delivery, and operational recovery; include failures, concurrency, restart, and upgrade.
 - [ ] 18.4 Produce the full compliance, fit-for-purpose, fit-for-use, and deliverability report; distinguish measured results, pending evidence, defects, and blocked release conditions.
 
 - [ ] 18.5 Run complete steering, recalibration, telemetry, settings, discovery, upgrade, failure, and recovery journeys with installed SDK and browser consumers; generate their guides from the same results.
 
-## 19. Equal-scope language assessment before backend selection
+- [ ] 18.6 Implement reference product, service, plan, and feature catalogs with selective dependency plans; reject cycles, unknown services, and accidental private exposure.
+- [ ] 18.7 Implement personal and company onboarding, invitations, seats, enrollment, delegation, workspace switching, and owner transfer; prove retry safety, current membership, and last-owner protection.
+- [ ] 18.8 Implement reference free and manual billing, optional provider events, usage, entitlements, and scheduled commercial changes; prove duplicate safety and budget isolation with stubs and no charges.
+- [ ] 18.9 Implement reference archive, export, hold, purge, and protected point-in-time recovery; prove retained-copy reporting and prevent restored deletions from returning.
+- [ ] 18.10 Implement retained hosted fabric contracts alongside required Docker Compose; prove selective startup, private database transport, controller readiness, independent static applications, and measured recovery profiles.
+- [ ] 18.11 Implement shared locale catalogs, formatting, fallback, customer preferences, and localized packages; prove missing keys fail and expanded or right-to-left layouts remain usable and isolated.
 
-- [ ] 19.1 Compare TypeScript, Python, Go, and Rust using the complete inventory and equivalent pipeline workloads including federation, extensions, and provider synchronization; retain source research, versions, raw measurements, and all worker costs.
-- [ ] 19.2 Apply predeclared mandatory gates and decision criteria; report one justified winner, migration effort, risks, proof integration, and delivery plan without reducing scope.
+## 19. Whole-stack TypeScript and complete qualification
+
+- [ ] 19.1 Enforce TypeScript ownership across services, workers, ingestion, orchestration, dashboard, CLI, SDK, plugins, tests, document generation, and release tooling; reject forbidden production dependencies with negative fixtures.
+- [ ] 19.2 Qualify the complete TypeScript stack against the full inventory and predeclared workloads; report all worker costs, fitness, migration, proof integration, risks, and delivery evidence without reducing scope.
 
 ## 20. SDK and private local npm delivery
 
@@ -254,7 +264,7 @@
 - [ ] 26.9 Deliver the Jira Cloud OAuth adapter with issue links, comments, priorities, transitions, renewal, and conflicts; test revoked consent, expired subscriptions, and forbidden transitions.
 - [ ] 26.10 Deliver the Slack adapter with local Socket Mode, hosted HTTP delivery, linked threads, and scoped request responses; test actor mapping, replay, reconnect, and rate limits.
 - [ ] 26.11 Deliver declarative and isolated-worker starters, package manifests, fixtures, and generated authoring guides; prove clean-consumer install, update, rollback, and removal without core edits.
-- [ ] 26.12 Run complete provider and multiplayer journeys through packaged clients; retain simulation and live-qualification evidence separately and generate fit-for-use reports without external publication.
+- [ ] 26.12 Run complete provider and multiplayer journeys through documented mock servers and installed SDK clients. Reject contract drift and external connections; generate reports without live accounts or external publication.
 
 ## 27. Federated Titan networks and organization authority
 
@@ -271,4 +281,4 @@
 - [ ] 27.11 Model hierarchy, term fencing, revocation, graph invalidation, budgets, and partitions; retain failing variants and prove selected admission guards bound to running code.
 - [ ] 27.12 Deliver every network control through MCP, API, installed SDK, dashboard, and scoped OpenTelemetry; test operator workflows and cross-installation trace links.
 - [ ] 27.13 Run complete Docker network journeys with local and hosted Titans, nested organizations, malicious peers, partitions, quorum loss, retractions, upgrades, and restart; generate guides and retain actual host evidence.
-- [ ] 27.14 Measure full federation workloads in every language candidate and selected release; report convergence, contention, capacity, failure recovery, and pending qualification without scope cuts.
+- [ ] 27.14 Measure full federation workloads in the complete TypeScript release; report convergence, contention, capacity, failure recovery, and pending qualification without scope cuts.

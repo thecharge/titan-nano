@@ -1,5 +1,29 @@
 ## ADDED Requirements
 
+### Requirement: User and project knowledge spaces
+
+The KB SHALL retain separate user and project scopes with owner, project, revision, provenance, and artifact-root identities. Authorized queries SHALL select user, project, or both scopes. Combined results SHALL retain their scope labels. Reading both spaces SHALL NOT copy or promote knowledge between them.
+
+#### Scenario: User knowledge across projects
+
+- **WHEN** a user opens a second registered project and queries their user knowledge
+- **THEN** authorized user entries remain available while private entries from the first project remain excluded
+
+#### Scenario: Combined knowledge query
+
+- **WHEN** an authorized caller queries user and current-project knowledge containing entries with the same name
+- **THEN** both permitted entries retain distinct identities, scope labels, revisions, and provenance
+
+#### Scenario: Explicit scope promotion
+
+- **WHEN** a caller promotes project knowledge to user scope or shares user knowledge with a project
+- **THEN** Titan checks current authority, records the source revision, and requires fresh affected evidence without exposing unrelated private content
+
+#### Scenario: Foreign project query
+
+- **WHEN** a caller selects another project's identifier without a current grant
+- **THEN** search, direct reads, artifact access, and events disclose none of that project's private knowledge
+
 ### Requirement: Complete catalog management
 
 The service SHALL provide create, get, list, search, update, and delete operations for knowledge, personas, skills, and workflows. Every operation SHALL check workspace authority and apply bounded results.

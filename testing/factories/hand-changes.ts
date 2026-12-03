@@ -43,6 +43,14 @@ function listing(files: readonly string[]): string {
 }
 
 function messageFor(fixture: HandChangeFixture): string {
+  if (fixture === HandChangeFixture.PathWrapped)
+    return listing(oneFile).replace("a.txt", "a.\\\n txt");
+  if (fixture === HandChangeFixture.PathWrappedWindows)
+    return listing(oneFile).replace("a.txt", "a.\\\r\n\ttxt");
+  if (fixture === HandChangeFixture.PathUnindented)
+    return listing(oneFile).replace("a.txt", "a.\\\ntxt");
+  if (fixture === HandChangeFixture.PathChanged)
+    return listing(oneFile).replace("a.txt", "a.\\\n log");
   if (fixture === HandChangeFixture.Wrapped)
     return listing(oneFile).replace(HandChange.Prefix, `${HandChange.Prefix.trimEnd()}\n `);
   if (fixture === HandChangeFixture.WrappedWindows)

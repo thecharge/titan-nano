@@ -31,7 +31,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check apps packages testing tooling/scripts/*.ts",
     "format": "biome check --write .",
-    "check:specs": "python3 -I tooling/scripts/check-specs.py",
+    "check:specs": "bun tooling/scripts/check-specs.ts",
     "check:scenarios": "bun tooling/scripts/check-scenarios.ts",
     "check:release": "bun tooling/scripts/check-scenarios.ts --release",
     "check:links": "bun tooling/scripts/check-document-links.ts",

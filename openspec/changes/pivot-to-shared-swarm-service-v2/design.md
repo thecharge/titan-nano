@@ -14,7 +14,7 @@ A federation is a network of independent Titan installations with explicit shari
 
 **Goals:**
 
-- Keep the monorepo, required harness behavior, and full engineering practices. Select the backend only after the equal-scope language assessment.
+- Keep the monorepo, required harness behavior, and full engineering practices. Use TypeScript throughout the Titan-owned stack.
 - Make specifications, priorities, backlog, delivery, and operations native Titan capabilities without an external planning dependency.
 - Include channels, per-problem blackboards, people, and distributed harness teams in the same MCP.
 - Join independent local and hosted Titans into scoped organization networks with graph exchange and shared work.
@@ -73,15 +73,21 @@ flowchart TB
   S --> A
 ```
 
-### Select a runtime against the complete scope
+### Use TypeScript for the whole stack
 
-Compare TypeScript, Python, Go, and Rust before selecting the backend. The existing Bun code does not predetermine the winner. Keep one monorepo and a generated npm SDK regardless of backend language.
+Use TypeScript for every Titan-owned application and delivery component in the existing monorepo. This includes services, workers, ingestion, orchestration, dashboard, CLI, SDK, plugins, provider adapters, tests, document generation, and release tooling. Keep the pinned Bun runtime unless a required dependency fails a reproducible compatibility check. A dependency failure requires a recorded resolution, not another application language.
 
-Inventory every scratch-pad capability and layer, Titan rule, and calibrated user requirement first. Map each to service contracts, implementation ownership, tests, proof obligations, generated documents, and delivery evidence. Docker, PostgreSQL, and the complete product scope remain fixed for every candidate.
+The user selected this boundary to reduce moving parts. It replaces the earlier four-language selection process. Preserve its research as history; do not make those prototypes production dependencies. No separate Python, Go, or Rust application services or delivery scripts participate in v2.
 
-Use the same workloads and acceptance criteria for MCP requests, SSE fan-out, concurrent updates, ingestion, solver isolation, language inference, installed SDK use, plugin admission, and provider synchronization. Measure completed work, latency distribution, memory, CPU time, startup, queue delay, cancellation, and failure recovery. Record hardware, image and tool versions, warm-up, input sizes, repetitions, and raw results. Count native subprocess and model costs within each complete pipeline. A toy handler or unsupported SDK cannot establish a full-system winner.
+SQL migrations, Docker definitions, formal models, and proof source remain checked artifacts. Packaged solver and inference engines can contain vendor native code or WebAssembly. WebAssembly is portable executable code loaded by the application runtime. TypeScript owns their bounded input, output, cancellation, resource limits, and admission checks. Do not equate vendor kernels with a second Titan application service.
 
-The report covers fitness for purpose and actual use, integration, formal verification, maintainability, security, operations, migration, and deliverability. Define scoring and mandatory pass conditions before measurements. Name one justified winner and rejected alternatives. Missing evidence remains pending; no candidate wins by dropping scope. Backend implementation waits for this decision.
+Start isolated local mode with one TypeScript application image, PostgreSQL, and the required OpenTelemetry collector. Serve the dashboard bundle from the application. Use the same image for independently bounded API, ingestion, solver, inference, and executor roles. PostgreSQL owns queues and outgoing messages; no additional message broker is required by default. Distributed identity and replicated coordinator quorum use explicit deployment profiles. Telemetry collection remains required in every mode. Those profiles retain their required security, recovery, dashboard, and acceptance gates.
+
+Inventory every scratch-pad capability and layer, Titan rule, and calibrated user requirement. Map each to contracts, implementation, tests, proof obligations, generated documents, and delivery evidence. The language decision does not reduce this inventory.
+
+Qualify complete workloads for MCP, SSE, storage, ingestion, evidence, proof integration, SDK, plugins, federation, provider synchronization, and recovery. Measure completed work, latency, memory, CPU time, startup, queue delay, cancellation, and failure recovery. Record hardware, image and tool versions, warm-up, input sizes, repetitions, and raw results. Count all subprocess and model costs within each pipeline. Small fixtures cannot establish complete fitness or release readiness.
+
+The report covers fitness for purpose and actual use, integration, formal verification, maintainability, security, operations, migration, and deliverability. Declare mandatory acceptance bounds before measurements. Missing or failed evidence blocks the affected delivery claim. TypeScript selection is settled; complete-system qualification is still required.
 
 ### Own the specification and continuous lifecycle
 
@@ -177,7 +183,21 @@ Use one PostgreSQL implementation for authoritative data, task claims, request k
 
 Transactions compare expected revisions and fencing tokens before committing. Serialize grant revocation and result commits through shared authority records and transaction checks. A result cannot commit against a grant whose revocation committed first. PostgreSQL row locks with `SKIP LOCKED` claim queue work. The application role cannot bypass workspace row policies. Connection pools set workspace context within each transaction. Application permissions still apply; row policies are an additional boundary.
 
-Separate local and hosted databases do not synchronize automatically. Clients select one authoritative service for each workspace. Each source document and evidence artifact has a content digest. Artifact storage uses named Docker volumes locally and a tested storage adapter when hosted. Database records reference durable artifact receipts. Publication refuses missing objects; reconciliation removes abandoned uploads after a configured retention period.
+Separate local and hosted databases do not synchronize automatically. Clients select one authoritative service for each workspace. Each source document and evidence artifact has a content digest. Explicit local folders hold durable files and are mounted into their assigned containers. Hosted storage adapters retain the same scope and receipt contracts. Database records reference durable artifact receipts. Publication refuses missing objects; reconciliation removes abandoned uploads after a configured retention period.
+
+### Keep user and project spaces across container replacement
+
+Container isolation does not replace Titan's user home or project space. Resolve the user's Titan home through the existing explicit home and `TITAN_HOME` rules. Its default remains `~/.titan`. Keep project knowledge under the selected project's `.titan` directory. Preserve legacy files during migration.
+
+Each installation has an identifier and a local root at `<user-home>/v2/installations/<installation-id>`. Its separate folders hold PostgreSQL data, user knowledge files, artifacts, backups, telemetry, and configuration. Project files use `<project>/.titan/v2/<installation-id>/knowledge` and `artifacts`. An approved deployment plan can select other explicit local roots. It records their owners, scopes, container destinations, access modes, and recovery rules.
+
+Compose mounts these host folders into the assigned dedicated containers. PostgreSQL alone mounts its data folder. The application cannot browse database files or the user's whole home. Executors receive only their assigned project mounts. Mount setup creates missing approved folders, checks ownership and permissions, and refuses links, overlapping private mounts, or a root owned by another live installation. Normal stop, container replacement, and upgrade preserve these folders. No anonymous or engine-hidden volume can become the only durable copy.
+
+The host folders belong to the machine running Docker. A remote MCP caller's home path never becomes a server mount. Hosted installations use an explicit operator-owned state root and retain each member's private user scope. Container process identities do not replace human ownership. A database cluster has one installation owner; replicas use separate data roots and PostgreSQL replication.
+
+PostgreSQL records identify knowledge scope, owner, project, revision, and artifact root. User knowledge stays available across that user's projects. Project knowledge belongs to its registered project. A query can request user, project, or both scopes. Combined results keep their scope labels and provenance. Same-name entries remain distinct. Reading both spaces never copies, publishes, merges, or promotes one into the other. Promotion needs an explicit authorized operation and fresh affected evidence.
+
+Mounts provide persistence, not sharing authority. Current membership and grants still govern service reads, writes, search, events, and exports. The dashboard shows logical scope, configured local roots, effective mounts, ownership, storage health, and permitted relocation or restore operations. Changing a root requires a checked migration plan with backup and recovery. Reject unavailable or unsafe roots before readiness; never create a new empty database elsewhere as a fallback.
 
 A single database contract avoids divergent local and hosted transaction behavior. SQLite and native database installation were rejected by the user's revised requirements. A distributed broker remains deferred until measured queue demand justifies another service.
 
@@ -187,13 +207,13 @@ Use the same pinned application and PostgreSQL images for local owner, local tea
 
 Isolated local owner mode binds only to loopback and can run without authentication. It records an explicit local owner identity; authentication can be enabled without changing operation contracts. Local team mode requires distinct authenticated identities. Every distributed mode requires configured identity verification and encrypted ingress, including access over a local network. Team modes retain membership, invitations, revocation, and scoped sharing. Changing modes never makes an existing workspace public.
 
-Database and artifact data live in named volumes. The database is reachable only through the internal service network by default. A migration job completes successfully before application readiness. Database health checks control initial ordering; application retry and reconciliation cover later dependency restarts. Stop preserves volumes. Destructive reset is a separate explicit operation.
+Database and artifact data live in explicit local folders mounted through the approved storage plan. The database is reachable only through the internal service network by default. A migration job completes successfully before application readiness. Database health checks control initial ordering; application retry and reconciliation cover later dependency restarts. Stop preserves local state folders. Destructive reset is a separate explicit operation.
 
 The first release targets Linux container images for `linux/amd64` and `linux/arm64`. These are architecture labels, not observed compatibility results. Docker Engine runs them on Linux. Docker Desktop runs them on macOS and on Windows through its WSL 2 backend. WSL means Windows Subsystem for Linux. Select and record actual supported host versions during acceptance.
 
 The service requires no host Bun, Python, PostgreSQL, or proof-tool installation. Streamable HTTP is the default MCP connection. A containerized standard-input bridge serves clients that require it, using the same operations and grants. Protocol output stays separate from logs, including Windows pipe behavior. Connecting an existing host harness does not require installing the Titan runtime on that host.
 
-Executor containers mount only their assigned repositories and secret references. They do not receive a Docker socket or privileged access. A user may separately authorize a host executor; that path cannot weaken the default container boundary. Test source paths containing spaces, non-ASCII names, case collisions, line endings, permissions, and file-change visibility on each target host. Database data never lives on a host repository bind mount.
+Executor containers mount only their assigned repositories and secret references. They do not receive a Docker socket or privileged access. A user may separately authorize a host executor; that path cannot weaken the default container boundary. Test source paths containing spaces, non-ASCII names, case collisions, line endings, permissions, and file-change visibility on each target host. A project-specific database root requires explicit deployment approval. Its dedicated database mount never grants an executor access to database files.
 
 Publish actual clean-install, authoring, campaign, restart, backup, restore, and upgrade evidence for every claimed host and architecture. Record host, Docker, image, database, tool versions, commands, exit results, and artifact digests. Emulated builds and a passing Linux run cannot establish Mac or Windows readiness. An unavailable host produces a pending result, not a pass.
 
@@ -279,7 +299,7 @@ Verify provider-specific event authenticity before trusted queue admission. Dura
 
 Local GitHub, GitLab, and Jira operation offers cursor-based polling where public callback ingress is unavailable. Hosted callbacks require configured encrypted ingress and provider registration. Show subscription expiry, renewal failure, polling lag, reconnects, and degraded access. Provider credentials and service accounts are still required; isolated local Titan authentication does not bypass provider authentication. GitHub Actions is neither invoked nor required by these adapters.
 
-Ship a declarative addition and an isolated adapter starter alongside all four complete provider examples. Generate each guide from clean-consumer Docker scenarios covering authoring, packaging, private install, configuration, discovery, failure, update, rollback, and removal. Include contract fixtures and a local conformance kit that runs without Actions or paid inference. Use separate simulation and live-provider evidence states. Initial distribution includes adapters and examples; provider approval or public marketplace listing remains a distinct gate. Full delivery reports retain missing live qualification rather than calling a simulated provider verified.
+Ship a declarative addition and an isolated adapter starter alongside all four complete provider examples. Generate each guide from clean-consumer Docker scenarios covering authoring, packaging, private install, configuration, discovery, failure, update, rollback, and removal. Include contract fixtures and a local conformance kit that runs without Actions or paid inference. Use mocked provider servers and services with pinned documentation, schemas, and SDK contracts. Installed SDK clients use real HTTP or WebSocket connections to those isolated mocks. Reject schema drift, malformed requests, and unexpected external connections. Exercise authentication, pagination, retries, webhook authenticity, delivery replay, and Socket Mode where declared. Record any unavailable vendor SDK and check the declared client contract. Live accounts, sandboxes, provider approval, and marketplace distribution are not delivery prerequisites. Reports identify mocked contract acceptance and label live provider use as untested. This follows the user's corrected provider acceptance boundary.
 
 ### Plan demand turns and let Titan arbitrate delivery
 
@@ -347,7 +367,7 @@ Copy the sibling's behavioral flow, not its SQLite test database, Podman operati
 
 ### Observe every layer with OpenTelemetry
 
-Instrument traces, metrics, and structured logs across public ingress, SDK, HTTP and MCP adapters, operation pipeline, PostgreSQL boundaries, queues, workers, harnesses, ingestion, verification, calibration, steering, configuration, and upgrades. A trace links the stages of an operation. Metrics measure rates, delays, resource use, and outcomes. Structured logs record diagnostic events with declared fields. Pin the selected runtime's instrumentation and conventions and test them within the language assessment.
+Instrument traces, metrics, and structured logs across public ingress, SDK, HTTP and MCP adapters, operation pipeline, PostgreSQL boundaries, queues, workers, harnesses, ingestion, verification, calibration, steering, configuration, and upgrades. A trace links the stages of an operation. Metrics measure rates, delays, resource use, and outcomes. Structured logs record diagnostic events with declared fields. Pin the TypeScript instrumentation and conventions and test them across the complete lifecycle.
 
 Propagate checked trace context across network calls, committed queue envelopes, retries, and executor reports. Link asynchronous attempts rather than representing them as one uninterrupted request. Correlate scoped problem, workflow, operation, and attempt identifiers without putting unbounded identifiers into metric labels. Ignore telemetry context for authorization. Drop forbidden baggage and exclude credentials, document bodies, prompts, and private payloads from default attributes and logs.
 
@@ -441,9 +461,9 @@ Model task claiming, lease expiry, duplicate delivery, cancellation, membership 
 
 Store models, configurations, property names, assumptions, and expected failing variants in the repository. A deliberately broken fence, authority check, or reservation rule must produce a counterexample. Retain the explored state bounds and completion status. Timeout or partial exploration does not pass. Finite exploration is evidence within those bounds, not an unbounded proof.
 
-Select the executable proof path alongside the winning runtime. Dafny remains one candidate, not an adopted JavaScript target. Check preconditions, postconditions, invariants, and termination of the selected decision code. Prove grant intersection, lease-result acceptance, exact budget arithmetic, and arbitration admission guards in this module. The service calls the generated module instead of maintaining a separately handwritten decision implementation.
+Use the checked Dafny JavaScript output for selected pure decisions called from TypeScript. Retain the successful research checks as bounded evidence, not complete release qualification. Check preconditions, postconditions, invariants, and termination of the selected decision code. Prove grant intersection, lease-result acceptance, exact budget arithmetic, and arbitration admission guards in this module. The service calls the generated module instead of maintaining a separately handwritten decision implementation.
 
-First prove a small module and run its executable output under the selected runtime in both target architectures. Test module imports, generated runtime dependencies, exact integer conversion, invalid input rejection, and deterministic output. This compatibility spike is a blocking tool-selection gate. If it fails, choose another reviewed executable proof path; do not silently substitute tests or a separate unchecked implementation. Do not select a runtime or proof target before the assessment and compatibility result.
+First prove a small module and run its executable output under the selected runtime in both target architectures. Test module imports, generated runtime dependencies, exact integer conversion, invalid input rejection, and deterministic output. This compatibility spike is a blocking tool-selection gate. If it fails, choose another reviewed executable proof path; do not silently substitute tests or a separate unchecked implementation. Do not treat one architecture passing as proof that the other architecture passed.
 
 Pin the compiler, solver, runtime dependencies, source digests, build flags, and generated output. Refuse unchecked assumptions, admitted claims, skipped verification, proof timeouts, missing obligations, and edited generated output. Explicit external assumptions remain in the reviewed proof manifest. Compiler correctness, runtime behavior, database transactions, and wrappers remain trusted boundaries with integration checks.
 
@@ -495,10 +515,10 @@ Porting may be required by the selected runtime. Reuse contracts and retained be
 
 ## Migration Plan
 
-The numbered task groups retain earlier identifiers. Execute the complete reference inventory and language decision before backend implementation, regardless of task-file position. All groups remain part of one delivery; none defines a reduced final product.
+The numbered task groups retain earlier identifiers. Apply the complete reference inventory and whole-stack TypeScript decision throughout implementation, regardless of task-file position. All groups remain part of one delivery; none defines a reduced final product.
 
 1. Freeze a compatibility inventory of commands, schemas, journal formats, and SQLite dependencies. Preserve existing legacy work and evidence.
-2. Complete the reference inventory and equal-scope language assessment. Select one runtime, then establish Docker, PostgreSQL, migrations, and local identity modes.
+2. Apply the reference inventory and TypeScript ownership rules. Establish Docker, PostgreSQL, migrations, and local identity modes.
 3. Run the verified-code compatibility spike. Add initial coordination models and failing counterexamples before implementing distributed decisions.
 4. Deliver the native specification and backlog lifecycle, problem spaces, and complete catalog authoring through HTTP and MCP. Preserve supported legacy contracts through explicit adapters.
 5. Add durable messages and a connected executor. Prove a restart without losing an acknowledged task.
@@ -524,5 +544,5 @@ Rollback selects the previous service version and preserved database backup afte
 - Which actual harness versions must the first compatibility matrix cover? Test current installed clients before selecting a protocol baseline.
 - What workload, retention, recovery objective, and spending limits define hosted acceptance? No capacity or delivery-date claim is measured yet.
 - Which claim domains, labeled cases, and human adjudicators can justify the first automatic ingestion policy?
-- Which runtime wins the full language assessment, and which proof path runs its proved decisions on both container architectures? Neither selection is complete.
+- Which required dependency versions pass the complete TypeScript pipeline on both container architectures? Missing architecture evidence remains pending.
 - Which Mac, Windows, and Linux hosts are available for real acceptance runs? Missing hosts remain pending release evidence.

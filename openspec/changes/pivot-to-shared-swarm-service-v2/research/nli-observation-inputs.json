@@ -1,0 +1,221 @@
+{
+  "state": "research-only-domain-admission-disabled",
+  "model": {
+    "model": "cross-encoder/nli-deberta-v3-small",
+    "revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "files": [
+      {
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "03c2221313dc0c3eac9cec1f746d1319d33f2c2901fcce1c0f08f4daac9b6dae",
+        "bytes": 172503005
+      },
+      {
+        "path": "tokenizer.json",
+        "sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
+        "bytes": 8656624
+      },
+      {
+        "path": "tokenizer_config.json",
+        "sha256": "f3eecd07c370ef0bf7dd3780d3cd68cf9c8b00c267e21a208ddcd8f82bfec1a6",
+        "bytes": 1346
+      },
+      {
+        "path": "config.json",
+        "sha256": "885d0dceae8fa5c136da9209121ec9eb11160488e840de3bc1f29353674e5712",
+        "bytes": 1052
+      },
+      {
+        "path": "special_tokens_map.json",
+        "sha256": "ed7c099c988dbb414b18a6980d20cb57b91b7cd119f6f6941eb364b0e892e712",
+        "bytes": 301
+      },
+      {
+        "path": "README.md",
+        "sha256": "a9aa108025ad1984374c5e80365406bafe331aea5abc30239e1796ec0a7c267d",
+        "bytes": 2864
+      }
+    ]
+  },
+  "dataset": {
+    "dataset": "stanfordnlp/snli",
+    "revision": "cdb5c3d5eed6ead6e5a341c8e56e669bb666725b",
+    "license": "CC-BY-SA-4.0",
+    "files": [
+      {
+        "path": "plain_text/validation-00000-of-00001.parquet",
+        "sha256": "00f5ed8deaed007fef3022f0215b287efbab815b1bb31ac3f3ff4f4129d41ffe",
+        "bytes": 413157
+      },
+      {
+        "path": "plain_text/test-00000-of-00001.parquet",
+        "sha256": "4696deda851c4d2385f26b58f2e13f9ed9f08ea7b42a3f4c2b97a9d08448878c",
+        "bytes": 411531
+      },
+      {
+        "path": "README.md",
+        "sha256": "f5182390b149b02e045286a586b7f4d4d626e1e47eade1bc1feabc01ee549578",
+        "bytes": 15970
+      }
+    ]
+  },
+  "wheel_artifacts": [
+    {
+      "file": "anyio-4.16.0-py3-none-any.whl",
+      "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+    },
+    {
+      "file": "click-8.5.1-py3-none-any.whl",
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+    },
+    {
+      "file": "filelock-4.3.2-py3-none-any.whl",
+      "sha256": "02a8801bc6b2a80921bf3d7895c63084d53bae2a3c86783adce5ae2b89a1825b"
+    },
+    {
+      "file": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+      "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"
+    },
+    {
+      "file": "fsspec-2026.9.0-py3-none-any.whl",
+      "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"
+    },
+    {
+      "file": "h11-0.16.0-py3-none-any.whl",
+      "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+    },
+    {
+      "file": "hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "29dab7c904cd1914a0439c6e1306c12c7497c8bd32290fbe563ebf51ca4b6d6d"
+    },
+    {
+      "file": "httpcore2-2.17.0-py3-none-any.whl",
+      "sha256": "72e3674317e5d6bdfc4ca5ea52e4b05302b0b185f95eecfb7dd9399230c51a6f"
+    },
+    {
+      "file": "httpx2-2.17.0-py3-none-any.whl",
+      "sha256": "4345a932391496a082b65929f72260dbc9ce5cd2d21bcb28d00f0569935a6eb1"
+    },
+    {
+      "file": "huggingface_hub-2.5.0-py3-none-any.whl",
+      "sha256": "f8565260f2031f5a62301d01d8d80bf6f889390f3c3f1b1cfe6d7e10b5a02db8"
+    },
+    {
+      "file": "idna-3.20-py3-none-any.whl",
+      "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+    },
+    {
+      "file": "numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507"
+    },
+    {
+      "file": "onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "sha256": "99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8"
+    },
+    {
+      "file": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    {
+      "file": "protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+      "sha256": "89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2"
+    },
+    {
+      "file": "pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "sha256": "c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9"
+    },
+    {
+      "file": "pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0"
+    },
+    {
+      "file": "tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "376851d22bcf9d650a5c3090bb83e6cf9e895fbf0595369fa4cd43c1f69b5f87"
+    },
+    {
+      "file": "tqdm-4.70.1-py3-none-any.whl",
+      "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73"
+    },
+    {
+      "file": "truststore-0.10.5-py3-none-any.whl",
+      "sha256": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"
+    },
+    {
+      "file": "typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    }
+  ],
+  "runner_sha256": "39d9a16fdce818b0181d076c06e12c841e215f3183ddeab9c20d2eaf69844ed2",
+  "sources": [
+    "https://huggingface.co/cross-encoder/nli-deberta-v3-small/tree/fa2804872c3b4bd748f38c0185cc85775361e735",
+    "https://huggingface.co/datasets/stanfordnlp/snli/tree/cdb5c3d5eed6ead6e5a341c8e56e669bb666725b",
+    "https://nlp.stanford.edu/projects/snli/"
+  ],
+  "policy": {
+    "per_class_each_split": 200,
+    "batch_size": 8,
+    "maximum_tokens_without_truncation": 512,
+    "minimum_accepted": 100,
+    "minimum_precision_lower_95": 0.95,
+    "minimum_recall_lower_95": 0.5,
+    "temperature_grid": [
+      0.5,
+      0.75,
+      1,
+      1.5,
+      2,
+      3
+    ],
+    "threshold_grid": [
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      0.97,
+      0.99
+    ]
+  },
+  "runtime": {
+    "image": "docker.io/library/python@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217",
+    "cpus": 2,
+    "memory_mib": 2048,
+    "network": "none",
+    "architecture": "linux/amd64",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3",
+    "pyarrow": "26.0.1",
+    "numpy": "2.5.5"
+  },
+  "limits": [
+    "Balanced SNLI labels do not establish deployment precision under different class frequencies.",
+    "The model authors used SNLI; the result is not an independent model benchmark.",
+    "Entailment failed the declared gate; complete empirical admission is disabled.",
+    "The inference duration omits process and model startup and is not full pipeline performance."
+  ],
+  "packages": {
+    "PyYAML": "6.0.4",
+    "anyio": "4.16.0",
+    "click": "8.5.1",
+    "filelock": "4.3.2",
+    "flatbuffers": "25.12.19",
+    "fsspec": "2026.9.0",
+    "h11": "0.16.0",
+    "hf-xet": "1.8.0",
+    "httpcore2": "2.17.0",
+    "httpx2": "2.17.0",
+    "huggingface_hub": "2.5.0",
+    "idna": "3.20",
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "packaging": "26.4",
+    "protobuf": "7.36.2",
+    "pyarrow": "26.0.1",
+    "tokenizers": "0.23.3",
+    "tqdm": "4.70.1",
+    "truststore": "0.10.5",
+    "typing_extensions": "4.16.0"
+  }
+}

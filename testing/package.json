@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@titan/postgres": "workspace:*",
     "@anthropic-ai/claude-agent-sdk": "catalog:",
     "zod": "catalog:",
     "@modelcontextprotocol/sdk": "catalog:",

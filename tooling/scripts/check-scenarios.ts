@@ -1,16 +1,15 @@
-import { Development, Newline, ProcessIo } from "@titan/constants";
+import { Development, Newline } from "@titan/constants";
 import { pendingScenarios } from "@titan/messages";
+import { checkSpecifications } from "./check-specs.ts";
 
-const child = Bun.spawn([Development.Python, Development.IsolatedPython, Development.SpecCheck], {
-  stdout: ProcessIo.Inherit,
-  stderr: ProcessIo.Inherit,
-});
-const code = await child.exited;
+const code = await checkSpecifications();
 if (code !== 0) process.exit(code);
 const map =
   (await Bun.file(Development.AcceptanceMap).text()) +
   Newline +
-  (await Bun.file(Development.RepairAcceptanceMap).text());
+  (await Bun.file(Development.RepairAcceptanceMap).text()) +
+  Newline +
+  (await Bun.file(Development.V2AcceptanceMap).text());
 const pending = map
   .split(Newline)
   .filter((line) => line.endsWith(Development.PendingSuffix)).length;

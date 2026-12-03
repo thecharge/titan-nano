@@ -4,7 +4,7 @@
 
 Titan gains stable extension contracts and independently versioned packages in this same change. A team can add or update a compatible plugin without rebuilding Titan or repeating whole-product qualification. Extension conformance checks the package, its boundary, and affected dependencies. A changed core or shared contract still receives its applicable checks.
 
-This is an architecture decision, not a measured runtime result. The backend language remains undecided. All earlier product scope remains mandatory. Repository-owned adapters retain Titan engineering rules. Third-party authors use the public extension contract rather than copying Titan internal implementation rules.
+This is an architecture decision, not a measured runtime result. The user selected TypeScript for the entire owned stack, including extension workers and provider adapters. All earlier product scope remains mandatory. Repository-owned adapters retain Titan engineering rules. Third-party authors use the public extension contract rather than copying Titan internal implementation rules.
 
 ## Small initial provider set
 
@@ -86,7 +86,7 @@ Ship an editable declarative package, an isolated adapter starter, and the compl
 
 Provider acceptance covers valid requests, rejected scopes, bad authenticity, expiry, replay, restart, reconnect, conflicting updates, and uncertain writes. Include the native persona and independent falsification flow, installed SDK, MCP, browser controls, and OpenTelemetry. Test providers cannot grant Titan authority through issue text or chat content.
 
-Offline fixtures establish protocol simulation only. Live qualification requires authorized provider test installations and retained results. Public listing or application approval is another delivery state. Missing accounts or approvals remain pending rather than disappearing from the fit-for-use report. No external messages, provider mutations, publication, or deployment occur during this planning revision.
+The user requires mocked provider servers and services, checked against provider documentation and SDKs. Live accounts and sandboxes are not delivery prerequisites. Pin source versions, schemas, and SDK contracts. Run installed SDK clients through the complete isolated transport journey. Reject schema drift and unexpected external connections. Reports describe verified mocked contracts and label live use as untested. Public listing and application approval remain outside this delivery. No external messages, provider mutations, publication, or deployment occur during this planning revision.
 
 ## Verification record
 

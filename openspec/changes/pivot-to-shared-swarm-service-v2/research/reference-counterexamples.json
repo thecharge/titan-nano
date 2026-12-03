@@ -1,0 +1,140 @@
+{
+  "cases": [
+    {
+      "actual_acceptance": true,
+      "case": "complete_snapshot_replays",
+      "diagnostic": null,
+      "exit_code": 0,
+      "expectation_met": true,
+      "expected_acceptance": true,
+      "input_sha256": "5f9571d483941dac43bb15b9bccb8eee980252c9d8e5b76db75b0a330f1bc019",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a10aad8f3f23dbeddad5695f1083bff32a0c056b81f8c49bf69c6e52607799cd"
+    },
+    {
+      "actual_acceptance": true,
+      "case": "independent_copy_replays",
+      "diagnostic": null,
+      "exit_code": 0,
+      "expectation_met": true,
+      "expected_acceptance": true,
+      "input_sha256": "5f9571d483941dac43bb15b9bccb8eee980252c9d8e5b76db75b0a330f1bc019",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a10aad8f3f23dbeddad5695f1083bff32a0c056b81f8c49bf69c6e52607799cd"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "removed_package",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "977eeb9dfd5ee5056fc3b91f87fff01fb64990e604001dd46cd08773f38ea2ec",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "removed_rule",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "eaab150ec554b3c10c4eb920c73be0898b0e647323310074dd2334801285ad87",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "removed_scenario",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "e2dbba4bd5bf4e40b64d2fed3905d12c4d3818aaf17d4cb2f7f001925513481e",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "invented_qualification",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "6eae74abac411bc4856533c997d72d65b08e61cf83a40ccd5d49f9b4f46cb051",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "missing_owner",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "0b7651784c0c983ad309dd767b9cf50d28b85b58057e142089ba01e591e0e2cc",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "wrong_source_digest",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "96b80c49698159b10faab1f9382dccf549091c693d820bfb70d4592f822e0040",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "missing_traceability_row",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "cc654b5b90fec80d7877e080104df536a1b1f0a0ab55e1a019956da35d509762",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "missing_test_mapping",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "b8eb9d632b0f15fee1ac029b017acfcc8d0cf18fe88489978d2b8ffdf0eac259",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "missing_implementation_contract",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "845444c1323974511403dfd56498c6a7a002b0853c6f0afc09542a3b7a735c6c",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "actual_acceptance": false,
+      "case": "invented_implementation_result",
+      "diagnostic": "ValueError: Inventory differs from current sources or ownership rules",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expected_acceptance": false,
+      "input_sha256": "31def1c3b27afad424522c33210e599b693adde7c4e07870ff56dfd54a3d3625",
+      "stderr_sha256": "e3653f664834cb9c211941bec4511da8815338ec3f68ede70b96f4402fd2b2c4",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "expectations_met": true,
+  "inventory_sha256": "5f9571d483941dac43bb15b9bccb8eee980252c9d8e5b76db75b0a330f1bc019",
+  "probe_sha256": "473c1c67103b86eca6cfd896d1c8d2a99e606aee4f51da04ef6c500615aba58d",
+  "scope": "Source inventory replay and corruption checks; no runtime qualification."
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "scope": "TypeScript-controlled PostgreSQL connected-source regression",
+  "sources": {
+    "sql": "a6e0f6516f3e73b81c7717bb20a4a01e82c501d052b1b6a38cdab27615b03b82",
+    "runner": "ca226ca0f610f5f82707c402d7cacc39dde5559177b0b550674eefbe7b2bc036"
+  },
+  "cases": [
+    {
+      "name": "independent-sources",
+      "expected": "yes",
+      "actual": "yes",
+      "passed": true
+    },
+    {
+      "name": "second-independent-set",
+      "expected": "yes",
+      "actual": "yes",
+      "passed": true
+    },
+    {
+      "name": "copied-bytes",
+      "expected": "no",
+      "actual": "no",
+      "passed": true
+    },
+    {
+      "name": "same-origin",
+      "expected": "no",
+      "actual": "no",
+      "passed": true
+    },
+    {
+      "name": "overlapping-origin-and-digest",
+      "expected": "no",
+      "actual": "no",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "limits": [
+    "Owned disposable database only; explicit fixture session renewal for ten minutes.",
+    "Synthetic source review labels test structure, not extraction quality or calibrated admission.",
+    "This does not qualify the complete product, review history, or downstream invalidation."
+  ]
+}
