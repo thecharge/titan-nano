@@ -23,6 +23,8 @@ export function settingLabel(key: string): string {
   if (key === "dashboardPageSize") return "Items per dashboard page";
   if (key === "eventPollMs") return "Event check interval (milliseconds)";
   if (key === "eventMaxStreams") return "Open event streams on this server";
+  if (key === "requestLimit") return "Requests per person in each window";
+  if (key === "requestWindowMs") return "Request window (milliseconds)";
   if (key === "catalogWritesEnabled") return "Catalog changes";
   if (key === "skillDiscoveryEnabled") return "Skill discovery";
   if (key === "eventsEnabled") return "Event reads and streams";
@@ -35,6 +37,10 @@ export function settingHelp(key: string): string {
     return "The wait between empty event reads. Open streams check for saved changes within 250 milliseconds. No reconnect or server restart is needed.";
   if (key === "eventMaxStreams")
     return "The maximum open event streams on this server for this workspace. Lowering it blocks new streams until enough existing streams close.";
+  if (key === "requestLimit")
+    return "The shared limit for each person in this workspace. API, MCP, SDK, dashboard operations, and stream reads use the same count. Basic health checks remain available.";
+  if (key === "requestWindowMs")
+    return "The length of each request window. Counts survive server replacement. Saved changes apply to the next request without a restart.";
   return key;
 }
 export function settingField(

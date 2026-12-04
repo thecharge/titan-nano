@@ -589,3 +589,21 @@ Snapshot `325d58688113137fe08450edc7dc9d00ff87eec3` then passed the complete gat
 Two further cases found unwanted scans inside nested projects. The scan now skips private project and Git folders at every depth. Similarly named source folders remain checked. All eighteen scan cases pass. The root spelling command checked 765 files with zero findings. These final tooling changes require another complete snapshot gate.
 
 The separate release check refused promotion with 901 pending scenarios across the repository's changes. That count includes other changes. The single v2 change still records two accepted tasks out of 274. No full v2 release or main promotion is claimed.
+
+## Checked repair and shared request limits
+
+The final scan snapshot was `1b38c5f0ff47163522d3fa4e8229a747bd2f73a4`. Its complete gate passed 1,225 tests and 3,075 assertions in 449.68 seconds. It matched ten snapshots. Coverage checked 139 product sources with zero gaps. Commit `30201372f3f41a5c55433ffd8431af6f9975795f` matches the remote review branch. Normal commit and push hooks ran. GitHub Actions was disabled before the push.
+
+The review server was replaced while PostgreSQL stayed in place. Its running bundle matched SHA-256 `0e0fda1a093b9166d82050730ccefc460c55d7a6db88bd821eb9c2913b92f064`. Its documentation matched SHA-256 `53aff1121eddf0409187e6d486d13f8f6e08fa4eeee8f6870aa49dfca6aecf2d`. MCP reported a ready server. With catalog writes disabled, malformed HTTP input now returned 503. The test restored the original settings through MCP. The bounded repair report awaits review in Titan. One harness does not establish independent review.
+
+The next work adds one saved request window for each workspace membership. PostgreSQL admits competing calls through one atomic change. HTTP, MCP, SDK, dashboard operations, and event reads use the same count. Basic health checks remain available. No extra service or container was added.
+
+A test found that refused calls delayed admission after the limit increased. The count now includes admitted calls only. All 23 focused admission cases passed with 42 assertions in 2.69 seconds. They cover mixed clients, expiry, changed limits, separate people and workspaces, restart, grants, streams, and safe write retries. Older clients preserve the new settings when saving their existing fields.
+
+The request controls also passed browser and installed SDK checks before the final stream change. That run passed 70 cases and 169 assertions in 33.66 seconds. It used the privately installed SDK under Bun and Node. The complete candidate still requires a fresh gate after the later changes.
+
+The fourth schema change exposed a fixed history-read limit. A future database version could be hidden from the guard. The read now includes one row beyond the current change count. The future-version case then passed. The table-lock fixture starts from the original base tables and retains its lock timeout and recovery checks. Applied schema text was not rewritten.
+
+The new table already exists in the shared review test database. The running earlier bundle does not yet include request limits. Its startup is not a checked rollback for schema version four. Complete verification and a new container check remain required before this work can be pushed. Full reference pipeline parity and the rest of v2 remain open.
+
+The first complete request-limit gate failed seven tests. It passed 1,247 tests and 3,118 assertions in 489.55 seconds. Coverage checked 143 sources with zero gaps. Five harness snapshots expected the earlier schema hash. Two installed-startup cases expected three migrations instead of four. The changes now record the added settings and migration. No assertion, timeout, or coverage rule was removed. The corrected candidate requires another complete gate.

@@ -101,6 +101,7 @@ export const ServerSettings = {
   stopMethod: "stop",
   toolNames: "x-titan-mcp-tool",
   unavailable: 503,
+  rateLimited: 429,
   empty: "",
   name: "titan",
   version: "0.2.0-alpha.1",
@@ -139,6 +140,7 @@ export const ServerSettings = {
 export const ErrorCode = {
   internal: "INTERNAL_ERROR",
   unavailable: "UNAVAILABLE",
+  rateLimited: "REQUEST_LIMIT",
   invalidResponse: "INVALID_RESPONSE",
   apiVersion: "UNSUPPORTED_API_VERSION",
   denied: "ACCESS_DENIED",
@@ -146,6 +148,18 @@ export const ErrorCode = {
   missing: "NOT_FOUND",
   invalid: "INVALID_INPUT",
   dependencies: "INVALID_DEPENDENCIES",
+} as const;
+export const ErrorStatus = {
+  [ErrorCode.internal]: ServerSettings.failure,
+  [ErrorCode.unavailable]: ServerSettings.unavailable,
+  [ErrorCode.rateLimited]: ServerSettings.rateLimited,
+  [ErrorCode.invalidResponse]: ServerSettings.failure,
+  [ErrorCode.apiVersion]: ServerSettings.invalid,
+  [ErrorCode.denied]: ServerSettings.denied,
+  [ErrorCode.conflict]: ServerSettings.conflict,
+  [ErrorCode.missing]: ServerSettings.missing,
+  [ErrorCode.invalid]: ServerSettings.invalid,
+  [ErrorCode.dependencies]: ServerSettings.conflict,
 } as const;
 export const Limits = {
   title: 160,
@@ -488,7 +502,7 @@ export const CatalogSql = {
     digest text NOT NULL CHECK (digest ~ '^[a-f0-9]{64}$'),
     applied_at timestamptz NOT NULL DEFAULT now()
   )`,
-  migrationRead: "SELECT version,digest FROM titan_schema_migration ORDER BY version LIMIT 4",
+  migrationRead: "SELECT version,digest FROM titan_schema_migration ORDER BY version LIMIT $1",
   migrationSave: "INSERT INTO titan_schema_migration(version,digest) VALUES ($1,$2)",
   migrationTimeouts: "SET LOCAL lock_timeout = '5s'; SET LOCAL statement_timeout = '30s'",
   migrationLock: "SELECT pg_advisory_xact_lock(hashtextextended('titan-schema-v2', 0))",
@@ -571,6 +585,7 @@ export const ApiContract = {
   legacySuffix: ".legacy",
 } as const;
 
+export * from "./admission.ts";
 export * from "./authoring.ts";
 export * from "./components.ts";
 export * from "./licenses.ts";

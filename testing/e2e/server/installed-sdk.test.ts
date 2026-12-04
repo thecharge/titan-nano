@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { scriptLanguages, templateFormats } from "../../factories/authoring.ts";
 import { stageGuide } from "../../factories/documentation.ts";
 import {
+  installedAdmissionJourney,
   installedSdkAuthoring,
   installedSdkCall,
   installedSdkComponents,
@@ -35,6 +36,17 @@ test.each(["bun", "node"])("installed SDK calls Titan and streams through %s", a
     event: true,
   });
 });
+
+test.each(["bun", "node"])(
+  "installed SDK observes shared request limits through %s",
+  async (runtime) => {
+    expect(await installedAdmissionJourney(consumer, runtime)).toEqual([
+      "ok",
+      "ok",
+      "REQUEST_LIMIT",
+    ]);
+  },
+);
 
 test.each(["bun", "node"])("installed SDK renews a live task through %s", async (runtime) => {
   expect(await installedSdkRenewal(consumer, runtime, server.server.url.origin)).toEqual({

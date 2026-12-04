@@ -4,6 +4,7 @@ import {
   SettingsHistoryResultSchema,
   SettingsReadResultSchema,
 } from "@titan/types";
+import { admissionJourney, retainedAdmission } from "../../factories/admission.ts";
 import { rejectedSettingsForm, settingsBrowser } from "../../factories/browser-process.ts";
 import { stageGuide } from "../../factories/documentation.ts";
 import { activeStreamSettings } from "../../factories/hot-settings.ts";
@@ -38,6 +39,8 @@ test.each(["api", "mcp", "sdk"])("discovers actual settings through %s", async (
     "dashboardPageSize",
     "eventPollMs",
     "eventMaxStreams",
+    "requestLimit",
+    "requestWindowMs",
   ]);
   expect(result.integrations.map((profile) => profile.id)).toEqual([
     "github",
@@ -99,6 +102,10 @@ test.each([
   { dashboardPageSize: 0 },
   { eventPollMs: 1 },
   { eventMaxStreams: 100 },
+  { requestLimit: 0 },
+  { requestLimit: 100001 },
+  { requestWindowMs: 999 },
+  { requestWindowMs: 60001 },
   { token: "never-store-a-secret" },
   { integrations: { github: { enabled: true } } },
 ])("rejects unsafe settings without saving: %j", async (values) => {
@@ -183,6 +190,10 @@ test.each([false, true])(
     const result = await settingsBrowser(fixture.server.url, narrow);
     expect(result.before.result.values.dashboardPageSize).toBe(result.initial);
     expect(result.after.result.values.dashboardPageSize).toBe(result.desired);
+    expect(result.before.result.values.requestLimit).toBe(result.initialRequestLimit);
+    expect(result.before.result.values.requestWindowMs).toBe(result.initialRequestWindow);
+    expect(result.after.result.values.requestLimit).toBe(result.desiredRequestLimit);
+    expect(result.after.result.values.requestWindowMs).toBe(result.desiredRequestWindow);
     expect(String(result.before.result.values.catalogWritesEnabled)).toBe(result.initialFeature);
     expect(String(result.after.result.values.catalogWritesEnabled)).toBe(result.desiredFeature);
     expect(result.preview).toContain("No settings have changed");
@@ -210,8 +221,11 @@ test("generates the settings guide from the complete local journey", async () =>
   expect(live.next).toContain(": keepalive");
   expect(live.elapsed).toBeLessThan(2500);
   expect(live.current.values.eventPollMs).toBe(250);
+  expect((await admissionJourney("mcp")).calls).toEqual(["ok", "ok", "REQUEST_LIMIT"]);
+  expect(await retainedAdmission("api")).toBe("REQUEST_LIMIT");
   await stageGuide("workspace-settings", [
     "The SDK changed the interval on an open event stream without reconnecting or restarting Titan.",
+    "The browser edited request limits and window lengths without a restart. MCP calls shared the checked PostgreSQL count, which survived server replacement.",
     "The browser checked preview, save, search, history, and both screen widths.",
     "An outdated form and a request from another origin were refused.",
     "A new server read the same saved workspace settings from PostgreSQL.",

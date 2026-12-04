@@ -41,6 +41,7 @@ import {
   UpdateCatalogSchema,
 } from "@titan/types";
 import { authorize, read } from "./access.ts";
+import { RequestAdmission } from "./admission.ts";
 import { queryBeforeDeadline } from "./deadline.ts";
 import { initializeCatalog } from "./migrations.ts";
 import { WorkflowRuns } from "./runs.ts";
@@ -60,8 +61,10 @@ export { CatalogError, checkWorkflow } from "./validation.ts";
 export class Catalog {
   readonly settings: SettingsStore;
   readonly runs: WorkflowRuns;
+  readonly admission: RequestAdmission;
   constructor(private readonly database: Database) {
     this.settings = new SettingsStore(database);
+    this.admission = new RequestAdmission(database, this.settings);
     this.runs = new WorkflowRuns(database);
   }
 

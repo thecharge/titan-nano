@@ -21,6 +21,14 @@ export async function settingsBrowser(base: URL, narrow: boolean) {
     const region = page.getByRole("region", { name: "Settings and integrations" });
     const field = region.getByLabel("Items per dashboard page", { exact: true });
     const initial = Number(await field.inputValue());
+    const requestLimit = region.getByLabel("Requests per person in each window", { exact: true });
+    const requestWindow = region.getByLabel("Request window (milliseconds)", { exact: true });
+    const initialRequestLimit = Number(await requestLimit.inputValue());
+    const initialRequestWindow = Number(await requestWindow.inputValue());
+    const desiredRequestLimit = initialRequestLimit === 10000 ? 10001 : 10000;
+    const desiredRequestWindow = initialRequestWindow === 60000 ? 59000 : 60000;
+    await requestLimit.fill(String(desiredRequestLimit));
+    await requestWindow.fill(String(desiredRequestWindow));
     const feature = region.getByLabel("Catalog changes", { exact: true });
     const initialFeature = await feature.inputValue();
     const desiredFeature = initialFeature === "true" ? "false" : "true";
@@ -59,6 +67,10 @@ export async function settingsBrowser(base: URL, narrow: boolean) {
     await page.waitForURL(/view=settings$/);
     return {
       initial,
+      initialRequestLimit,
+      initialRequestWindow,
+      desiredRequestLimit,
+      desiredRequestWindow,
       desired,
       initialFeature,
       desiredFeature,

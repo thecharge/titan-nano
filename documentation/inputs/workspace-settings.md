@@ -20,6 +20,10 @@ The event interval controls the wait between checks when there are no new events
 
 The stream limit controls how many event streams this workspace can open on this server. Lowering it does not close existing streams. Titan refuses new streams until enough streams close.
 
+The request limit sets the number of admitted operations for each person in this workspace. The default is 10000 requests in 60000 milliseconds. API, MCP, SDK, dashboard operations, and event reads share one saved count. Script files, style files, and basic health checks do not use that count. Saved images still require a checked read. Rejected calls do not use another place in the window.
+
+The request window sets when that count starts again. PostgreSQL keeps the count during server replacement. Changes apply to the next operation without a restart. Lowering a limit can block new calls until the window ends. Basic health checks remain available. A refused HTTP call returns status 429 and a `retry-after` header in seconds. MCP returns `REQUEST_LIMIT`. The SDK exposes that error code too.
+
 ```mermaid
 flowchart LR
   Read[Read the saved version] --> Edit[Edit values]

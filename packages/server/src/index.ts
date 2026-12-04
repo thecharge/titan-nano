@@ -16,11 +16,13 @@ import {
   DashboardStyle,
   Discovery,
   ErrorCode,
+  ErrorStatus,
   EventSettings,
   Lifecycle,
   McpReadOnlyOperations,
   OperationName,
   RunOperations,
+  SdkSettings,
   ServerSettings,
   TextSymbol,
 } from "@titan/constants";
@@ -309,17 +311,15 @@ async function streamed(
 
 function failure(error: unknown): Response {
   if (error instanceof CatalogError) {
-    const status =
-      error.code === ErrorCode.denied
-        ? ServerSettings.denied
-        : error.code === ErrorCode.unavailable
-          ? ServerSettings.unavailable
-          : error.code === ErrorCode.apiVersion || error.code === ErrorCode.invalid
-            ? ServerSettings.invalid
-            : ServerSettings.conflict;
     return Response.json(
       { error: error.code },
-      { status: error.code === ErrorCode.missing ? ServerSettings.missing : status },
+      {
+        status: ErrorStatus[error.code],
+        headers:
+          error.retryAfterSeconds === undefined
+            ? {}
+            : { [SdkSettings.retryAfter]: String(error.retryAfterSeconds) },
+      },
     );
   }
   if (error instanceof ZodError || error instanceof SyntaxError) {

@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import {
+  AdmissionDispatchMutations,
+  AdmissionStoreMutations,
   DashboardMutations,
   MigrationMutations,
   MutationSettings,
@@ -20,7 +22,7 @@ export async function mutationCommand() {
     cwd: workspaceRoot,
     stdout: "ignore",
     stderr: "inherit",
-    timeout: 60000,
+    timeout: 90000,
   });
   try {
     const exit = await child.exited;
@@ -41,7 +43,23 @@ export async function mutationCommand() {
     const pipelineSource = await readFile(MutationTargets[6].source);
     const streamAccess = JSON.parse(await readFile(MutationTargets[7].result, "utf8"));
     const streamAccessSource = await readFile(MutationTargets[7].source);
+    const admissionDispatch = JSON.parse(await readFile(MutationTargets[8].result, "utf8"));
+    const admissionDispatchSource = await readFile(MutationTargets[8].source);
+    const admissionStore = JSON.parse(await readFile(MutationTargets[9].result, "utf8"));
+    const admissionStoreSource = await readFile(MutationTargets[9].source);
     return {
+      admissionDispatch,
+      admissionDispatchHash: createHash("sha256").update(admissionDispatchSource).digest("hex"),
+      admissionDispatchExpected: AdmissionDispatchMutations.map((entry) => ({
+        id: entry.id,
+        status: "killed",
+      })),
+      admissionStore,
+      admissionStoreHash: createHash("sha256").update(admissionStoreSource).digest("hex"),
+      admissionStoreExpected: AdmissionStoreMutations.map((entry) => ({
+        id: entry.id,
+        status: "killed",
+      })),
       pipeline,
       pipelineHash: createHash("sha256").update(pipelineSource).digest("hex"),
       pipelineExpected: PipelineMutations.map((entry) => ({ id: entry.id, status: "killed" })),
@@ -83,9 +101,10 @@ export async function stageMutationGuide(hash: string) {
     `Renderer SHA-256: \`${hash}\`.`,
     `${RunMutations.length} run guard mutations and ${StreamMutations.length} SDK stream recovery mutations caused assertion failures after passing unchanged tests.`,
     "Four template field, output limit, and escaping mutations also caused assertion failures after passing unchanged tests.",
-    "Three saved database change mutations also caused assertion failures after passing unchanged tests.",
+    "Four saved database change mutations also caused assertion failures after passing unchanged tests.",
     "Two SDK stream close mutations also caused assertion failures after passing unchanged tests.",
     "Three shared request and stream access mutations caused assertion failures after passing unchanged tests.",
+    "Three shared request limit mutations caused assertion failures after passing unchanged tests.",
     "Mutation checks for the full product remain unfinished.",
   ]);
 }

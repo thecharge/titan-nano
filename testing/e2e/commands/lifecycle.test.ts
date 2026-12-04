@@ -24,7 +24,7 @@ test.each(["user", "project"])(
     expect(result.called.isError).not.toBe(true);
     expect(result.sdk).toEqual(result.about);
     expect(result.report.status).toBe("ready");
-    expect(result.migrations.map((change) => change.version)).toEqual([1, 2, 3]);
+    expect(result.migrations.map((change) => change.version)).toEqual([1, 2, 3, 4]);
     expect(result.plugin).toContain("background process controls");
     expect(result.native.map((entry) => entry.client)).toEqual(["codex", "claude", "antigravity"]);
     expect(result.native.map((entry) => entry.tools)).toEqual([["about"], ["about"], ["about"]]);
@@ -35,13 +35,13 @@ test.each(["user", "project"])(
     const interrupted = await migrationProcess(scope === "user" ? "SIGTERM" : "SIGKILL");
     expect(interrupted.code).not.toBe(0);
     expect(interrupted.tables).toEqual(["titan_catalog"]);
-    expect(interrupted.migrations.map((change) => change.version)).toEqual([1, 2, 3]);
+    expect(interrupted.migrations.map((change) => change.version)).toEqual([1, 2, 3, 4]);
     await stageGuide("about-and-startup", [
       "The installed bundle prepared private user and project settings, preserved them on retry, started the same server, and stopped cleanly.",
       "HTTP, MCP, SDK, and installed Codex, Claude Code, and Antigravity clients read the about tool using local model fixtures.",
       "Doctor checked the running server and then reported its stopped state while PostgreSQL stayed reachable.",
-      "Both installed starts found three saved database change versions with checksums.",
-      "Separate migration processes stopped under SIGTERM and SIGKILL. PostgreSQL removed their partial changes and saved history. Retrying applied all three versions.",
+      "Both installed starts found four saved database change versions with checksums.",
+      "Separate migration processes stopped under SIGTERM and SIGKILL. PostgreSQL removed their partial changes and saved history. Retrying applied all four versions.",
       "This journey used the existing test PostgreSQL database. Managed-container startup and other host systems have separate checks.",
     ]);
   },

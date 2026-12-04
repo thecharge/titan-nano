@@ -1,4 +1,5 @@
 import { Catalog } from "@titan/catalog";
+import { DatabaseSchema } from "@titan/constants";
 import {
   DatabaseMigrationRowsSchema,
   DatabaseTableRowsSchema,
@@ -62,8 +63,8 @@ export async function blockedMigration(mode: string) {
     await database.unsafe(`CREATE SCHEMA "${schema}"`);
     await database.unsafe(`SET search_path TO "${schema}"`);
     if (mode === "table" || mode === "current") {
-      await new Catalog(database).initialize();
-      if (mode === "table") await database.unsafe("DROP TABLE titan_schema_migration");
+      if (mode === "table") await database.unsafe(DatabaseSchema);
+      else await new Catalog(database).initialize();
       await blocker.unsafe("BEGIN");
       await blocker.unsafe(`LOCK TABLE "${schema}".titan_catalog IN ACCESS EXCLUSIVE MODE`);
     } else {
@@ -121,7 +122,7 @@ function migrationHistoryChange(mode: string): string {
   if (mode === "gap")
     return "UPDATE titan_schema_migration SET version=version+4; UPDATE titan_schema_migration SET version=version-3";
   if (mode === "future")
-    return "INSERT INTO titan_schema_migration(version,digest) VALUES (4,repeat('0',64))";
+    return "INSERT INTO titan_schema_migration(version,digest) VALUES (5,repeat('0',64))";
   return "UPDATE titan_schema_migration SET digest=repeat('0',64) WHERE version=2";
 }
 

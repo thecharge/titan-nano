@@ -5,9 +5,11 @@ import { join } from "node:path";
 import { verificationEnvironment } from "@titan/config";
 import { ServerSettings } from "@titan/constants";
 import { readResponseBytes } from "@titan/streams";
+import { closeAdmission, configureAdmission } from "./admission.ts";
 import { scriptContent, scriptLanguages, templateContent, templateFormats } from "./authoring.ts";
 import { workspaceRoot } from "./commands.ts";
 import { sdkContinuityFixture } from "./sdk-continuity.ts";
+import { serverFixture } from "./server.ts";
 
 export async function sdkConsumerFixture() {
   const root = await mkdtemp(join(tmpdir(), "titan-sdk-consumer-"));
@@ -158,6 +160,33 @@ export async function installedSdkSettings(
   );
 }
 
+async function installedSdkAdmission(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "admission"],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}
+
+export async function installedAdmissionJourney(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+) {
+  const service = await serverFixture();
+  try {
+    await configureAdmission(service, 2);
+    return await installedSdkAdmission(fixture, runtime, service.server.url.origin);
+  } finally {
+    await closeAdmission(service);
+  }
+}
+
 export async function installedSdkContinuity(
   fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
   runtime: string,
@@ -231,7 +260,15 @@ export async function removeSdkConsumer(
 
 const consumerSource = `import { TitanClient } from '@titan/sdk';
 const client = new TitanClient({origin: process.argv[2], timeoutMs:5000});
-if (process.argv[3] === 'authoring') {
+if (process.argv[3] === 'admission') {
+  const limited = new TitanClient({origin:process.argv[2],maxAttempts:1,timeoutMs:5000});
+  const results = [];
+  for (let index=0;index<3;index++) {
+    try {await limited.call('catalog.list',{});results.push('ok');}
+    catch(error) {results.push(error.code);}
+  }
+  console.log(JSON.stringify(results));
+} else if (process.argv[3] === 'authoring') {
   const {readFile} = await import('node:fs/promises');
   const content = JSON.parse(await readFile('authoring.json','utf8'));
   const scripts = [];

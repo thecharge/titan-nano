@@ -143,6 +143,11 @@ export const TemplateMutations = [
 ] as const;
 export const MigrationMutations = [
   {
+    id: "hide-future-database-change",
+    search: "changes.length + 1",
+    replacement: "changes.length",
+  },
+  {
     id: "ignore-database-change-checksum",
     search: "row.digest !== digest(changes[index])",
     replacement: "false",
@@ -174,9 +179,9 @@ export const PipelineMutations = [
   {
     id: "validate-before-access",
     search:
-      "await operation.authorize(identity);\n    const parsed = operation.input.parse(input);",
+      "await operation.authorize(identity);\n    await operation.admit(identity);\n    const parsed = operation.input.parse(input);",
     replacement:
-      "const parsed = operation.input.parse(input);\n    await operation.authorize(identity);",
+      "const parsed = operation.input.parse(input);\n    await operation.authorize(identity);\n    await operation.admit(identity);",
   },
   {
     id: "skip-current-role-check",
@@ -187,9 +192,26 @@ export const PipelineMutations = [
 export const StreamAccessMutations = [
   {
     id: "parse-stream-before-access",
-    search: "await operation.authorize(identity);",
+    search: "await invoke(operation, identity, requestInput, telemetry);",
+    replacement:
+      "operation.input.parse(requestInput);\n    await invoke(operation, identity, requestInput, telemetry);",
+  },
+] as const;
+export const AdmissionDispatchMutations = [
+  {
+    id: "skip-request-admission",
+    search: "await operation.admit(identity);",
     replacement: "undefined;",
   },
+  {
+    id: "charge-health-diagnostics",
+    search:
+      "if (operation.name !== OperationName.about) await catalog.admission.consume(identity);",
+    replacement: "await catalog.admission.consume(identity);",
+  },
+] as const;
+export const AdmissionStoreMutations = [
+  { id: "admit-over-limit", search: "if (window) return;", replacement: "if (!window) return;" },
 ] as const;
 export const MutationTargets = [
   {
@@ -255,5 +277,21 @@ export const MutationTargets = [
     result: ".titan-delivery/documentation-stage/stream-access-mutation.json",
     report: ".titan-delivery/documentation-stage/stream-access-mutation.md",
     mutants: StreamAccessMutations,
+  },
+  {
+    source: "packages/server/src/registry.ts",
+    test: "testing/integration/server/admission.test.ts",
+    filter: /packages\/server\/src\/registry\.ts$/,
+    result: ".titan-delivery/documentation-stage/admission-dispatch-mutation.json",
+    report: ".titan-delivery/documentation-stage/admission-dispatch-mutation.md",
+    mutants: AdmissionDispatchMutations,
+  },
+  {
+    source: "packages/catalog/src/admission.ts",
+    test: "testing/integration/server/admission.test.ts",
+    filter: /packages\/catalog\/src\/admission\.ts$/,
+    result: ".titan-delivery/documentation-stage/admission-store-mutation.json",
+    report: ".titan-delivery/documentation-stage/admission-store-mutation.md",
+    mutants: AdmissionStoreMutations,
   },
 ] as const;

@@ -22,9 +22,13 @@ export const SettingsValuesSchema = z
       .meta({ default: SettingsDefaults.dashboardPageSize }),
     eventPollMs: z.int().min(250).max(10000).meta({ default: SettingsDefaults.eventPollMs }),
     eventMaxStreams: z.int().min(1).max(64).meta({ default: SettingsDefaults.eventMaxStreams }),
+    requestLimit: z.int().min(1).max(100000).default(SettingsDefaults.requestLimit),
+    requestWindowMs: z.int().min(1000).max(60000).default(SettingsDefaults.requestWindowMs),
   })
   .extend(FeatureValuesSchema.shape);
 export const SettingsInputValuesSchema = SettingsValuesSchema.extend({
+  requestLimit: z.int().min(1).max(100000).optional(),
+  requestWindowMs: z.int().min(1000).max(60000).optional(),
   catalogWritesEnabled: z.boolean().optional(),
   skillDiscoveryEnabled: z.boolean().optional(),
   eventsEnabled: z.boolean().optional(),
@@ -44,6 +48,8 @@ export const SettingsDashboardFormSchema = z.strictObject({
   dashboardPageSize: z.coerce.number().int(),
   eventPollMs: z.coerce.number().int(),
   eventMaxStreams: z.coerce.number().int(),
+  requestLimit: z.coerce.number().int().optional(),
+  requestWindowMs: z.coerce.number().int().optional(),
   catalogWritesEnabled: z.enum([FeatureControl.on, FeatureControl.off]).optional(),
   skillDiscoveryEnabled: z.enum([FeatureControl.on, FeatureControl.off]).optional(),
   eventsEnabled: z.enum([FeatureControl.on, FeatureControl.off]).optional(),

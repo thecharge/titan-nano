@@ -40,6 +40,7 @@ export type OperationHandler = {
 };
 export type OperationDefinition = OperationHandler & {
   authorize: (identity: Identity) => Promise<void>;
+  admit: (identity: Identity) => Promise<void>;
 };
 export type OperationResult = Record<string, unknown>;
 
@@ -211,6 +212,7 @@ export const LintPolicySchema = z.object({
   ]),
 });
 
+export * from "./admission.ts";
 export * from "./authoring.ts";
 export * from "./boundaries.ts";
 export * from "./catalog.ts";

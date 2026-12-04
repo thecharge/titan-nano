@@ -25,11 +25,15 @@ export const SettingsFields = {
   dashboardPageSize: "dashboardPageSize",
   eventPollMs: "eventPollMs",
   eventMaxStreams: "eventMaxStreams",
+  requestLimit: "requestLimit",
+  requestWindowMs: "requestWindowMs",
 } as const;
 export const SettingsDefaults = {
   dashboardPageSize: 20,
   eventPollMs: 1000,
   eventMaxStreams: 32,
+  requestLimit: 10000,
+  requestWindowMs: 60000,
   catalogWritesEnabled: true,
   skillDiscoveryEnabled: true,
   eventsEnabled: true,

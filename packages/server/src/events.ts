@@ -1,11 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import {
-  ErrorCode,
-  EventSettings,
-  RunOperations,
-  ServerSettings,
-  SettingsControl,
-} from "@titan/constants";
+import { ErrorCode, EventSettings, ServerSettings, SettingsControl } from "@titan/constants";
 import { eventFrame } from "@titan/messages";
 import type { Telemetry } from "@titan/telemetry";
 import {
@@ -13,8 +7,6 @@ import {
   EventResultSchema,
   type Identity,
   type OperationDefinition,
-  ReadEventsSchema,
-  RunEventsSchema,
   type SettingsValues,
 } from "@titan/types";
 import { invoke } from "./registry.ts";
@@ -40,14 +32,10 @@ export class EventStreams {
     telemetry: Telemetry,
     input: unknown,
   ): Promise<Response> {
-    await operation.authorize(identity);
-    const parsed =
-      operation.name === RunOperations.events
-        ? RunEventsSchema.parse(input)
-        : ReadEventsSchema.parse(input);
     const cursor = request.headers.get(EventSettings.lastEventId);
-    const parameters = operation.input.parse({ ...parsed, after: cursor ?? parsed.after });
-    await invoke(operation, identity, parameters, telemetry);
+    const requestInput = streamInput(input, cursor);
+    await invoke(operation, identity, requestInput, telemetry);
+    const parameters = operation.input.parse(requestInput);
     const settings = await this.settings();
     if (this.active >= settings.eventMaxStreams)
       return Response.json(
@@ -113,4 +101,15 @@ export class EventStreams {
       },
     });
   }
+}
+
+function streamInput(input: unknown, cursor: string | null): unknown {
+  if (
+    cursor === null ||
+    input === null ||
+    typeof input !== EventSettings.objectType ||
+    Array.isArray(input)
+  )
+    return input;
+  return { ...input, after: cursor };
 }

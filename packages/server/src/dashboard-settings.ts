@@ -99,6 +99,8 @@ export async function settingsSubmit(
     dashboardPageSize: parsed.dashboardPageSize,
     eventPollMs: parsed.eventPollMs,
     eventMaxStreams: parsed.eventMaxStreams,
+    requestLimit: parsed.requestLimit,
+    requestWindowMs: parsed.requestWindowMs,
   };
   const input =
     name === OperationName.settingsPreview

@@ -230,6 +230,7 @@ export async function invoke(
 ): Promise<OperationResult> {
   return telemetry.run(identity, operation.name, async () => {
     await operation.authorize(identity);
+    await operation.admit(identity);
     const parsed = operation.input.parse(input);
     const result = await operation.execute(identity, parsed);
     return operation.output.parse({ result });
@@ -328,6 +329,9 @@ function guarded(catalog: Catalog, operation: OperationHandler): OperationDefini
   );
   return {
     ...operation,
+    admit: async (identity) => {
+      if (operation.name !== OperationName.about) await catalog.admission.consume(identity);
+    },
     authorize: async (identity) => {
       await checkOperationAccess(catalog, identity, operation.name);
       if (feature && !(await catalog.settings.effective(identity))[feature.key])

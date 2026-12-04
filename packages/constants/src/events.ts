@@ -8,6 +8,7 @@ export const EventSettings = {
   lifetimeMs: 60000,
   maximumStreams: 32,
   accept: "accept",
+  objectType: "object",
   abort: "abort",
   media: "text/event-stream",
   lastEventId: "last-event-id",
