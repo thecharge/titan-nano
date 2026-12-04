@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { ReleaseSettings } from "@titan/constants";
-import { DocumentationManifestSchema } from "@titan/types";
+import { PortableDocumentationSchema } from "@titan/types";
+import { packageDocumentation } from "../../tooling/scripts/portable-documentation.ts";
 import { commandFixture, workspaceRoot } from "./commands.ts";
+import { stageGuide } from "./documentation.ts";
 
 export const buildProbe = "titan_build_environment_probe_fixture_only_183ac56";
 
@@ -48,32 +48,16 @@ export const builtConfigurationCases = [
 ];
 
 export async function stageBuildGuide(): Promise<void> {
-  const manifest = DocumentationManifestSchema.parse(
-    JSON.parse(
-      await readFile(new URL("../../documentation/producers.json", import.meta.url), "utf8"),
-    ),
-  );
-  const producer = manifest.producers.find((entry) => entry.id === "local-server-build");
-  if (producer === undefined) throw new Error("The local build guide has no producer.");
-  const root = new URL("../../", import.meta.url);
-  const input = await readFile(new URL(producer.input, root), "utf8");
-  const hash = createHash("sha256").update(input).digest("hex");
-  const results = [
-    "## Test results",
-    "",
-    "Producer: `local-server-build`.",
-    "",
+  await stageGuide("local-server-build", [
     "The scenario ran the root build command and read its server output.",
     "The output excluded the synthetic environment probe used during the build.",
     "No database, container, model, or external provider was used by this scenario.",
-    "",
-    `Runtime: Bun ${Bun.version}.`,
-    "",
-    `Input SHA-256: \`${hash}\`.`,
-    "",
-    "This output remains staged. The complete documentation gate has not passed.",
-  ].join("\n");
-  const destination = new URL(producer.stage, root);
-  await mkdir(new URL("./", destination), { recursive: true });
-  await writeFile(destination, input.replace("{{results}}", results));
+  ]);
+}
+
+export async function packagedBuildGuide() {
+  const archive = PortableDocumentationSchema.parse(
+    JSON.parse((await packageDocumentation(workspaceRoot)).toString()),
+  );
+  return archive.guides.find((guide) => guide.id === "local-server-build");
 }

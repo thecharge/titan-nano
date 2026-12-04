@@ -67,7 +67,7 @@ Use `runs.events` with a run ID and cursor for saved changes. The HTTP operation
 
 ## Current limits
 
-Runs allow at most sixteen steps, thirty-two participants, and 128 linked inputs. Claim times are between one and 300 seconds. New claims stop after one hour. The saved run has a 512 KiB size limit. These are current product limits, not measured capacity claims.
+Runs allow at most sixteen steps, thirty-two participants, and 128 linked inputs. Claim times are between one and 300 seconds. New claims stop after one hour. An active run has a 512 KiB size limit. These are current product limits, not measured capacity claims.
 
 Harness reports await independent review. This path does not implement script execution, automatic scheduling, effect recovery, project membership, federation, or release approval. It does not provide complete retry replay or runtime recursion checks. Those v2 requirements remain open.
 

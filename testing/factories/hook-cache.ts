@@ -2,8 +2,9 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { HookCheckScope, HookVerification } from "@titan/constants";
-import { commandOutput } from "../../tooling/scripts/hook-process.ts";
+import { commandOutput, verificationCommandStatus } from "../../tooling/scripts/hook-process.ts";
 import { markTreeVerified, treeVerified } from "../../tooling/scripts/hook-verified.ts";
+import { workspaceRoot } from "./paths.ts";
 
 export const cacheCases = [
   { mode: "full", expected: true },
@@ -17,6 +18,25 @@ export const cacheCases = [
   { mode: "runtime", expected: false },
   { mode: "corrupt", expected: false },
 ];
+
+export const verificationEnvironmentCases = [
+  { name: "ordinary environment", values: {} },
+  { name: "unrelated GitHub setting", values: { GITHUB_ACTIONS: "false" } },
+  { name: "inherited Git directory", values: { GIT_DIR: "/missing-hook-repository" } },
+  { name: "inherited common directory", values: { GIT_COMMON_DIR: "/missing-hook-repository" } },
+];
+
+export function verificationEnvironmentFixture(values: NodeJS.ProcessEnv) {
+  return verificationCommandStatus(
+    [
+      process.execPath,
+      "-e",
+      'if (process.env.GIT_DIR || process.env.GIT_COMMON_DIR || process.env.TITAN_HOOK_PROBE !== "kept") process.exit(1);',
+    ],
+    workspaceRoot,
+    { TITAN_HOOK_PROBE: "kept", ...values },
+  );
+}
 
 export async function cacheFixture(mode: string) {
   const root = await realpath(await mkdtemp(join(tmpdir(), "titan-hook-cache-")));

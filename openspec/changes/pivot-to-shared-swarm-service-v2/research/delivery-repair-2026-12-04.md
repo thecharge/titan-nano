@@ -545,3 +545,25 @@ The rebuilt container closed the real stuck run at revision 129 through MCP. Its
 A later MCP size check found another fault. A valid active run reached 524,287 bytes and could not cancel. Its state and revision remained unchanged. The new repair retains the 524,288-byte active limit. It reserves 193,024 bytes for closing only. Two final result copies can each need six JSON bytes per character. The allowance also reserves 1,024 bytes for event fields. Closing cannot remove earlier history or allow another active change.
 
 Boundary cases cover cancellation, completion, escaped output, refused active work, and oversized closed records. Fast boundary fixtures use synthetic database records. The container fault used actual MCP authoring, claims, and results. The new source still needs its complete gate and container recovery check. Full v2 acceptance remains open.
+
+## Size repair checks and remaining scope
+
+Local source commit `f789129ba080c8077db7bbfa9f4b643321d1f341` passed the complete gate. It ran 1,193 tests, ten snapshots, and 3,022 assertions in 430.23 seconds. Coverage checked 139 product sources with zero gaps. All 30 configured mutations caused assertion failures after passing baselines. Their saved reports matched current source hashes. The first gate stopped on one spelling error in this report. The corrected gate passed without changing a check or word list.
+
+The guide now states that the 512 KiB limit applies to active runs. Its producer passed 66 cases with 65 assertions in 12.15 seconds. The final image is `314017c0aa457011a242724001cf014f99123dca8cb8509ac966da5ae946e66c`. Its running bundle matched SHA-256 `4069a3ecc56641c1553e1262039b81f03c3dc9c85412bc78fe8a529490cdcfd7`. Only the owned server was replaced. PostgreSQL and saved work remained in place.
+
+The real size-boundary run closed through MCP at revision thirty. Its saved size changed from 524,287 bytes to 524,460 bytes. Every earlier history entry remained unchanged. Repeated MCP calls, SDK reads, and SDK retries returned the same saved result. Two probe scripts first failed on module resolution and an incorrect health-status comparison. Neither changed the run. The corrected probe used the declared SDK dependencies and status constant.
+
+The separate verification assignment survived replacement. Its completion request was refused after the claim expired. The same harness reclaimed that task through MCP with a new token and second attempt. Its report now awaits review. No database or expiry bypass was used. This is one harness, not independent review or multiplayer acceptance.
+
+The reference review read scratch-pad at `8526a1950e94f33589ec86aa51626cd666b41a8d`. Its pipeline includes identity, rate limits, policy, validation, caching, execution, masking, and observation. Titan's shared dispatcher checks schemas and records activity. Its operations check local access. Complete reference pipeline parity remains open. This source review does not qualify hosted access.
+
+These repairs do not close the remaining v2 scope. Complete source checking, script execution, automations, team identity, federation, formal release gates, configuration controls, artifacts, and rolling updates remain unfinished. The single change still records two completed tasks out of 274. The review installation is not qualified for the complete requested v2 use. No main promotion or full release acceptance is claimed.
+
+## Guide packaging and hook isolation
+
+The next normal commit hook refused the candidate. It passed 1,187 tests and failed six cache cases in 429.84 seconds. The tests inherited Git checkout settings from the hook. Their temporary repositories then used the enclosing repository's receipt folder. Verification commands now clear checkout settings before starting checks. Ordinary settings remain available. Four process cases cover ordinary settings and two inherited Git directory settings. The two inherited-directory cases failed before the repair. All 21 focused build and cache cases now pass. Type checking also passed. The complete hook must pass again before a push.
+
+The packaged documentation contained 38 guides from 39 registered producers. The local build producer wrote its guide without the receipt that packaging requires. A new packaging assertion reproduced the missing guide. That producer now uses the shared guide writer, which saves checked input and output hashes. The assertion then passed. This repairs one registered guide. It does not establish complete documentation for unfinished capabilities.
+
+The next complete attempt passed 1,188 tests and failed ten settings cases in 517.85 seconds. It also reported one error and five coverage gaps. The cache regression cases passed. Competing settings requests stalled first; later settings pages then timed out. A separate run of the unchanged settings suite passed all 31 tests and 105 assertions in 16.29 seconds. This does not explain the earlier stall. A fresh complete gate remains required. No timeout or coverage threshold was changed.

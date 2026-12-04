@@ -50,8 +50,10 @@ export async function commandStatus(
   return child.exited;
 }
 
-export async function cleanGitEnvironment(): Promise<NodeJS.ProcessEnv> {
-  const environment = { ...process.env };
+export async function cleanGitEnvironment(
+  source: NodeJS.ProcessEnv = process.env,
+): Promise<NodeJS.ProcessEnv> {
+  const environment = { ...source };
   for (const name of Object.keys(environment)) {
     if (name.startsWith(HookEnvironment.Prefix)) delete environment[name];
   }
@@ -79,7 +81,7 @@ export async function verificationCommandStatus(
   environment: NodeJS.ProcessEnv = process.env,
 ): Promise<number> {
   return commandStatus(command, cwd, undefined, {
-    ...environment,
+    ...(await cleanGitEnvironment(environment)),
     [OfflineTest.FastVariable]: TextSymbol.Empty,
   });
 }

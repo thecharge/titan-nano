@@ -4,6 +4,7 @@ import {
   buildProbe,
   builtCommand,
   builtConfigurationCases,
+  packagedBuildGuide,
   stageBuildGuide,
 } from "../../factories/build.ts";
 
@@ -17,6 +18,10 @@ test("builds the server locally without embedding the fixture environment", asyn
   expect(build.exit).toBe(0);
   expect(build.artifact).not.toContain(buildProbe);
   await stageBuildGuide();
+  expect(await packagedBuildGuide()).toMatchObject({
+    id: "local-server-build",
+    receipt: { id: "local-server-build" },
+  });
 });
 
 test.each(builtConfigurationCases)(
