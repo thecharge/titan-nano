@@ -535,3 +535,13 @@ The repair preserves the 128 work-change limit and adds one final slot. Only a c
 Six focused cases now pass. The run mutation list includes the reservation check. Generated mutation counts now come from the registered cases. The new source needs its complete gate and a container recovery check before another push. No completed task or full release acceptance is claimed here.
 
 The first complete check stopped after five harness snapshots reported an old contract hash. That run did not pass. The schema now states both history bounds in OpenAPI. The reviewed snapshot changes contain only five contract hashes. All ten snapshots remain. The harness run passed twelve tests and 121 assertions in 50.54 seconds. A new complete check must pass on this exact source.
+
+## Checked history repair and size recovery
+
+Commit `5b0996960378b0ec2853d4e761bc339559a58871` reached the review branch and matched its remote reference. Its complete gate passed 1,179 tests, ten snapshots, and 3,008 assertions in 420.71 seconds. Coverage checked 139 product sources with zero gaps. All 28 configured mutations caused assertion failures after passing baselines. Their source hashes matched. The root guide run passed 60 cases in 40.21 seconds. Hooks stayed enabled and Actions was disabled before the push.
+
+The rebuilt container closed the real stuck run at revision 129 through MCP. Its first 128 history entries remained unchanged. The saved read and repeated cancellation matched. The separate recovery assignment survived replacement and was reported for review. The running bundle matched the local packaged file. This check used one harness and manual replacement. It does not establish independent review or automatic upgrades.
+
+A later MCP size check found another fault. A valid active run reached 524,287 bytes and could not cancel. Its state and revision remained unchanged. The new repair retains the 524,288-byte active limit. It reserves 193,024 bytes for closing only. Two final result copies can each need six JSON bytes per character. The allowance also reserves 1,024 bytes for event fields. Closing cannot remove earlier history or allow another active change.
+
+Boundary cases cover cancellation, completion, escaped output, refused active work, and oversized closed records. Fast boundary fixtures use synthetic database records. The container fault used actual MCP authoring, claims, and results. The new source still needs its complete gate and container recovery check. Full v2 acceptance remains open.

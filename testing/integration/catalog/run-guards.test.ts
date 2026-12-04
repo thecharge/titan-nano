@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
   changedRunRead,
   exhaustedRun,
+  fullRunBytes,
   fullRunHistory,
   refusedRun,
   retiredRunInput,
@@ -43,6 +44,18 @@ test.each([
   { mode: "continue", status: 503, state: "running", history: 128, revision: 128 },
 ])("preserves a final history slot: $mode", async ({ mode, ...expected }) => {
   expect(await fullRunHistory(mode)).toEqual(expected);
+});
+
+test.each([
+  { mode: "cancel", status: 200, state: "cancelled", unchanged: false },
+  { mode: "complete", status: 200, state: "awaiting-review", unchanged: false },
+  { mode: "escaped", status: 200, state: "awaiting-review", unchanged: false },
+  { mode: "over-cancel", status: 409, state: "running", unchanged: true },
+  { mode: "over-complete", status: 409, state: "running", unchanged: true },
+  { mode: "renew", status: 409, state: "running", unchanged: true },
+  { mode: "continue", status: 409, state: "running", unchanged: true },
+])("preserves room for closing at the byte limit: $mode", async ({ mode, ...expected }) => {
+  expect(await fullRunBytes(mode)).toEqual({ ...expected, retained: true });
 });
 
 test.each([

@@ -56,6 +56,16 @@ export const MutationSettings = {
 
 export const RunMutations = [
   {
+    id: "remove-final-byte-bound",
+    search: "? 0 : RunLimits.finalBytes",
+    replacement: "? 0 : Number.MAX_SAFE_INTEGER",
+  },
+  {
+    id: "forget-final-byte-reservation",
+    search: "? 0 : RunLimits.finalBytes",
+    replacement: "? 0 : 0",
+  },
+  {
     id: "forget-final-history-reservation",
     search: "record.history.length >= RunLimits.events",
     replacement: "false",

@@ -32,6 +32,8 @@ export const RunMessages = {
   capacity: "The active run limit has been reached.",
   historyFull:
     "The run has reached its saved change limit. Cancel it or finish its last task before starting more work.",
+  bytesFull:
+    "The run has reached its size limit. Cancel it or finish its last task before starting more work.",
   invalid: "Choose a nonempty workflow within the task limit.",
   retired: "The workflow or a linked item was removed. Choose active inputs for a new run.",
   limits:

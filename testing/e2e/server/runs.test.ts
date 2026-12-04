@@ -8,6 +8,7 @@ import {
   competingClaims,
   exhaustedRun,
   expiredClaim,
+  fullRunBytes,
   fullRunHistory,
   invalidRunHistory,
   lateRunReport,
@@ -161,6 +162,18 @@ test.each(["queued", "running"])(
     expect(await invalidRunHistory(state)).toBe(false);
   },
 );
+
+test.each([
+  { mode: "cancel", status: 200, state: "cancelled", unchanged: false },
+  { mode: "complete", status: 200, state: "awaiting-review", unchanged: false },
+  { mode: "escaped", status: 200, state: "awaiting-review", unchanged: false },
+  { mode: "over-cancel", status: 409, state: "running", unchanged: true },
+  { mode: "over-complete", status: 409, state: "running", unchanged: true },
+  { mode: "renew", status: 409, state: "running", unchanged: true },
+  { mode: "continue", status: 409, state: "running", unchanged: true },
+])("keeps recovery possible at the byte limit: $mode", async ({ mode, ...expected }) => {
+  expect(await fullRunBytes(mode)).toEqual({ ...expected, retained: true });
+});
 
 test.each(["mcp", "http"])(
   "renews active claims through %s and replays through SDK",

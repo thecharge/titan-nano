@@ -459,22 +459,62 @@ export async function retiredRunInput(kind: string, transport: string) {
   });
 }
 
+async function boundaryRecord(fixture: Awaited<ReturnType<typeof runFixture>>, mode: string) {
+  let record = await fixture.catalog.runs.claim(
+    fixture.identity,
+    claim(fixture.record, fixture.sessionId),
+  );
+  if (mode === "complete" || mode === "escaped" || mode === "over-complete") {
+    record = await fixture.catalog.runs.finish(fixture.identity, finish(record, fixture.sessionId));
+    record = await fixture.catalog.runs.claim(
+      fixture.identity,
+      claim(record, fixture.sessionId, "check"),
+    );
+  }
+  return record;
+}
+
+async function boundaryChange(
+  fixture: Awaited<ReturnType<typeof runFixture>>,
+  record: RunRecord,
+  mode: string,
+) {
+  await fixture.database.unsafe(RunSql.update, [
+    fixture.identity.workspaceId,
+    record.id,
+    record.revision,
+    record,
+  ]);
+  const operation = mode === "renew" ? RunOperations.renew : RunOperations.finish;
+  const input =
+    mode === "renew"
+      ? { ...ownedClaim(record, fixture.sessionId), leaseSeconds: 300 }
+      : {
+          ...finish(
+            record,
+            fixture.sessionId,
+            true,
+            mode === "complete" || mode === "escaped" || mode === "over-complete"
+              ? "check"
+              : "build",
+          ),
+          output: mode === "escaped" ? "\u0001".repeat(RunLimits.output) : "Checked result",
+        };
+  const response =
+    mode === "cancel" || mode === "over-cancel"
+      ? await api(fixture.server.url, RunOperations.cancel, {
+          id: record.id,
+          expectedRevision: record.revision,
+          requestKey: crypto.randomUUID(),
+        })
+      : await api(fixture.server.url, operation, input);
+  const current = (await fixture.sdk.call(RunOperations.read, { id: record.id })).result;
+  return { status: response.status, current };
+}
+
 export async function fullRunHistory(mode: string) {
   return usingRun(async (fixture) => {
-    let record = await fixture.catalog.runs.claim(
-      fixture.identity,
-      claim(fixture.record, fixture.sessionId),
-    );
-    if (mode === "complete") {
-      record = await fixture.catalog.runs.finish(
-        fixture.identity,
-        finish(record, fixture.sessionId),
-      );
-      record = await fixture.catalog.runs.claim(
-        fixture.identity,
-        claim(record, fixture.sessionId, "check"),
-      );
-    }
+    const record = await boundaryRecord(fixture, mode);
     const last = record.history.at(-1);
     if (!last) throw new Error("Missing test history");
     record.history = Array.from({ length: RunLimits.events }, (_, index) => ({
@@ -483,34 +523,43 @@ export async function fullRunHistory(mode: string) {
       time: Date.now(),
     }));
     record.revision = RunLimits.events;
-    await fixture.database.unsafe(RunSql.update, [
-      fixture.identity.workspaceId,
-      record.id,
-      record.revision,
-      record,
-    ]);
-    const operation = mode === "renew" ? RunOperations.renew : RunOperations.finish;
-    const input =
-      mode === "renew"
-        ? {
-            ...ownedClaim(record, fixture.sessionId),
-            leaseSeconds: 300,
-          }
-        : finish(record, fixture.sessionId, true, mode === "complete" ? "check" : "build");
-    const response =
-      mode === "cancel"
-        ? await api(fixture.server.url, RunOperations.cancel, {
-            id: record.id,
-            expectedRevision: record.revision,
-            requestKey: crypto.randomUUID(),
-          })
-        : await api(fixture.server.url, operation, input);
-    const current = await fixture.catalog.runs.read(fixture.identity, { id: record.id });
+    const { status, current } = await boundaryChange(fixture, record, mode);
     return {
-      status: response.status,
+      status,
       state: current.state,
       history: current.history.length,
       revision: current.revision,
+    };
+  });
+}
+
+export async function fullRunBytes(mode: string) {
+  return usingRun(async (fixture) => {
+    const record = await boundaryRecord(fixture, mode);
+    const last = record.history.at(-1);
+    if (!last) throw new Error("Missing test history");
+    record.history = Array.from({ length: RunLimits.events / 2 }, (_, index) => ({
+      ...last,
+      revision: index + 1,
+      output: "",
+    }));
+    record.revision = record.history.length;
+    const target = mode.startsWith("over-")
+      ? RunLimits.maximumBytes + RunLimits.finalBytes + 1
+      : RunLimits.maximumBytes - 1;
+    let remaining = target - Buffer.byteLength(JSON.stringify(record));
+    for (const event of record.history) {
+      event.output = "r".repeat(Math.min(RunLimits.output, remaining));
+      remaining -= event.output.length;
+    }
+    if (remaining !== 0) throw new Error("Incomplete test padding");
+    const history = JSON.stringify(record.history);
+    const { status, current } = await boundaryChange(fixture, record, mode);
+    return {
+      status,
+      state: current.state,
+      retained: JSON.stringify(current.history.slice(0, record.history.length)) === history,
+      unchanged: current.revision === record.revision,
     };
   });
 }

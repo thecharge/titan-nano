@@ -34,14 +34,16 @@ export const RunTools = {
   [RunOperations.finish]: "runs_finish",
   [RunOperations.cancel]: "runs_cancel",
 } as const;
+const RunResultCharacters = 16000;
 export const RunLimits = {
   maximumBytes: 524288,
+  finalBytes: 2 * 6 * RunResultCharacters + 1024,
   steps: 16,
   attempts: 3,
   leaseSeconds: 60,
   maximumLeaseSeconds: 300,
   participants: 32,
-  output: 16000,
+  output: RunResultCharacters,
   active: 128,
   events: 128,
   finalEvents: 1,

@@ -418,6 +418,9 @@ async function receipt(
 
 function checkedSize(record: RunRecord): void {
   RunRecordSchema.parse(record);
-  if (new TextEncoder().encode(JSON.stringify(record)).byteLength > RunLimits.maximumBytes)
-    throw new CatalogError(ErrorCode.dependencies, RunMessages.invalid);
+  const limit =
+    RunLimits.maximumBytes +
+    (ActiveRunStates.some((state) => state === record.state) ? 0 : RunLimits.finalBytes);
+  if (new TextEncoder().encode(JSON.stringify(record)).byteLength > limit)
+    throw new CatalogError(ErrorCode.dependencies, RunMessages.bytesFull);
 }

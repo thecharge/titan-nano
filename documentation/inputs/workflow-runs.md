@@ -59,6 +59,8 @@ Use `runs.read` for a run or `runs.list` for a bounded page. Filter the list wit
 
 Each run keeps at most 128 work changes and one final change. The final slot is reserved for cancellation or a result that closes the run. At the limit, Titan refuses further renewals and unfinished work. It keeps earlier history. This also lets an existing full run close after an update.
 
+Active records have a 524,288-byte limit. A closing change has a separate allowance of 193,024 bytes. This covers two saved copies of the final result, JSON escaping, and final event fields. Further active work cannot use that allowance. Closed records still have a fixed size limit. Earlier records near the active limit can close without deleting their history.
+
 Use `runs.events` with a run ID and cursor for saved changes. The HTTP operation accepts `text/event-stream` for live updates. The SDK exposes the same stream through `titan.events({ id, after })`. The dashboard uses it to announce later changes. Reload when ready; it preserves the page while you edit.
 
 ![Workflow tasks and claim controls](/dashboard-images/workflow-runs.png)
