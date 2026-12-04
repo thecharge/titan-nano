@@ -10,6 +10,7 @@ import {
   RunSql,
   RunState,
   StepState,
+  TextSymbol,
 } from "@titan/constants";
 import { RunMessages } from "@titan/messages";
 import {
@@ -37,6 +38,7 @@ import {
   type Transaction,
 } from "@titan/types";
 import { authorize, read } from "./access.ts";
+import { acceptLease } from "./lease.ts";
 import { CatalogError, checkWorkflow, dependencies, digest } from "./validation.ts";
 
 export class WorkflowRuns {
@@ -304,14 +306,21 @@ function conflict(): never {
 }
 function ownedStep(record: RunRecord, identity: Identity, request: RunOwner): RunStep {
   const step = record.steps.find((entry) => entry.key === request.step);
+  if (!step) conflict();
   if (
-    !step ||
-    step.state !== StepState.running ||
-    step.actorId !== identity.identityId ||
-    step.sessionId !== request.sessionId ||
-    step.token !== request.token ||
-    (step.expiresAt ?? 0) <= Date.now() ||
-    Date.now() - (record.history[0]?.time ?? 0) >= RunLimits.maximumRuntimeMs
+    !acceptLease({
+      running: step.state === StepState.running,
+      actor: step.actorId ?? TextSymbol.Empty,
+      caller: identity.identityId,
+      session: step.sessionId ?? TextSymbol.Empty,
+      expectedSession: request.sessionId,
+      token: step.token ?? TextSymbol.Empty,
+      expectedToken: request.token,
+      expiresAt: BigInt(step.expiresAt ?? 0),
+      now: BigInt(Date.now()),
+      startedAt: BigInt(record.history[0]?.time ?? 0),
+      maximumRuntime: BigInt(RunLimits.maximumRuntimeMs),
+    })
   )
     conflict();
   return step;

@@ -57,6 +57,7 @@
     "check:flat-tests": "bun tooling/scripts/check-flat-tests.ts",
     "test:cleanup": "bun tooling/scripts/test-cleanup.ts",
     "test:mutation": "bun tooling/scripts/test-mutation.ts",
+    "check:formal": "bun tooling/scripts/lease-proof.ts",
     "check:package-registry": "bun tooling/scripts/check-package-registry.ts",
     "docs:hydrate": "bun tooling/scripts/hydrate-readmes.ts",
     "check:quality": "bun tooling/scripts/check-quality.ts",

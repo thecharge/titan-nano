@@ -143,6 +143,7 @@ export const HookCheckCommands = [
   ["bun", "run", "check:async-fs"],
   ["bun", "run", "check:unused"],
   ["bun", "run", "check:quality"],
+  ["bun", "run", "check:formal"],
   ["bun", "run", "check:boundaries"],
   ["bun", "run", "check:package-policy"],
   ["bun", "run", "check:licenses"],

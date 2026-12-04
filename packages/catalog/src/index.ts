@@ -56,6 +56,7 @@ import {
 } from "./validation.ts";
 
 export { queryBeforeDeadline } from "./deadline.ts";
+export { acceptLease } from "./lease.ts";
 export { CatalogError, checkWorkflow } from "./validation.ts";
 
 export class Catalog {

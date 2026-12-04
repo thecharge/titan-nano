@@ -607,3 +607,31 @@ The fourth schema change exposed a fixed history-read limit. A future database v
 The new table already exists in the shared review test database. The running earlier bundle does not yet include request limits. Its startup is not a checked rollback for schema version four. Complete verification and a new container check remain required before this work can be pushed. Full reference pipeline parity and the rest of v2 remain open.
 
 The first complete request-limit gate failed seven tests. It passed 1,247 tests and 3,118 assertions in 489.55 seconds. Coverage checked 143 sources with zero gaps. Five harness snapshots expected the earlier schema hash. Two installed-startup cases expected three migrations instead of four. The changes now record the added settings and migration. No assertion, timeout, or coverage rule was removed. The corrected candidate requires another complete gate.
+
+## Request limits checked and pushed
+
+The corrected tree was `8d61dc39540bf9c3c6a085ccc40c6a5fbcf03984`. Its complete gate passed 1,254 tests and 3,143 assertions in 484.30 seconds. It matched ten snapshots. Coverage checked 143 product sources with zero line or function gaps. The root documentation scenarios then passed 66 tests and 187 assertions in 107.55 seconds. All 37 configured source mutations failed their unchanged assertions.
+
+Commit `14b100c58ab6954bae180e0288ff4ba6ad553a2e` reached the review branch. Normal commit and push hooks passed. GitHub Actions was disabled before the push. The remote branch matched the exact commit.
+
+The new review container retained the same PostgreSQL container and configuration folder. Its running server bundle matched SHA-256 `710c2be7f746904ccdc6872be69feea9991d3b8f4063316688707006f8c3efba`. Its 39 packaged guides matched documentation SHA-256 `9f2e11745dfea7dea50ab5513ace680aba5aa611ac162d4631323dd4920b24f1`.
+
+The running service admitted four calls across MCP, HTTP, and SDK clients under one shared limit. The next HTTP call returned 429 with a one-second retry value. About remained ready. The original settings were restored through MCP at revision six. This used a Docker CLI connected to Podman on Linux. It does not establish a Docker Engine, macOS, or Windows pass.
+
+The new private database dump contains 53,551,951 bytes and a PostgreSQL archive header. This dump has not passed a restore test. The earlier application image cannot restart against schema version four. No schema rollback qualification is claimed.
+
+## Formal checks in progress
+
+The lease decision in the current source uses a pure TypeScript function with exact integer time values. A restricted translator reads its actual return expression. Independent Dafny conditions require the correct person, session, token, run state, time bounds, and acceptance of valid inputs.
+
+The first public proof command passed. It proved the decision, passed its separate audit, and rejected five weakened rules. Each weakened rule produced solver output. Separate concrete inputs failed the original built TypeScript function and passed the matching weakened function. These include exact integers above the JavaScript safe integer range.
+
+The tool check binds all 290 files of the checked Dafny release. Source, template, translator, runner, tool, and built check hashes are retained. The command bounds file traversal, input size, output size, and tool execution. An empty tool folder first returned an internal schema error. It now returns the same clear tool-change error as other invalid folders. All four invalid-folder cases pass.
+
+The first formal command scenario passed in 6.21 seconds. The focused run passed 57 cases and failed that empty-folder message case. The four folder cases then passed after the repair. A complete gate remains required for these new changes.
+
+This is a proof of one pure decision. The translator, compiler, solver, and local tool folder remain trusted. Database transactions, distributed coordination, other hosts, other container architectures, and complete service proofs remain open. No v2 acceptance task was closed. Full v2 remains two accepted tasks out of 274.
+
+The first complete formal-check gate passed 1,310 tests and failed two dashboard documentation cases in 478.87 seconds. It matched ten snapshots and ran 3,198 assertions. Coverage checked 147 product sources with zero gaps. The new guide was first in the guide list, which changed the default page. The dashboard guide now remains first. The new guide has a readable menu label and separate desktop and mobile browser cases. Existing dashboard help assertions remain intact. The corrected candidate requires a fresh complete gate.
+
+The focused retry passed the default page checks but found stale output in both new guide cases. The documentation suite now runs the registered proof producer before opening its page. All sixteen documentation cases then passed with 94 assertions in 27.44 seconds. Type checking and the plain-language checks also passed. Complete verification remains pending.

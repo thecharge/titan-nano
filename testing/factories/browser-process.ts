@@ -66,8 +66,11 @@ export function dashboardEscapingFixture(base: URL, title: string) {
 export function richDashboardJourney(base: URL, kind: string) {
   return runBrowser<Awaited<ReturnType<typeof rich.richDashboardJourney>>>("rich", base, [kind]);
 }
-export function documentationBrowser(base: URL, narrow: boolean) {
-  return runBrowser<Awaited<ReturnType<typeof rich.documentationBrowser>>>("docs", base, [narrow]);
+export function documentationBrowser(base: URL, narrow: boolean, guide?: string) {
+  return runBrowser<Awaited<ReturnType<typeof rich.documentationBrowser>>>("docs", base, [
+    narrow,
+    guide,
+  ]);
 }
 export function invalidWorkflowBrowser(base: URL, mode: string) {
   return runBrowser<Awaited<ReturnType<typeof rich.invalidWorkflowBrowser>>>("invalid", base, [

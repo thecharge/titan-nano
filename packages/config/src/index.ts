@@ -1,24 +1,47 @@
 import { constants as FileAccess } from "node:fs";
 import { lstat, open } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ContainerSettings,
   DashboardSettings,
   HarnessSettings,
+  LeaseProof,
   McpClientSettings,
   PortableDocumentationSettings,
   ServerSettings,
 } from "@titan/constants";
-import { ServerMessages } from "@titan/messages";
+import { LeaseProofMessages, ServerMessages } from "@titan/messages";
 import {
   ContainerEngineSchema,
+  LeaseProofArgumentsSchema,
   type LocalConfiguration,
   LocalConfigurationSchema,
   RuntimeConfigurationSchema,
 } from "@titan/types";
 
 export { mcpClientSetup } from "./mcp-clients.ts";
+
+export function leaseProofConfiguration(
+  args: readonly string[],
+  locate: (name: string) => string | null = (name) => Bun.which(name),
+  configured = Bun.env.TITAN_PROOF_TOOLCHAIN,
+): string {
+  const parsed = LeaseProofArgumentsSchema.parse(args);
+  if (parsed.length) return resolve(parsed[1]);
+  if (configured) return resolve(configured);
+  const tool = locate(LeaseProof.executable);
+  if (!tool) throw new Error(LeaseProofMessages.toolMissing);
+  return dirname(resolve(tool));
+}
+
+export function leaseProofEnvironment(): NodeJS.ProcessEnv {
+  return {
+    ...Bun.env,
+    DOTNET_PROCESSOR_COUNT: LeaseProof.processors,
+    DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: LeaseProof.invariantGlobalization,
+  };
+}
 
 export function clientVerificationEnvironment(home: string): NodeJS.ProcessEnv {
   return {

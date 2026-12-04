@@ -75,11 +75,15 @@ export const RunMutations = [
     search: "record.state === CatalogState.retired",
     replacement: "false",
   },
-  { id: "ignore-claim-token", search: "step.token !== request.token", replacement: "false" },
+  {
+    id: "ignore-claim-token",
+    search: "token: step.token ?? TextSymbol.Empty",
+    replacement: "token: request.token",
+  },
   {
     id: "ignore-harness-session",
-    search: "step.sessionId !== request.sessionId",
-    replacement: "false",
+    search: "session: step.sessionId ?? TextSymbol.Empty",
+    replacement: "session: request.sessionId",
   },
   {
     id: "ignore-run-revision",

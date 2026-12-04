@@ -588,6 +588,7 @@ export const ApiContract = {
 export * from "./admission.ts";
 export * from "./authoring.ts";
 export * from "./components.ts";
+export * from "./lease-proof.ts";
 export * from "./licenses.ts";
 export * from "./quality.ts";
 export * from "./runs.ts";

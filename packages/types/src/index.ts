@@ -226,6 +226,7 @@ export * from "./document-checks.ts";
 export * from "./document-links.ts";
 export * from "./events.ts";
 export * from "./harness.ts";
+export * from "./lease.ts";
 export * from "./licenses.ts";
 export * from "./lifecycle.ts";
 export * from "./mcp-client-model.ts";

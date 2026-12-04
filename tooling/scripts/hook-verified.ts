@@ -1,13 +1,16 @@
 import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { HookCheckScope, HookCommand, HookVerification, Text } from "@titan/constants";
+import { leaseProofConfiguration } from "@titan/config";
+import { HookCheckScope, HookCommand, HookVerification, LeaseProof, Text } from "@titan/constants";
 import { atomicWrite, readFileBytes } from "@titan/streams";
 import { GitObjectSchema, HookVerificationSchema } from "@titan/types";
 import { commandOutput } from "./hook-process.ts";
+import { checkedLeaseToolchain } from "./lease-proof-tool.ts";
 
 async function runtimeIdentity(root: string): Promise<string> {
   const node = await commandOutput(HookVerification.nodeRuntime, { cwd: root });
+  await checkedLeaseToolchain(leaseProofConfiguration([]));
   return JSON.stringify([
     process.platform,
     process.arch,
@@ -15,6 +18,7 @@ async function runtimeIdentity(root: string): Promise<string> {
     process.versions.node,
     process.execPath,
     node,
+    LeaseProof.toolManifest,
   ]);
 }
 

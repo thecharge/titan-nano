@@ -55,7 +55,8 @@ const actions = {
   paging: (base: URL, args: unknown[]) => dashboardPagingFixture(base, String(args[0])),
   escaping: (base: URL, args: unknown[]) => dashboardEscapingFixture(base, String(args[0])),
   rich: (base: URL, args: unknown[]) => richDashboardJourney(base, String(args[0])),
-  docs: (base: URL, args: unknown[]) => documentationBrowser(base, Boolean(args[0])),
+  docs: (base: URL, args: unknown[]) =>
+    documentationBrowser(base, Boolean(args[0]), typeof args[1] === "string" ? args[1] : undefined),
   invalid: (base: URL, args: unknown[]) => invalidWorkflowBrowser(base, String(args[0])),
 };
 const action = Object.entries(actions).find(([name]) => name === process.argv[2])?.[1];

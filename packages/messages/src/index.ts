@@ -124,6 +124,7 @@ export * from "./authoring-dashboard.ts";
 export * from "./components.ts";
 export * from "./delivery.ts";
 export * from "./harness.ts";
+export * from "./lease-proof.ts";
 export * from "./licenses.ts";
 export * from "./lifecycle.ts";
 export * from "./markdown.ts";

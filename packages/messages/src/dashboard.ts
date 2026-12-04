@@ -328,6 +328,7 @@ export function dashboardKind(kind: string): string {
 export function dashboardGuideName(id: string): string {
   const labels: Record<string, string> = {
     "component-authoring": "Configure scripts, API adapters, and MCP servers",
+    "lease-formal-check": "Check the lease rule",
     "native-authoring": "Write scripts and message templates",
     "dependency-licenses": "Check dependency licenses",
     "report-a-problem": "Report a problem or request a feature",

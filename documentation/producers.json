@@ -273,6 +273,13 @@
       "input": "documentation/inputs/native-authoring.md",
       "stage": ".titan-delivery/documentation-stage/native-authoring.md",
       "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "lease-formal-check",
+      "scenario": "testing/e2e/commands/formal.test.ts",
+      "input": "documentation/inputs/lease-formal-check.md",
+      "stage": ".titan-delivery/documentation-stage/lease-formal-check.md",
+      "promotion": "blocked-until-complete-documentation-gate"
     }
   ]
 }
