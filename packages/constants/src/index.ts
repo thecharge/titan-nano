@@ -30,6 +30,10 @@ export const CatalogAction = {
   update: "catalog.update",
   delete: "catalog.delete",
 } as const;
+export const BuiltinCatalog = {
+  workSkillId: "d58f6dc9-fb18-4112-8e55-8003ddf23fcb",
+  workSkillKey: "titan-builtin-work-skill-v1",
+} as const;
 export const AccessRole = { owner: "owner", editor: "editor", reader: "reader" } as const;
 export const AccessRoles = [AccessRole.owner, AccessRole.editor, AccessRole.reader] as const;
 export const OperationName = {
@@ -89,6 +93,7 @@ export const WriteOperations: ReadonlySet<string> = new Set([
   ...Object.values(CatalogAction),
   RunOperations.start,
   RunOperations.claim,
+  RunOperations.renew,
   RunOperations.finish,
   RunOperations.cancel,
 ]);
@@ -101,6 +106,9 @@ export const ServerSettings = {
   version: "0.2.0-alpha.1",
   openapiVersion: "3.1.1",
   host: "127.0.0.1",
+  containerHost: "0.0.0.0",
+  fileCommand: "serve-config",
+  configurationBytes: 65536,
   localHosts: new Set(["127.0.0.1", "localhost", "[::1]"]),
   mcpPath: "/mcp",
   openapiPath: "/openapi.json",

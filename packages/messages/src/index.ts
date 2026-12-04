@@ -34,7 +34,7 @@ export const ServerMessages = {
   search: "Find items by title. Results include only items that you can access.",
   skillsList: "Find skills that you can use.",
   skillsRead: "Read the latest skill or a saved version. No file installation is needed.",
-  ready: "Titan is listening on the configured loopback address.",
+  ready: "Titan is listening on the configured address.",
   configurationChecked:
     "The configuration passed its schema checks. Database access has not been tested.",
   startupFailed: "Titan could not start. Check the configuration and database availability.",

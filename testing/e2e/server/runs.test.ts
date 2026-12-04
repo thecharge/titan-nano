@@ -2,12 +2,17 @@ import { expect, test } from "bun:test";
 import { stageGuide } from "../../factories/documentation.ts";
 import {
   abandonedRun,
+  boundedRenewal,
   cancelledRun,
+  cappedRunClaim,
   competingClaims,
   exhaustedRun,
   expiredClaim,
+  lateRunReport,
   privateRun,
+  refusedRenewal,
   refusedRun,
+  renewedRun,
   revokedRun,
   revokedRunStream,
   runCapacity,
@@ -109,8 +114,49 @@ test("writes the checked workflow run guide", async () => {
     "Three failed attempts stopped further claims and remained visible in the dashboard.",
     "Desktop and 320-pixel browser journeys saved results with no measured overflow or accessibility findings.",
     "SDK event streams replayed saved run changes. Harness reports did not grant review or release approval.",
+    "HTTP and MCP extended live claims. SDK retries kept the same saved result and one attempt.",
+    "Expired claims, wrong tokens, foreign sessions, stale versions, and excessive durations were refused.",
   ]);
 });
+
+test.each(["mcp", "http"])("rejects a report after its run time limit through %s", async (mode) => {
+  expect(await lateRunReport(mode)).toEqual({ refused: true, revision: 2, step: "running" });
+});
+
+test.each([1, 300])("caps a %s-second claim at its run deadline", async (seconds) => {
+  expect(await cappedRunClaim(seconds)).toEqual({ bounded: true, active: true, attempts: 1 });
+});
+
+test.each(["mcp", "http"])(
+  "renews active claims through %s and replays through SDK",
+  async (mode) => {
+    expect(await renewedRun(mode)).toEqual({
+      extended: true,
+      token: true,
+      attempts: 1,
+      replay: true,
+      action: "runs.renew",
+      reported: "reported",
+    });
+  },
+);
+
+test.each(["session", "token", "revision", "missing", "expired", "runtime"])(
+  "refuses invalid claim renewal: %s",
+  async (mode) => {
+    expect(await refusedRenewal(mode)).toBe(409);
+  },
+);
+test.each(["too-long", "zero"])("refuses invalid renewal time: %s", async (mode) => {
+  expect(await refusedRenewal(mode)).toBe(400);
+});
+
+test.each(["runtime", "shorter"])(
+  "bounds renewed claims without reducing time: %s",
+  async (mode) => {
+    expect(await boundedRenewal(mode)).toEqual({ bounded: true, attempts: 1 });
+  },
+);
 
 test.each(["skill", "workflow"])("pages visible runs after revoked %s input", async (mode) => {
   expect(await visibleRunPage(mode)).toEqual({ count: 1, title: "Visible workflow" });

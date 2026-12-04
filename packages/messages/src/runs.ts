@@ -7,6 +7,9 @@ export const RunMessages = {
   events:
     "Read saved run changes with a replay cursor and current input access. Request an event stream for live changes.",
   claimLabel: "Claim task",
+  renewLabel: "Extend claim",
+  renew:
+    "Extend your active task claim with its current session, token, and run version. Expired claims cannot be renewed.",
   finishLabel: "Save result",
   cancelLabel: "Cancel run",
   next: "Next page",
@@ -74,6 +77,9 @@ export function runClaimFields(session: string): string {
 }
 export const runFinishFields =
   '<label>Result<select name="success"><option value="true">Work reported</option><option value="false">Attempt failed</option></select></label><label>Work result or failure details<textarea name="output" required maxlength="16000"></textarea></label>';
+
+export const runRenewFields =
+  '<label>Claim time in seconds<input name="leaseSeconds" type="number" min="1" max="300" value="60" required></label>';
 
 export function runRow(title: string, href: string, state: string): string {
   return `<article class="row"><a href="${escapeDashboard(href)}">${escapeDashboard(title)}</a><p>${escapeDashboard(state)}</p></article>`;

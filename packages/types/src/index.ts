@@ -6,6 +6,7 @@ import {
   type ErrorCode,
   Limits,
   LintPolicy,
+  SdkSettings,
   ServerSettings,
   Text,
   TypeScriptPolicy,
@@ -58,6 +59,33 @@ export const LocalConfigurationSchema = IdentitySchema.extend({
 });
 
 export type LocalConfiguration = z.infer<typeof LocalConfigurationSchema>;
+export const ContainerConfigurationSchema = LocalConfigurationSchema.omit({ host: true }).extend({
+  host: z.literal(ServerSettings.containerHost),
+  origin: z.url().refine((value) => {
+    const url = new URL(value);
+    return (
+      url.protocol === SdkSettings.localProtocol &&
+      ServerSettings.localHosts.has(url.hostname) &&
+      url.username === Text.empty &&
+      url.password === Text.empty &&
+      url.pathname === SdkSettings.rootPath &&
+      url.search === Text.empty &&
+      url.hash === Text.empty
+    );
+  }),
+});
+export const RuntimeConfigurationSchema = z.union([
+  LocalConfigurationSchema,
+  ContainerConfigurationSchema,
+]);
+export type RuntimeConfiguration = z.infer<typeof RuntimeConfigurationSchema>;
+export const ServerBindingSchema = z
+  .strictObject({
+    host: z.enum([ServerSettings.host, ServerSettings.containerHost]).default(ServerSettings.host),
+    origin: ContainerConfigurationSchema.shape.origin.nullable().default(null),
+  })
+  .refine((value) => value.host !== ServerSettings.containerHost || value.origin !== null);
+export type ServerBinding = z.input<typeof ServerBindingSchema>;
 export const ContainerEngineSchema = z.enum(ContainerSettings.engines);
 export const ContainerActionSchema = z.enum(ContainerSettings.actions);
 export * from "./contracts/hooks.ts";

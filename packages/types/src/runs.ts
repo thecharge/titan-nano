@@ -28,10 +28,16 @@ export const RunClaimSchema = RunChangeSchema.extend({
     .max(RunLimits.maximumLeaseSeconds)
     .default(RunLimits.leaseSeconds),
 });
-export const RunFinishSchema = RunChangeSchema.extend({
+export const RunOwnerSchema = RunChangeSchema.extend({
   step: z.string().min(1).max(Limits.title),
   sessionId: z.uuid(),
   token: z.uuid(),
+});
+export type RunOwner = z.infer<typeof RunOwnerSchema>;
+export const RunRenewSchema = RunOwnerSchema.extend({
+  leaseSeconds: RunClaimSchema.shape.leaseSeconds,
+});
+export const RunFinishSchema = RunOwnerSchema.extend({
   success: z.boolean(),
   output: z.string().trim().min(1).max(RunLimits.output),
 });

@@ -1,6 +1,8 @@
 import {
   AccessRole,
+  BuiltinCatalog,
   CatalogAction,
+  CatalogKind,
   CatalogSql,
   CatalogState,
   DashboardSettings,
@@ -9,7 +11,7 @@ import {
   EventSql,
   Text,
 } from "@titan/constants";
-import { CatalogMessages } from "@titan/messages";
+import { CatalogMessages, TitanWorkSkill, TitanWorkSkillTitle } from "@titan/messages";
 import {
   type CatalogContent,
   type CatalogCreate,
@@ -96,6 +98,7 @@ export class Catalog {
           identity.workspaceId,
           identity.identityId,
         ]);
+        await seedWorkSkill(transaction, identity);
         return;
       }
       const rows = await transaction.unsafe(CatalogSql.membership, [
@@ -247,6 +250,25 @@ export class Catalog {
       return CatalogRowsSchema.parse(rows).map((row) => row.record);
     });
   }
+}
+
+async function seedWorkSkill(transaction: Transaction, identity: Identity): Promise<void> {
+  const request = CreateCatalogSchema.parse({
+    requestKey: BuiltinCatalog.workSkillKey,
+    content: {
+      kind: CatalogKind.skill,
+      title: TitanWorkSkillTitle,
+      instructions: TitanWorkSkill,
+      dependencies: [],
+    },
+  });
+  const record = makeRecord(identity, BuiltinCatalog.workSkillId, 1, request.content, false);
+  await transaction.unsafe(CatalogSql.create, [
+    identity.workspaceId,
+    record.id,
+    record.content.kind,
+  ]);
+  await save(transaction, identity, request, record, CatalogAction.create);
 }
 
 async function replay(

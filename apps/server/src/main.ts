@@ -1,6 +1,12 @@
 import { resolve } from "node:path";
 import { Catalog } from "@titan/catalog";
-import { aboutOrigin, configuration, installationRoot, mcpClientSetup } from "@titan/config";
+import {
+  aboutOrigin,
+  configuration,
+  fileConfiguration,
+  installationRoot,
+  mcpClientSetup,
+} from "@titan/config";
 import {
   HarnessSettings,
   Lifecycle,
@@ -17,9 +23,9 @@ import {
 import { serveLocal, stopLocal } from "@titan/server";
 import { Telemetry } from "@titan/telemetry";
 import {
-  type LocalConfiguration,
   LocalConfigurationSchema,
   McpClientSetupSchema,
+  type RuntimeConfiguration,
 } from "@titan/types";
 import { SQL } from "bun";
 import { bootstrap, ensureDatabase, savedInstallation } from "./bootstrap.ts";
@@ -29,6 +35,11 @@ import { harnessCommand } from "./harness.ts";
 
 async function main(): Promise<void> {
   const command = Bun.argv[2] ?? ServerSettings.serveCommand;
+  if (command === ServerSettings.fileCommand) {
+    if (Bun.argv.length !== 4 || !Bun.argv[3]) throw new Error(ServerMessages.commandInvalid);
+    await start(await fileConfiguration(Bun.argv[3]));
+    return;
+  }
   if (
     [HarnessSettings.install, HarnessSettings.mode, HarnessSettings.hook].some(
       (name) => name === command,
@@ -58,7 +69,7 @@ async function main(): Promise<void> {
   await start(settings);
 }
 
-async function start(settings: LocalConfiguration): Promise<void> {
+async function start(settings: RuntimeConfiguration): Promise<void> {
   const identity = { workspaceId: settings.workspaceId, identityId: settings.identityId };
   const database = new SQL(settings.databaseUrl, {
     max: settings.connections,
@@ -71,7 +82,10 @@ async function start(settings: LocalConfiguration): Promise<void> {
     await catalog.initializeOwner(identity, settings.workspaceName);
     const activeTelemetry = new Telemetry(database);
     telemetry = activeTelemetry;
-    const server = serveLocal(catalog, identity, activeTelemetry, settings.port);
+    const server = serveLocal(catalog, identity, activeTelemetry, settings.port, {
+      host: settings.host,
+      origin: ServerSettings.origin in settings ? settings.origin : null,
+    });
     let stopping = false;
     const stop = async () => {
       if (stopping) return;

@@ -21,6 +21,7 @@ import {
   RunListResultSchema,
   RunListSchema,
   RunReadSchema,
+  RunRenewSchema,
   RunResultSchema,
   RunStartSchema,
 } from "./runs.ts";
@@ -75,6 +76,11 @@ export const OperationSchemas = {
   [RunOperations.finish]: {
     toolName: RunTools[RunOperations.finish],
     input: RunFinishSchema,
+    output: RunResultSchema,
+  },
+  [RunOperations.renew]: {
+    toolName: RunTools[RunOperations.renew],
+    input: RunRenewSchema,
     output: RunResultSchema,
   },
   [RunOperations.cancel]: {

@@ -21,6 +21,7 @@ export async function runBrowser(base: URL, width: number) {
     await page.getByRole("button", { name: "Start workflow", exact: true }).click();
     await page.waitForURL(/view=runs&id=/);
     await page.getByRole("button", { name: "Claim task", exact: true }).click();
+    await page.getByRole("button", { name: "Extend claim", exact: true }).click();
     await page
       .getByLabel("Work result or failure details", { exact: true })
       .fill("Ran the focused tests. The result remains a harness report awaiting review.");

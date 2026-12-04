@@ -15,7 +15,11 @@ bun run titan client-install t3code http://127.0.0.1:7733 /work/my-project /home
 
 The other client names are `codex`, `claude`, and `antigravity`. Each installation keeps unrelated settings. Conflicting Titan entries, malformed settings, and symbolic links cause refusal. Review a refusal before changing existing files. An interrupted write can leave a partial installation. Repeat the command with the same arguments to finish it.
 
-The installer creates a project connection skill at `.agents/skills/titan/SKILL.md`. Catalog skills, personas, workflows, and knowledge remain in Titan MCP. The connection skill explains discovery, versions, retries, permissions, independent review, recovery, and reporting.
+The installer creates a project connection guide at `.agents/skills/titan/SKILL.md`. It tells the harness to connect and read the native skill. It does not contain a second work catalog.
+
+A new workspace includes the `Work through Titan` skill. Use `skills_list` to find it and `skills_read` to read it. Its instructions cover versions, retries, permissions, review, recovery, and reporting. You can edit or remove it through catalog operations. A restart preserves those changes. Existing workspaces do not gain seed records on restart.
+
+Catalog skills, personas, workflows, and knowledge remain in Titan MCP. Other required starter workflows and skills remain unfinished.
 
 | Client           | Settings below the profile home  | Reminder path                                 |
 | ---------------- | -------------------------------- | --------------------------------------------- |

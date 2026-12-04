@@ -100,6 +100,12 @@ export function operations(
       execute: (identity, input) => catalog.runs.finish(identity, input),
     },
     {
+      name: RunOperations.renew,
+      description: RunMessages.renew,
+      ...OperationSchemas[RunOperations.renew],
+      execute: (identity, input) => catalog.runs.renew(identity, input),
+    },
+    {
       name: RunOperations.cancel,
       description: RunMessages.cancel,
       ...OperationSchemas[RunOperations.cancel],

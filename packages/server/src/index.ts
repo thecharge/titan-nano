@@ -26,7 +26,13 @@ import {
 } from "@titan/constants";
 import { ServerMessages } from "@titan/messages";
 import type { Telemetry } from "@titan/telemetry";
-import { DiscoveryQuerySchema, type Identity, type OperationDefinition } from "@titan/types";
+import {
+  DiscoveryQuerySchema,
+  type Identity,
+  type OperationDefinition,
+  type ServerBinding,
+  ServerBindingSchema,
+} from "@titan/types";
 import { ZodError } from "zod";
 import { dashboard } from "./dashboard.ts";
 import { dashboardBrowserSource } from "./dashboard-assets.ts" with { type: "macro" };
@@ -38,11 +44,22 @@ export { dashboardBrowserSource as buildDashboardAsset } from "./dashboard-asset
 export { invoke, openapi, operations } from "./registry.ts";
 export { stopLocal } from "./shutdown.ts";
 
-export function serveLocal(catalog: Catalog, identity: Identity, telemetry: Telemetry, port = 0) {
-  const registry = operations(catalog, (): string => server.url.origin, telemetry);
+export function serveLocal(
+  catalog: Catalog,
+  identity: Identity,
+  telemetry: Telemetry,
+  port = 0,
+  binding: ServerBinding = {},
+) {
+  const settings = ServerBindingSchema.parse(binding);
+  const registry = operations(
+    catalog,
+    (): string => settings.origin ?? server.url.origin,
+    telemetry,
+  );
   const events = new EventStreams(() => catalog.settings.effective(identity));
   const server = Bun.serve({
-    hostname: ServerSettings.host,
+    hostname: settings.host,
     port,
     maxRequestBodySize: ServerSettings.bodyLimit,
     fetch: (request) => route(request, registry, identity, telemetry, events, catalog),

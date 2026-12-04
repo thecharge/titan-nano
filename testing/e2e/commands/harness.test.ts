@@ -14,7 +14,7 @@ import { serverFixture } from "../../factories/server.ts";
 
 let fixture: Awaited<ReturnType<typeof serverFixture>>;
 beforeAll(async () => {
-  fixture = await serverFixture();
+  fixture = await serverFixture(true);
 });
 afterAll(async () => {
   await fixture?.server.stop(true);
@@ -44,6 +44,7 @@ test.each(harnessCases)(
     const skills = await harnessSkills(fixture.server.url, client);
     expect(skills.listed).toBe(1);
     expect(skills.sameRecord).toBe(true);
+    expect(skills.nativeGuidance).toBe(true);
     expect(skills.operations).toContain("capabilities_list");
     expect(skills).toMatchSnapshot(`${client} skills protocol`);
     expect(

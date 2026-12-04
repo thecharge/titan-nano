@@ -4,7 +4,15 @@ Use the repository root and Bun 1.3.10. Docker is the default command name. To s
 
 Run `bun run build`, then `bun run pack:preview`, then `bun run container build` to build the server image. Packaging needs passing document scenarios. The image includes the server, checked guides, license, and third-party notices. The build context excludes local knowledge and state. The Docker command uses its classic builder to avoid a separate BuildKit container. This builder mode depends on the installed Docker version.
 
-The current server binds to loopback inside the container. A normal published Docker port cannot reach that address. The image is not yet a checked Docker installation path on Mac or Windows. Do not expose an unauthenticated server to fix this gap. Distributed access still needs its required access checks.
+The server accepts a checked JSON file through `serve-config`. The config package reads the file and rejects oversized files, symbolic links, invalid fields, and unsafe addresses. This command does not read server settings from environment variables.
+
+```shell
+bun dist/server/main.js serve-config /private/titan/server.json
+```
+
+Local file settings use `host: "127.0.0.1"`. A local container can use `host: "0.0.0.0"` only with an explicit loopback `origin`, such as `http://127.0.0.1:7734`. Publish that port on host loopback only. The origin supplies the addresses returned through MCP discovery and About. Keep the config file private and mount it read-only. An installed server also needs its database URL, workspace ID, owner ID, workspace name, port, and connection limit.
+
+This file path does not provide hosted authentication or apply file changes to a running process. Mac and Windows container qualification remains open. Distributed access still needs its required access checks.
 
 Run `bun run container test-db-start` to create the test database. The command waits for PostgreSQL readiness before it returns. It uses a named test volume and publishes the database on loopback port 65439. This fixture accepts password-free connections. It must contain only synthetic test data. It is not the persistent storage plan for an installed Titan.
 

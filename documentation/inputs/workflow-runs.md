@@ -10,6 +10,10 @@ Choose **Claim task** for a ready task. Give the harness a name and a session ID
 
 Use **Save result** to report work or a failed attempt. A later task becomes ready after its required earlier tasks report success. Independent tasks can be claimed together. The run version prevents competing changes from overwriting one another. Read the run again after a conflict.
 
+Choose **Extend claim** before the deadline when work needs more time. MCP provides `runs_renew`; the API and SDK use `runs.renew`. Send the current run version, task, session ID, token, and requested time in seconds. Renewal keeps the token and attempt count. It cannot revive an expired claim or exceed the one-hour run limit. Read the run again before each renewal or result. Reuse the same request key only to retry the same request.
+
+New claims also stop at the run deadline. Titan refuses results after that deadline even if a saved claim shows more time.
+
 ```mermaid
 flowchart TD
   Start[Start pinned workflow] --> Queue[Wait for a connected harness]

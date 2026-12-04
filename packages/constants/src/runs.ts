@@ -18,6 +18,7 @@ export const RunOperations = {
   read: "runs.read",
   list: "runs.list",
   claim: "runs.claim",
+  renew: "runs.renew",
   finish: "runs.finish",
   cancel: "runs.cancel",
 } as const;
@@ -27,6 +28,7 @@ export const RunTools = {
   [RunOperations.read]: "runs_read",
   [RunOperations.list]: "runs_list",
   [RunOperations.claim]: "runs_claim",
+  [RunOperations.renew]: "runs_renew",
   [RunOperations.finish]: "runs_finish",
   [RunOperations.cancel]: "runs_cancel",
 } as const;

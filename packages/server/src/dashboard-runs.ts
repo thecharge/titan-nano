@@ -21,6 +21,7 @@ import {
   runOption,
   runPage,
   runPanel,
+  runRenewFields,
   runRow,
   runTask,
 } from "@titan/messages";
@@ -129,14 +130,23 @@ function task(record: RunRecord, step: RunStep, identity: Identity): string {
     !expired &&
     step.actorId === identity.identityId
   )
-    actions = runAction(
-      RunOperations.finish,
-      RunMessages.finishLabel,
-      guard +
-        runHidden(RunField.sessionId, step.sessionId ?? TextSymbol.Empty) +
-        runHidden(RunField.token, step.token ?? TextSymbol.Empty) +
-        runFinishFields,
-    );
+    actions =
+      runAction(
+        RunOperations.finish,
+        RunMessages.finishLabel,
+        guard +
+          runHidden(RunField.sessionId, step.sessionId ?? TextSymbol.Empty) +
+          runHidden(RunField.token, step.token ?? TextSymbol.Empty) +
+          runFinishFields,
+      ) +
+      runAction(
+        RunOperations.renew,
+        RunMessages.renewLabel,
+        guard +
+          runHidden(RunField.sessionId, step.sessionId ?? TextSymbol.Empty) +
+          runHidden(RunField.token, step.token ?? TextSymbol.Empty) +
+          runRenewFields,
+      );
   return runTask(
     step.key,
     step.skill.content.title,
@@ -173,7 +183,9 @@ export async function runsSubmit(
     payload = {
       ...input,
       expectedRevision: Number(input.expectedRevision),
-      ...(name === RunOperations.claim ? { leaseSeconds: Number(input.leaseSeconds) } : {}),
+      ...(name === RunOperations.claim || name === RunOperations.renew
+        ? { leaseSeconds: Number(input.leaseSeconds) }
+        : {}),
       ...(name === RunOperations.finish ? { success: input.success === RunField.truth } : {}),
     };
   const record = RunResultSchema.parse(

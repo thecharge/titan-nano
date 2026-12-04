@@ -272,6 +272,17 @@ if (process.argv[3] === 'authoring') {
   const report = await client.call('support.prepare', {kind:'bug',title:'Installed SDK report',details:'password=synthetic-only',platform:'linux',harness:'SDK fixture'});
   const security = await client.call('support.prepare', {kind:'security',title:'Private report',details:'synthetic-only',platform:'linux',harness:'SDK fixture'});
   console.log(JSON.stringify({masked:report.result.redactions>0&&!report.result.body.includes('synthetic-only'),unpublished:report.result.published===false,private:security.result.body===''&&!security.result.url.includes('synthetic-only')}));
+} else if (process.argv[3] === 'renew') {
+  const skill = await client.call('catalog.create',{requestKey:crypto.randomUUID(),content:{kind:'skill',title:'Installed renewal skill',instructions:'Keep the task claim current.',dependencies:[]}});
+  const workflow = await client.call('catalog.create',{requestKey:crypto.randomUUID(),content:{kind:'workflow',title:'Installed renewal workflow',steps:[{key:'check',skill:{id:skill.result.id,revision:1},persona:null,after:[]}]}});
+  const started = await client.call('runs.start',{requestKey:crypto.randomUUID(),workflow:{id:workflow.result.id,revision:1},brief:'Check claim renewal from the installed SDK.'});
+  const sessionId = crypto.randomUUID();
+  const claimed = await client.call('runs.claim',{id:started.result.id,expectedRevision:1,requestKey:crypto.randomUUID(),step:'check',sessionId,harness:'Installed SDK',leaseSeconds:1});
+  const input = {id:claimed.result.id,expectedRevision:claimed.result.revision,requestKey:crypto.randomUUID(),step:'check',sessionId,token:claimed.result.steps[0].token,leaseSeconds:300};
+  const renewed = await client.call('runs.renew',input);
+  const replay = await client.call('runs.renew',input);
+  const result = await client.call('runs.finish',{id:input.id,step:input.step,sessionId,token:input.token,expectedRevision:renewed.result.revision,requestKey:crypto.randomUUID(),success:true,output:'The installed SDK renewed its active claim.'});
+  console.log(JSON.stringify({extended:renewed.result.steps[0].expiresAt>claimed.result.steps[0].expiresAt,replay:replay.result.revision===renewed.result.revision,attempts:renewed.result.steps[0].attempts,state:result.result.state}));
 } else if (process.argv[3] === 'settings') {
   const before = await client.call('settings.read', {});
   const values = {...before.result.values, dashboardPageSize: before.result.values.dashboardPageSize === 13 ? 14 : 13};
@@ -313,7 +324,23 @@ const nativeScript: OperationInput<'catalog.create'> = {requestKey:'typed-script
 void nativeScript;
 const renderedTemplate: OperationOutput<'templates.render'> = await client.call('templates.render',{id:'10000000-0000-4000-8000-000000000001',revision:1,values:{status:'done'}});
 void renderedTemplate;
+const renewed: OperationOutput<'runs.renew'> = await client.call('runs.renew',{id:'10000000-0000-4000-8000-000000000001',expectedRevision:2,requestKey:'renew',step:'check',sessionId:'10000000-0000-4000-8000-000000000002',token:'10000000-0000-4000-8000-000000000003',leaseSeconds:60});
+void renewed;
 `;
+
+export async function installedSdkRenewal(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "renew"],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}
 
 export async function installedSdkAuthoring(
   fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,

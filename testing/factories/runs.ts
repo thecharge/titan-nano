@@ -1,5 +1,12 @@
 import { Catalog, CatalogError } from "@titan/catalog";
-import { CatalogSql, ErrorCode, RunOperations, RunSql, RunState } from "@titan/constants";
+import {
+  CatalogSql,
+  ErrorCode,
+  RunLimits,
+  RunOperations,
+  RunSql,
+  RunState,
+} from "@titan/constants";
 import { TitanClient } from "@titan/sdk";
 import { serveLocal } from "@titan/server";
 import { type RunRecord, RunResultSchema, type Transaction } from "@titan/types";
@@ -321,6 +328,151 @@ export async function cancelledRun(mode: string) {
         () => true,
       );
     return { state: cancelled.state, refused, mode };
+  });
+}
+
+export async function renewedRun(mode: string) {
+  return usingRun(async (fixture) => {
+    const claimed = await fixture.sdk.call(RunOperations.claim, {
+      ...claim(fixture.record, fixture.sessionId),
+      leaseSeconds: 1,
+    });
+    const step = claimed.result.steps[0];
+    const input = {
+      id: claimed.result.id,
+      expectedRevision: claimed.result.revision,
+      requestKey: crypto.randomUUID(),
+      step: "build",
+      sessionId: fixture.sessionId,
+      token: step?.token ?? crypto.randomUUID(),
+      leaseSeconds: 300,
+    };
+    const renewed = RunResultSchema.parse(
+      mode === "mcp"
+        ? (await fixture.client.callTool({ name: "runs_renew", arguments: input }))
+            .structuredContent
+        : await (await api(fixture.server.url, RunOperations.renew, input)).json(),
+    ).result;
+    const replay = (await fixture.sdk.call(RunOperations.renew, input)).result;
+    const events = await fixture.sdk.call(RunOperations.events, { id: renewed.id, after: "2" });
+    const done = await fixture.sdk.call(RunOperations.finish, finish(renewed, fixture.sessionId));
+    return {
+      extended: (renewed.steps[0]?.expiresAt ?? 0) > (step?.expiresAt ?? 0),
+      token: renewed.steps[0]?.token === step?.token,
+      attempts: renewed.steps[0]?.attempts,
+      replay: replay.revision === renewed.revision,
+      action: events.result.events[0]?.action,
+      reported: done.result.steps[0]?.state,
+    };
+  });
+}
+
+export async function refusedRenewal(mode: string) {
+  return usingRun(async (fixture) => {
+    const claimed = await fixture.catalog.runs.claim(
+      fixture.identity,
+      claim(fixture.record, fixture.sessionId),
+    );
+    const input = {
+      id: claimed.id,
+      expectedRevision: claimed.revision,
+      requestKey: crypto.randomUUID(),
+      step: "build",
+      sessionId: fixture.sessionId,
+      token: claimed.steps[0]?.token ?? crypto.randomUUID(),
+      leaseSeconds: 300,
+    };
+    if (mode === "session") input.sessionId = crypto.randomUUID();
+    if (mode === "token") input.token = crypto.randomUUID();
+    if (mode === "revision") input.expectedRevision = 1;
+    if (mode === "missing") input.step = "missing";
+    if (mode === "too-long") input.leaseSeconds = 301;
+    if (mode === "zero") input.leaseSeconds = 0;
+    if (mode === "runtime")
+      await fixture.database.unsafe(
+        "UPDATE titan_run SET record=jsonb_set(record,'{history,0,time}',to_jsonb($3::bigint)) WHERE workspace_id=$1 AND id=$2",
+        [fixture.identity.workspaceId, claimed.id, Date.now() - 3600001],
+      );
+    if (mode === "expired")
+      await fixture.database.unsafe(
+        "UPDATE titan_run SET record=jsonb_set(record,'{steps,0,expiresAt}',to_jsonb($3::bigint)) WHERE workspace_id=$1 AND id=$2",
+        [fixture.identity.workspaceId, claimed.id, Date.now() - 1],
+      );
+    return (await api(fixture.server.url, RunOperations.renew, input)).status;
+  });
+}
+
+export async function lateRunReport(mode: string) {
+  return usingRun(async (fixture) => {
+    const claimed = await fixture.catalog.runs.claim(
+      fixture.identity,
+      claim(fixture.record, fixture.sessionId),
+    );
+    await fixture.database.unsafe(
+      "UPDATE titan_run SET record=jsonb_set(record,'{history,0,time}',to_jsonb($3::bigint)) WHERE workspace_id=$1 AND id=$2",
+      [fixture.identity.workspaceId, claimed.id, Date.now() - RunLimits.maximumRuntimeMs - 1],
+    );
+    const input = finish(claimed, fixture.sessionId);
+    const refused =
+      mode === "mcp"
+        ? (await fixture.client.callTool({ name: "runs_finish", arguments: input })).isError ===
+          true
+        : (await api(fixture.server.url, RunOperations.finish, input)).status === 409;
+    const current = await fixture.catalog.runs.read(fixture.identity, { id: claimed.id });
+    return { refused, revision: current.revision, step: current.steps[0]?.state };
+  });
+}
+
+export async function cappedRunClaim(seconds: number) {
+  return usingRun(async (fixture) => {
+    const deadline = Date.now() + 5000;
+    await fixture.database.unsafe(
+      "UPDATE titan_run SET record=jsonb_set(record,'{history,0,time}',to_jsonb($3::bigint)) WHERE workspace_id=$1 AND id=$2",
+      [fixture.identity.workspaceId, fixture.record.id, deadline - RunLimits.maximumRuntimeMs],
+    );
+    const claimed = RunResultSchema.parse(
+      (
+        await fixture.client.callTool({
+          name: "runs_claim",
+          arguments: { ...claim(fixture.record, fixture.sessionId), leaseSeconds: seconds },
+        })
+      ).structuredContent,
+    ).result;
+    return {
+      bounded: (claimed.steps[0]?.expiresAt ?? Number.POSITIVE_INFINITY) <= deadline,
+      active: (claimed.steps[0]?.expiresAt ?? 0) > Date.now(),
+      attempts: claimed.steps[0]?.attempts,
+    };
+  });
+}
+
+export async function boundedRenewal(mode: string) {
+  return usingRun(async (fixture) => {
+    const claimed = await fixture.catalog.runs.claim(fixture.identity, {
+      ...claim(fixture.record, fixture.sessionId),
+      leaseSeconds: 300,
+    });
+    const deadline = Date.now() + 5000;
+    if (mode === "runtime")
+      await fixture.database.unsafe(
+        "UPDATE titan_run SET record=jsonb_set(record,'{history,0,time}',to_jsonb($3::bigint)) WHERE workspace_id=$1 AND id=$2",
+        [fixture.identity.workspaceId, claimed.id, deadline - 3600000],
+      );
+    const renewed = await fixture.sdk.call(RunOperations.renew, {
+      id: claimed.id,
+      expectedRevision: claimed.revision,
+      requestKey: "bounded-renewal",
+      step: "build",
+      sessionId: fixture.sessionId,
+      token: claimed.steps[0]?.token ?? crypto.randomUUID(),
+      leaseSeconds: mode === "runtime" ? 300 : 1,
+    });
+    return {
+      bounded:
+        renewed.result.steps[0]?.expiresAt ===
+        (mode === "runtime" ? deadline : claimed.steps[0]?.expiresAt),
+      attempts: renewed.result.steps[0]?.attempts,
+    };
   });
 }
 

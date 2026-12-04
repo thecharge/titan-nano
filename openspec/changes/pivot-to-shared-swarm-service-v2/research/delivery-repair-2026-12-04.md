@@ -473,3 +473,35 @@ Staged tree `0f93fb15dc5cbbea9428b04e044efff289ca7d1c` passed 1,118 tests across
 The remaining checks now exercise named sharing controls, the live reload button, failed transport cancellation, and run cancellation through HTTP and MCP. A file access fixture now returns a rejected promise, matching the real file API. SDK tests distinguish network errors from application errors. The blank-row builder uses separate returns for steps and references. This keeps both results unchanged and avoids an uncovered closing-call line in Bun's source map. Coverage thresholds and source inventory stay unchanged.
 
 Startup failure also closes telemetry before closing its database. The source startup suite passed 27 tests with 53 assertions in 22.45 seconds. Temporary folders left by earlier failed health tests were removed by their exact paths. No general cleanup ran.
+
+## Review push and container use
+
+Commit `e7352e3f1345a386d88f34623c95e2f80a29d0fe` reached `origin/review/titan-v2`. Its complete gate passed 1,123 tests, ten snapshots, and 2,929 assertions in 393.77 seconds. Coverage checked 139 product sources with zero findings. The commit hook also passed its README generation tests. Hooks remained enabled. GitHub Actions was disabled before the push. These checks do not establish full v2 delivery.
+
+The private review installation now runs Titan and PostgreSQL in two containers. The Docker CLI uses rootless Podman 4.9.3 on Linux. This does not establish a Docker Engine, Mac, or Windows pass. Titan runs as the `bun` user with a read-only filesystem and a loopback host port. PostgreSQL uses synthetic local test data. Its trust authentication is not a hosted security configuration.
+
+The prior task database was backed up before its owned container and volume were removed. The checked dump contains 21,217,920 bytes. Its SHA-256 is `4e0a72ce6169c756e267d6a9eb46cf248b5fa4e81e5b756d32908f96dc74e44a`. Restoration into the replacement PostgreSQL container completed without error. Unrelated containers and volumes were preserved. Private dumps, configuration, and test records remain outside Git.
+
+The official MCP client read About, capabilities, saved work, skills, traces, metrics, and logs from the container. Each activity query returned 20 stored records. The registry exposed 26 operations after claim renewal was added. These observations establish working requests and stored activity for this installation. They do not establish complete lifecycle telemetry or full product acceptance.
+
+## Claim renewal, file settings, and native skills
+
+The current source adds `runs.renew` through the shared registry. Renewal checks the current actor, harness session, token, revision, expiry, and run time limit. It preserves the token and attempt count. The dashboard action and installed SDK use the same contract. An expired claim in the delivery run was refused. No successful verification report was substituted for that refusal.
+
+The config package now reads a bounded JSON configuration file through `serve-config`. Container binding requires an explicit loopback public address. Invalid files, unsafe addresses, directories, and symbolic links are refused. File changes are not yet applied while the server runs.
+
+New workspaces receive the native `Work through Titan` skill during their creation transaction. Its identity and initial version are fixed. The installed harness file now tells clients to connect and read the native skill. It does not carry a second work catalog. Restart preserves edits and removals. Existing workspaces are not silently reseeded. The review workspace received the same guidance through MCP authoring.
+
+The focused startup, lifecycle, configuration, and native skill run passed 27 tests with 104 assertions. Harness installation checks then passed 12 tests, ten snapshots, and 121 assertions in 52.36 seconds. Those checks cover five client setups and native skill retrieval through scripted MCP sessions. They do not prove live model choices or native hook execution in every harness.
+
+A separate unit and integration run passed 594 tests with 1,008 assertions before the native skill change. Type, boundary, schema, promise, and unused-code checks passed after the later changes. The current source still needs its complete gate. No later commit or push is claimed here.
+
+The user requires MCP use for product work and automated dashboard acceptance. Product work uses MCP. Automated dashboard tests remain part of the unchanged delivery suite. Full v2 acceptance remains open. No task was marked complete from a draft record or these focused checks.
+
+## Native skill container checks
+
+The rebuilt image is `55e3fc1677e5dfa58e35fc785f8497c86b4392b90bc6e9e2cfdfcd4583447ed7`. Its server bundle SHA-256 is `ee28a9ce5bf52ff0d39b14ce1251ef6895f2942ceffe2bb362a8af68d9ad3d26`. The running file matched the local packaged file. A fresh workspace in that container returned its seeded skill through MCP. An edit survived restart. Removal survived another restart, while the original saved revision remained readable. The original review configuration was restored. Its knowledge record was then read and updated through MCP. These checks used the same server and database pair.
+
+Staged tree `3c986f48d9e3eedb177d463603a8b9ec2ae8f9f5` passed 1,153 tests across 87 files in 397.77 seconds. It matched ten snapshots and made 2,974 assertions. Its coverage check failed on three lines in the new file-start command. The source path had only run in child processes. New tests now call that entry path directly for valid local and container settings, missing arguments, and extra arguments. Coverage requirements and source inventory did not change. A new complete gate is required before commit.
+
+Review then found a run deadline defect. A still-live claim could submit a result after the overall run limit. New MCP and HTTP tests both reproduced that failure. The shared claim-owner guard now checks the run limit. New claims also cap their expiry at that deadline. All 16 focused renewal and deadline tests passed after the repair. Type and code quality checks passed. The earlier gate for tree `a4a2e8443e578952030a21d89aaf1338e5568687` was stopped after this source change. It did not receive a passing receipt. Only its identified process group was stopped. The complete gate must run on the corrected snapshot.

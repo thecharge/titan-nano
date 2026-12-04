@@ -23,9 +23,11 @@ import {
   RunEventsSchema,
   RunFinishSchema,
   RunListSchema,
+  type RunOwner,
   RunReadSchema,
   type RunRecord,
   RunRecordSchema,
+  RunRenewSchema,
   RunReplayRowsSchema,
   RunRowsSchema,
   RunStartSchema,
@@ -193,7 +195,10 @@ export class WorkflowRuns {
       step.sessionId = request.sessionId;
       step.harness = request.harness;
       step.token = crypto.randomUUID();
-      step.expiresAt = Date.now() + request.leaseSeconds * RunLimits.milliseconds;
+      step.expiresAt = Math.min(
+        (record.history[0]?.time ?? 0) + RunLimits.maximumRuntimeMs,
+        Date.now() + request.leaseSeconds * RunLimits.milliseconds,
+      );
       record.state = RunState.running;
     });
   }
@@ -201,16 +206,7 @@ export class WorkflowRuns {
   async finish(caller: Identity, input: unknown): Promise<RunRecord> {
     const request = RunFinishSchema.parse(input);
     return this.change(caller, request, RunOperations.finish, async (record, identity) => {
-      const step = record.steps.find((entry) => entry.key === request.step);
-      if (
-        !step ||
-        step.state !== StepState.running ||
-        step.actorId !== identity.identityId ||
-        step.sessionId !== request.sessionId ||
-        step.token !== request.token ||
-        (step.expiresAt ?? 0) <= Date.now()
-      )
-        conflict();
+      const step = ownedStep(record, identity, request);
       step.state = request.success
         ? StepState.reported
         : step.attempts >= RunLimits.attempts
@@ -220,6 +216,19 @@ export class WorkflowRuns {
       step.token = null;
       step.expiresAt = null;
       record.state = runState(record);
+    });
+  }
+
+  async renew(caller: Identity, input: unknown): Promise<RunRecord> {
+    const request = RunRenewSchema.parse(input);
+    return this.change(caller, request, RunOperations.renew, async (record, identity) => {
+      const step = ownedStep(record, identity, request);
+      const deadline = (record.history[0]?.time ?? 0) + RunLimits.maximumRuntimeMs;
+      if (Date.now() >= deadline) conflict();
+      step.expiresAt = Math.min(
+        deadline,
+        Math.max(step.expiresAt ?? 0, Date.now() + request.leaseSeconds * RunLimits.milliseconds),
+      );
     });
   }
 
@@ -288,6 +297,20 @@ export class WorkflowRuns {
 
 function conflict(): never {
   throw new CatalogError(ErrorCode.conflict, RunMessages.conflict);
+}
+function ownedStep(record: RunRecord, identity: Identity, request: RunOwner): RunStep {
+  const step = record.steps.find((entry) => entry.key === request.step);
+  if (
+    !step ||
+    step.state !== StepState.running ||
+    step.actorId !== identity.identityId ||
+    step.sessionId !== request.sessionId ||
+    step.token !== request.token ||
+    (step.expiresAt ?? 0) <= Date.now() ||
+    Date.now() - (record.history[0]?.time ?? 0) >= RunLimits.maximumRuntimeMs
+  )
+    conflict();
+  return step;
 }
 function hidden(error: unknown): null {
   if (error instanceof CatalogError && error.code === ErrorCode.missing) return null;

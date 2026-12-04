@@ -5,17 +5,20 @@ import { Telemetry } from "@titan/telemetry";
 import { SQL } from "bun";
 import { FixtureDatabase, newOwner } from "./catalog.ts";
 
-export async function serverFixture() {
+export async function serverFixture(seed = false) {
   const database = new SQL(FixtureDatabase.url, { max: 2, connectionTimeout: 5 });
   const catalog = new Catalog(database);
   await catalog.initialize();
   const identity = newOwner();
-  await database.unsafe(FixtureDatabase.workspace, [identity.workspaceId]);
-  await database.unsafe(FixtureDatabase.membership, [
-    identity.workspaceId,
-    identity.identityId,
-    AccessRole.owner,
-  ]);
+  if (seed) await catalog.initializeOwner(identity, "First-use Titan workspace");
+  else {
+    await database.unsafe(FixtureDatabase.workspace, [identity.workspaceId]);
+    await database.unsafe(FixtureDatabase.membership, [
+      identity.workspaceId,
+      identity.identityId,
+      AccessRole.owner,
+    ]);
+  }
   const telemetry = new Telemetry(database);
   const server = serveLocal(catalog, identity, telemetry);
   return { database, catalog, identity, telemetry, server };

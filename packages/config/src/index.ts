@@ -1,3 +1,5 @@
+import { constants as FileAccess } from "node:fs";
+import { lstat, open } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -8,10 +10,12 @@ import {
   PortableDocumentationSettings,
   ServerSettings,
 } from "@titan/constants";
+import { ServerMessages } from "@titan/messages";
 import {
   ContainerEngineSchema,
   type LocalConfiguration,
   LocalConfigurationSchema,
+  RuntimeConfigurationSchema,
 } from "@titan/types";
 
 export { mcpClientSetup } from "./mcp-clients.ts";
@@ -65,6 +69,25 @@ export function configuration(): LocalConfiguration {
     port: Bun.env.TITAN_PORT ?? ServerSettings.defaultPort,
     connections: Bun.env.TITAN_DATABASE_CONNECTIONS ?? 2,
   });
+}
+
+export async function fileConfiguration(path: string) {
+  if (!(await lstat(resolve(path))).isFile()) throw new Error(ServerMessages.startupFailed);
+  const file = await open(resolve(path), FileAccess.O_RDONLY | FileAccess.O_NOFOLLOW);
+  const buffer = Buffer.alloc(ServerSettings.configurationBytes + 1);
+  let length = 0;
+  try {
+    if (!(await file.stat()).isFile()) throw new Error(ServerMessages.startupFailed);
+    while (length < buffer.length) {
+      const read = await file.read(buffer, length, buffer.length - length);
+      if (read.bytesRead === 0) break;
+      length += read.bytesRead;
+    }
+    if (length > ServerSettings.configurationBytes) throw new Error(ServerMessages.startupFailed);
+    return RuntimeConfigurationSchema.parse(JSON.parse(buffer.subarray(0, length).toString()));
+  } finally {
+    await file.close();
+  }
 }
 
 export function verificationEnvironment(

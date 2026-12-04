@@ -7,6 +7,7 @@ import {
   installedSdkComponents,
   installedSdkContinuity,
   installedSdkReadme,
+  installedSdkRenewal,
   installedSdkSettings,
   installedSdkSupport,
   installedSdkTypes,
@@ -32,6 +33,15 @@ test.each(["bun", "node"])("installed SDK calls Titan and streams through %s", a
   expect(await installedSdkCall(consumer, runtime, server.server.url.origin)).toEqual({
     same: true,
     event: true,
+  });
+});
+
+test.each(["bun", "node"])("installed SDK renews a live task through %s", async (runtime) => {
+  expect(await installedSdkRenewal(consumer, runtime, server.server.url.origin)).toEqual({
+    extended: true,
+    replay: true,
+    attempts: 1,
+    state: "awaiting-review",
   });
 });
 test.each(["bun", "node"])("runs the shipped SDK README example through %s", async (runtime) => {

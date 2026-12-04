@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
+import { TitanWorkSkill, TitanWorkSkillTitle } from "@titan/messages";
 import {
   CatalogListResultSchema,
   CatalogResultSchema,
@@ -15,6 +16,18 @@ export async function harnessSkills(base: URL, name: string) {
     const discovery = DiscoveryResultSchema.parse(
       CallToolResultSchema.parse(
         await client.callTool({ name: "capabilities_list", arguments: {} }),
+      ).structuredContent,
+    ).result;
+    const starters = CatalogListResultSchema.parse(
+      CallToolResultSchema.parse(
+        await client.callTool({ name: "skills_list", arguments: { search: TitanWorkSkillTitle } }),
+      ).structuredContent,
+    ).result;
+    const starter = starters[0];
+    if (!starter) throw new Error("Titan did not provide its built-in work skill.");
+    const guidance = CatalogResultSchema.parse(
+      CallToolResultSchema.parse(
+        await client.callTool({ name: "skills_read", arguments: { id: starter.id } }),
       ).structuredContent,
     ).result;
     const created = CatalogResultSchema.parse(
@@ -63,6 +76,9 @@ export async function harnessSkills(base: URL, name: string) {
       revision: read.revision,
       content: read.content,
       sameRecord: created.id === read.id && created.digest === read.digest,
+      nativeGuidance:
+        guidance.content.kind === "skill" &&
+        guidance.content.instructions === TitanWorkSkill.trim(),
     };
   } finally {
     await client.close();
