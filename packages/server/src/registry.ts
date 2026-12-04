@@ -1,7 +1,6 @@
 import type { Catalog } from "@titan/catalog";
 import { CatalogError } from "@titan/catalog";
 import {
-  AccessRoles,
   ApiContract,
   CatalogKind,
   Discovery,
@@ -34,6 +33,7 @@ import {
   type Identity,
   ListCatalogSchema,
   type OperationDefinition,
+  type OperationHandler,
   type OperationResult,
   OperationSchemas,
 } from "@titan/types";
@@ -47,7 +47,7 @@ export function operations(
   origin: () => string,
   telemetry: Telemetry,
 ): readonly OperationDefinition[] {
-  const registry: readonly OperationDefinition[] = [
+  const registry: readonly OperationHandler[] = [
     {
       name: OperationName.templateRender,
       description: AuthoringMessages.render,
@@ -229,6 +229,7 @@ export async function invoke(
   telemetry: Telemetry,
 ): Promise<OperationResult> {
   return telemetry.run(identity, operation.name, async () => {
+    await operation.authorize(identity);
     const parsed = operation.input.parse(input);
     const result = await operation.execute(identity, parsed);
     return operation.output.parse({ result });
@@ -321,18 +322,16 @@ function operationPath(operation: OperationDefinition, legacy: boolean) {
   ];
 }
 
-function guarded(catalog: Catalog, operation: OperationDefinition): OperationDefinition {
+function guarded(catalog: Catalog, operation: OperationHandler): OperationDefinition {
   const feature = FeatureOperations.find((rule) =>
     rule.operations.some((name) => name === operation.name),
   );
   return {
     ...operation,
-    execute: async (identity, input) => {
-      const roles = operationRoles(operation.name);
-      if (roles.length < AccessRoles.length) await enforceRole(catalog, identity, roles);
+    authorize: async (identity) => {
+      await checkOperationAccess(catalog, identity, operation.name);
       if (feature && !(await catalog.settings.effective(identity))[feature.key])
         throw new CatalogError(ErrorCode.unavailable, ServerMessages.featureDisabled);
-      return operation.execute(identity, input);
     },
   };
 }
@@ -345,4 +344,16 @@ async function enforceRole(
   const role = await catalog.checkAccess(identity);
   if (!roles.some((allowed) => allowed === role))
     throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
+}
+
+async function checkOperationAccess(
+  catalog: Catalog,
+  identity: Identity,
+  name: string,
+): Promise<void> {
+  try {
+    await enforceRole(catalog, identity, operationRoles(name));
+  } catch (error) {
+    if (name !== OperationName.about || error instanceof CatalogError) throw error;
+  }
 }

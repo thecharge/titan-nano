@@ -170,6 +170,27 @@ export const SdkCloseMutations = [
     replacement: "undefined;",
   },
 ] as const;
+export const PipelineMutations = [
+  {
+    id: "validate-before-access",
+    search:
+      "await operation.authorize(identity);\n    const parsed = operation.input.parse(input);",
+    replacement:
+      "const parsed = operation.input.parse(input);\n    await operation.authorize(identity);",
+  },
+  {
+    id: "skip-current-role-check",
+    search: "await checkOperationAccess(catalog, identity, operation.name);",
+    replacement: "undefined;",
+  },
+] as const;
+export const StreamAccessMutations = [
+  {
+    id: "parse-stream-before-access",
+    search: "await operation.authorize(identity);",
+    replacement: "undefined;",
+  },
+] as const;
 export const MutationTargets = [
   {
     source: MutationSettings.source,
@@ -218,5 +239,21 @@ export const MutationTargets = [
     result: ".titan-delivery/documentation-stage/sdk-close-mutation.json",
     report: ".titan-delivery/documentation-stage/sdk-close-mutation.md",
     mutants: SdkCloseMutations,
+  },
+  {
+    source: "packages/server/src/registry.ts",
+    test: "testing/integration/server/pipeline.test.ts",
+    filter: /packages\/server\/src\/registry\.ts$/,
+    result: ".titan-delivery/documentation-stage/pipeline-mutation.json",
+    report: ".titan-delivery/documentation-stage/pipeline-mutation.md",
+    mutants: PipelineMutations,
+  },
+  {
+    source: "packages/server/src/events.ts",
+    test: "testing/integration/server/pipeline.test.ts",
+    filter: /packages\/server\/src\/events\.ts$/,
+    result: ".titan-delivery/documentation-stage/stream-access-mutation.json",
+    report: ".titan-delivery/documentation-stage/stream-access-mutation.md",
+    mutants: StreamAccessMutations,
   },
 ] as const;

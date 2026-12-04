@@ -40,6 +40,7 @@ export class EventStreams {
     telemetry: Telemetry,
     input: unknown,
   ): Promise<Response> {
+    await operation.authorize(identity);
     const parsed =
       operation.name === RunOperations.events
         ? RunEventsSchema.parse(input)

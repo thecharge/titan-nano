@@ -30,13 +30,16 @@ export type Database = SQL;
 export type Transaction = TransactionSQL;
 export type CatalogErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
-export type OperationDefinition = {
+export type OperationHandler = {
   name: string;
   toolName: string;
   description: string;
   input: z.ZodObject;
   output: z.ZodObject;
   execute: (identity: Identity, input: unknown) => Promise<unknown>;
+};
+export type OperationDefinition = OperationHandler & {
+  authorize: (identity: Identity) => Promise<void>;
 };
 export type OperationResult = Record<string, unknown>;
 

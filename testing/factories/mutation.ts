@@ -5,8 +5,10 @@ import {
   MigrationMutations,
   MutationSettings,
   MutationTargets,
+  PipelineMutations,
   RunMutations,
   SdkCloseMutations,
+  StreamAccessMutations,
   StreamMutations,
   TemplateMutations,
 } from "@titan/constants";
@@ -35,7 +37,20 @@ export async function mutationCommand() {
     const migrationSource = await readFile(MutationTargets[4].source);
     const closedStreams = JSON.parse(await readFile(MutationTargets[5].result, "utf8"));
     const closedStreamSource = await readFile(MutationTargets[5].source);
+    const pipeline = JSON.parse(await readFile(MutationTargets[6].result, "utf8"));
+    const pipelineSource = await readFile(MutationTargets[6].source);
+    const streamAccess = JSON.parse(await readFile(MutationTargets[7].result, "utf8"));
+    const streamAccessSource = await readFile(MutationTargets[7].source);
     return {
+      pipeline,
+      pipelineHash: createHash("sha256").update(pipelineSource).digest("hex"),
+      pipelineExpected: PipelineMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      streamAccess,
+      streamAccessHash: createHash("sha256").update(streamAccessSource).digest("hex"),
+      streamAccessExpected: StreamAccessMutations.map((entry) => ({
+        id: entry.id,
+        status: "killed",
+      })),
       closedStreams,
       closedStreamHash: createHash("sha256").update(closedStreamSource).digest("hex"),
       closedStreamExpected: SdkCloseMutations.map((entry) => ({ id: entry.id, status: "killed" })),
@@ -70,6 +85,7 @@ export async function stageMutationGuide(hash: string) {
     "Four template field, output limit, and escaping mutations also caused assertion failures after passing unchanged tests.",
     "Three saved database change mutations also caused assertion failures after passing unchanged tests.",
     "Two SDK stream close mutations also caused assertion failures after passing unchanged tests.",
+    "Three shared request and stream access mutations caused assertion failures after passing unchanged tests.",
     "Mutation checks for the full product remain unfinished.",
   ]);
 }

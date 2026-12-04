@@ -5,6 +5,12 @@ export const SpellingPolicy = {
   MaximumBytes: 1_048_576,
   BatchBytes: 16_777_216,
   FileArgument: "--file",
+  MaximumEntries: 65_536,
+  MaximumDepth: 32,
+  MetadataDirectory: ".git",
+  RunDirectory: ".titan",
+  DeliveryDirectory: ".titan-delivery",
+  GeneratedDirectory: ".titan-delivery/documentation-stage",
   Directive: new RegExp(
     String.raw`\b(?:(?:spell-?checker|c?spell)\s*:|${["Local", "Words"].join("")}\b)`,
     "i",

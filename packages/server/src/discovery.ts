@@ -18,7 +18,7 @@ import {
   DiscoveryInputSchema,
   DiscoverySchema,
   type Identity,
-  type OperationDefinition,
+  type OperationHandler,
 } from "@titan/types";
 
 export function operationRoles(name: string) {
@@ -29,7 +29,7 @@ export function operationRoles(name: string) {
 
 export async function discoverCapabilities(
   catalog: Catalog,
-  registry: readonly OperationDefinition[],
+  registry: readonly OperationHandler[],
   identity: Identity,
   input: unknown,
   origin: string,

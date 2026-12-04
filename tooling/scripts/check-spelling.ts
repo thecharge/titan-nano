@@ -1,13 +1,15 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, opendir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, posix, resolve } from "node:path";
 import { verificationEnvironment } from "@titan/config";
 import {
   FileEncoding,
   HookFile,
+  PathPart,
   SpellingCommand,
   SpellingConfiguration,
   SpellingPolicy,
+  TextSymbol,
 } from "@titan/constants";
 import { SpellingMessage } from "@titan/messages";
 import { readFileBytes } from "@titan/streams";
@@ -16,18 +18,53 @@ import {
   SpellingConfigurationSchema,
   type SpellingLimits,
   SpellingLimitsSchema,
+  type SpellingScanState,
 } from "@titan/types";
 import { environmentCommandStatus } from "./hook-process.ts";
 
-async function* patternSources(
+function privatePath(path: string): boolean {
+  const parts = path.split(PathPart.Separator);
+  return (
+    parts.includes(SpellingPolicy.MetadataDirectory) ||
+    parts.includes(SpellingPolicy.RunDirectory) ||
+    parts.indexOf(SpellingPolicy.DeliveryDirectory) > 0 ||
+    (path.startsWith(SpellingPolicy.DeliveryDirectory + PathPart.Separator) &&
+      path !== SpellingPolicy.GeneratedDirectory &&
+      !path.startsWith(SpellingPolicy.GeneratedDirectory + PathPart.Separator))
+  );
+}
+
+async function* sourcePaths(
   directory: string,
-  pattern: Bun.Glob,
-  previous: Bun.Glob[],
-  excluded: Bun.Glob[],
-): AsyncGenerator<readonly [string, number]> {
-  for await (const file of pattern.scan({ cwd: directory, onlyFiles: true, dot: true })) {
-    if (excluded.some((glob) => glob.match(file)) || previous.some((glob) => glob.match(file)))
+  excluded: readonly Bun.Glob[],
+  limits: SpellingLimits,
+  state: SpellingScanState,
+  parent: string = TextSymbol.Empty,
+  depth = 0,
+): AsyncGenerator<string> {
+  for await (const entry of await opendir(resolve(directory, parent))) {
+    if (++state.entries > limits.entries) throw new Error(SpellingMessage.Scope);
+    const path = posix.join(parent, entry.name);
+    if (
+      privatePath(path) ||
+      excluded.some((glob) => glob.match(path) || glob.match(path + PathPart.Separator))
+    )
       continue;
+    if (entry.isDirectory() && depth >= limits.depth) throw new Error(SpellingMessage.Scope);
+    if (entry.isDirectory())
+      yield* sourcePaths(directory, excluded, limits, state, path, depth + 1);
+    else yield path;
+  }
+}
+
+async function* spellingSources(
+  directory: string,
+  limits: SpellingLimits,
+): AsyncGenerator<readonly [string, number]> {
+  const excluded = SpellingConfiguration.ignorePaths.map((pattern) => new Bun.Glob(pattern));
+  const patterns = SpellingConfiguration.files.map((pattern) => new Bun.Glob(pattern));
+  for await (const file of sourcePaths(directory, excluded, limits, { entries: 0 })) {
+    if (!patterns.some((pattern) => pattern.match(file))) continue;
     const bytes = await readFileBytes(resolve(directory, file), SpellingPolicy.MaximumBytes);
     if (SpellingPolicy.Directive.test(bytes.toString(FileEncoding.Utf8)))
       throw new Error(SpellingMessage.Directive);
@@ -35,17 +72,10 @@ async function* patternSources(
   }
 }
 
-async function* spellingSources(directory: string): AsyncGenerator<readonly [string, number]> {
-  const excluded = SpellingConfiguration.ignorePaths.map((pattern) => new Bun.Glob(pattern));
-  const patterns = SpellingConfiguration.files.map((pattern) => new Bun.Glob(pattern));
-  for (const [index, pattern] of patterns.entries())
-    yield* patternSources(directory, pattern, patterns.slice(0, index), excluded);
-}
-
 async function* spellingBatches(directory: string, limits: SpellingLimits) {
   let batch: string[] = [];
   let bytes = 0;
-  for await (const [file, size] of spellingSources(directory)) {
+  for await (const [file, size] of spellingSources(directory, limits)) {
     if (size > limits.batch_bytes) throw new Error(SpellingMessage.Batch);
     if (
       batch.length &&

@@ -33,4 +33,6 @@ SDK stream mutations check repeated delivery, denied access, retry exhaustion, a
 
 SDK close mutations check that a stopped request aborts before reader cleanup and that the reader lock is released. Their reports use the `sdk-close-mutation` name.
 
+Shared request mutations check access before field checks, current roles, and stream access before cursor checks. Their reports use `pipeline-mutation` and `stream-access-mutation` names.
+
 {{results}}

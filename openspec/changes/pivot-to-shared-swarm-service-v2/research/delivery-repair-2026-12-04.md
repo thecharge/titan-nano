@@ -567,3 +567,25 @@ The next normal commit hook refused the candidate. It passed 1,187 tests and fai
 The packaged documentation contained 38 guides from 39 registered producers. The local build producer wrote its guide without the receipt that packaging requires. A new packaging assertion reproduced the missing guide. That producer now uses the shared guide writer, which saves checked input and output hashes. The assertion then passed. This repairs one registered guide. It does not establish complete documentation for unfinished capabilities.
 
 The next complete attempt passed 1,188 tests and failed ten settings cases in 517.85 seconds. It also reported one error and five coverage gaps. The cache regression cases passed. Competing settings requests stalled first; later settings pages then timed out. A separate run of the unchanged settings suite passed all 31 tests and 105 assertions in 16.29 seconds. This does not explain the earlier stall. A fresh complete gate remains required. No timeout or coverage threshold was changed.
+
+## Private state scans and request checks
+
+The earlier retry passed 1,197 tests and 3,027 assertions in 430.57 seconds. Coverage checked 139 product sources with zero gaps. Commit `bacae3d647ea1ddb15c28fedf17f65e56d568227` reached the review branch with hooks enabled. The passing retry did not explain the earlier settings stall.
+
+The root spelling command then failed when it entered the private PostgreSQL folder. Its global container-file search could also read Git metadata. Two new cases reproduced this unwanted reading. The bounded source walk now skips private runtime folders before entering them. It retains generated guides and owned container files. Fourteen scan cases pass. The root command checked 761 files with zero findings while PostgreSQL remained running. The word list and spelling rules did not change.
+
+Four request cases returned field errors before checking denied access. Two stream cases had the same fault for cursor fields. All six failed before their repairs. Registered operations now require an access check before shared input checks. Streams check access before cursor parsing and continue to check current access during polling. All ten request cases pass. This does not establish full request pipeline parity. The MCP library and installed SDK also have their own input checks.
+
+The public mutation scenario passed in 44.53 seconds. All 33 configured source changes caused assertion failures after passing unchanged tests. Three new cases cover shared request access, current roles, and stream cursor access. This remains a selected source test set. It does not replace formal proofs or complete product mutation coverage.
+
+These later source changes still require a complete gate and a rebuilt container check. Full v2 acceptance remains open. No task was closed from these repairs.
+
+The first complete attempt stopped at the schema ownership check. The new scan counter used a plain data type. It now derives from a Zod schema, as the repository requires. The schema check passed after this correction. The complete gate must run again.
+
+The next complete attempt passed 1,219 tests and failed two health cases in 456.34 seconds. Coverage reported one affected source. The new access check stopped About before it could report a failed database. About now retains its existing database-failure diagnostics. Confirmed access denials still fail. The focused health and request suite passed 26 cases and 68 assertions in 6.83 seconds. No timeout or coverage rule changed. A fresh complete gate remains required.
+
+Snapshot `325d58688113137fe08450edc7dc9d00ff87eec3` then passed the complete gate. It ran 1,221 tests and 3,067 assertions in 442.20 seconds. It matched ten snapshots. Coverage checked 139 product sources with zero gaps. No earlier failure was counted as a pass.
+
+Two further cases found unwanted scans inside nested projects. The scan now skips private project and Git folders at every depth. Similarly named source folders remain checked. All eighteen scan cases pass. The root spelling command checked 765 files with zero findings. These final tooling changes require another complete snapshot gate.
+
+The separate release check refused promotion with 901 pending scenarios across the repository's changes. That count includes other changes. The single v2 change still records two accepted tasks out of 274. No full v2 release or main promotion is claimed.

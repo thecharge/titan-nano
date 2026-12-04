@@ -3,6 +3,12 @@ import { z } from "zod";
 import { exactStringList } from "./validation.ts";
 
 export const SpellingLimitsSchema = z.strictObject({
+  entries: z
+    .int()
+    .positive()
+    .max(SpellingPolicy.MaximumEntries)
+    .default(SpellingPolicy.MaximumEntries),
+  depth: z.int().positive().max(SpellingPolicy.MaximumDepth).default(SpellingPolicy.MaximumDepth),
   batch_files: z
     .number()
     .int()
@@ -17,6 +23,8 @@ export const SpellingLimitsSchema = z.strictObject({
     .default(SpellingPolicy.BatchBytes),
 });
 export type SpellingLimits = z.infer<typeof SpellingLimitsSchema>;
+export const SpellingScanStateSchema = z.strictObject({ entries: z.int().nonnegative() });
+export type SpellingScanState = z.infer<typeof SpellingScanStateSchema>;
 
 export const SpellingConfigurationSchema = z.strictObject({
   version: z.literal(SpellingConfiguration.version),
