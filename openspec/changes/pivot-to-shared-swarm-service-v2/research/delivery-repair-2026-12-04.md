@@ -635,3 +635,19 @@ This is a proof of one pure decision. The translator, compiler, solver, and loca
 The first complete formal-check gate passed 1,310 tests and failed two dashboard documentation cases in 478.87 seconds. It matched ten snapshots and ran 3,198 assertions. Coverage checked 147 product sources with zero gaps. The new guide was first in the guide list, which changed the default page. The dashboard guide now remains first. The new guide has a readable menu label and separate desktop and mobile browser cases. Existing dashboard help assertions remain intact. The corrected candidate requires a fresh complete gate.
 
 The focused retry passed the default page checks but found stale output in both new guide cases. The documentation suite now runs the registered proof producer before opening its page. All sixteen documentation cases then passed with 94 assertions in 27.44 seconds. Type checking and the plain-language checks also passed. Complete verification remains pending.
+
+## Formal decision checked and pushed
+
+The corrected tree was `eac6574e3113ccffec50a8c615e1d845425149f8`. Its complete gate passed 1,314 tests and 3,226 assertions in 489.52 seconds. It matched ten snapshots. Coverage checked 147 product sources with zero line or function gaps. The root documentation scenarios then passed 68 tests and 103 assertions in 85.95 seconds. All 37 configured source mutations caused assertion failures after passing unchanged tests.
+
+Commit `fa7cec43eb39d138faebcb1fd5b7b3ffb9fefe4c` reached the review branch with normal hooks. GitHub Actions was disabled before the push. Local and remote branch heads matched.
+
+The replacement review server kept PostgreSQL and the same configuration folder. Its running bundle matched SHA-256 `6d0800c511ede23383dba2783ef3bdf99feadd30b242773701ef49384f1c3248`. Its 40 packaged guides matched documentation SHA-256 `70e789a5a3eeb604affcb3732c5b67cda13f32798320df9e772f26e073f3283b`. A real MCP call rejected a wrong claim token without changing the run revision. The valid token renewed the claim. The bounded repair report now awaits review in Titan. This is not independent approval or full v2 acceptance.
+
+The saved database archive passed its table listing through the existing PostgreSQL container. Its copied bytes matched the saved hash. The first streamed listing returned a container connection error and was not counted as passing. The temporary copy was removed after the successful retry. No archive restore was tested. Manual container replacement does not establish automatic upgrades or schema rollback.
+
+## Discovery query checks
+
+Four regression cases found that malformed GET discovery queries ran field checks too early. Removed access returned 400 instead of 403. Malformed queries also bypassed the saved request count. Query parsing now runs inside the existing guarded operation call. Access and admission come first. The focused discovery and request suite passed 48 tests and 101 assertions in 8.42 seconds. A new source mutation restores the old order and must fail the unchanged tests. Complete verification remains required before this next repair can be pushed.
+
+The public mutation scenario then passed in 72.72 seconds with 33 assertions. All 38 configured mutations caused assertion failures after passing unchanged tests. This includes the new discovery query mutation. No source was changed during those isolated mutation runs. The selected checks do not establish complete mutation coverage.

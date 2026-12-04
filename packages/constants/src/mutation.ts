@@ -217,6 +217,14 @@ export const AdmissionDispatchMutations = [
 export const AdmissionStoreMutations = [
   { id: "admit-over-limit", search: "if (window) return;", replacement: "if (!window) return;" },
 ] as const;
+export const DiscoveryAccessMutations = [
+  {
+    id: "parse-discovery-before-access",
+    search: "Object.fromEntries(new URL(request.url).searchParams),",
+    replacement:
+      "DiscoveryQuerySchema.parse(Object.fromEntries(new URL(request.url).searchParams)),",
+  },
+] as const;
 export const MutationTargets = [
   {
     source: MutationSettings.source,
@@ -297,5 +305,13 @@ export const MutationTargets = [
     result: ".titan-delivery/documentation-stage/admission-store-mutation.json",
     report: ".titan-delivery/documentation-stage/admission-store-mutation.md",
     mutants: AdmissionStoreMutations,
+  },
+  {
+    source: "packages/server/src/index.ts",
+    test: "testing/integration/server/pipeline.test.ts",
+    filter: /packages\/server\/src\/index\.ts$/,
+    result: ".titan-delivery/documentation-stage/discovery-access-mutation.json",
+    report: ".titan-delivery/documentation-stage/discovery-access-mutation.md",
+    mutants: DiscoveryAccessMutations,
   },
 ] as const;

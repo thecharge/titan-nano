@@ -35,6 +35,8 @@ SDK close mutations check that a stopped request aborts before reader cleanup an
 
 Shared request mutations check access before field checks, current roles, and stream access before cursor checks. Their reports use `pipeline-mutation` and `stream-access-mutation` names.
 
+A GET discovery mutation moves query checks ahead of access and request limits. The same tests must catch this change. Its reports use the `discovery-access-mutation` name.
+
 Request limit mutations check the shared call step, refusal when a window is full, and access to basic health checks. Their reports use `admission-dispatch-mutation` and `admission-store-mutation` names. Saved database checks also catch a future version that a fixed read limit would hide.
 
 {{results}}

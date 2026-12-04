@@ -2,7 +2,7 @@
 
 ## Decision and limits
 
-The revised direction requires Docker Compose and PostgreSQL in every deployment mode. SQLite is excluded from v2. Reuse runner behavior and the sibling's shared capability pattern after replacing legacy persistence. Built-in MCP authoring and repository-owned formal verification are required. The complete reference scope remains mandatory. The user selected TypeScript for the whole Titan-owned stack, including workers, dashboard, SDK, tests, and delivery tooling. The existing Bun stack remains intact as legacy code.
+Each installation requires one Titan server and one PostgreSQL database. Docker and Podman use the same checked commands. SQLite and separate worker services are excluded from v2. Reuse runner behavior and the sibling's shared capability pattern after replacing legacy persistence. Built-in MCP authoring and repository-owned formal verification are required. The complete reference scope remains mandatory. TypeScript covers the server, internal asynchronous work, dashboard, SDK, tests, and delivery tooling. The rejected runtime is not the v2 product. Earlier repository observations below describe the initial inspection.
 
 See [the full calibration](full-calibration.md) for the agreed product and [the comparison fixtures](comparison/README.md) for current executed experiments. Earlier revision records below retain their original evidence boundaries. This assessment does not establish complete product fitness. There is no measured product capacity, delivery date, or calibrated acceptance threshold for this design.
 
@@ -31,17 +31,17 @@ These are inspection findings. The sibling stack and Titan's full product suite 
 
 ## Comparison of architecture options
 
-| Choice                                             | Benefit                                                     | Cost or failure mode                                | Proposal                                   |
-| -------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
-| One registry and two transport adapters            | Shared schemas, authority, and operation behavior           | Requires careful adapter compatibility tests        | Choose                                     |
-| Separate HTTP and MCP applications                 | Independent development                                     | Policies and errors can drift                       | Reject                                     |
-| SQLite locally, PostgreSQL hosted                  | Keeps server-free local installation and hosted concurrency | Two adapters need real storage contract tests       | Rejected by the revised user instruction   |
-| PostgreSQL in every installation                   | One storage implementation                                  | Changes the existing local installation contract    | Required in Docker for every v2 mode       |
-| Database queue and transactional outgoing messages | State and dispatch can commit together                      | Fairness and retention still need measurement       | Choose as the baseline                     |
-| In-memory events as the queue                      | Small implementation                                        | A crash loses undelivered work                      | Reject                                     |
-| Dedicated message broker from the start            | Independent delivery scaling                                | Adds another recovery and operating dependency      | Defer until workload evidence justifies it |
-| Executors beside repositories                      | Reuses code fidelity and local grants                       | Disconnected executors need reconciliation          | Choose                                     |
-| Arbitrary hosted command execution                 | Centralized execution                                       | Crosses repository and machine authority boundaries | Reject                                     |
+| Choice                                             | Benefit                                                     | Cost or failure mode                                | Proposal                                 |
+| -------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------- |
+| One registry and two transport adapters            | Shared schemas, authority, and operation behavior           | Requires careful adapter compatibility tests        | Choose                                   |
+| Separate HTTP and MCP applications                 | Independent development                                     | Policies and errors can drift                       | Reject                                   |
+| SQLite locally, PostgreSQL hosted                  | Keeps server-free local installation and hosted concurrency | Two adapters need real storage contract tests       | Rejected by the revised user instruction |
+| PostgreSQL in every installation                   | One storage implementation                                  | Changes the existing local installation contract    | Required in Docker for every v2 mode     |
+| Database queue and transactional outgoing messages | State and dispatch can commit together                      | Fairness and retention still need measurement       | Choose as the baseline                   |
+| In-memory events as the queue                      | Small implementation                                        | A crash loses undelivered work                      | Reject                                   |
+| Dedicated message broker from the start            | Independent delivery scaling                                | Adds another recovery and operating dependency      | Excluded by the one-server requirement   |
+| Executors beside repositories                      | Reuses code fidelity and local grants                       | Disconnected executors need reconciliation          | Choose                                   |
+| Arbitrary hosted command execution                 | Centralized execution                                       | Crosses repository and machine authority boundaries | Reject                                   |
 
 These choices are reasoned proposals. No queue benchmark or competing deployment experiment was run. Implementation tasks require actual crash, concurrency, and isolation evidence before release.
 

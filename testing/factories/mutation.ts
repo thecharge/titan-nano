@@ -4,6 +4,7 @@ import {
   AdmissionDispatchMutations,
   AdmissionStoreMutations,
   DashboardMutations,
+  DiscoveryAccessMutations,
   MigrationMutations,
   MutationSettings,
   MutationTargets,
@@ -47,7 +48,15 @@ export async function mutationCommand() {
     const admissionDispatchSource = await readFile(MutationTargets[8].source);
     const admissionStore = JSON.parse(await readFile(MutationTargets[9].result, "utf8"));
     const admissionStoreSource = await readFile(MutationTargets[9].source);
+    const discoveryAccess = JSON.parse(await readFile(MutationTargets[10].result, "utf8"));
+    const discoveryAccessSource = await readFile(MutationTargets[10].source);
     return {
+      discoveryAccess,
+      discoveryAccessHash: createHash("sha256").update(discoveryAccessSource).digest("hex"),
+      discoveryAccessExpected: DiscoveryAccessMutations.map((entry) => ({
+        id: entry.id,
+        status: "killed",
+      })),
       admissionDispatch,
       admissionDispatchHash: createHash("sha256").update(admissionDispatchSource).digest("hex"),
       admissionDispatchExpected: AdmissionDispatchMutations.map((entry) => ({
@@ -104,6 +113,7 @@ export async function stageMutationGuide(hash: string) {
     "Four saved database change mutations also caused assertion failures after passing unchanged tests.",
     "Two SDK stream close mutations also caused assertion failures after passing unchanged tests.",
     "Three shared request and stream access mutations caused assertion failures after passing unchanged tests.",
+    "A GET discovery query mutation also caused assertion failures after passing unchanged tests.",
     "Three shared request limit mutations caused assertion failures after passing unchanged tests.",
     "Mutation checks for the full product remain unfinished.",
   ]);

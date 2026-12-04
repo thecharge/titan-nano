@@ -120,9 +120,9 @@ async function dispatch(
     if (!operation) throw new Error(ErrorCode.missing);
     return Response.json(
       await invoke(
-        operation,
+        { ...operation, input: DiscoveryQuerySchema },
         identity,
-        DiscoveryQuerySchema.parse(Object.fromEntries(new URL(request.url).searchParams)),
+        Object.fromEntries(new URL(request.url).searchParams),
         telemetry,
       ),
     );
