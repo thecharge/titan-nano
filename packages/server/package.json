@@ -1,0 +1,22 @@
+{
+  "name": "@titan/server",
+  "version": "0.2.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./dashboard": "./src/dashboard-client.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "catalog:",
+    "@titan/catalog": "workspace:*",
+    "@titan/constants": "workspace:*",
+    "@titan/messages": "workspace:*",
+    "@titan/telemetry": "workspace:*",
+    "@titan/types": "workspace:*",
+    "mermaid": "12.4.1",
+    "zod": "catalog:",
+    "@titan/config": "workspace:*",
+    "@titan/streams": "workspace:*"
+  }
+}

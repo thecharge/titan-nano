@@ -137,7 +137,7 @@ titan requests --run-id RUN_ID --home HOME
 titan resume RUN_ID --watch --home HOME
 ```
 
-Titan reports missing Python, Lean and local embedding files in doctor. The offline example works with those capabilities absent. See the [distribution checks](distribution.md) for the tested Linux and Bun setup and the isolated registry check. See the [Claude adapter guide](../packages/backend-claude/README.md#verification) for Claude setup and offline checks.
+Titan reports missing Python, Lean and local embedding files in doctor. The offline example works with those capabilities absent. See the [distribution checks](distribution.md) for the tested Linux and Bun setup and the isolated registry check. See the [Claude adapter guide](https://github.com/thecharge/titan-nano/blob/61ad7621/packages/backend-claude/README.md#verification) for Claude setup and offline checks.
 
 ## Script sandbox by operating system
 

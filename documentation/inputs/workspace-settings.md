@@ -1,0 +1,79 @@
+# Change workspace settings
+
+Open **Settings and integrations** in the dashboard. Only a workspace owner can read or change these settings. The changes apply to that workspace.
+
+Catalog changes, Skill discovery, and Event reads and streams have On and Off controls. Preview and save them like other settings. They apply without a server restart. Settings and saved data remain available. See the [feature switch guide](http://127.0.0.1:7733/dashboard?view=docs&doc=service-controls) for their limits.
+
+## Use the controls
+
+Use **Find a setting** to search the control names. Each control shows its active value, proposed value, default, and allowed range.
+
+1. Change a value.
+2. Select **Preview changes**. The preview does not save it.
+3. Check the proposed and active values.
+4. Select **Save settings**.
+5. Read **Saved changes** to see the saved version, person, time, and values.
+
+The page-size control changes the number of items on each catalog page. The next page load uses the saved value.
+
+The event interval controls the wait between checks when there are no new events. The interval uses milliseconds. Open streams check for saved interval changes within 250 milliseconds. You do not need to reconnect or restart Titan.
+
+The stream limit controls how many event streams this workspace can open on this server. Lowering it does not close existing streams. Titan refuses new streams until enough streams close.
+
+```mermaid
+flowchart LR
+  Read[Read the saved version] --> Edit[Edit values]
+  Edit --> Preview[Preview without saving]
+  Preview --> Save[Save with the version read]
+  Save --> Check[Requests and open streams use saved values]
+  Save --> History[Keep person and change history]
+  Save --> Conflict[Refuse an outdated version]
+```
+
+![Settings on a desktop](/dashboard-images/dashboard-settings.png)
+
+![Settings on a phone](/dashboard-images/dashboard-settings-mobile.png)
+
+## Use MCP or the API
+
+```text
+Call settings_read. Show the current values and limits.
+Preview my change with settings_preview before saving it.
+Use settings_update with the version read and a new request key.
+Read settings_history to confirm the saved change.
+```
+
+```bash
+curl --fail --request POST http://127.0.0.1:7733/api/settings.read \
+  --header 'content-type: application/json' --data '{}'
+```
+
+The same contracts are in the installed SDK:
+
+```typescript
+const current = (await titan.call("settings.read", {})).result;
+const values = { ...current.values, dashboardPageSize: 10 };
+await titan.call("settings.preview", {
+  expectedRevision: current.revision,
+  values,
+});
+const change = {
+  expectedRevision: current.revision,
+  requestKey: crypto.randomUUID(),
+  values,
+};
+await titan.call("settings.update", change);
+const history = await titan.call("settings.history", { limit: 10 });
+```
+
+Keep the request key when you retry the same change. A repeated request returns its saved result. Titan rejects a reused key with different values. It also rejects changes based on an outdated version. Read the current settings before you edit again.
+
+## Current limits
+
+GitHub, GitLab, Jira, and Slack adapters are not implemented. They cannot be enabled here. Do not paste credentials into these controls. Titan rejects unknown fields, including tokens.
+
+These workspace controls do not yet manage server host settings, databases, authentication, deployment, plugin installation, or updates. Complete configuration coverage and full v2 delivery remain pending.
+
+The test uses the local PostgreSQL fixture and local browser. It does not use a live provider account. These checks are not formal proofs.
+
+{{results}}

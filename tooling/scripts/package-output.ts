@@ -1,7 +1,6 @@
-import { ErrorCode } from "@titan/constants";
-import { TitanError } from "@titan/errors";
-import { VerificationMessage } from "@titan/messages";
-import { captureCommand } from "@titan/process";
+import { PackageOutputSettings, ProcessIo } from "@titan/constants";
+import { PackageOutputMessage } from "@titan/messages";
+import { readResponseBytes } from "@titan/streams";
 import { type PackageOutputOptions, PackageOutputOptionsSchema } from "@titan/types";
 
 export async function packageOutput(
@@ -10,13 +9,35 @@ export async function packageOutput(
   options: PackageOutputOptions = {},
 ): Promise<Buffer> {
   const limits = PackageOutputOptionsSchema.parse(options);
+  const child = Bun.spawn([...command], {
+    cwd,
+    stdin: ProcessIo.Ignore,
+    stdout: ProcessIo.Pipe,
+    stderr: ProcessIo.Ignore,
+  });
+  let timedOut = false;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+    child.kill(PackageOutputSettings.killSignal);
+  }, limits.timeout_ms);
   try {
-    const result = await captureCommand(command, cwd, limits);
-    if (result.exit_code !== 0) throw new Error(VerificationMessage.PackageOutputFailed);
-    return result.stdout;
+    const bytes = await readResponseBytes(
+      new Response(child.stdout),
+      limits.maximum_bytes,
+      controller.signal,
+    );
+    const code = await child.exited;
+    if (timedOut) throw new Error(PackageOutputMessage.timeout);
+    if (code !== 0) throw new Error(PackageOutputMessage.failed);
+    return Buffer.from(bytes);
   } catch (error) {
-    if (error instanceof TitanError && error.code === ErrorCode.CommandTimeout)
-      throw new Error(VerificationMessage.PackageOutputTimeout);
+    if (timedOut) throw new Error(PackageOutputMessage.timeout);
     throw error;
+  } finally {
+    clearTimeout(timeout);
+    if (child.exitCode === null) child.kill(PackageOutputSettings.killSignal);
+    await child.exited;
   }
 }

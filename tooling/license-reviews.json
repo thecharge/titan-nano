@@ -1,0 +1,110 @@
+[
+  {
+    "name": "@axe-core/playwright",
+    "version": "4.14.1",
+    "license": "MPL-2.0",
+    "digest": "7a826db1f8f14cd04f3c38b278b12a8b99ab3b83fbd557d264dd79078273cefd",
+    "source": "https://registry.npmjs.org/@axe-core/playwright/-/playwright-4.14.1.tgz",
+    "terms": "https://www.mozilla.org/en-US/MPL/2.0/",
+    "conditions": "Keep notices and unchanged covered source under MPL-2.0. Keep source available at the source URL. Used for development checks; changes to covered files need a new review."
+  },
+  {
+    "name": "@cspell/dict-django",
+    "version": "4.1.7",
+    "license": "WTFPL",
+    "digest": "789cabe808cf6c5299f1bbb4e4e5fdad7de5cb921b329ed28244a77379289c1d",
+    "source": "https://registry.npmjs.org/@cspell/dict-django/-/dict-django-4.1.7.tgz",
+    "terms": "https://www.wtfpl.net/txt/copying/",
+    "conditions": "Keep the original license and author notices. Use the unchanged dictionary for spelling checks."
+  },
+  {
+    "name": "@cspell/dict-en-common-misspellings",
+    "version": "2.2.6",
+    "license": "CC BY-SA 4.0",
+    "digest": "693f65c3ece4ec0c6def12d9d0a05a95eeda4b617a70bfc74e6b8f38556bf0fa",
+    "source": "https://registry.npmjs.org/@cspell/dict-en-common-misspellings/-/dict-en-common-misspellings-2.2.6.tgz",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.en",
+    "conditions": "Keep attribution, the license link, and the unchanged dictionary. Adapted dictionaries must keep the same license and identify changes. Used for spelling checks."
+  },
+  {
+    "name": "argparse",
+    "version": "2.0.1",
+    "license": "Python-2.0",
+    "digest": "2a6e3348cd39f1e21a37b37358a5a53323083456888d4ff10619f42dc1110f14",
+    "source": "https://registry.npmjs.org/argparse/-/argparse-2.0.1.tgz",
+    "terms": "https://docs.python.org/3/license.html",
+    "conditions": "Keep the full license history, copyright notices, and disclaimers. The installed parser is unchanged."
+  },
+  {
+    "name": "argparse",
+    "version": "3.0.4",
+    "license": "PSF-2.0",
+    "digest": "7aabc22a26520bf285edbc9728bc3516475fe36420bc83b0b87eaebe9a484cf3",
+    "source": "https://registry.npmjs.org/argparse/-/argparse-3.0.4.tgz",
+    "terms": "https://docs.python.org/3/license.html",
+    "conditions": "Keep the full license, copyright notices, and disclaimers. The installed parser is unchanged."
+  },
+  {
+    "name": "axe-core",
+    "version": "4.14.1",
+    "license": "MPL-2.0",
+    "digest": "dfea157c473e5c95909dc05b4c71c574db4757047f5d5401b0b92b4f8a09c84e",
+    "source": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
+    "terms": "https://www.mozilla.org/en-US/MPL/2.0/",
+    "conditions": "Keep notices and unchanged covered source under MPL-2.0. Keep source available at the source URL. Used for development checks; changes to covered files need a new review."
+  },
+  {
+    "name": "binaryextensions",
+    "version": "6.11.0",
+    "license": "Artistic-2.0",
+    "digest": "56565497a15182aa20be18c8cca303e5f3f7a26e0bbea4c877e11dedfe964637",
+    "source": "https://registry.npmjs.org/binaryextensions/-/binaryextensions-6.11.0.tgz",
+    "terms": "https://perlfoundation.org/artistic-license-20.html",
+    "conditions": "Use the unchanged standard package. Keep copyright and license notices and source access. Modified versions need a new review."
+  },
+  {
+    "name": "editions",
+    "version": "6.22.0",
+    "license": "Artistic-2.0",
+    "digest": "b1994faee1f0cf5b05b5768ffbd91b05dd41a19291f5ee86ec71ab3260d9758d",
+    "source": "https://registry.npmjs.org/editions/-/editions-6.22.0.tgz",
+    "terms": "https://perlfoundation.org/artistic-license-20.html",
+    "conditions": "Use the unchanged standard package. Keep copyright and license notices and source access. Modified versions need a new review."
+  },
+  {
+    "name": "elkjs",
+    "version": "0.12.2",
+    "license": "EPL-2.0 OR GPL-3.0-or-later",
+    "digest": "d96e12926b30d1f94c2c425d920316584f757446c1e3a3f1afb405f576b5e90b",
+    "source": "https://github.com/kieler/elkjs/tree/4ef2a1def157aab8a5ba6ae0807f888c982f8f7d",
+    "terms": "https://www.eclipse.org/legal/epl-2.0/",
+    "conditions": "Choose EPL-2.0. Keep notices and make the corresponding source available at the source URL. The dependency is unchanged; Titan code keeps its own license."
+  },
+  {
+    "name": "istextorbinary",
+    "version": "9.5.0",
+    "license": "Artistic-2.0",
+    "digest": "71dc7bdac6344237ff2130e67171f28de244657377b12e687cec35f770c22c63",
+    "source": "https://registry.npmjs.org/istextorbinary/-/istextorbinary-9.5.0.tgz",
+    "terms": "https://perlfoundation.org/artistic-license-20.html",
+    "conditions": "Use the unchanged standard package. Keep copyright and license notices and source access. Modified versions need a new review."
+  },
+  {
+    "name": "textextensions",
+    "version": "6.11.0",
+    "license": "Artistic-2.0",
+    "digest": "744865d58207033579ae045fd1cd8a10e347969d8d68663fa9b23b62b39e7ec7",
+    "source": "https://registry.npmjs.org/textextensions/-/textextensions-6.11.0.tgz",
+    "terms": "https://perlfoundation.org/artistic-license-20.html",
+    "conditions": "Use the unchanged standard package. Keep copyright and license notices and source access. Modified versions need a new review."
+  },
+  {
+    "name": "version-range",
+    "version": "4.15.0",
+    "license": "Artistic-2.0",
+    "digest": "8d1cd7de27e7729a895b1f4638bf4d4392e49d27dd8ffe43f6f261ad995bc67d",
+    "source": "https://registry.npmjs.org/version-range/-/version-range-4.15.0.tgz",
+    "terms": "https://perlfoundation.org/artistic-license-20.html",
+    "conditions": "Use the unchanged standard package. Keep copyright and license notices and source access. Modified versions need a new review."
+  }
+]

@@ -18,6 +18,6 @@ Use `titan status RUN_ID --compact` in the originating home for the run state. T
 
 The lifecycle cases exercise the managed launcher across install, update, uninstall and reinstall. After reinstall they check preserved settings and knowledge and verify recovery of a run pinned to the earlier release. Refusal cases cover a separate installation's idle daemon, an active run, standalone server and knowledge writers, maintenance, and a replaced PATH link. An installed package without a managed launcher receives the package-manager removal command.
 
-See the [distribution checks](../../../../docs/distribution.md) for the Linux registry evidence and remaining package-scope and platform work. See the [Claude adapter guide](../../../../packages/backend-claude/README.md#verification) for setup and the pinned subprocess cases. Live Claude authentication and vendor continuation still require the separate live check in task 6.3.
+See the [distribution checks](../../../../docs/distribution.md) for the Linux registry evidence and remaining package-scope and platform work. See the [Claude adapter guide](https://github.com/thecharge/titan-nano/blob/61ad7621/packages/backend-claude/README.md#verification) for setup and the pinned subprocess cases. Live Claude authentication and vendor continuation still require the separate live check in task 6.3.
 
 The focused offline runs passed 132 lifecycle, update and distribution cases and 72 Claude transport, request and process cases. Both focused commands still require complete product coverage.

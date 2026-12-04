@@ -1,4 +1,10 @@
-import { CoverageRule, InvalidCoverageMessage, LcovTag, TextSymbol } from "@titan/constants";
+import {
+  CoverageReadLimit,
+  CoverageRule,
+  InvalidCoverageMessage,
+  LcovTag,
+  TextSymbol,
+} from "@titan/constants";
 import { type CoverageGap, type CoverageRecord, CoverageRecordSchema } from "@titan/types";
 
 function count(text: string): number {
@@ -11,12 +17,18 @@ function applyLine(record: CoverageRecord, line: string): void {
   if (line.startsWith(LcovTag.Line)) {
     const [number, hits] = line.slice(LcovTag.Line.length).split(TextSymbol.Comma);
     if (count(number ?? TextSymbol.Empty) < 1) throw new Error(InvalidCoverageMessage);
+    if (record.lines[number ?? TextSymbol.Empty] !== undefined)
+      throw new Error(InvalidCoverageMessage);
     record.lines[number ?? TextSymbol.Empty] = count(hits ?? TextSymbol.Empty);
   }
-  if (line.startsWith(LcovTag.FunctionsFound))
+  if (line.startsWith(LcovTag.FunctionsFound)) {
+    if (record.functionsFound !== -1) throw new Error(InvalidCoverageMessage);
     record.functionsFound = count(line.slice(LcovTag.FunctionsFound.length));
-  if (line.startsWith(LcovTag.FunctionsHit))
+  }
+  if (line.startsWith(LcovTag.FunctionsHit)) {
+    if (record.functionsHit !== -1) throw new Error(InvalidCoverageMessage);
     record.functionsHit = count(line.slice(LcovTag.FunctionsHit.length));
+  }
 }
 
 export async function parseCoverage(
@@ -24,7 +36,10 @@ export async function parseCoverage(
 ): Promise<CoverageRecord[]> {
   const records: CoverageRecord[] = [];
   let current: CoverageRecord | undefined;
+  let total = 0;
   for await (const line of lines) {
+    if (++total > CoverageReadLimit.Lines || Buffer.byteLength(line) > CoverageReadLimit.LineBytes)
+      throw new Error(InvalidCoverageMessage);
     if (line.startsWith(LcovTag.Source) && current) throw new Error(InvalidCoverageMessage);
     if (
       line === LcovTag.End &&
@@ -39,6 +54,7 @@ export async function parseCoverage(
         functionsHit: -1,
       };
     } else if (line === LcovTag.End) {
+      if (records.length >= CoverageReadLimit.Records) throw new Error(InvalidCoverageMessage);
       records.push(CoverageRecordSchema.parse(current));
       current = undefined;
     } else if (current) applyLine(current, line);

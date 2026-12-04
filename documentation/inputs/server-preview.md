@@ -1,0 +1,15 @@
+# Create a server preview
+
+Use Bun 1.3.10 from the repository root. Run `bun install --ignore-scripts` first. The host must have `tar` on its command path.
+
+Run `bun run build`, then run `bun run pack:preview`. The command writes `dist/preview/titan-server-0.2.0-alpha.1.tgz`. The command takes no arguments. It does not publish the package.
+
+The archive contains the server bundle, its package record, and the license. The package is private. It has no install scripts or package dependencies. The command checks the file list and package record, then scans the file contents for secrets. It rejects links, extra files, and contents that exceed its limits. It removes the temporary folders that it creates.
+
+Extract the preview into an empty folder that you own. Set the runtime configuration, then run `bun package/main.js check-config`. This command checks the configuration without connecting to PostgreSQL. Run `bun package/main.js serve` to start the server with a reachable PostgreSQL database.
+
+This preview does not establish complete release acceptance. It does not include a database, knowledge files, backups, or local configuration. Hosted access, upgrades, and complete dashboard acceptance remain unfinished.
+
+Run `bun test testing/e2e/commands/package.test.ts` to repeat the package scenarios. These scenarios use temporary folders and local commands. They do not start containers or contact external providers.
+
+{{results}}

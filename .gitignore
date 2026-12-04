@@ -20,7 +20,9 @@ dist/
 !.titan/plugin/
 .titan/plugin/*
 !.titan/plugin/.claude-plugin/
-!.titan/plugin/skills/
+!.titan/plugin/.mcp.json
+!.titan/plugin/commands/
+!.titan/plugin/main.ts
 .titan-delivery/
 .claude/worktrees/
 .claude/settings.local.json

@@ -1,0 +1,19 @@
+{
+  "name": "@titan/server-app",
+  "version": "0.2.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/main.ts"
+  },
+  "dependencies": {
+    "@titan/catalog": "workspace:*",
+    "@titan/config": "workspace:*",
+    "@titan/constants": "workspace:*",
+    "@titan/messages": "workspace:*",
+    "@titan/server": "workspace:*",
+    "@titan/telemetry": "workspace:*",
+    "@titan/types": "workspace:*",
+    "@titan/streams": "workspace:*"
+  }
+}

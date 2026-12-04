@@ -1,0 +1,400 @@
+import {
+  AccessRole,
+  CatalogAction,
+  CatalogSql,
+  CatalogState,
+  DashboardSettings,
+  ErrorCode,
+  EventSettings,
+  EventSql,
+  Text,
+} from "@titan/constants";
+import { CatalogMessages } from "@titan/messages";
+import {
+  type CatalogContent,
+  type CatalogCreate,
+  type CatalogDelete,
+  type CatalogRecord,
+  CatalogRowsSchema,
+  type CatalogUpdate,
+  CreateCatalogSchema,
+  CurrentRowsSchema,
+  type Database,
+  DeleteCatalogSchema,
+  DependencyRowsSchema,
+  DuplicateRowsSchema,
+  type EventPage,
+  EventRowsSchema,
+  type Identity,
+  IdentitySchema,
+  ListCatalogSchema,
+  MembershipRowsSchema,
+  ReadCatalogSchema,
+  ReadEventsSchema,
+  ReadTelemetrySchema,
+  RequestRowsSchema,
+  TelemetryRowsSchema,
+  TemplateRenderSchema,
+  type Transaction,
+  UpdateCatalogSchema,
+} from "@titan/types";
+import { authorize, read } from "./access.ts";
+import { queryBeforeDeadline } from "./deadline.ts";
+import { initializeCatalog } from "./migrations.ts";
+import { WorkflowRuns } from "./runs.ts";
+import { SettingsStore } from "./settings.ts";
+import { renderTemplate } from "./templates.ts";
+import {
+  CatalogError,
+  checkKnowledgeOwner,
+  dependencies,
+  digest,
+  failDependencies,
+} from "./validation.ts";
+
+export { queryBeforeDeadline } from "./deadline.ts";
+export { CatalogError, checkWorkflow } from "./validation.ts";
+
+export class Catalog {
+  readonly settings: SettingsStore;
+  readonly runs: WorkflowRuns;
+  constructor(private readonly database: Database) {
+    this.settings = new SettingsStore(database);
+    this.runs = new WorkflowRuns(database);
+  }
+
+  async checkAccess(caller: Identity) {
+    const identity = IdentitySchema.parse(caller);
+    const query = this.database.unsafe(CatalogSql.membership, [
+      identity.workspaceId,
+      identity.identityId,
+    ]);
+    const rows = MembershipRowsSchema.parse(await queryBeforeDeadline(query));
+    if (!rows[0]) throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
+    return rows[0].role;
+  }
+
+  async render(caller: Identity, input: unknown) {
+    const request = TemplateRenderSchema.parse(input);
+    const record = await this.get(caller, { id: request.id, revision: request.revision });
+    return renderTemplate(record, request);
+  }
+
+  async initialize(): Promise<void> {
+    await initializeCatalog(this.database);
+  }
+
+  async initializeOwner(caller: Identity, name: string): Promise<void> {
+    const identity = IdentitySchema.parse(caller);
+    await this.database.begin(async (transaction) => {
+      const created = await transaction.unsafe(CatalogSql.workspaceCreate, [
+        identity.workspaceId,
+        name,
+      ]);
+      if (created.length > 0) {
+        await transaction.unsafe(CatalogSql.ownerCreate, [
+          identity.workspaceId,
+          identity.identityId,
+        ]);
+        return;
+      }
+      const rows = await transaction.unsafe(CatalogSql.membership, [
+        identity.workspaceId,
+        identity.identityId,
+      ]);
+      if (MembershipRowsSchema.parse(rows)[0]?.role !== AccessRole.owner) {
+        throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
+      }
+    });
+  }
+
+  async create(caller: Identity, input: unknown): Promise<CatalogRecord> {
+    const identity = IdentitySchema.parse(caller);
+    const request = CreateCatalogSchema.parse(input);
+    return this.database.begin(async (transaction) => {
+      await authorize(transaction, identity, true);
+      const previous = await replay(transaction, identity, request.requestKey, digest(request));
+      if (previous !== null) return previous;
+      checkKnowledgeOwner(request.content, identity);
+      await checkDependencies(transaction, identity, request.content);
+      if (request.deduplicate) {
+        const existing = await findDuplicate(transaction, identity, request.content);
+        if (existing !== null) {
+          await saveRequest(transaction, identity, request, existing);
+          return existing;
+        }
+      }
+      const record = makeRecord(identity, crypto.randomUUID(), 1, request.content, false);
+      await transaction.unsafe(CatalogSql.create, [
+        identity.workspaceId,
+        record.id,
+        record.content.kind,
+      ]);
+      return save(transaction, identity, request, record, CatalogAction.create);
+    });
+  }
+
+  async update(caller: Identity, input: unknown): Promise<CatalogRecord> {
+    const identity = IdentitySchema.parse(caller);
+    const request = UpdateCatalogSchema.parse(input);
+    return this.database.begin(async (transaction) => {
+      await authorize(transaction, identity, true);
+      const previous = await replay(transaction, identity, request.requestKey, digest(request));
+      if (previous !== null) return previous;
+      const current = await lockCurrent(
+        transaction,
+        identity,
+        request.id,
+        request.expectedRevision,
+      );
+      if (current.kind !== request.content.kind) failConflict();
+      checkKnowledgeOwner(request.content, identity);
+      await checkReadable(transaction, identity, request.id);
+      await checkDependencies(transaction, identity, request.content);
+      const record = makeRecord(identity, request.id, current.revision + 1, request.content, false);
+      await transaction.unsafe(CatalogSql.advance, [
+        identity.workspaceId,
+        request.id,
+        record.revision,
+        false,
+      ]);
+      return save(transaction, identity, request, record, CatalogAction.update);
+    });
+  }
+
+  async delete(caller: Identity, input: unknown): Promise<CatalogRecord> {
+    const identity = IdentitySchema.parse(caller);
+    const request = DeleteCatalogSchema.parse(input);
+    return this.database.begin(async (transaction) => {
+      await authorize(transaction, identity, true);
+      const previous = await replay(transaction, identity, request.requestKey, digest(request));
+      if (previous !== null) return previous;
+      const current = await lockCurrent(
+        transaction,
+        identity,
+        request.id,
+        request.expectedRevision,
+      );
+      const readable = await checkReadable(transaction, identity, request.id);
+      const record = makeRecord(identity, request.id, current.revision + 1, readable.content, true);
+      await transaction.unsafe(CatalogSql.advance, [
+        identity.workspaceId,
+        request.id,
+        record.revision,
+        true,
+      ]);
+      return save(transaction, identity, request, record, CatalogAction.delete);
+    });
+  }
+
+  async get(caller: Identity, input: unknown): Promise<CatalogRecord> {
+    const identity = IdentitySchema.parse(caller);
+    const request = ReadCatalogSchema.parse(input);
+    return this.database.begin(async (transaction) => {
+      await authorize(transaction, identity, false);
+      return read(transaction, identity, request.id, request.revision);
+    });
+  }
+
+  async events(caller: Identity, input: unknown): Promise<EventPage> {
+    const identity = IdentitySchema.parse(caller);
+    const request = ReadEventsSchema.parse(input);
+    return this.database.begin(async (transaction) => {
+      await authorize(transaction, identity, false);
+      const rows = await transaction.unsafe(EventSql.read, [
+        identity.workspaceId,
+        request.after,
+        identity.identityId,
+        request.limit,
+      ]);
+      const [row] = EventRowsSchema.parse(rows);
+      if (row === undefined) throw new RangeError(CatalogMessages.missing);
+      return row.page;
+    });
+  }
+
+  async telemetry(caller: Identity, input: unknown) {
+    const identity = IdentitySchema.parse(caller);
+    const request = ReadTelemetrySchema.parse(input);
+    return this.database.begin(async (transaction) => {
+      await authorize(transaction, identity, false);
+      const rows = await transaction.unsafe(DashboardSettings.telemetryRead, [
+        identity.workspaceId,
+        request.signal,
+        request.before,
+        request.limit,
+        identity.identityId,
+      ]);
+      return TelemetryRowsSchema.parse(rows);
+    });
+  }
+
+  async list(caller: Identity, input: unknown): Promise<CatalogRecord[]> {
+    const identity = IdentitySchema.parse(caller);
+    const request = ListCatalogSchema.parse(input);
+    return this.database.begin(async (transaction) => {
+      await authorize(transaction, identity, false);
+      const rows = await transaction.unsafe(CatalogSql.list, [
+        identity.workspaceId,
+        request.kind,
+        request.after,
+        identity.identityId,
+        request.search,
+        request.limit,
+        request.scope,
+        request.projectId,
+      ]);
+      return CatalogRowsSchema.parse(rows).map((row) => row.record);
+    });
+  }
+}
+
+async function replay(
+  transaction: Transaction,
+  identity: Identity,
+  key: string,
+  fingerprint: string,
+): Promise<CatalogRecord | null> {
+  const lock = [identity.workspaceId, identity.identityId, key].join(Text.colon);
+  await transaction.unsafe(CatalogSql.requestLock, [lock]);
+  const rows = await transaction.unsafe(CatalogSql.requestRead, [
+    identity.workspaceId,
+    identity.identityId,
+    key,
+  ]);
+  const previous = RequestRowsSchema.parse(rows)[0];
+  if (previous === undefined) return null;
+  if (previous.digest !== fingerprint) failConflict();
+  return previous.response;
+}
+
+async function lockCurrent(
+  transaction: Transaction,
+  identity: Identity,
+  id: string,
+  revision: number,
+) {
+  const rows = await transaction.unsafe(CatalogSql.current, [
+    identity.workspaceId,
+    id,
+    identity.identityId,
+  ]);
+  const current = CurrentRowsSchema.parse(rows)[0];
+  if (current === undefined || current.retired) failMissing();
+  if (current.revision !== revision) failConflict();
+  return current;
+}
+
+async function checkDependencies(
+  transaction: Transaction,
+  identity: Identity,
+  content: CatalogContent,
+): Promise<void> {
+  for (const reference of dependencies(content)) {
+    const rows = await transaction.unsafe(CatalogSql.dependency, [
+      identity.workspaceId,
+      reference.id,
+      reference.revision,
+      identity.identityId,
+    ]);
+    if (DependencyRowsSchema.parse(rows)[0]?.kind !== reference.kind) failDependencies();
+  }
+}
+
+async function checkReadable(
+  transaction: Transaction,
+  identity: Identity,
+  id: string,
+): Promise<CatalogRecord> {
+  return read(transaction, identity, id, null);
+}
+
+function makeRecord(
+  identity: Identity,
+  id: string,
+  revision: number,
+  content: CatalogContent,
+  retired: boolean,
+): CatalogRecord {
+  return {
+    id,
+    revision,
+    content,
+    workspaceId: identity.workspaceId,
+    authorId: identity.identityId,
+    digest: digest(content),
+    state: retired ? CatalogState.retired : CatalogState.draft,
+  };
+}
+
+async function save(
+  transaction: Transaction,
+  identity: Identity,
+  request: CatalogCreate | CatalogUpdate | CatalogDelete,
+  record: CatalogRecord,
+  action: string,
+): Promise<CatalogRecord> {
+  await transaction.unsafe(CatalogSql.revision, [
+    identity.workspaceId,
+    record.id,
+    record.revision,
+    identity.identityId,
+    record.digest,
+    record.content,
+  ]);
+  await transaction.unsafe(CatalogSql.requestLock, [
+    EventSettings.lockPrefix + identity.workspaceId,
+  ]);
+  await transaction.unsafe(CatalogSql.event, [
+    identity.workspaceId,
+    identity.identityId,
+    action,
+    record.id,
+    record.revision,
+  ]);
+  await saveRequest(transaction, identity, request, record);
+  return record;
+}
+
+async function findDuplicate(
+  transaction: Transaction,
+  identity: Identity,
+  content: CatalogContent,
+): Promise<CatalogRecord | null> {
+  const fingerprint = digest(content);
+  await transaction.unsafe(CatalogSql.requestLock, [
+    [identity.workspaceId, identity.identityId, fingerprint].join(Text.colon),
+  ]);
+  const rows = DuplicateRowsSchema.parse(
+    await transaction.unsafe(CatalogSql.duplicate, [
+      identity.workspaceId,
+      identity.identityId,
+      fingerprint,
+    ]),
+  );
+  const existing = rows[0];
+  return existing ? read(transaction, identity, existing.id, null) : null;
+}
+
+async function saveRequest(
+  transaction: Transaction,
+  identity: Identity,
+  request: CatalogCreate | CatalogUpdate | CatalogDelete,
+  record: CatalogRecord,
+): Promise<void> {
+  await transaction.unsafe(CatalogSql.requestSave, [
+    identity.workspaceId,
+    identity.identityId,
+    request.requestKey,
+    digest(request),
+    record,
+  ]);
+}
+
+function failMissing(): never {
+  throw new CatalogError(ErrorCode.missing, CatalogMessages.missing);
+}
+
+function failConflict(): never {
+  throw new CatalogError(ErrorCode.conflict, CatalogMessages.conflict);
+}

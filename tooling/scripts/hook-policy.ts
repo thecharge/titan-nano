@@ -9,11 +9,11 @@ import {
   SecretPolicySchema,
 } from "@titan/types";
 
-export async function validCiPolicy(input: unknown): Promise<boolean> {
+async function validCiPolicy(input: unknown): Promise<boolean> {
   return CiPolicySchema.safeParse(input).success;
 }
 
-export async function validHookPolicy(input: unknown): Promise<boolean> {
+async function validHookPolicy(input: unknown): Promise<boolean> {
   return HookPolicySchema.safeParse(input).success;
 }
 

@@ -1,11 +1,7 @@
 {
   "workspaces": {
     ".": {
-      "entry": [
-        "tooling/scripts/inside-offline.ts",
-        "tooling/scripts/probe-package.ts",
-        "tooling/scripts/bootstrap-install.ts"
-      ],
+      "entry": [],
       "project": ["tooling/scripts/**/*.{ts,tsx,mts,cts}"],
       "ignoreDependencies": [
         "@commitlint/cli",
@@ -27,11 +23,12 @@
     "testing": {
       "entry": [
         "**/*{.test,_test,.spec,_spec}.{ts,tsx,js,jsx,mjs,cjs,mts,cts}",
-        "fixtures/**/*.mjs"
+        "fixtures/dashboard-browser.ts"
       ],
-      "project": ["**/*.{ts,tsx,mts,cts}", "fixtures/**/*.mjs"]
+      "project": ["**/*.{ts,tsx,mts,cts}"]
     },
-    "testing/packages/*": {
+    "packages/server": {
+      "entry": [],
       "project": ["src/**/*.{ts,tsx,mts,cts}"]
     }
   }

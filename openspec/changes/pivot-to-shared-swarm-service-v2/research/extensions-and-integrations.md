@@ -55,22 +55,22 @@ Hosted requests use signing secrets and raw-body verification. Verify replay con
 
 ## Repository sources inspected
 
-The existing [Titan MCP server](../../../../packages/server/src/mcp.ts) registers request, knowledge, and run tools. The sibling scratch-pad `apps/api/src/registry.ts` creates a capability registry and registers operations through it. These inspected patterns favor one shared operation registry. They do not establish an existing public plugin contract or independent-update implementation.
+The existing [Titan MCP server](https://github.com/thecharge/titan-nano/blob/61ad7621/packages/server/src/mcp.ts) registers request, knowledge, and run tools. The sibling scratch-pad `apps/api/src/registry.ts` creates a capability registry and registers operations through it. These inspected patterns favor one shared operation registry. They do not establish an existing public plugin contract or independent-update implementation.
 
 ## Extension architecture
 
 Use two contribution forms:
 
 - Declarative packages add checked skills, personas, workflows, knowledge inputs, and dashboard forms through existing catalogs.
-- Executable adapters run in isolated Docker workers using a versioned language-neutral JSON and HTTP contract.
+- API adapters, scripts, and external MCP servers use checked component contracts inside the same Titan server. Add no worker service or container.
 
-In-process loading would couple extensions to core dependencies and its implementation language. Another mandatory execution runtime adds a new deployment dependency. Isolated Docker workers reuse the required orchestration while keeping plugin releases separate. These are design trade-offs; no comparative performance result is claimed.
+The current owner contract requires one Titan server and one PostgreSQL database. The earlier separate-worker design was rejected. Checked execution boundaries must preserve that deployment limit. No comparative performance result is claimed.
 
 A manifest defines identity, owner, namespace, artifact digest, contract and core compatibility, dependencies, operations, events, settings, grants, state, and health. Publish schemas for discovery, invocation, cancellation, events, and errors. Include bounded async work and cursor recovery. Resolve missing dependencies, cycles, and namespace collisions before activation.
 
 Titan remains the only user-facing MCP. Plugin operations enter its normal grants and registry pipeline. Dynamic SDK discovery and generated dashboard controls let installed clients use new operations without a rebuild. A plugin cannot add unchecked browser code or mint a passing Titan verdict.
 
-The worker receives only approved credentials, state access, destinations, and invocation authority. Core database ownership and host sockets remain unavailable. Dedicated restricted PostgreSQL storage or approved state operations preserve the no-SQLite rule. Imported evidence retains provider, source revision, event, and plugin provenance. It enters existing ingestion and arbitration gates.
+The execution boundary receives only approved credentials, state access, destinations, and invocation authority. Core database ownership and host sockets remain unavailable. Dedicated restricted PostgreSQL storage or approved state operations preserve the no-SQLite rule. Imported evidence retains provider, source revision, event, and plugin provenance. It enters existing ingestion and arbitration gates.
 
 ## Independent qualification and update rules
 
@@ -104,3 +104,9 @@ Observed checks:
 - The Git index and unrelated tracked changes match the baseline taken before this revision.
 
 A manual read checked qualification boundaries, provider selection, update behavior, authority, and delivery limits. These checks do not certify complete ISO or Simplified Technical English compliance. No runtime tests ran because this revision changes planning documents only. Plugin implementation, generated user examples, live-provider qualification, and actual host acceptance remain pending. The local stack is unchanged.
+
+## Component scope correction
+
+Components include scripts, API adapters, and external MCP servers. Titan must route their permitted operations through its own API, MCP, SDK, and streams. Each type needs usable configuration pages, complete client tests, and generated guides. Draft authoring alone does not deliver this integration layer.
+
+The [MCP security guide](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/docs/2026-07-28/tutorials/security/security_best_practices.mdx) requires client consent controls for proxies and rejects token forwarding. The [TypeScript SDK guide](https://ts.sdk.modelcontextprotocol.io/server) documents HTTP and standard input and output transports. Check protocol compatibility against the pinned installed SDK before implementation. Reading newer documentation does not upgrade the installed SDK or qualify a connection.

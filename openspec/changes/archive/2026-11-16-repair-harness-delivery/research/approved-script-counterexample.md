@@ -45,7 +45,7 @@ Command `bun /tmp/titan-approved-script-scope-probe.ts` exited two because the o
 }
 ```
 
-The [production script service](../../../../../packages/server/src/scripts.ts) validates the execution binding and approved command before dispatch. At that revision, command capture launched the ordinary shell directly. An execution-bound approval therefore does not establish enforcement of the file claim.
+The [production script service](https://github.com/thecharge/titan-nano/blob/d66fef89b6565093a44a8ff1d70c09582720fe36/packages/server/src/scripts.ts) validates the execution binding and approved command before dispatch. At that revision, command capture launched the ordinary shell directly. An execution-bound approval therefore does not establish enforcement of the file claim.
 
 ## Required closure at the failing revision
 

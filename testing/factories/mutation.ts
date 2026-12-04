@@ -1,0 +1,75 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import {
+  DashboardMutations,
+  MigrationMutations,
+  MutationSettings,
+  MutationTargets,
+  RunMutations,
+  SdkCloseMutations,
+  StreamMutations,
+  TemplateMutations,
+} from "@titan/constants";
+import { workspaceRoot } from "./commands.ts";
+import { stageGuide } from "./documentation.ts";
+
+export async function mutationCommand() {
+  const child = Bun.spawn([process.execPath, "run", "test:mutation"], {
+    cwd: workspaceRoot,
+    stdout: "ignore",
+    stderr: "inherit",
+    timeout: 60000,
+  });
+  try {
+    const exit = await child.exited;
+    if (exit !== 0 || child.signalCode) throw new Error("The mutation command failed.");
+    const report = JSON.parse(await readFile(MutationSettings.result, "utf8"));
+    const source = await readFile(MutationSettings.source);
+    const runs = JSON.parse(await readFile(MutationTargets[1].result, "utf8"));
+    const runSource = await readFile(MutationTargets[1].source);
+    const streams = JSON.parse(await readFile(MutationTargets[2].result, "utf8"));
+    const streamSource = await readFile(MutationTargets[2].source);
+    const templates = JSON.parse(await readFile(MutationTargets[3].result, "utf8"));
+    const templateSource = await readFile(MutationTargets[3].source);
+    const migrations = JSON.parse(await readFile(MutationTargets[4].result, "utf8"));
+    const migrationSource = await readFile(MutationTargets[4].source);
+    const closedStreams = JSON.parse(await readFile(MutationTargets[5].result, "utf8"));
+    const closedStreamSource = await readFile(MutationTargets[5].source);
+    return {
+      closedStreams,
+      closedStreamHash: createHash("sha256").update(closedStreamSource).digest("hex"),
+      closedStreamExpected: SdkCloseMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      migrations,
+      migrationHash: createHash("sha256").update(migrationSource).digest("hex"),
+      migrationExpected: MigrationMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      templates,
+      templateHash: createHash("sha256").update(templateSource).digest("hex"),
+      templateExpected: TemplateMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      report,
+      runs,
+      streams,
+      streamHash: createHash("sha256").update(streamSource).digest("hex"),
+      streamExpected: StreamMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      runHash: createHash("sha256").update(runSource).digest("hex"),
+      runExpected: RunMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      hash: createHash("sha256").update(source).digest("hex"),
+      expected: DashboardMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+    };
+  } finally {
+    child.kill();
+    await child.exited;
+  }
+}
+
+export async function stageMutationGuide(hash: string) {
+  await stageGuide("dashboard-mutations", [
+    "The end-to-end command ran the unchanged renderer tests, then eight isolated source mutations.",
+    "All eight mutations caused test assertion failures. No build error or timeout counted as a kill.",
+    `Renderer SHA-256: \`${hash}\`.`,
+    "Five run guard mutations and four SDK stream recovery mutations also caused assertion failures after passing unchanged tests.",
+    "Four template field, output limit, and escaping mutations also caused assertion failures after passing unchanged tests.",
+    "Three saved database change mutations also caused assertion failures after passing unchanged tests.",
+    "Two SDK stream close mutations also caused assertion failures after passing unchanged tests.",
+    "Mutation checks for the full product remain unfinished.",
+  ]);
+}

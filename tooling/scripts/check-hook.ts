@@ -11,7 +11,7 @@ import {
 } from "@titan/constants";
 import { HookMessage } from "@titan/messages";
 import { GitObjectSchema, type GitPushUpdate, HookRequestSchema } from "@titan/types";
-import { checkHookSnapshot } from "./hook-checks.ts";
+import { checkHookSnapshot, snapshotScope } from "./hook-checks.ts";
 import { linkOutgoingDependencies } from "./hook-dependencies.ts";
 import { checkHookPolicy } from "./hook-policy.ts";
 import { commandOutput, reportHookFailure } from "./hook-process.ts";
@@ -57,12 +57,13 @@ async function checkTree(
     if (tip) await checkHookPolicy(snapshot);
     const metadata = message ? await checkCommitMessage(snapshot, message) : 0;
     if (!tip) return (await scanSnapshotFiles(snapshot, files)) || metadata;
-    if (await treeVerified(root, tree)) {
+    const scope = await snapshotScope(snapshot, changes);
+    if (await treeVerified(root, tree, scope)) {
       console.log(HookMessage.AlreadyVerified);
-      return metadata;
+      return (await scanSnapshotFiles(snapshot, files)) || metadata;
     }
     const checks = await checkHookSnapshot(snapshot, files, undefined, undefined, changes);
-    if (checks === 0) await markTreeVerified(root, tree);
+    if (checks === 0) await markTreeVerified(root, tree, scope);
     return checks || metadata;
   });
 }

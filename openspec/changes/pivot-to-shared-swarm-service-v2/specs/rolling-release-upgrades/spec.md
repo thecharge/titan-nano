@@ -42,6 +42,20 @@ Upgrade admission SHALL verify release identity, trusted metadata, artifact dige
 - **WHEN** a downloaded artifact fails signature, digest, or compatibility verification
 - **THEN** Titan rejects the upgrade without running that artifact or replacing the installed release
 
+### Requirement: Updates for every managed package and database
+
+Titan SHALL provide update discovery, manual updates, and opt-in automatic updates for every managed package. This includes Titan packages, SDKs, skills, workflows, personas, plugins, third-party dependencies, and PostgreSQL. Updates SHALL retain compatibility checks, trusted artifact checks, audit history, and recovery evidence. Database updates SHALL verify backups and preserve data without requiring another database instance or additional container.
+
+#### Scenario: Third-party or database update
+
+- **WHEN** an authorized owner selects an available dependency or PostgreSQL update
+- **THEN** Titan shows its compatibility, affected capabilities, downtime, backup checks, and recovery plan before applying the approved update
+
+#### Scenario: Unsafe database upgrade
+
+- **WHEN** an update lacks a checked recovery path or requires another database container
+- **THEN** Titan refuses application and reports the unmet requirement without changing the installed database
+
 ### Requirement: Recoverable upgrade under active work
 
 Upgrades SHALL coordinate exclusive ownership, drain new dispatches, reconcile active work, verify backups and migrations, check readiness, and preserve replay and client compatibility. Failure SHALL use a verified rollback or explicit recovery state without blind database downgrade.
@@ -53,19 +67,19 @@ Upgrades SHALL coordinate exclusive ownership, drain new dispatches, reconcile a
 
 #### Scenario: Crash during schema migration
 
-- **WHEN** the upgrade controller stops during a migration
+- **WHEN** Titan stops during a migration
 - **THEN** recovery resumes from the durable operation journal and cannot claim success or run competing migrations
 
-### Requirement: Restricted upgrade controller and visible history
+### Requirement: Built-in upgrade execution and visible history
 
-A separately authorized deployment controller SHALL execute approved upgrade plans without giving product, executor, or verification containers unrestricted Docker access. The dashboard SHALL retain upgrade progress, logs, telemetry, prior versions, rollback actions, and outcomes.
+Titan SHALL execute approved upgrade plans without a separate controller service or unrestricted Docker access. The dashboard SHALL retain upgrade progress, logs, telemetry, prior versions, rollback actions, and outcomes.
 
-#### Scenario: Dashboard upgrade through controller
+#### Scenario: Dashboard upgrade through Titan
 
 - **WHEN** an authorized user starts a manual upgrade from the dashboard
-- **THEN** the restricted controller applies only the approved release plan and the dashboard recovers its operation after service restart
+- **THEN** Titan applies only the approved release plan and the dashboard recovers its operation after service restart
 
 #### Scenario: Arbitrary updater command
 
 - **WHEN** a client supplies a shell command or unapproved image instead of a registered upgrade plan
-- **THEN** the controller refuses it and the product service does not gain host execution authority
+- **THEN** Titan refuses it and the product service does not gain host execution authority

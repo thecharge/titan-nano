@@ -1,0 +1,128 @@
+import { expect, test } from "bun:test";
+import { stageGuide } from "../../factories/documentation.ts";
+import {
+  abandonedRun,
+  cancelledRun,
+  competingClaims,
+  exhaustedRun,
+  expiredClaim,
+  privateRun,
+  refusedRun,
+  revokedRun,
+  revokedRunStream,
+  runCapacity,
+  runJourney,
+  runStream,
+  runsInBrowser,
+  visibleRunPage,
+} from "../../factories/runs.ts";
+
+test.each(["persona", "skill"])(
+  "runs pinned work through MCP, SDK, HTTP and restart: %s",
+  async (mode) => {
+    expect(await runJourney(mode)).toEqual({
+      replay: true,
+      recovered: true,
+      state: "awaiting-review",
+      pinned: true,
+      attempts: [1, 1],
+    });
+  },
+);
+test.each(["token", "session", "revision", "dependency"])(
+  "rejects an unsafe task report or claim: %s",
+  async (mode) => {
+    expect(await refusedRun(mode)).toBe(409);
+  },
+);
+test.each(["first", "second"])("allows exactly one competing claim: %s", async (mode) => {
+  expect(await competingClaims(mode)).toEqual({ winners: 1, attempts: 1, revision: 2, mode });
+});
+
+test.each(["outsider", "unknown"])("hides foreign and unknown runs: %s", async (mode) => {
+  expect(await privateRun(mode)).toEqual({ refused: true, visible: 0 });
+});
+test.each(["first", "second"])(
+  "closes protected run streams after input revocation: %s",
+  async (mode) => {
+    expect(await revokedRunStream(mode)).toEqual({ first: 1, closed: true, mode });
+  },
+);
+test.each(["first", "second"])(
+  "bounds active work without blocking another owner: %s",
+  async (mode) => {
+    expect(await runCapacity(mode)).toEqual({ status: 503, other: true, mode });
+  },
+);
+test.each(["first", "second"])(
+  "keeps exhausted tasks visible without retrying: %s",
+  async (mode) => {
+    expect(await exhaustedRun(mode)).toEqual({
+      failed: true,
+      attempts: 3,
+      refused: true,
+      status: 200,
+      mode,
+    });
+  },
+);
+test.each(["first", "second"])("checks current pinned input access for runs: %s", async (mode) => {
+  expect(await revokedRun(mode)).toEqual({ denied: true, list: 0, claimDenied: true, mode });
+});
+test.each(["first", "second"])("fences an expired harness claim: %s", async (mode) => {
+  expect(await expiredClaim(mode)).toEqual({
+    rejected: true,
+    attempts: 2,
+    tokenChanged: true,
+    mode,
+  });
+});
+test.each(["first", "second"])("cancels work without accepting later claims: %s", async (mode) => {
+  expect(await cancelledRun(mode)).toEqual({ state: "cancelled", refused: true, mode });
+});
+
+test.each([1100, 320])(
+  "authors and reports tasks in an accessible dashboard: %s",
+  async (width) => {
+    expect(await runsInBrowser(width)).toEqual({
+      reported: 1,
+      ready: 1,
+      blocked: 0,
+      overflow: false,
+      violations: [],
+    });
+  },
+);
+test.each(["replay", "initial"])("streams saved run changes through the SDK: %s", async (mode) => {
+  expect(await runStream(mode)).toEqual({
+    revision: mode === "replay" ? 2 : 1,
+    entry: true,
+    action: mode === "replay" ? "runs.claim" : "runs.start",
+  });
+});
+
+test("writes the checked workflow run guide", async () => {
+  await stageGuide("workflow-runs", [
+    "The tests created pinned workflow runs through MCP and reported work through the SDK.",
+    "Real PostgreSQL retained results after server replacement. Competing claims had exactly one winner.",
+    "Stale tokens, wrong sessions, stale revisions, and revoked inputs were refused.",
+    "Three failed attempts stopped further claims and remained visible in the dashboard.",
+    "Desktop and 320-pixel browser journeys saved results with no measured overflow or accessibility findings.",
+    "SDK event streams replayed saved run changes. Harness reports did not grant review or release approval.",
+  ]);
+});
+
+test.each(["skill", "workflow"])("pages visible runs after revoked %s input", async (mode) => {
+  expect(await visibleRunPage(mode)).toEqual({ count: 1, title: "Visible workflow" });
+});
+
+test.each(["owner", "participant"])("stops three abandoned claims from %s", async (mode) => {
+  expect(await abandonedRun(mode)).toEqual({
+    state: "failed",
+    attempts: 3,
+    token: null,
+    expiresAt: null,
+    history: 5,
+    refused: true,
+  });
+});

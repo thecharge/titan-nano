@@ -1,0 +1,23 @@
+{
+  "name": "@titan/testing",
+  "version": "0.2.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@modelcontextprotocol/sdk": "catalog:",
+    "@opencode-ai/plugin": "1.15.13",
+    "@titan/catalog": "workspace:*",
+    "@titan/config": "workspace:*",
+    "@titan/constants": "workspace:*",
+    "@titan/messages": "workspace:*",
+    "@titan/sdk": "workspace:*",
+    "@titan/server": "workspace:*",
+    "@titan/streams": "workspace:*",
+    "@titan/telemetry": "workspace:*",
+    "@titan/types": "workspace:*",
+    "playwright": "1.65.2",
+    "happy-dom": "21.0.4",
+    "@titan/server-app": "workspace:*"
+  }
+}

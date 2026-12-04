@@ -44,14 +44,38 @@ Configuration writes SHALL use shared MCP contracts, current grants, expected re
 
 ### Requirement: Complete runtime and installation configuration control
 
-Every runtime, bootstrap, environment, restart-required, and deployment-owned Titan setting SHALL have an authorized dashboard change path. Changes SHALL stage a managed apply plan when immediate application is impossible and retain rollback and reconnect guidance.
+Every runtime, bootstrap, environment, and deployment-owned Titan setting SHALL have an authorized dashboard change path. Titan SHALL apply configuration changes without restarting its server process. Titan SHALL check changes before applying them and retain the last working values on failure.
 
-#### Scenario: Change restart required setting
+#### Scenario: Change settings without restarting Titan
 
 - **WHEN** an operator changes a deployment-owned setting from the dashboard
-- **THEN** Titan stages, applies, and verifies the authorized restart plan and reports desired and effective revisions after reconnect
+- **THEN** Titan checks and applies the change without restarting its server process and reports desired and effective revisions
 
 #### Scenario: Managed apply fails
 
 - **WHEN** a deployment configuration change fails its health check
 - **THEN** Titan retains the last known working configuration and reports recovery status rather than falsely showing the desired value as active
+
+### Requirement: Hot feature switches with retained settings
+
+Titan SHALL expose feature switches through the same settings contracts and dashboard controls. Switches SHALL retain permissions, expected revisions, request keys, defaults, and change history. They SHALL affect implemented capabilities without restarting Titan. Disabling a capability SHALL keep its data and recovery controls available. Missing or unsafe capabilities SHALL remain unavailable even if a caller requests that they be enabled.
+
+#### Scenario: Turn an implemented capability off and on
+
+- **WHEN** an owner disables catalog writes, skill discovery, or event reads through a current settings revision
+- **THEN** new affected API, MCP, SDK, and dashboard calls use the saved switch without restarting the server
+
+#### Scenario: Preserve switches during an older settings edit
+
+- **WHEN** an older client changes numeric settings without sending feature fields
+- **THEN** Titan preserves the current feature switch values
+
+#### Scenario: Reject an unauthorized or stale switch change
+
+- **WHEN** a caller lacks owner permission or sends an old settings revision
+- **THEN** Titan refuses the change and keeps the current switches
+
+#### Scenario: Disable event delivery during an open stream
+
+- **WHEN** an owner disables event reads while a stream is open
+- **THEN** the next checked read ends delivery and the client can later replay saved events after reads are enabled

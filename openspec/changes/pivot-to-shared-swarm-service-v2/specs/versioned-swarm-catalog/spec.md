@@ -26,7 +26,7 @@ The KB SHALL retain separate user and project scopes with owner, project, revisi
 
 ### Requirement: Complete catalog management
 
-The service SHALL provide create, get, list, search, update, and delete operations for knowledge, personas, skills, and workflows. Every operation SHALL check workspace authority and apply bounded results.
+The service SHALL provide create, get, list, search, update, and delete operations for knowledge, personas, skills, scripts, and workflows. Every operation SHALL check workspace authority and apply bounded results.
 
 #### Scenario: Manage each resource kind
 
@@ -59,7 +59,7 @@ The service SHALL retain immutable revisions with author, content digest, worksp
 
 ### Requirement: Instructions do not grant authority
 
-The service SHALL treat skill instructions and persona tool requests as data requiring the executor owner's grants.
+The service SHALL treat skill instructions, script source, and persona tool requests as data requiring the executor owner's grants.
 
 #### Scenario: Permitted skill use
 
@@ -112,3 +112,17 @@ The dashboard SHALL provide a prominent KB workspace with search, authoring, sou
 
 - **WHEN** a user attempts to apply quarantined or retracted material as accepted task evidence
 - **THEN** Titan preserves its trust label and blocks any policy that requires verified knowledge
+
+### Requirement: Knowledge within workflow and script runs
+
+Workflow and script inputs SHALL retain knowledge scope, source history, trust state, exact revision, and current access rules. Parallel tasks and multiplayer assignments SHALL receive only their permitted context. Generated knowledge SHALL enter the same authoring and source-check lifecycle. A successful script or workflow SHALL NOT turn unassessed output into trusted knowledge automatically.
+
+#### Scenario: Build knowledge during a shared run
+
+- **WHEN** a permitted script or agent produces a knowledge draft linked to a task result
+- **THEN** Titan retains the producing run, inputs, author, source links, and unassessed state for later checks
+
+#### Scenario: Keep private knowledge out of another assignment
+
+- **WHEN** one branch or participant cannot read knowledge attached to another task
+- **THEN** Titan excludes its contents from assignment inputs, script files, logs, exports, events, and emulation reports

@@ -30,7 +30,7 @@ An extension-only addition or update SHALL require extension conformance, bounda
 
 ### Requirement: Isolated execution and current authority
 
-Executable plugins SHALL run in restricted Docker workers with bounded resources, checked network access, and scoped credentials. They SHALL have no core database-owner access, host socket, unrestricted repository mount, or authority to issue passing Titan verdicts. Declarative skills, personas, workflows, and knowledge additions SHALL use their existing catalog checks. External content SHALL remain untrusted input subject to ingestion and arbitration gates.
+Executable plugins SHALL run in a restricted execution environment inside the Titan server with bounded resources, checked network access, and scoped credentials. They SHALL have no core database-owner access, host socket, unrestricted repository mount, or authority to issue passing Titan verdicts. Declarative skills, personas, workflows, and knowledge additions SHALL use their existing catalog checks. External content SHALL remain untrusted input subject to ingestion and arbitration gates.
 
 #### Scenario: Scoped provider event
 
@@ -44,7 +44,7 @@ Executable plugins SHALL run in restricted Docker workers with bounded resources
 
 ### Requirement: Independent extension lifecycle and updates
 
-Titan SHALL expose discover, import, install, configure, check, enable, disable, update, roll back, export, and remove operations for extensions. Updates SHALL verify trusted artifacts, compatibility, dependencies, permissions, migrations, and health before activation. Plugin update policy SHALL be separate from core self-upgrade policy. Worker deployment SHALL use the restricted controller and reject undeclared privileges. Permission increases require explicit approval; waiting operations retain their pinned revision or enter a visible migration state.
+Titan SHALL expose discover, import, install, configure, check, enable, disable, update, roll back, export, and remove operations for extensions. Updates SHALL verify trusted artifacts, compatibility, dependencies, permissions, migrations, and health before activation. Plugin update policy SHALL be separate from core self-upgrade policy. Plugin activation SHALL use the built-in lifecycle and reject undeclared privileges. It SHALL add no worker or controller service or container. Permission increases require explicit approval; waiting operations retain their pinned revision or enter a visible migration state.
 
 #### Scenario: Compatible plugin update during work
 
@@ -62,7 +62,7 @@ Provider ingress SHALL verify provider-specific authenticity, installation ident
 
 #### Scenario: Duplicate delivery after restart
 
-- **WHEN** a provider retries a retained event after the plugin worker restarts
+- **WHEN** a provider retries a retained event after the plugin restarts inside Titan
 - **THEN** Titan reuses the event outcome and reconciles any uncertain external write before retrying it
 
 #### Scenario: Forged callback or unmapped user
@@ -135,3 +135,89 @@ Delivery SHALL include a declarative extension example, an isolated adapter star
 
 - **WHEN** an installed provider SDK tries to contact a real provider during the mocked journey
 - **THEN** the isolated test network refuses the connection and the required journey fails instead of reaching an external service
+
+### Requirement: Scripts and MCP servers as components
+
+Titan SHALL treat scripts, API adapters, and external MCP servers as versioned components of its one service. It SHALL expose authoring, discovery, configuration, route contracts, grants, limits, health, and history through API, MCP, SDK, and dashboard. Draft saving SHALL cause no external connection or execution. Missing script tools SHALL NOT prevent draft authoring. Routing SHALL check current grants, protocol compatibility, names, credentials, input and output contracts, and component revision. Titan SHALL NOT forward its client tokens to upstream servers. MCP routing SHALL include declared tools, resources, prompts, and change notifications under the checked protocol version. Streams SHALL expose scoped progress, errors, cancellation, and replay with bounded resource use.
+
+#### Scenario: Save each component type
+
+- **WHEN** a user authors an API adapter, script, or HTTP or local MCP connection
+- **THEN** every client surface saves and reads the same scoped revision without starting a process or contacting a server
+
+#### Scenario: Configure a component from the dashboard
+
+- **WHEN** a user opens a component configuration page
+- **THEN** named controls expose its settings, limits, grants, health, history, and connection checks under the same API and MCP rules
+
+#### Scenario: Route a permitted component operation
+
+- **WHEN** a caller invokes a checked route on an active component
+- **THEN** Titan checks its pinned contract and current grants, routes the call once, and records scoped progress and its outcome
+
+#### Scenario: Refuse unsafe component routing
+
+- **WHEN** a route has stale discovery, revoked grants, invalid contracts, a name collision, or an unavailable connection
+- **THEN** Titan refuses dispatch, shows the cause through each client surface, and preserves private settings and unrelated work
+
+### Requirement: Complete component journeys and generated guides
+
+Delivery SHALL include passing end-to-end journeys for each component type through API, MCP, installed SDK, streams, and dashboard. Each journey SHALL cover authoring, settings, discovery, invocation, failures, cancellation, restart, update, rollback, and removal. Tests SHALL generate plain-language guides with checked examples, diagrams, and dashboard screenshots. Failed or missing paths SHALL block passing guides and complete integration acceptance.
+
+#### Scenario: Use each bundled component from a clean installation
+
+- **WHEN** a new user follows the checked guide for a script, API adapter, or external MCP server
+- **THEN** the user can configure, discover, invoke, inspect, update, and remove it through Titan without editing core code
+
+#### Scenario: Reject partial component evidence
+
+- **WHEN** authoring passes but routing, a client surface, failure recovery, or required documentation remains untested
+- **THEN** the component remains unqualified and Titan does not report complete integration delivery
+
+### Requirement: Component work continuity
+
+Titan SHALL retain accepted component work, pinned revisions, request keys, attempts, ownership, deadlines, progress, and outcomes in PostgreSQL before acknowledging acceptance. Restart recovery SHALL check saved state and current grants before dispatch. Lost replies SHALL NOT create duplicate accepted work. Unknown external outcomes SHALL remain visible until checked. Titan SHALL NOT claim exactly-once external effects without a checked upstream guarantee. Reconnected streams SHALL replay permitted saved events or report a retention gap and require a fresh state read.
+
+#### Scenario: Restart after accepted work
+
+- **WHEN** Titan stops after acknowledging a component job but before completing it
+- **THEN** restart retains the job and checks ownership, grants, deadlines, and possible external effects before continuing
+
+#### Scenario: Lose a reply after an external write
+
+- **WHEN** an upstream server applies a write but Titan loses its reply
+- **THEN** Titan records an unknown outcome and checks an upstream receipt or requests recovery without blindly repeating the write
+
+#### Scenario: Repeat an accepted request
+
+- **WHEN** a caller retries the same component request key after losing Titan's reply
+- **THEN** Titan returns the saved job or outcome and rejects changed input under that key without creating another dispatch
+
+#### Scenario: Recover a disconnected stream
+
+- **WHEN** a client reconnects after Titan restarts with a saved event cursor
+- **THEN** Titan checks current access and replays retained events or reports the gap without inventing missing progress
+
+#### Scenario: Lose database access before acceptance
+
+- **WHEN** PostgreSQL cannot commit a new component job
+- **THEN** Titan refuses acceptance and external dispatch rather than keeping acknowledged work only in memory
+
+### Requirement: Bounded component fault recovery
+
+Titan SHALL isolate component failures with per-component limits for queues, active calls, output, memory, deadlines, and retry attempts. Retry delays SHALL increase within a declared bound and include random variation. Permanent errors SHALL NOT retry. Repeated connection failures SHALL pause new dispatch until a bounded recovery check passes. Cancellation, revoked access, and expired ownership SHALL prevent new effects and stale result acceptance. Recovery state, controls, and OpenTelemetry signals SHALL be available through API, MCP, SDK, streams, and dashboard. Failure tests SHALL generate recovery guides and block complete acceptance when required recovery remains untested.
+
+#### Scenario: Keep unrelated work moving
+
+- **WHEN** an API adapter times out repeatedly, a local MCP process exits, or a script exceeds its output limit
+- **THEN** Titan bounds affected work, reports its cause, and permits unrelated authorized components to continue within their own limits
+
+#### Scenario: Stop retries and stale results
+
+- **WHEN** a job is cancelled, its access is revoked, its ownership expires, or its retry budget ends
+- **THEN** Titan blocks further dispatch and rejects stale completion while retaining any uncertain external outcome for inspection
+
+#### Scenario: Inspect and verify recovery
+
+- **WHEN** installed clients and dashboard tests interrupt each component type during admission, dispatch, external effects, and result saving
+- **THEN** every surface shows matching recovery state and checked controls, and passing cases generate the recovery guide with proof limits

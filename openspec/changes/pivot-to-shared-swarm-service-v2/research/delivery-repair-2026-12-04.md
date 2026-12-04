@@ -1,0 +1,475 @@
+# Delivery repair record
+
+## Current result
+
+Titan v2 is incomplete. This repair does not establish full product delivery.
+
+Work remains on `review/titan-v2`. Main has not received these changes. No commit, push, paid model call, or GitHub Actions run occurred.
+
+Reader: a developer reviewing the repair. Purpose: show what changed, what passed, and what still blocks delivery.
+
+## Fixed checks
+
+The full TypeScript check initially reported 390 errors. Biome, the code checker, reported 276 errors. These came from delivery scripts that still called removed v1 code.
+
+The replacements use the rebuilt server, installed SDK, MCP, dashboard, and installation tests. SDK means software development kit. MCP means Model Context Protocol.
+
+The test command now runs coverage checks after tests. Invalid file selectors and flags that disable coverage fail before starting tests.
+
+Package checks run installed consumers and then the release gate. Passing consumer tests cannot hide unfinished release work.
+
+Removed unused code settings that named deleted entry points. Added the actual browser bundle entry point to the source checks. Removed unused dependency pins. No broad source exclusion was added.
+
+The documentation check now reads tracked plugin commands instead of an ignored empty v1 skills folder. It checked 104 documents with zero findings.
+
+Historical source links now point to retained revisions. The changes preserve their original claims and limits.
+
+## Fixed activity cleanup
+
+An activity export failure stopped cleanup after the trace provider. Logs and metrics did not receive shutdown requests.
+
+Titan now tries all three providers before reporting their errors. It also tries every provider when saving queued activity records.
+
+The failure tests close a separate connection to the same test database. They do not stop PostgreSQL or alter another workspace.
+
+Both successful and failed work produce three recorded export failures. About reports that attention is needed while its normal database check stays ready. Shutdown reports an AggregateError after attempting all providers.
+
+SDK tests also check incomplete responses. Calls and event streams abort at their configured deadline. Complete responses still succeed.
+
+## Checked task
+
+Task 29.1 covers About, its dashboard page, access checks, and basic health results.
+
+The About tests passed 16 cases with 58 assertions on Linux and Bun 1.3.10. Tests covered HTTP, MCP, SDK, browser layouts, failed database access, failed activity exports, and revoked callers.
+
+The test file is `testing/e2e/server/about.test.ts`. Its shared failure fixture is `testing/factories/lifecycle.ts`.
+
+The three scenarios for task 29.1 are marked implemented. This does not close installation, distributed identity, or full operations work.
+
+## Verification limits
+
+The full run passed 538 tests across 42 files, with 1,246 assertions, in 142.66 seconds. It used Linux and Bun 1.3.10.
+
+The command then failed its coverage gate. It reported 42 findings across 95 source files. This is not a successful full verification run.
+
+The backlog records two completed tasks out of 222. The three About scenarios are implemented. The other acceptance scenarios remain open.
+
+The package registry check passed 25 tests across three files. The release gate then failed because acceptance work remained open.
+
+The standards checks passed TypeScript, Biome, schema ownership, package rules, spelling, and document links. Passing checks establish only the rules they test.
+
+The local test command does not establish network isolation. Full offline container qualification remains open. Browser and command subprocess coverage also needs work.
+
+Package guides remain missing. Generated guide previews stay under the documentation review folder. Full document checks still block publication.
+
+The backlog still includes executable workflows, scripts, templates, ingestion checks, multiplayer, federation, formal proofs, adapters, updates, backups, and Helm acceptance. No requirement was removed.
+
+## Package guides and shutdown repair
+
+The missing package README gate is now clear. Eleven package guides come from a registered end-to-end producer. Each guide states the package's public contract and current limits.
+
+The producer starts the real command server with PostgreSQL. It writes a skill through the SDK and reads that revision through MCP. It checks dashboard and OpenAPI responses and stored telemetry. Each generated guide also opens through the dashboard documentation route. The guide tests passed eleven cases with 143 assertions.
+
+The staged delivery run passed 575 tests across 46 files with zero test failures. It ran for 199.09 seconds on Linux with Bun 1.3.10. The full command still failed coverage. The coverage check reported 44 findings across 99 product source files. Some CLI and browser sources run in separate processes and were absent from the parent coverage report. Other lines and functions also remain uncovered. No source was excluded and no coverage rule was lowered.
+
+Review found a shutdown defect. An activity shutdown error could prevent the CLI from closing its database connection. Shutdown now attempts the server, activity providers, and database before reporting collected errors. Signal callbacks report failure without an unhandled rejected promise. Real resource tests check normal shutdown and failures in either or both earlier steps. Shutdown and installed lifecycle checks passed sixteen tests with 79 assertions.
+
+Four additional API and MCP checks passed. They refuse a persona or workflow requested as a skill. They also refuse malformed JSON and check that saved catalog records remain unchanged.
+
+These repairs do not complete the v2 requirements. The single change still has 223 tasks, with two accepted as complete. Workflow execution, checked ingestion, multiplayer, federation, plugins, and updates remain open. No commit, push, main promotion, or GitHub Actions run occurred during this repair.
+
+## Dashboard review and repairs
+
+The owner rejected the dashboard component quality. Inspection confirmed that the shared blog palette did not establish the required interface quality. The page gave large amounts of space to record identifiers, repeated notices, and a second create form. Existing browser checks proved selected actions, not complete dashboard acceptance. Shared component coverage, reviewed visual baselines, and the missing product screens remain open.
+
+This repair makes catalog cards show titles, versions, and state first. Record IDs and content checks stay in expandable details. The selected card has a visible marker and current-page link. Creating another draft stays collapsed while viewing an item. The build notice and connection details can expand without dominating the page. Desktop navigation stays open and follows scrolling. Narrow navigation starts collapsed behind Menu and preserves keyboard closing and focus return. The blog palette remains in place.
+
+Browser checks exercise the actual PostgreSQL-backed server. They check selected state, hidden record details, reopening details, and narrow menu behavior. Accessibility checks cover nine page, theme, and width combinations and detect injected unnamed buttons and poor contrast. Positive and negative cases retain stale-edit, revoked-access, markup, picker, and stream checks. The final affected run passed 43 tests, zero failures, and 221 assertions across three files in 63.56 seconds.
+
+Screenshot review found that catalog captures could run before browser code became ready. The catalog journey now waits after navigation and saves. Its rerun passed 20 tests, zero failures, and 86 assertions in 17.33 seconds. Wide and narrow screenshots were recaptured and inspected. Guide generation uses the passing catalog journey and updated source input.
+
+TypeScript, changed-source Biome, flat tests, spelling, and targeted document formatting passed. Spelling checked 608 files with zero issues. The plain-language check passed the edited guide input with zero findings. No whole-product test run or full coverage pass is claimed by this repair. The earlier coverage failure remains unresolved. The preview process was not restarted. Changes stay local on the review branch; no commit, push, Actions run, or production change occurred.
+
+## Dashboard resource checks
+
+The owner questioned concurrency, overflow, CPU, memory, and full v2 progress. The owned-source promise check passed and found no direct Promise.all or Promise.allSettled calls. That does not prove bounded work or complete performance. Inspection found synchronous highlighting on every input and overlapping asynchronous diagram renders.
+
+JSON highlighting now runs with the delayed preview update. Oversized source keeps plain text and a visible preview limit. Diagram rendering permits one active node and one waiting node. New waiting work replaces stale waiting work. Detached waiting nodes do not render. This is a bounded latest-preview policy, not a general product concurrency proof.
+
+Added testing/e2e/server/dashboard-performance.test.ts, its browser factory, and the dashboard-performance guide producer. Four cases issue 60 rapid inputs in skill and workflow editors at wide and narrow widths. Two oversized cases check preview refusal. Reports record browser task time, retained heap after garbage collection, DOM growth, elapsed time, browser version, and platform. They live under .titan-delivery/performance. The initial limits are provisional regression budgets, not accepted product performance targets.
+
+Final performance and guide run: five tests passed, zero failed, 28 assertions, 9.12 seconds. The generated guide renders its diagram and highlighted report-reading example in Chrome. Final browser task times ranged from 0.021605 to 0.188931 seconds. Maximum retained heap growth was 6189672 bytes and maximum DOM growth was 168 nodes. No tested page had horizontal overflow. Existing interaction checks and initial performance cases passed 17 tests with zero failures and 112 assertions in 35.15 seconds. The guide browser check first found no highlighted token in the shell-only example; a useful TypeScript report-reading example corrected it.
+
+TypeScript, changed-source Biome, direct-promise policy, flat tests, unused-code checks, spelling, and owned links passed. Spelling checked 612 files with zero findings. Plain language checked the new guide input with zero findings. No whole-product performance pass is claimed. Peak browser memory, server resources, long sessions, large workspaces, concurrent users, sustained stream load, cold loading, and cross-platform results remain open. No before-and-after performance comparison was run.
+
+The current v2 change still has two accepted tasks out of 231. Most product capabilities remain unfinished, beyond the last failed coverage gate. This repair is local and staged for review. No commit, push, main promotion, Actions, paid call, new persistent service, or preview restart occurred. Next work remains full feature implementation and measured release acceptance, not further cosmetic task closure.
+
+## Product README authoring and commit checks
+
+The owner requires a product README with checked quick start guides, daily use, recovery limits, and full guide links. The authored source is documentation/inputs/project-readme.md. Root and package pages remain registered end-to-end outputs. The new docs:hydrate command refreshes twelve README pages after checking their inputs. It refuses unstaged input or output changes. Failed scenario runs restore earlier README files.
+
+The pre-commit hook refreshes the pages before staged snapshot checks. It stages the declared README outputs. The strict hook policy rejects missing or reordered jobs and disabled output staging. Documentation-only snapshots now run the README and package guide scenarios too. Complete document checks still govern publication.
+
+The product page now explains current uses, installation, startup, API calls, client setup, editing, and links to full guides. A guide reference check caught the wrong SDK guide name and now rejects unknown names. End-to-end tests exercise API calls, SDK use, MCP discovery, browser layout, and diagrams. The first refresh caught a narrow-screen test that tried to click navigation before opening Menu. The test now opens Menu before selecting Documentation.
+
+The public refresh command passed 25 tests, zero failures, and 174 assertions in 5.70 seconds. Unit checks passed twelve tests, zero failures, and 24 assertions. These cover repeat refresh, failures, thrown runner errors, unstaged changes, mandatory hook jobs, and both snapshot scopes. TypeScript, Biome, flat tests, promise limits, asynchronous file access, and unused-code checks passed. Spelling checked 617 files with zero issues. Owned links passed. The plain-language check passed five edited documents with zero findings. Strict OpenSpec validation passed. Scenario ownership has zero errors for 27 capabilities, 193 requirements, 416 scenarios, and 233 tasks.
+
+The same OpenSpec change now names product README contents, safe commit refresh, and runtime documentation authoring. Its eight new scenarios remain pending. Repository tooling does not complete runtime authoring through MCP, API, SDK, streams, and dashboard. That capability still requires implementation, permission checks, version checks, and publication controls. The product README states this limit. No full v2 or complete writing-standard acceptance is claimed.
+
+The full staged check ran snapshot 67503b3c5f5befcdf31bf54bade9077b1a2ed114. All pretest checks and 25 README scenarios passed. The full suite then found authoring assertions that read JSON highlighting before its delayed refresh. The browser fixture now waits for highlighted text to match the editor. Its affected suite passed fourteen tests, zero failures, and 80 assertions in 17.83 seconds. TypeScript, Biome, and flat tests passed after that correction. The full snapshot suite was not repeated after this test correction.
+
+The complete gate failed. Coverage reported 43 findings across 102 product sources. Missing CLI and browser measurements and uncovered code remain unresolved. No source was excluded and no threshold was reduced. The required runtime documentation authoring also remains missing. Two tasks are accepted out of 233. Changes are staged locally for review; there is no commit, push, main promotion, Actions run, paid call, or preview restart.
+
+## OpenCode, feature switches, API versions, and retries
+
+The owner asked for OpenCode adaptation, feature switches, API versions, and recovery from failures. This repair stays in the same OpenSpec change. It adds four requirements and fifteen scenarios. The change now has 237 tasks. Two tasks are accepted; the new tasks remain pending.
+
+Workspace owners can switch catalog changes, skill discovery, and event reads on or off. The switches take effect without restarting Titan. They use the saved settings revision, request key, and history. Earlier clients that send only the three numeric settings retain saved switches. API, MCP, SDK, and dashboard calls use the same checks. Settings remain available when a switch is off. Turning off event reads closes an active stream at its next checked read. Saved records remain in PostgreSQL. Work already in progress can finish.
+
+The API now has paths under /api/v1/. Responses include X-Titan-API-Version. Unsupported versions fail before dispatch. Earlier unversioned paths remain aliases and have deprecated entries in OpenAPI. The SDK uses version 1 paths and rejects another advertised version for calls and event streams. This does not establish a complete release compatibility policy.
+
+The SDK retries temporary network failures and HTTP 429, 502, 503, and 504 responses. It permits one to five attempts. One deadline covers the complete call. A retry retains the checked request body and request key. Cancellation stops retry waits. Delays grow with a random offset and a five-second limit. Longer Retry-After values return the failure instead of retrying early. This includes values too large for a finite number. Streams require explicit reconnection with a saved cursor.
+
+OpenCode now has client-config output as well as scoped client-install. The checked installed version is 1.15.13. Its version 1 settings differ from newer OpenCode settings. Local connections disable OAuth. Hosted configuration leaves native authentication available. The installation checks use temporary profiles and no paid model call. Full work assignment, execution, and recovery through OpenCode remain unfinished. The new specification keeps those requirements pending.
+
+The final focused run passed 59 tests with zero failures and 183 assertions in 17.14 seconds. It checked the API, MCP, SDK, browser controls, stream shutdown, retry cancellation, and version mismatches. It also checked committed writes with one or two lost replies. Each saved one record at revision one. The guide renders highlighted code and a Mermaid diagram in Chrome. The first stream test expected a request error; the stream correctly returned its existing STREAM_CLOSED frame. The corrected test passed.
+
+An earlier affected run passed all installed SDK checks under Bun and Node, including standalone declarations. It also passed OpenCode configuration output checks. That combined run failed only the stream assertion corrected above. The isolated OpenCode installation and hook run passed three tests with zero failures and fourteen assertions. The README refresh passed 25 tests with zero failures and 174 assertions in 5.73 seconds.
+
+TypeScript, Biome, promise limits, unused-code checks, spelling, scenario ownership, and strict OpenSpec checks passed. Spelling checked 623 files with zero findings. Scenario ownership checked 27 capabilities, 197 requirements, and 431 scenarios with zero errors. The full staged gate checked snapshot bee98ba837f59a5fda85ddb912458db09027f4fb. All 637 tests passed with zero failures and 1712 assertions in 211.57 seconds. The gate failed coverage, with 47 findings across 103 product sources. Missing CLI and browser measurements and uncovered code remain. No source was excluded and no limit was lowered.
+
+This repair does not complete v2. Workflow recovery, circuit breakers, backups, federation, full OpenCode work execution, and complete configuration controls remain unfinished. No commit, push, main promotion, Actions run, paid call, or preview restart occurred.
+
+The coverage review led to a real socket test. It exposed a retry bug in pinned Bun 1.3.10. A closed connection raises an Error with a connection reset code, rather than a TypeError. The SDK now checks known temporary socket codes as well. The test passes after one or two dropped connections. Three failed attempts stop the call. Current [Bun fetch documentation](https://bun.sh/docs/runtime/networking/fetch) describes socket error codes. The pinned runtime result determined this repair.
+
+New unit checks also inspect local and hosted OpenCode configuration in the main test process. They check the installer command, local authentication setting, and retained hosted authentication. This closes a measurement gap left by command subprocess tests. The complete coverage gate remains unresolved. The full suite was not repeated after the socket fix; final affected results follow below.
+
+The final affected run passed 57 tests, zero failures, and 127 assertions in 10.65 seconds. It includes the socket recovery cases, OpenCode configuration, real service controls, and installed SDK consumers under Bun and Node. TypeScript, whole-source Biome, flat tests, promise limits, and unused-code checks passed after the repair. Changes remain local on review/titan-v2. No full coverage pass, commit, push, or preview update is claimed.
+
+## Automation requirements and acceptance plan
+
+The owner added automations as a required product capability. Automations must cover script invocation, workflow starts, harness wake and job signals, integration events, email actions, summaries, and cadence. Separate schedule records must provide authoring, cron previews, time zones, enable, disable, and tests. The same Titan server owns these capabilities with PostgreSQL state. No additional scheduler service, worker service, host cron task, or container is introduced.
+
+The existing change now includes native-automations. Its specification adds sixteen requirements and 64 scenarios. Tasks 33.1 through 33.16 cover implementation and acceptance. All remain pending. Proposal, design, development rules, shared OpenSpec context, and scenario ownership now include this scope. Earlier requirements and accepted tasks remain intact. The change has 28 capabilities, 213 requirements, 495 scenarios, and 253 tasks. Two tasks remain accepted.
+
+The design separates automation definitions, activation state, schedules, signal receipts, runs, and effect receipts. It retains pinned action revisions, current grants, durable admission, duplicate protection, and bounded recovery. A connected harness receives, acknowledges, claims, and completes a job through the shared work protocol. Notification delivery cannot establish completed work. Lost external replies require reconciliation before a possible duplicate effect.
+
+The authored acceptance plan is research/automation-journeys.md in this change. It covers actual isolated script execution, schedule cadence, mocked email, summaries, harness wake and completion, disable, restart, backup, and failed effects. It requires installed clients, browser interaction, scoped telemetry, formal reports, and E2E-generated guides with code, diagrams, and screenshots. It is an input plan, not generated documentation or a passing test result. No guide producer is registered without executable scenarios.
+
+The current runtime has no automation catalog, schedule service, or automation executor. Shared script execution, workflow execution, and complete harness assignments also remain unfinished. This update records the complete requirement and dependency order. It does not claim that those functions now work. The connected Titan MCP exposes legacy operations and lacks the v2 about and catalog tools. No legacy tool was used to claim v2 task progress.
+
+Strict OpenSpec and scenario ownership checks passed. The plain-language checker checked six edited documents with zero findings. Documentation checks checked 106 files with zero findings. These are specification and document checks; no automation runtime or E2E test ran. The earlier product coverage failure remains unresolved. Changes remain local on review/titan-v2, without a commit, push, Actions run, paid call, live message, or preview restart.
+
+## Capability discovery and recorded harness checks
+
+The owner requested capability discovery and recorded hook and skill checks for each harness. The current repair adds GET /capabilities, the capabilities.list API operation, and the capabilities_list MCP tool. The typed SDK uses the same schemas. The dashboard About page lists the same registered operations. Discovery includes versions, contract URLs, descriptions, current role access, feature switches, and stream availability. Search and pagination are bounded. Current grants and switches apply without restarting Titan. The shared operation guard applies the role rules shown by discovery. Planned operations do not appear as working tools.
+
+The connection skill and hook reminder now request capability discovery before choosing operations. Each declared harness has scrubbed installation and hook snapshots. A separate scripted MCP session creates, lists, and reads a skill against the real server and PostgreSQL. Its snapshot includes the shared operation contract hash. Changed schemas fail repeat comparisons. The test uses no paid model requests and sends no live messages.
+
+These are scripted event and protocol fixtures. They do not prove native hook delivery or model choice. Native configuration checks ran for Codex, Claude Code, Antigravity, and OpenCode. OpenCode also loaded its generated plugin and checked its hook functions. T3 Code remains a settings fixture without a running native session. Snapshot capture precedes native inspection because Claude and OpenCode change temporary profiles during inspection. This preserves the installer output and excludes generated profile identifiers.
+
+The first staged check rejected control flow inside a new test. The test now uses a shared factory; the flat-test check passed after this repair. TypeScript and Biome passed. The plain-language checker checked seven edited documents with zero findings. Strict OpenSpec and scenario ownership checks passed. The same change now has 28 capabilities, 215 requirements, 503 scenarios, and 255 tasks. Tasks 34.1 and 34.2 remain pending until their required acceptance checks pass. The README refresh passed 25 tests, zero failures, and 174 assertions in 5.77 seconds. The focused harness run passed twelve tests with zero failures and 116 assertions in 51.01 seconds. Five hook snapshots matched and five new skill protocol snapshots were recorded. The complete staged check is running for snapshot 7daaabc022894b2067e98fe2436fdd4c4855044d. Its final result must be recorded before reporting delivery.
+
+New guide inputs are registered with passing E2E producers for discovery and harness installation. Generated output remains staged until the complete documentation gate passes. No commit, push, main promotion, Actions run, paid call, or preview restart occurred. The earlier full coverage failure and broader v2 implementation gaps remain open.
+
+The first complete staged run found two About failures and the existing coverage gaps. An extra role check prevented About from returning its database failure report. The guard now adds checks only for restricted operations; ordinary reads retain their existing current-access checks. The corrected About and discovery run passed 43 tests, zero failures, and 138 assertions in 6.70 seconds. Installed SDK consumers now also call capability discovery under Bun and Node. Their standalone type check includes the discovery input and output contracts. The final complete staged check is running for snapshot 86f55c2306a648cea10dfb7b8b693810388c774d.
+
+The final staged run completed for snapshot 86f55c2306a648cea10dfb7b8b693810388c774d. All 669 tests passed with zero failures, ten checked snapshots, and 1825 assertions in 218.99 seconds. Installed Bun and Node consumers called discovery. Standalone SDK declarations passed. Desktop and mobile browser checks passed, including the discovery list and existing accessibility checks. Native client fixtures, event streams, settings, installation, and dashboard mutation checks passed.
+
+The required gate still failed coverage: 44 findings across 106 product source files. Missing measurements include server CLI files and browser modules. Other files retain uncovered lines and functions. No coverage rule was lowered or bypassed. All earlier policy, format, type, schema, package, link, specification, and documentation checks passed in this run. The report is a later documentation-only update; it does not change the tested source.
+
+Discovery and harness guide output remains in the ignored documentation stage. The same OpenSpec change retains both new acceptance tasks as pending. This work remains local and staged on review/titan-v2, without a commit or push. The existing preview was not restarted. Its process does not yet include this repair. Full v2 delivery, live native hook sessions, and a running T3 Code session remain unverified. Next: repair coverage measurements and uncovered behavior, rerun the required gate, and continue the pending v2 runtime work.
+
+Final diff review found trailing spaces emitted by Bun for multiline snapshot strings. The test factory now records those strings as arrays of lines before comparison. The snapshot data keeps every line. No output fields or checks were removed. The refresh run passed twelve tests with zero failures and 116 assertions in 48.65 seconds. TypeScript and the flat-test check passed after this test-only change. A normal repeat run is checking the ten saved snapshots without refreshing them. The full source result above precedes this snapshot presentation change; product code is unchanged.
+
+The normal repeat passed twelve tests with zero failures, ten matching snapshots, and 116 assertions in 47.29 seconds. No snapshots were refreshed in that repeat. Biome passed across 319 source and test files. The final diff check found no whitespace errors after the snapshot repair. All repair files and the delivery record are staged. There are no unstaged or untracked repair files. The full coverage gate remains failed; no commit, push, or preview restart occurred.
+
+## Private items and safer repeated checks
+
+New catalog items are now private to their first author. This applies to knowledge, skills, personas, and workflows. A workspace role alone grants no item access. Authors can name readers in each saved version. Read checks cover direct reads, lists, search, events, and pinned references. Both the requested and current versions must grant access. Only the first author can edit or archive an item. Activity queries now return only the caller's records.
+
+Project IDs are item tags and search filters in this batch. The dashboard starts a new draft in the selected tag. These changes do not complete project membership, current-project execution, team grants, or cross-project sharing. Full private tenancy remains open.
+
+Exact deduplication is an optional create setting. It compares full content, including project tags and readers, within the first author's items. An advisory lock serializes matching imports. Returning an existing item saves the request result without another version or event. Private items owned by other users cannot be reused or disclosed. Semantic matching and reversible merges remain open.
+
+The dashboard adds named project and reader fields and an exact-copy checkbox. Browser tests saved these controls and rejected duplicate readers and invalid project IDs. The generated private-item guide includes a diagram, SDK example, and screenshot. It stays staged while the full documentation gate remains open.
+
+The hook cache now uses checked receipts instead of empty tree markers. Receipts bind the tree, scope, platform, architecture, Bun and Node versions, and executable path. The source tree binds tool pins and policy. Existing dependency checks still check the lock and installed package versions before reuse. This does not hash every installed dependency byte or qualify every environment variable. Receipts expire after one day. The cache uses at most 256 slots, private files, atomic writes, and the common Git directory. Collisions cause a fresh check. Secret scans and commit metadata checks still run on cache hits. Failed checks save no passing receipt.
+
+The new code quality hook measures function statements and decision points. It also finds substantial matching token sequences in function bodies. Project limits are 50 statements, 20 decision points, and 80 tokens for duplicate checks. These are project policy values. They are not limits from a language standard. Two existing functions exceeded the decision limit and were split. The resulting scan measured 109 product files and 482 functions. Its largest function had 29 statements and its highest decision count was 19. It found no substantial duplicate function bodies.
+
+Existing formatting, spelling, dead code, schema, package, resource, and coverage checks remain in place. No check was disabled. New quality fixtures passed allowed and rejected cases. Cache fixtures reject missing, damaged, expired, future, mismatched-scope, and mismatched-runtime receipts. A real successful commit-to-push reuse remains unqualified while the full coverage gate fails.
+
+The same OpenSpec change now has 28 capabilities, 220 requirements, 520 scenarios, and 263 tasks. The new requirements cover private user and project spaces, exact copies, reviewed merges, a dead letter queue, saved cause chains, and hook reuse. A dead letter queue stores jobs that cannot be retried automatically. These requirements remain pending. The server still lacks workflow and automation execution, durable failed-job recovery, recursive trigger guards, complete formal proofs, and broad mutation coverage. The existing workflow ordering check rejects a cycle in saved steps. It does not prove runtime loop safety.
+
+Focused verification passed 44 tests across four files with 85 assertions. A later browser run passed 13 tests with 56 assertions. The harness update passed 12 tests with 116 assertions. Review of the snapshot changes found only five contract hashes changed for the new schemas. The full staged gate must be rerun and its result recorded below. No commit, push, Actions run, paid request, or preview restart occurred.
+
+The first full run found narrow-screen overflow and two outdated SDK input fixtures. The form controls now shrink within their columns. The SDK fixtures include the new empty project filter. No width, accessibility, or request checks were removed. The focused SDK run passed 22 tests. Four browser editing cases passed with 36 assertions after the layout repair.
+
+The final staged check completed for tree 40a72a969bda2b0df5a11daded1dcaa4919a5380. Source and document checks passed. The required coverage check still failed with 44 findings across 109 product source files. Missing measurements include browser modules and server command files. Other sources retain uncovered lines and functions. This is a failed delivery gate. No passing full-check receipt, commit, or push was created.
+
+A later private-item run passed all 19 tests with zero failures and 64 assertions in 7.16 seconds. It used real PostgreSQL and browser interaction. It refreshed the staged guide and screenshot after the layout repair. The screenshot was inspected with the privacy editor expanded. This focused result does not replace the failed full gate.
+
+Changes remain staged locally on review/titan-v2. The existing dashboard preview was not restarted. Full v2 delivery remains incomplete. Next work includes actual project membership and grants, shared editing, reviewed merges, and object deduplication. Failed-job recovery, runtime loop limits, full formal checks, broad mutation tests, and coverage repairs also remain open.
+
+## Installed use and saved workflow tasks
+
+The server now has saved harness task runs. MCP, HTTP, SDK, and dashboard controls start a pinned workflow, read and list runs, claim ready tasks, report results, cancel work, and replay events. The server keeps claims, attempts, outputs, and history in PostgreSQL. There is no separate worker.
+
+Each claim has a person, harness session, token, deadline, and run version. Current workspace and input access are checked again on reads and changes. A participant list cannot grant access to private inputs. Removed access closes later stream delivery. Competing claims cannot overwrite each other. Failed work allows three attempts. Exhausted work remains visible. Reports await review; they do not grant release approval.
+
+Runs have limits for steps, inputs, participants, active work, claim time, total time, saved size, and history. The list excludes unreadable runs before applying its page limit. This prevents a revoked earlier record from hiding a later readable record. These limits are implementation bounds, not measured scale claims.
+
+A checked preview archive was built and installed in private local state. The installed server exposed 23 MCP tools. Codex used its MCP tools to author a skill, persona, workflow, and run. It claimed the implementation step and saved its work report. It then claimed verification and saved a failed full-suite result. The failed task returned to the queue and retained its earlier report.
+
+Manual server replacement kept the same PostgreSQL records and private state. After replacement, the saved run had version five and five history entries. The doctor command reported that the server, database, and activity checks were ready. The dashboard served the run, generated workflow guide, test results, and screenshot. This checks manual replacement and recovery. It does not check automatic rolling upgrades.
+
+The initial focused run passed 35 tests with zero failures and 34 assertions. It covered current access, stream closure, competing claims, claim expiry, cancellation, retry limits, active work bounds, and desktop and mobile dashboard use. The harness installation check passed 12 tests with 116 assertions. Its reviewed snapshots include the seven new operations and current skill guidance.
+
+The complete local test run passed 737 tests and failed four tests, with 1,912 assertions in 246.97 seconds. The four discovery fixtures still expected the earlier tool registry. They were updated to include the new run tools. The discovery cases then passed. Two new pagination cases also passed after correcting a fixture parameter type. The full coverage check still failed with 44 findings across 116 source files. It reports both missing measurements and uncovered behavior. No check was reduced or bypassed.
+
+Source mutation checks killed eight renderer mutations and five claim and access mutations. These checks cover named defects only. They are not a formal proof or complete mutation coverage. The workflow guide includes a diagram, SDK example, screenshot, current limits, and generated test results. It remains staged until the complete documentation gate passes.
+
+Complete project membership, registered executors, script execution, scheduling, independent review, safe effect recovery, federation, full formal checks, and automatic upgrades remain unfinished. The installed preview is not full v2 delivery. No new acceptance task was closed. No commit, push, main promotion, or GitHub Actions run was made.
+
+## Installed guides and the next complete check
+
+The complete staged check for tree `5dbb165e9c273d897e6b92c80c61edd2833a1039` passed all 743 tests with zero failures. It checked ten snapshots and 1946 assertions in 250.53 seconds. Coverage still failed with 46 findings across 116 product source files. No passing delivery receipt was created. Command and browser process measurements remain missing, and other paths remain uncovered. No coverage rule was changed.
+
+Actual installed use found a documentation defect. Guides depended on the repository being the working folder. The preview package now carries checked guide inputs, generated pages, receipts, and registered screenshots in `documentation.json`. Both the server installation and its harness plugin include that file. Serving checks the saved source, output, and image hashes. A bounded cache reloads when the file changes. An explicit documentation root still selects that root.
+
+Packaging rejects linked files and linked parent folders outside the selected root. A root folder alias remains usable. Only registered guide files and images are copied. Local state, knowledge, and unrelated folders are excluded. Stale or missing guide records remain unavailable; packaging does not declare them checked. Archive and file limits remain enforced. The total extracted size limit now allows the server bundle and its bounded documentation file.
+
+The focused package, installation, archive, and documentation run passed 38 tests, zero failures, and 78 assertions in 16.18 seconds. A further negative archive test rejected an unknown image name. Installed server and plugin cases removed their source documentation before reading guides. Changed inputs, pages, images, and private path links were tested. These are local preview checks, not signed release or automatic upgrade checks.
+
+The current installed server started from `/tmp`. It serves the workflow and installation guides, their test results, and the workflow screenshot. Its 23 MCP tools remain available. The saved development run retained revision five and its history after replacement. The replacement was manual. Automatic rolling updates remain unfinished.
+
+Two further recovery cases passed under pinned Bun 1.3.10. Owner and participant claims each expired three times without a report. A further claim marked the task failed, cleared its token and deadline, and retained five history records. Late reports were refused. These cases do not prove external script effect recovery.
+
+The product page and catalog guide now describe saved harness tasks and their limits. Independent review, script execution, and complete orchestration remain open. No acceptance task was closed. This batch remains local on `review/titan-v2`. Full staged verification must run again after the package changes. No commit, push, main promotion, or Actions run occurred.
+
+The next complete staged check finished for tree `d0eb4db7546b5658153c89ee726be49e5b8f43a9`. All 759 tests passed across 59 files. It checked ten snapshots and 1961 assertions in 260.25 seconds. The required coverage check failed with 50 findings across 119 product source files. The portable documentation paths add coverage gaps because their installed tests run in separate processes. Other uncovered paths remain. No measurement was invented, and no required source was excluded.
+
+Before tests, the staged type, schema, lint, formatting, spelling, unused code, quality, package, specification, link, and document checks passed. The staged README scenarios passed 25 tests and 174 assertions. This is a failed full delivery check, despite passing tests. The final report update follows that tested snapshot.
+
+The installed dashboard was also checked at widths of 1440 and 320 pixels. Neither check found a page error, horizontal overflow, or an Axe accessibility finding. These checks cover the saved workflow run page, not every user interaction. Screenshots remain in private local test output. Doctor reported ready database and activity checks. The current manual installation includes the refreshed product guide and runs from `/tmp`. MCP reads found 23 tools and the saved run at revision five with five history records.
+
+Titan stores the latest check summary as draft knowledge through its own MCP. The failed verification report remains in run history. This does not constitute independent review. Automatic updates, full formal verification, script execution, and complete multiplayer delivery remain open. No commit, push, main promotion, or Actions run occurred.
+
+## Report drafts, license checks, and installation limits
+
+The shared registry now exposes `support.prepare` through HTTP, MCP, SDK, and the About page. It prepares a bug or feature draft for the repository's GitHub form. It masks common credentials, private keys, URLs, local paths, email addresses, and numeric network addresses. Quoted credential fields are checked too. Masking cannot find every secret. The user must review the draft and submit it. Titan does not send files, settings, logs, knowledge, or an issue.
+
+Security reports return only the private reporting link, with no title or report text in the link. The security policy now forbids public security details. Private reporting availability on GitHub remains unverified. The generated report guide includes API and SDK examples, a diagram, test results, and wide and narrow screenshots. Browser cases found no page error, horizontal overflow, or measured accessibility violation at widths of 320 and 1440 pixels.
+
+The first complete test run passed 785 tests and failed five harness snapshots across 61 files. It checked 2043 assertions in 269.18 seconds. The five differences were the added report tool and its schema hash. Only those snapshot fields were changed. The affected report, license, and harness cases then passed 44 tests and ten snapshots, with 212 assertions in 52.49 seconds. Installed npm SDK consumers passed ten tests, including report calls under Bun and Node. Four license command cases passed, including refused unknown arguments. Final source type checks passed.
+
+The required staged gate for tree `1215338731c8c7f86d67072db9cee428bf6d648c` passed its source and package checks. It then failed the license check with 41 unresolved findings. Some terms need review. Some packages lack license text or declared terms. The check does not label all these packages unlawful or closed source. The policy was not widened to hide findings. No passing delivery receipt was created.
+
+The new bounded license scan reads direct and indirect installed dependencies. It covers runtime, build, and test packages. Runtime notices retain the license text and a lock file hash. Line endings and trailing spaces are normalized. Server archives, installations, plugins, and SDK packages now carry the license and notice files. The container copy rules include them and the checked guide bundle. Container build checks refuse missing inputs. The license commands have checked help text and a generated guide. Runtime, PostgreSQL image, system package, font, and external harness reviews remain open. Package checks do not establish full legal compliance.
+
+A fresh `bun run test` completed after these repairs. Its required coverage check failed with 52 findings across 126 product source files. These include missing browser and command measurements, plus uncovered lines and functions. The captured final output omitted the test totals because it was truncated. This report does not infer a complete passing test count from that output. No coverage rule, source list, or hook was weakened.
+
+The current manual installation runs outside the repository folder and exposes 24 MCP tools. Its report tool masked a synthetic credential and returned `published: false`. Its generated report guide loaded with a checked receipt. The saved development run retained revision five. A later claim attempt was refused and did not change it. The latest check results were saved as draft knowledge, not as accepted evidence or a completed run.
+
+Mac Docker installation is not ready for acceptance. The current server binds to loopback inside its container. A normal published Docker port cannot reach that address. Changing the container copy rules does not fix that network gap. The checked host is Linux on x86-64. Its Docker CLI reports a Podman server. This is not Docker Engine, Mac, Windows, or multi-machine qualification. Distributed access and complete many-harness work remain unfinished.
+
+The same OpenSpec change now has 266 tasks, with two accepted tasks. The added report and license tasks remain pending. Full v2, formal verification, automatic updates, and complete installation qualification remain open. No commit, push, main promotion, external issue, paid call, or GitHub Actions run occurred.
+
+## Script, API, and MCP component correction
+
+The owner requires components beyond provider API adapters. Components include scripts and external MCP servers over HTTP or standard input and output. The same Titan service must expose their settings, discovery, routing, streams, and inspection. The existing change now records this scope and the complete generated-guide requirement. The old research text that proposed separate Docker workers has been corrected.
+
+This revision adds versioned component drafts to the existing PostgreSQL catalog. It reuses owner and reader grants, request keys, saved versions, title search, pagination, archive, and catalog events. Named dashboard controls edit connection type, URLs, programs, arguments, script language, code, limits, settings, and route names. Missing programs and languages do not block saving. Secret IDs remain unresolved draft references. Saving starts no process and contacts no server.
+
+The component tests cover all four connection types through HTTP, MCP, SDK, and SSE. Browser cases cover all four forms at 320 and 1440 CSS pixels. The focused final authoring run passed 24 tests with 145 assertions. The earlier rendering and authoring run passed 46 tests with 161 assertions. Installed npm SDK consumers passed component authoring under Bun and Node. These are authoring results, not routing or execution acceptance.
+
+The first browser runs found a missing accessible name, narrow overflow, a route preview without keyboard focus, and hidden fields made visible by CSS. The later focused run passed the visibility, overflow, and measured accessibility checks after fixes. Large full-page screenshots also exceeded the existing portable-documentation limit. The producer now captures configuration sections without raising that limit. The new guide refuses generation unless every required authoring, refusal, grant, and browser case passes.
+
+Live component discovery, route input and output contracts, token separation, secret lookup, execution boundaries, cancellation, and recovery remain unfinished. Tools, resources, prompts, protocol changes, health, hot configuration, and complete adapter lifecycle still need implementation and acceptance. No task in section 37 is marked complete. Mac, Windows, many-machine cooperation, and full v2 delivery remain unqualified.
+
+The fresh full run passed 827 tests and failed one mutation-command test across 63 files in 285.60 seconds. Its required coverage check reported 54 gaps across 130 product source files. The mutation test used an old image-name search after image names gained digits. The corrected target passed its focused command test. All 13 selected mutations were killed. This later result does not turn the full run into a passing run.
+
+The staged gate reported 41 unresolved dependency license findings. No coverage rule, archive limit, hook, or license rule was weakened. Full delivery remains blocked.
+
+The checked server preview was built, packed, and installed in a new local folder. Only the task-owned preview process was replaced. Its PostgreSQL state was retained. The installed server passed MCP about and discovery calls. It saved and read four synthetic component drafts through MCP. The component dashboard and generated guide returned HTTP 200 on port 7734. Draft knowledge revision five records these results. This was a manual preview replacement, not an automatic update test. No external component was contacted or executed.
+
+## Delivery review and stream recovery repair
+
+The owner clarified that defects must be fixed before delivery and push. The implementation remains on `review/titan-v2`. The current change has 274 tasks and two accepted tasks. Pending tasks include partly implemented work. Their acceptance status does not mean that no code exists.
+
+| Area                  | Present in the checked implementation                                                   | Still missing for the agreed delivery                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Server and database   | One TypeScript server and PostgreSQL; shared operation registry                         | Complete hosted access and qualified container networking                                                  |
+| Library               | Scoped draft knowledge, skills, personas, workflows, components, scripts, and templates | Complete script lifecycle, template workflow bindings, document authoring, and trusted knowledge admission |
+| Component connections | Draft API, script, HTTP MCP, and local MCP settings                                     | Live discovery, dispatch, execution, secret lookup, and complete recovery                                  |
+| Work                  | Saved pinned workflows, harness claims, expiry, retry limits, reports, and history      | Task execution, schedules, automations, team agreement, channels, and arbitration                          |
+| Knowledge checks      | Draft records and saved source references                                               | Full ingestion, independent source checks, calibrated text checks, and formal mutation gates               |
+| People and projects   | Current membership and scoped read checks                                               | Complete user and project management, invitations, distributed login, and sharing controls                 |
+| Multiple Titans       | Requirements and ownership maps                                                         | Network membership, shared authority, graph exchange, and partition recovery                               |
+| Operations            | Startup, basic health, workspace settings, and activity records                         | Complete backups, restore, rollback, rolling updates, and PostgreSQL upgrades                              |
+| Files                 | Declared user and project storage requirements                                          | Upload, download, object adapters, indexing, and complete storage controls                                 |
+| Integrations          | Draft configuration and provider requirements                                           | Working GitHub, GitLab, Jira, and Slack adapters and their mocked contract journeys                        |
+| Verification          | Tests, selected source mutations, and blocking quality checks                           | Complete owned coverage, executable proofs, checked coordination models, and license findings              |
+| Dashboard and guides  | Catalog forms, run views, settings, activity, and staged checked guides                 | Every required capability page and complete generated delivery documentation                               |
+| Installation          | Checked Linux local previews and installed SDK consumers                                | Actual Mac and Windows qualification, Kubernetes acceptance, and complete many-harness use                 |
+
+The SDK now has `watchEvents()` for bounded event reconnection. It retains the last delivered sequence across connections and filters repeated events. It sends that sequence in the request body and `Last-Event-ID` header. Existing `events()` remains a single-connection reader. Both use the same event contracts and access checks.
+
+The watcher reuses checked retry delays, random variation, attempt limits, cancellation, and a total deadline. It stops on denied access, invalid responses, or exhausted attempts. It does not save application progress after the caller stops. It does not establish retention-gap recovery, uninterrupted service, or exactly-once application effects.
+
+The focused combined SDK run passed 45 tests with 49 assertions. A later focused run added the total deadline case. Installed npm consumers passed reconnect and repeated-event cases under Bun and Node. Real PostgreSQL retained events while the tests replaced the Titan server. Four new source mutations removed replay, access, exhaustion, or cursor guards. Each caused assertion failures after its unchanged test baseline passed. The public mutation command passed with nine assertions and now checks 17 selected mutations.
+
+The stream behavior follows the [server-sent event cursor rules](https://html.spec.whatwg.org/multipage/server-sent-events.html#the-last-event-id-header). Titan uses its existing POST operation and bounded retry policy rather than the browser EventSource interface. The generated SDK guide includes the tested method, settings, cancellation, a code example, and a connection diagram.
+
+The full suite and staged checks retain the delivery decision. No task is accepted from these focused results alone. No hook, coverage rule, license rule, or release check was weakened.
+
+The final full run passed 844 tests across 64 files in 300.08 seconds, with ten matched snapshots and 2,248 assertions. Its required coverage check still failed: 54 findings across 131 product source files. The new watcher has no line or function gaps in this run. Socket tests proved recovery after one or two closed connections and refusal after three failed attempts. The earlier full run passed 840 tests but had one additional watcher coverage finding. The added socket cases cover that branch rather than excluding it.
+
+Staged snapshot `fe3c670e60bc7668263d488d1f7424172a56f8ed` passed the configured checks through package policy. Its license check failed with 41 findings. Later socket cases and this final report require a fresh staged snapshot. GitHub reports Actions disabled. No commit, push, main promotion, external provider write, or paid call occurred. Full v2 remains incomplete for the reasons in the table above.
+
+The later staged check of snapshot `615a251b84c473c86ddc56847805a78639faebd9` also stopped at the same 41 license findings. The corrected SDK guide passed its installed-consumer producer again: 16 tests, zero failures, and 20 assertions. The server preview and local SDK archive were rebuilt. A new checked preview installation replaced only the task-owned process and retained its state. This was manual replacement, not rolling-update acceptance.
+
+The running preview passed MCP about, discovery, and selected skill reads. Draft knowledge revision six records the final failures and remaining scope. A clean installed Node SDK consumer read and wrote through this preview and received a saved event. The workspace SDK watcher also read a saved event from this installed server. Its checked SDK guide returned HTTP 200 and contained the new method and connection diagram. The local SDK archive is `dist/preview/titan-sdk-0.2.0-alpha.1.tgz`. Private registry operations and complete release qualification remain unfinished.
+
+## Event stream line endings and comments
+
+The SDK rejected carriage return line endings and dropped events when a comment appeared beside their fields. The new network tests reproduced both defects before the repair. Event reads now accept LF, CRLF, and CR line endings, including split reads. They skip comment lines without discarding adjacent events. Event contracts, sequence checks, reader cleanup, and input limits remain in place. These rules follow the [HTML event stream format](https://html.spec.whatwg.org/multipage/server-sent-events.html#parsing-an-event-stream). This is not a claim of complete EventSource behavior.
+
+The focused SDK run passed 48 tests with 67 assertions. The PostgreSQL and installed-package run passed 32 tests with 36 assertions. Clean Bun and Node consumers read saved events across server replacement with carriage return line endings and comments. The generated SDK guide records these checks. Type, lint, structure, schema, unused-source, promise, link, spelling, and OpenSpec checks passed. The plain language check found zero issues in the updated guide.
+
+Staged snapshot `f449c813b0de5655dca549f762ce712b7fe29e34` stopped at the same 41 license findings. No hook or license rule was bypassed. The local SDK archive was rebuilt from the tested code. Its SHA-256 is `23ff8ee5e703f199b4696dd5e5a47e50ee036475fefb6e05fb9882fdf08e69a0`. The installed server still responds to MCP about and discovery. Its existing process and state remain in place. No commit, push, main promotion, or external publication occurred. Full v2 remains incomplete.
+
+The final full run passed 860 tests across 65 files in 304.01 seconds. It matched ten snapshots and made 2,264 assertions. All 17 selected mutations were killed. The required coverage check still failed with 54 findings across 131 product source files. The SDK event parser has no measured line or function gaps. The retained log is `.titan-delivery/v2-wire-full-test.log`. Passing tests do not close the unfinished capabilities listed above.
+
+## Native script and template drafts
+
+Scripts and templates now have their own catalog types and saved versions. API, MCP, SDK, streams, and dashboard use the shared catalog operations. Script drafts can name missing tools without blocking an edit. Previews highlight common script languages. Script execution, toolchain checks, full script declarations, import, and export remain unfinished.
+
+Templates have typed fields and seven output formats. The `templates.render` operation checks current access and reads the requested saved version. It refuses wrong fields and limits output before adding more text. Rendering sends no message and executes no expression. Inserted values receive format-specific escaping. Workflow binding to template versions remains unfinished. These drafts do not complete the authoring specification.
+
+The focused authoring run passed 61 tests with 208 assertions. This includes desktop and narrow browser forms, access refusal, saved history, field errors, and output limits. Separate template guards passed 18 tests. Four schema tests proved initialization, rollback after a forced error, and successful retry in isolated PostgreSQL schemas. Schema initialization now uses one transaction and a shared lock. This does not establish a complete versioned migration system.
+
+All 21 selected source mutations caused assertion failures after passing unchanged tests. Four new mutations cover template field checks, type checks, output size accounting, and escaping. No build error or timeout counted as a kill. These checks do not prove complete formal verification.
+
+A checked package was installed and started with the existing private preview state. MCP about reported ready basic checks and 25 tools. MCP created script and template examples and rendered the saved template. A clean installed Node SDK consumer used 11 script languages and seven template formats against this preview. The guide and its screenshot returned HTTP 200 from the installed package. The dashboard is `http://127.0.0.1:7734/dashboard`.
+
+The installed server bundle SHA-256 is `ae2a1db225e2fe1891207a1d96fcc31727bc0a47d282a944acb96790e20ad803`. This was a manual installation, not rolling-update acceptance. The earlier preview process had ended before replacement. The existing private state was retained. No unrelated server, container, or volume was removed. Draft knowledge revision eight records these results without marking them accepted.
+
+The earlier coverage check still reports 54 findings across 137 product files. The new authoring modules have no measured line or function gaps in that report. The new full run executed 945 tests across 68 files in 325.80 seconds. It passed 940 tests and failed five harness snapshot checks. It made 2,508 assertions. The snapshot file was malformed after an edit during the earlier test process. That process later wrote its cached copy over the edit. The file has been restored and updated for the new template tool. The separate harness run then passed all 12 tests and ten snapshots with 116 assertions. The README generator passed 25 tests and refreshed the product page from its updated source input. The full log is `.titan-delivery/v2-native-authoring-full-test.log`. The required coverage check still failed with 54 findings. No commit, push, main promotion, or full v2 delivery is claimed.
+
+Staged snapshot `1f5b9a9774095a454009600ab91e3b0b411b4260` passed the configured checks through package policy. Its license check failed with 41 findings. The staged gate stopped there. The hook did not rerun the complete suite after that failure. No license rule or hook was bypassed.
+
+The privately packed SDK archive SHA-256 is `8061b88eded32166d8c842f7a12d68828431104487da1ef78033d40a717ca9ce`. The installed preview received the refreshed checked documentation file without replacing its running process. Its product guide returned HTTP 200 and showed the new draft authoring text. This manual documentation refresh does not establish automatic updates or complete hot configuration changes.
+
+Full v2 remains incomplete. The earlier capability table and remaining OpenSpec tasks still apply. No commit, push, main promotion, external provider write, or paid call occurred.
+
+## Startup and recovery follow-up
+
+Startup now saves database change versions and checksums. A checksum checks that the saved SQL text matches this code. Pending changes and their saved records share one transaction. Startup refuses changed checksums, missing earlier versions, and unknown later versions. Applied SQL must stay unchanged when adding a later change. This history check does not inspect every table for changes made outside Titan.
+
+Lock waits stop after five seconds. Each SQL statement has a thirty-second time limit. These limits stay inside the startup transaction. A current database no longer needs its tables rebuilt at each start. The PostgreSQL tests held both the shared startup lock and a table lock. Both waits failed within the limit. Releasing each lock allowed a later attempt to succeed. Separate tests checked rollback after a failed change and refusal of changed history. All 11 tests passed with 40 assertions. Process interruption during a change remains untested.
+
+The full suite then passed 952 tests across 68 files, with ten snapshots and 2,535 assertions, in 329.04 seconds. This run included the dashboard, MCP, SDK, local installation, harness, and selected mutation checks. The coverage gate still failed with 54 findings across 138 product sources. The new database change module had no measured line or function gaps.
+
+Both installed user and project startup checks now read the three saved database change versions. Their separate suite passed ten tests with 72 assertions. It generated the updated startup guide. These runs used the existing test database. They do not prove complete container deployment or upgrade recovery.
+
+## Documentation recovery repair
+
+A failed guide read stayed cached. Restoring valid bytes with the same timestamp and size left later requests broken. Two new installed-server checks reproduced this fault with invalid JSON and an invalid guide version. The first test attempt also exposed an early fixture cleanup error. That fixture error was fixed before checking the product fault.
+
+The server now clears a failed cached result. A later request can retry without a restart. Internal guide failures return a server error rather than a bad-request result. The tests restored the original bytes with the same timestamp and size. Both recovered the guide and its checked image. The affected documentation and dashboard suites passed 35 tests with 102 assertions. Type checks and code quality checks passed after this repair. The complete suite has not been rerun after it.
+
+## Dependency license repairs
+
+Three pinned dependency patches repair missing license records. No allowed-license rule changed. Khroma 2.1.0 now declares MIT in its package record. Its existing license text stays unchanged. The checked release files are [the package record](https://raw.githubusercontent.com/fabiospampinato/khroma/v2.1.0/package.json) and [the license](https://raw.githubusercontent.com/fabiospampinato/khroma/v2.1.0/license). The installed license file SHA-256 is `66b333b0f66759a0b710459e03f7029abe17f4358114a128d2c972e642961b49`.
+
+The OpenCode SDK and plugin packages now retain their original release license. Their package records declare MIT at version 1.15.13. The checked sources are [the SDK record](https://raw.githubusercontent.com/anomalyco/opencode/v1.15.13/packages/sdk/js/package.json), [the plugin record](https://raw.githubusercontent.com/anomalyco/opencode/v1.15.13/packages/plugin/package.json), and [the release license](https://raw.githubusercontent.com/anomalyco/opencode/v1.15.13/LICENSE). The copied file SHA-256 is `625f0f619133f89bbbb2abe37369613dfa1885eba1e50d02170deb62bb42cb6b`.
+
+The license command rebuilt the notices and still failed with 38 findings. The license unit and command checks passed 18 tests with 40 assertions. Package policy passed with zero findings across 12 workspaces. These repairs do not clear the full license gate or establish full legal compliance. Full v2 delivery, commit, push, and main promotion remain unfinished.
+
+## Migration mutation checks and installed preview
+
+Three new source mutations remove checksum, version order, or unknown-version checks. The first run left the version order mutation alive. The old missing-version case also broke checksum order. It could not test the version check on its own. A new case shifts version numbers while keeping checksums in their original order. After this test repair, all three mutations caused assertion failures. The public mutation command passed with all 24 selected mutations killed. Its combined command and migration guard suite passed six tests with 27 assertions. No build error or timeout counted as a kill. These selected checks do not prove complete formal verification.
+
+The README generator passed 25 tests with 174 assertions. It refreshed the product and package pages. A checked preview archive was built, installed in a new private review folder, and started with the existing private state. Only the preview process started in this turn was replaced. Its stop completed with exit code zero. MCP about then reported ready basic checks at `http://127.0.0.1:7734/dashboard`.
+
+The installed server bundle SHA-256 is `f8106a213bb9bae20baf1159f8019eeb6e907b9b0c8ad1e78f21a0d831d7b446`. This is a manual review installation. It does not prove automatic upgrades or the full v2 workflow. The same 274-task OpenSpec change remains active, with two accepted tasks. Its unfinished work has not been removed or marked complete.
+
+## Process loss during database changes
+
+New tests stop a real migration process with SIGTERM and SIGKILL. A table lock holds the first schema change after the transaction starts. The test checks the active SQL before stopping the process. It releases the table lock and waits for PostgreSQL to close that connection. New tables and saved change history are absent after rollback. Only the table prepared by the test remains. A later start applies all three changes.
+
+Two other cases check successful fresh and repeated starts in separate processes. The installed-startup documentation scenario also checks process loss. These combined tests passed 14 cases with 92 assertions in 16.10 seconds. Type, code quality, flat-test, and plain-language checks passed. These cases do not prove recovery from power loss, damaged storage, or a full product upgrade. Task 1.3 remains open for its complete storage and container contract.
+
+## Retained license notices
+
+Both installed Linux Biome binary packages now retain the three license files from their matching 2.6.8 parent package. These files are MIT, Apache, and the original Rome MIT notice. Their SHA-256 values are `4f6a0d776a00c0f46e1da1879321896071494229aa3219862a625e4560691a3a`, `e2746aba8799f7a3378259f36a83a079e811ca7926cbdd248a2eb7ca9cbbac5d`, and `dd3cd750e06451ce467ac3dbc1b437f4474e81fdde45153c95ab6ea1cffc6747`.
+
+The scanner also missed names such as `ROME-LICENSE-MIT`. It now reads these prefixed names under its existing file and path limits. The license unit and command checks passed 20 tests with 46 assertions. The license command rebuilt notices and still failed with 36 findings. No allowed-license rule changed. These local Linux repairs do not establish license qualification on other hosts.
+
+Staged snapshot `887cddc62ae3c5e77cbd459a172faea6b67e4630` passed the configured checks through package policy, then stopped at 38 license findings. That snapshot preceded the Biome repairs and process-loss cases. No commit, push, main promotion, or full delivery is claimed.
+
+## Complete recovery test run
+
+The new full run passed 962 tests across 70 files in 334.27 seconds. It matched ten snapshots and made 2,576 assertions. This run includes the documentation cache repair, server error replies, process-loss cases, and prefixed license names. The log is `.titan-delivery/v2-process-recovery-full-test.log`. The required coverage check still failed with 55 findings across 138 product source files. Child-process tests do not fill the parent process coverage record. No missing file or function was excluded.
+
+Four later dashboard tests checked healthy and closed database connections. Healthy pages returned HTTP 200. Database failures returned HTTP 500 without the database URL or raw driver error. These tests passed with four assertions. They did not change product source. Type, lint, unused-source, and flat-test checks also passed.
+
+Seven later license-only patches retain exact upstream MIT files. They cover Lefthook 2.2.2 and its installed Linux binary, both installed Linux dprint 0.65.0 binaries, and three dprint plugins. The checked plugin versions are Markdown 0.29.0, TOML 0.10.0, and Dockerfile 0.8.0. Their sources are the matching release files for [Lefthook](https://raw.githubusercontent.com/evilmartians/lefthook/v2.2.2/LICENSE), [dprint](https://raw.githubusercontent.com/dprint/dprint/0.65.0/LICENSE), [Markdown](https://raw.githubusercontent.com/dprint/dprint-plugin-markdown/0.29.0/LICENSE), [TOML](https://raw.githubusercontent.com/dprint/dprint-plugin-toml/0.10.0/LICENSE), and [Dockerfile](https://raw.githubusercontent.com/dprint/dprint-plugin-dockerfile/0.8.0/LICENSE).
+
+The copied file SHA-256 values are `bada014d17255e0adcb77f0f3fdc65949fc9623e334999ad1dad4c102e0cbf43`, `f49eac7bc59816a4b7fffd64914169ef46deb636f94b77eaa274e7352983c3fa`, `193c768fb8fe4ec0c69902f6e67f10550bf5abaed1925c87bf1e4740d875cfcc`, `cca6ac7ebae91401de7520120a57225886f308456123f29d0728e50ff2f3b494`, and `9039b024904a2a6f54c8594647d8f8e16029f9b6c0067ca345f3c59a2e033674`. They follow the source order above. The frozen lock file installation passed with scripts disabled. The license checks passed 20 tests with 46 assertions. Regenerated notices still failed the full license check with 29 findings. No allowed terms changed, and full legal compliance remains unproven.
+
+## Remaining license findings
+
+Fifteen further license-only patches retain matching release text. Six native packages use the installed parent files for OXC parser 0.156.0, OXC resolver 11.24.2, and Rolldown 1.2.19. Each parent names the exact binary version. The Rolldown patches also retain its third-party notice. The two OXC files share SHA-256 `95ced5ecf1133fbf41d409b5555c86c344f83f3b019926057ddbc07cfdcc27b3`. The Rolldown license and notice hashes are `23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734` and `a877291d800ed43692f3f9ae09d8e01cc6f7293ad39d43896059c188ffbb8b7c`.
+
+Seven packages retain the original [Yuku 0.19.0 license](https://raw.githubusercontent.com/yuku-toolchain/yuku/v0.19.0/LICENSE). Its SHA-256 is `8ac8d8d1663cc193ccb3fde7494ccb8e41d63de07047c20c6778c24ca09bc37f`. These packages are core, parser, code generator, tree helpers, types, and both installed Linux binaries. The YAML formatter retains its [0.6.0 release license](https://raw.githubusercontent.com/g-plane/pretty_yaml/v0.6.0/LICENSE), with SHA-256 `2efe0331e360cdaa2701ae0b42fa1ce6002ee52675d648a0c49029b5f27eb734`.
+
+Bun failed to prepare the msgpackr native package for patching. A new-file diff was prepared from its matching 3.0.7 parent license instead. Bun applied that diff through its normal install checks. The installed file matches the parent SHA-256 `d00470775464c789c7ac04cfba3bf1b79ef149790eb72556d1c51d8f50c8e7f3`. No executable file changed. The frozen lock file install passed again with scripts disabled.
+
+The license command now fails with 14 findings, down from 41 before these repairs. Twelve require review of their terms. Two still lack retained license text: Bun types 1.3.10 and Kubernetes types 1.30.0. The log is `.titan-delivery/v2-licenses-current.log`. The runtime and build dependencies still need complete release qualification. No allowed terms or required checks changed.
+
+Staged snapshot `307d29a1c7a5b3452d5f6c98275a596b4c5f0f62` passed its configured checks through package policy, then failed at 29 license findings. It preceded these fifteen patches. Full v2 remains incomplete, including the runtime capabilities listed earlier. No commit, push, main promotion, or external publication occurred.
+
+## Installed SDK instructions
+
+The SDK archive omitted its README. The build now includes the generated package guide and a quick start example. Tests read that example from the installed package and run its exact code through Bun and Node. Both read the server version and dashboard address. Two unsafe origins failed with schema errors before a request. The installed SDK suite passed 26 tests with 30 assertions in 12.57 seconds. The package guide producer passed 11 tests with 143 assertions. Type checks passed after this change.
+
+Before this README repair, staged snapshot `764bdf1e6b20cbeb51461a56323667da99e99b5d` passed its configured checks through package policy, then failed at 14 license findings. A separate installed SDK, license, and dashboard failure run passed 46 tests with 76 assertions. The full 962-test run preceded the README change. No later complete-suite pass is claimed.
+
+The running review server kept its existing process and state. Its checked documentation file was refreshed from the verified preview archive. The startup guide returned HTTP 200 and showed the process-loss checks. This manual file refresh does not prove automatic updates. Private draft knowledge revision eleven records the measured results and unfinished scope. It has not been accepted as release evidence.
+
+Staged snapshot `58d51afe3500d0047899e567dc04fea15314fa00` includes the README repair. It passed configured checks through package policy and failed at the same 14 license findings. Its spelling check found zero issues across 681 files. The repacked private SDK contains seven files, including its generated README. Its SHA-256 is `058a0432cb3e359d4a59bd9ed1ed6a7bdc5259cd2db04d52c135c5c917543c6c`. The running dashboard returned HTTP 200 for its updated package guide and showed the quick start. Draft knowledge revision twelve now records this result. No process restart or external publication occurred.
+
+## Reviewed package terms and source checks
+
+The installed package license check now passes. Twelve saved reviews bind the package name, version, declared terms, and retained notices to a SHA-256 hash. Each review records its source, chosen terms, and distribution duties. Changed packages and unused reviews fail the check. The global list of allowed terms did not expand. Two notice patches retain standard reference text and explain the missing original grant. They do not invent copyright holders. Complete legal compliance still needs the separate runtime and image checks.
+
+The full local suite passed 1,039 tests across 76 files in 345.70 seconds. It matched ten snapshots and made 2,722 assertions. The coverage check then failed with 47 findings across 138 product source files. No source was excluded. The log is `.titan-delivery/v2-reviewed-license-full-test.log`. Later tests are separate from this complete run.
+
+About now uses the configured local port. Database setup now passes the current environment to the selected container command. Earlier tests passed a fake engine path, but native process creation used the original environment. That defect started one real test container. Its installation label and temporary mount were checked before that exact container was removed. No general prune ran. The temporary database folder was then removed through the container user namespace. No folder from that incident remains.
+
+New source tests check actual item selection, saved stream changes, paused updates, and removed access. They also check damaged installed guides and images. A new transport test found that an MCP session could remain open after its HTTP client left. Request cancellation now closes the stream and session. The focused transport cases passed. These tests use injected transport failures. They do not establish native harness fault recovery.
+
+The existing review installation is available at `http://127.0.0.1:7734/dashboard`. It still uses the earlier saved bundle. Restarting that bundle did not install the new source changes. The single OpenSpec change remains active with two accepted tasks. Full v2, rolling upgrades, hosted access, formal proofs, and federation remain unfinished. No new commit or push is claimed in this checkpoint.
+
+## Stream close and database deadlines
+
+Staged tree `0ed3148691c0b12fac99cd1f0a9ee890d65fbd6f` passed its policy, license, specification, and documentation checks. Its full test run passed 1,087 tests but timed out in one installed Node stream case. Coverage still had 22 findings across 138 product source files. That tree did not earn a passing gate receipt.
+
+The SDK now aborts its request before releasing the stream reader. A focused run passed 52 tests across four files. New tests also detect the old close order and a retained reader lock. Both isolated source mutations caused assertion failures. The mutation command passed its unchanged baselines before scoring either change.
+
+MCP stream cleanup now closes each session once. New tests cover direct body cancellation and HTTP client loss. Other source tests cover access changing during run listing, unsafe harness files, failed shutdown, and database readiness failure. The readiness fixture uses a mocked engine and starts no real container.
+
+A stalled database query showed that requesting cancellation alone did not bound the wait. Access and doctor checks now use a shared five-second deadline. They still request query cancellation. The deadline also returns a failure if cancellation itself throws. A focused run passed 31 tests with 58 assertions in 31.50 seconds. It included browser cleanup, blocked access and doctor queries, and cancellation errors. Test connection cleanup ended within the following second.
+
+These later source changes require a new complete staged gate. No passing complete gate, new commit, or push is claimed in this checkpoint. The full v2 scope and remaining acceptance tasks stay unchanged.
+
+## Complete stream and deadline test run
+
+Staged tree `0f93fb15dc5cbbea9428b04e044efff289ca7d1c` passed 1,118 tests across 85 files in 393.93 seconds. It matched ten snapshots and made 2,923 assertions. The installed Node stream case that had timed out passed. All configured checks before the test run passed. Coverage still failed with seven findings across 139 product source files. The log is `.titan-delivery/v2-stream-deadline-staged-gate.log`.
+
+The remaining checks now exercise named sharing controls, the live reload button, failed transport cancellation, and run cancellation through HTTP and MCP. A file access fixture now returns a rejected promise, matching the real file API. SDK tests distinguish network errors from application errors. The blank-row builder uses separate returns for steps and references. This keeps both results unchanged and avoids an uncovered closing-call line in Bun's source map. Coverage thresholds and source inventory stay unchanged.
+
+Startup failure also closes telemetry before closing its database. The source startup suite passed 27 tests with 53 assertions in 22.45 seconds. Temporary folders left by earlier failed health tests were removed by their exact paths. No general cleanup ran.

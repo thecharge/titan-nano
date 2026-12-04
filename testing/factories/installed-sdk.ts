@@ -1,0 +1,351 @@
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { verificationEnvironment } from "@titan/config";
+import { ServerSettings } from "@titan/constants";
+import { readResponseBytes } from "@titan/streams";
+import { scriptContent, scriptLanguages, templateContent, templateFormats } from "./authoring.ts";
+import { workspaceRoot } from "./commands.ts";
+import { sdkContinuityFixture } from "./sdk-continuity.ts";
+
+export async function sdkConsumerFixture() {
+  const root = await mkdtemp(join(tmpdir(), "titan-sdk-consumer-"));
+  const home = join(root, "home");
+  await mkdir(home);
+  const env = verificationEnvironment(home);
+  try {
+    await execute([process.execPath, "run", "build:sdk"], workspaceRoot, env);
+    await execute(
+      [process.execPath, "pm", "pack", "--ignore-scripts", "--destination", root],
+      join(workspaceRoot, "dist/sdk"),
+      env,
+    );
+    await execute(
+      [process.execPath, "pm", "pack", "--ignore-scripts", "--destination", root],
+      join(workspaceRoot, "packages/types/node_modules/zod"),
+      env,
+    );
+    const sdk = await readFile(join(root, "titan-sdk-0.2.0-alpha.1.tgz"));
+    const zod = await readFile(join(root, "zod-4.6.7.tgz"));
+    const server = Bun.serve({
+      hostname: ServerSettings.host,
+      port: 0,
+      fetch(request) {
+        const path = decodeURIComponent(new URL(request.url).pathname);
+        if (path === "/sdk.tgz") return new Response(sdk);
+        if (path === "/zod.tgz") return new Response(zod);
+        if (path === "/@titan/sdk")
+          return Response.json(
+            metadata("@titan/sdk", "0.2.0-alpha.1", new URL("/sdk.tgz", request.url).href, sdk, {
+              zod: "4.6.7",
+            }),
+          );
+        if (path === "/zod")
+          return Response.json(
+            metadata("zod", "4.6.7", new URL("/zod.tgz", request.url).href, zod, {}),
+          );
+        return new Response(null, { status: 404 });
+      },
+    });
+    try {
+      await writeFile(
+        join(root, "package.json"),
+        JSON.stringify({ private: true, type: "module" }),
+      );
+      await execute(
+        [
+          "npm",
+          "install",
+          "@titan/sdk@0.2.0-alpha.1",
+          "--ignore-scripts",
+          "--no-audit",
+          "--no-fund",
+          "--registry",
+          server.url.origin,
+        ],
+        root,
+        env,
+      );
+    } finally {
+      await server.stop(true);
+    }
+    await writeFile(join(root, "consumer.mjs"), consumerSource);
+    await writeFile(join(root, "consumer.mts"), typeConsumerSource);
+    return { root, env };
+  } catch (error) {
+    await rm(root, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+export async function installedSdkReadme(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  const text = await readFile(join(fixture.root, "node_modules/@titan/sdk/README.md"), "utf8");
+  const code = /```typescript\n([\s\S]*?)\n```/.exec(text)?.[1];
+  if (!code) throw new Error("The installed SDK has no quick start code.");
+  await writeFile(join(fixture.root, "quick-start.mjs"), code);
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "quick-start.mjs", origin],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}
+
+function metadata(
+  name: string,
+  version: string,
+  tarball: string,
+  bytes: Buffer,
+  dependencies: Record<string, string>,
+) {
+  return {
+    name,
+    "dist-tags": { latest: version },
+    versions: {
+      [version]: {
+        name,
+        version,
+        dependencies,
+        dist: {
+          tarball,
+          integrity: `sha512-${createHash("sha512").update(bytes).digest("base64")}`,
+        },
+      },
+    },
+  };
+}
+
+async function execute(cmd: string[], cwd: string, env: NodeJS.ProcessEnv) {
+  const child = Bun.spawn({ cmd, cwd, env, stdout: "pipe", stderr: "pipe", timeout: 30000 });
+  const outputRead = readResponseBytes(new Response(child.stdout), 65536);
+  const errorRead = readResponseBytes(new Response(child.stderr), 65536);
+  const output = new TextDecoder().decode(await outputRead);
+  const errors = new TextDecoder().decode(await errorRead);
+  if ((await child.exited) !== 0) throw new Error(output + errors);
+  return output;
+}
+
+export async function installedSdkCall(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}
+export async function installedSdkSettings(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "settings"],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}
+
+export async function installedSdkContinuity(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  mode: string,
+) {
+  const service = await sdkContinuityFixture(mode);
+  try {
+    const output = JSON.parse(
+      await execute(
+        [
+          runtime === "bun" ? process.execPath : "node",
+          "consumer.mjs",
+          service.origin,
+          "watch",
+          service.after,
+        ],
+        fixture.root,
+        fixture.env,
+      ),
+    );
+    return {
+      same: output.ids.join() === service.expected.join(),
+      connections: service.cursors.length,
+      resumed: service.cursors[1] === output.sequences[0],
+    };
+  } finally {
+    await service.close();
+  }
+}
+
+export async function installedSdkSupport(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "support"],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}
+
+export async function installedSdkTypes(fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>) {
+  return execute(
+    [
+      process.execPath,
+      join(workspaceRoot, "node_modules/typescript/bin/tsc"),
+      "--strict",
+      "--noEmit",
+      "--target",
+      "esnext",
+      "--module",
+      "nodenext",
+      "--moduleResolution",
+      "nodenext",
+      "consumer.mts",
+    ],
+    fixture.root,
+    fixture.env,
+  );
+}
+
+export async function removeSdkConsumer(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>> | undefined,
+) {
+  if (fixture === undefined) return;
+  await rm(fixture.root, { recursive: true, force: true });
+}
+
+const consumerSource = `import { TitanClient } from '@titan/sdk';
+const client = new TitanClient({origin: process.argv[2], timeoutMs:5000});
+if (process.argv[3] === 'authoring') {
+  const {readFile} = await import('node:fs/promises');
+  const content = JSON.parse(await readFile('authoring.json','utf8'));
+  const scripts = [];
+  const templates = [];
+  for (const draft of content.scripts) {
+    const saved = await client.call('catalog.create',{requestKey:crypto.randomUUID(),content:draft});
+    const read = await client.call('catalog.get',{id:saved.result.id});
+    scripts.push(read.result.content.language);
+    await client.call('catalog.delete',{id:saved.result.id,expectedRevision:1,requestKey:crypto.randomUUID()});
+  }
+  for (const draft of content.templates) {
+    const saved = await client.call('catalog.create',{requestKey:crypto.randomUUID(),content:draft});
+    const input = {id:saved.result.id,revision:1,values:{status:'done',count:2,ready:true}};
+    const rendered = await client.call('templates.render',input);
+    const missing = await client.call('templates.render',{...input,values:{}});
+    templates.push({format:draft.format,text:rendered.result.text,missing:missing.result.missing.length});
+    await client.call('catalog.delete',{id:saved.result.id,expectedRevision:1,requestKey:crypto.randomUUID()});
+  }
+  console.log(JSON.stringify({scripts,templates}));
+} else if (process.argv[3] === 'watch') {
+  const stream = client.watchEvents({after:process.argv[4]});
+  try {
+    const first = await stream.next();
+    const second = await stream.next();
+    console.log(JSON.stringify({ids:[first.value.entryId,second.value.entryId],sequences:[first.value.sequence,second.value.sequence]}));
+  } finally {await stream.return();}
+} else if (process.argv[3] === 'components') {
+  const results = [];
+  for (const type of ['api','mcp-http','mcp-stdio','script']) {
+    const content = {kind:'component',schemaVersion:1,title:'Installed '+type,instructions:'Read the contract before use.',connection:{type,endpoint:type==='api'||type==='mcp-http'?'https://example.invalid/mcp':'',command:type==='mcp-stdio'?'missing-fixture-program':'',args:[],language:type==='script'?'missing-language':'',code:type==='script'?'fixture':'',timeoutMs:30000,concurrency:1},settings:[],routes:[]};
+    const saved = await client.call('catalog.create',{requestKey:crypto.randomUUID(),content});
+    const read = await client.call('catalog.get',{id:saved.result.id});
+    const found = await client.call('catalog.list',{kind:'component',search:content.title});
+    results.push({type,same:read.result.digest===saved.result.digest,found:found.result.some(item=>item.id===saved.result.id)});
+  }
+  console.log(JSON.stringify(results));
+} else if (process.argv[3] === 'support') {
+  const report = await client.call('support.prepare', {kind:'bug',title:'Installed SDK report',details:'password=synthetic-only',platform:'linux',harness:'SDK fixture'});
+  const security = await client.call('support.prepare', {kind:'security',title:'Private report',details:'synthetic-only',platform:'linux',harness:'SDK fixture'});
+  console.log(JSON.stringify({masked:report.result.redactions>0&&!report.result.body.includes('synthetic-only'),unpublished:report.result.published===false,private:security.result.body===''&&!security.result.url.includes('synthetic-only')}));
+} else if (process.argv[3] === 'settings') {
+  const before = await client.call('settings.read', {});
+  const values = {...before.result.values, dashboardPageSize: before.result.values.dashboardPageSize === 13 ? 14 : 13};
+  const preview = await client.call('settings.preview', {expectedRevision:before.result.revision,values});
+  const input = {expectedRevision:before.result.revision,requestKey:crypto.randomUUID(),values};
+  const saved = await client.call('settings.update', input);
+  const retry = await client.call('settings.update', input);
+  const history = await client.call('settings.history', {limit:1});
+  console.log(JSON.stringify({same:JSON.stringify(saved)===JSON.stringify(retry),preview:preview.result.changed.includes('dashboardPageSize'),saved:history.result[0].revision===saved.result.revision}));
+} else {
+const about = await client.call('about', {});
+const discovery = await client.call('capabilities.list', {});
+const before = await client.call('events.read', {});
+const created = await client.call('catalog.create', {requestKey:crypto.randomUUID(),content:{kind:'skill',title:'Installed SDK fixture',instructions:'Read the latest test results.',dependencies:[]}});
+const read = await client.call('skills.read', {id:created.result.id});
+const stream = client.events({after:before.result.cursor});
+try { const next = await stream.next(); console.log(JSON.stringify({same:discovery.result.capabilities.some(entry=>entry.tool==='capabilities_list'&&entry.available)&&read.result.id===created.result.id&&about.result.dashboardUrl===new URL("/dashboard",process.argv[2]).href,event:next.value.entryId===created.result.id})); }
+finally {await stream.return();}
+}
+`;
+
+const typeConsumerSource = `import { TitanClient, type OperationInput, type OperationOutput } from '@titan/sdk';
+const input: OperationInput<'catalog.list'> = {};
+const client = new TitanClient({origin:'http://127.0.0.1:7733'});
+const result: OperationOutput<'catalog.list'> = await client.call('catalog.list', input);
+void result;
+const settings = await client.call('settings.read', {});
+const preview: OperationOutput<'settings.preview'> = await client.call('settings.preview', {expectedRevision:settings.result.revision,values:settings.result.values});
+void preview;
+const discovery: OperationOutput<'capabilities.list'> = await client.call('capabilities.list', {search:'skills',limit:1});
+void discovery;
+const report: OperationOutput<'support.prepare'> = await client.call('support.prepare', {kind:'bug',title:'Report',details:'Description',platform:'macos',harness:'SDK'});
+void report;
+const components: OperationOutput<'catalog.list'> = await client.call('catalog.list',{kind:'component'});
+void components;
+const watched = client.watchEvents({after:'0'},new AbortController().signal);
+await watched.return();
+const nativeScript: OperationInput<'catalog.create'> = {requestKey:'typed-script',content:{kind:'script',schemaVersion:1,title:'Script',instructions:'Read first.',language:'python',code:'print(1)'}};
+void nativeScript;
+const renderedTemplate: OperationOutput<'templates.render'> = await client.call('templates.render',{id:'10000000-0000-4000-8000-000000000001',revision:1,values:{status:'done'}});
+void renderedTemplate;
+`;
+
+export async function installedSdkAuthoring(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  await writeFile(
+    join(fixture.root, "authoring.json"),
+    JSON.stringify({
+      scripts: scriptLanguages.map(scriptContent),
+      templates: templateFormats.map(templateContent),
+    }),
+  );
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "authoring"],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}
+
+export async function installedSdkComponents(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "components"],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}

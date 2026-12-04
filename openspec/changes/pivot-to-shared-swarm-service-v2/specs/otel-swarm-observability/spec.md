@@ -2,7 +2,7 @@
 
 ### Requirement: Mandatory OpenTelemetry across the lifecycle
 
-Titan SHALL instrument traces, metrics, and structured logs using OpenTelemetry across API, MCP, SDK, queues, workers, ingestion, evidence, calibration, harnesses, configuration, and upgrades. Accepted releases SHALL include tested telemetry coverage.
+Titan SHALL instrument traces, metrics, and structured logs using OpenTelemetry across API, MCP, SDK, queues, execution modules, ingestion, evidence, calibration, harnesses, configuration, and upgrades. Accepted releases SHALL include tested telemetry coverage.
 
 #### Scenario: Observe a complete distributed journey
 
@@ -16,11 +16,11 @@ Titan SHALL instrument traces, metrics, and structured logs using OpenTelemetry 
 
 ### Requirement: Cross boundary telemetry context
 
-The service SHALL propagate checked trace context through HTTP, MCP transport bindings, durable messages, worker retries, and executor reports. Trace context SHALL never grant authority, and retries SHALL remain distinguishable from original attempts.
+The service SHALL propagate checked trace context through HTTP, MCP transport bindings, durable messages, execution retries, and executor reports. Trace context SHALL never grant authority, and retries SHALL remain distinguishable from original attempts.
 
 #### Scenario: Trace a retried assignment
 
-- **WHEN** a queued task retries on another worker
+- **WHEN** a queued task retries on another admitted attempt
 - **THEN** its spans retain causal links while each attempt has a distinct identity and result
 
 #### Scenario: Untrusted telemetry context
@@ -30,11 +30,11 @@ The service SHALL propagate checked trace context through HTTP, MCP transport bi
 
 ### Requirement: Local telemetry collection and failure visibility
 
-Docker delivery SHALL include an OpenTelemetry Collector and a queryable telemetry store without requiring a paid external service. Export queues, retention, sampling, and attribute growth SHALL be bounded, and outages SHALL expose lost or delayed signals.
+Titan SHALL collect OpenTelemetry signals inside its server and store queryable traces, metrics, and logs in PostgreSQL. It SHALL add no collector or telemetry storage service and require no paid external account. Export queues, retention, sampling, and attribute growth SHALL be bounded, and outages SHALL expose lost or delayed signals.
 
 #### Scenario: Collector unavailable
 
-- **WHEN** the collector or telemetry store stops while product work continues
+- **WHEN** collection inside Titan or PostgreSQL telemetry storage fails while product work continues
 - **THEN** bounded exporters report degraded telemetry and the dashboard distinguishes missing signals from healthy inactivity
 
 #### Scenario: Sampling removes acceptance evidence
@@ -44,12 +44,12 @@ Docker delivery SHALL include an OpenTelemetry Collector and a queryable telemet
 
 ### Requirement: Telemetry within the Titan dashboard
 
-The dashboard SHALL provide scoped trace, metric, and log views, filters, correlations, collector health, and links from problems, workflows, swarms, ingestion, and upgrades. Telemetry settings SHALL use the same complete configuration controls.
+The dashboard SHALL provide scoped trace, metric, and log views, filters, correlations, telemetry collection health, and links from problems, workflows, swarms, ingestion, and upgrades. Telemetry settings SHALL use the same complete configuration controls.
 
 #### Scenario: Inspect slow workflow in dashboard
 
 - **WHEN** a user opens a workflow with a delayed ingestion stage
-- **THEN** the dashboard connects its stage timeline to traces, logs, queue measurements, and current collector health
+- **THEN** the dashboard connects its stage timeline to traces, logs, queue measurements, and current telemetry collection health
 
 #### Scenario: Foreign telemetry query
 

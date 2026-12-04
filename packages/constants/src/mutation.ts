@@ -1,0 +1,202 @@
+export const DashboardMutations = [
+  {
+    id: "raw-html",
+    search: 'if (node.type === "text" || node.type === "html") return escapeDashboard(node.value);',
+    replacement: 'if (node.type === "text" || node.type === "html") return node.value;',
+  },
+  {
+    id: "active-link",
+    search: "return safeLink(node.url)",
+    replacement: "return true",
+  },
+  { id: "remote-image", search: "/^\\/dashboard-images\\/[a-z0-9-]+\\.png$/", replacement: "/.*/" },
+  {
+    id: "unescaped-code",
+    search: "if (!highlighter.getLanguage(name)) return escapeDashboard(value);",
+    replacement: "if (!highlighter.getLanguage(name)) return value;",
+  },
+  { id: "drop-edges", search: "...nodes, ...edges", replacement: "...nodes" },
+  { id: "drop-bold", search: 'strong: "strong"', replacement: 'strong: "span"' },
+  {
+    id: "no-highlighting",
+    search: "return highlighter.highlight(value, { language: name, ignoreIllegals: true }).value;",
+    replacement: "return escapeDashboard(value);",
+  },
+  {
+    id: "hide-execution-boundary",
+    search: "Titan does not execute scripts on this host.",
+    replacement: "Titan executes scripts on this host.",
+  },
+] as const;
+export const MutationSettings = {
+  source: "packages/messages/src/markdown.ts",
+  test: "testing/unit/dashboard/rendering.test.ts",
+  temporary: "titan-mutation-",
+  result: ".titan-delivery/documentation-stage/dashboard-mutation.json",
+  report: ".titan-delivery/documentation-stage/dashboard-mutation.md",
+  filter: /packages\/messages\/src\/markdown\.ts$/,
+  loader: "ts",
+  target: "bun",
+  testCommand: "test",
+  filename: "renderer.test.js",
+  stderr: "pipe",
+  stdout: "ignore",
+  timeout: 10000,
+  limit: 1048576,
+  kill: "SIGKILL",
+  sha256: "sha256",
+  hex: "hex",
+  pass: "pass",
+  killed: "killed",
+  survived: "survived",
+  baseline: "baseline",
+  resultPattern: /\n\s+[1-9][0-9]* fail\n/,
+  ran: "Ran ",
+} as const;
+
+export const RunMutations = [
+  { id: "ignore-claim-token", search: "step.token !== request.token", replacement: "false" },
+  {
+    id: "ignore-harness-session",
+    search: "step.sessionId !== request.sessionId",
+    replacement: "false",
+  },
+  {
+    id: "ignore-run-revision",
+    search: "record.revision !== request.expectedRevision",
+    replacement: "false",
+  },
+  {
+    id: "ignore-current-input-grants",
+    search: "for (const input of [record.workflow, ...record.inputs])",
+    replacement: "for (const input of [])",
+  },
+  {
+    id: "ignore-failed-task",
+    search: "record.steps.some((step) => step.state === StepState.failed)",
+    replacement: "false",
+  },
+] as const;
+export const StreamMutations = [
+  {
+    id: "repeat-delivered-event",
+    search: "BigInt(event.sequence) <= cursor",
+    replacement: "false",
+  },
+  {
+    id: "retry-denied-stream",
+    search: "error.code === ErrorCode.unavailable",
+    replacement: "true",
+  },
+  {
+    id: "hide-retry-exhaustion",
+    search: "attempt === configuration.maxAttempts",
+    replacement: "false",
+  },
+  {
+    id: "forget-stream-cursor",
+    search: "open({ ...parameters, after }, active)",
+    replacement: "open({ ...parameters, after: parameters.after }, active)",
+  },
+] as const;
+export const TemplateMutations = [
+  {
+    id: "ignore-template-field-errors",
+    search: "missing.length + unknown.length + invalid.length === 0",
+    replacement: "true",
+  },
+  {
+    id: "ignore-template-field-types",
+    search: "typeof request.values[field.key] !== field.type",
+    replacement: "false",
+  },
+  {
+    id: "forget-template-output-size",
+    search: "bytes += Buffer.byteLength(piece)",
+    replacement: "bytes = 0",
+  },
+  {
+    id: "skip-template-value-escaping",
+    search: "escapedValue(String(values[match[1] ?? Authoring.empty]), template.format)",
+    replacement: "String(values[match[1] ?? Authoring.empty])",
+  },
+] as const;
+export const MigrationMutations = [
+  {
+    id: "ignore-database-change-checksum",
+    search: "row.digest !== digest(changes[index])",
+    replacement: "false",
+  },
+  {
+    id: "ignore-database-change-order",
+    search: "row.version !== index + 1",
+    replacement: "false",
+  },
+  {
+    id: "ignore-unknown-database-change",
+    search: "saved.length > changes.length",
+    replacement: "false",
+  },
+] as const;
+export const SdkCloseMutations = [
+  {
+    id: "wait-before-aborting-stream",
+    search: "controller.abort();\n    reader.releaseLock();",
+    replacement: "await reader.cancel();\n    controller.abort();\n    reader.releaseLock();",
+  },
+  {
+    id: "keep-closed-stream-reader-locked",
+    search: "reader.releaseLock();",
+    replacement: "undefined;",
+  },
+] as const;
+export const MutationTargets = [
+  {
+    source: MutationSettings.source,
+    test: MutationSettings.test,
+    filter: MutationSettings.filter,
+    result: MutationSettings.result,
+    report: MutationSettings.report,
+    mutants: DashboardMutations,
+  },
+  {
+    source: "packages/catalog/src/runs.ts",
+    test: "testing/integration/catalog/run-guards.test.ts",
+    filter: /packages\/catalog\/src\/runs\.ts$/,
+    result: ".titan-delivery/documentation-stage/run-mutation.json",
+    report: ".titan-delivery/documentation-stage/run-mutation.md",
+    mutants: RunMutations,
+  },
+  {
+    source: "packages/sdk/src/watch.ts",
+    test: "testing/e2e/server/sdk-continuity.test.ts",
+    filter: /packages\/sdk\/src\/watch\.ts$/,
+    result: ".titan-delivery/documentation-stage/stream-mutation.json",
+    report: ".titan-delivery/documentation-stage/stream-mutation.md",
+    mutants: StreamMutations,
+  },
+  {
+    source: "packages/catalog/src/templates.ts",
+    test: "testing/integration/catalog/template-guards.test.ts",
+    filter: /packages\/catalog\/src\/templates\.ts$/,
+    result: ".titan-delivery/documentation-stage/template-mutation.json",
+    report: ".titan-delivery/documentation-stage/template-mutation.md",
+    mutants: TemplateMutations,
+  },
+  {
+    source: "packages/catalog/src/migrations.ts",
+    test: "testing/integration/catalog/migration-guards.test.ts",
+    filter: /packages\/catalog\/src\/migrations\.ts$/,
+    result: ".titan-delivery/documentation-stage/migration-mutation.json",
+    report: ".titan-delivery/documentation-stage/migration-mutation.md",
+    mutants: MigrationMutations,
+  },
+  {
+    source: "packages/sdk/src/events.ts",
+    test: "testing/unit/sdk/close.test.ts",
+    filter: /packages\/sdk\/src\/events\.ts$/,
+    result: ".titan-delivery/documentation-stage/sdk-close-mutation.json",
+    report: ".titan-delivery/documentation-stage/sdk-close-mutation.md",
+    mutants: SdkCloseMutations,
+  },
+] as const;

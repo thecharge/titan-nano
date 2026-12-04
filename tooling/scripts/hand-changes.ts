@@ -42,7 +42,7 @@ async function runWrittenFiles(directory: string): Promise<string[]> {
   return RunWrittenFilesSchema.parse(await record.json());
 }
 
-export async function runHandChangeCheck(directory: string, file?: string): Promise<number> {
+async function runHandChangeCheck(directory: string, file?: string): Promise<number> {
   try {
     if (!file) throw new Error(HookMessage.InvalidPolicy);
     const message = (await readCommitMessage(file)).toString();

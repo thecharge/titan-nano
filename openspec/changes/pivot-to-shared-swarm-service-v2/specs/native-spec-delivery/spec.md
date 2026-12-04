@@ -97,3 +97,22 @@ Titan SHALL complete its specification-to-operations lifecycle without an OpenSp
 
 - **WHEN** an optional specification exporter is unavailable
 - **THEN** native planning and permitted work continue without losing specifications or bypassing acceptance
+
+### Requirement: Starter content follows user choices
+
+Cold installation SHALL seed native specification, backlog, delivery, challenge, and operations workflows with their skills, personas, scripts, templates, recipes, and knowledge. Seed records SHALL have stable identities and versioned manifests. Normal startup and upgrades SHALL preserve user removals and edits. Hard reset SHALL require explicit scope, show its effects, and reseed that scope after the checked reset.
+
+#### Scenario: Install and remove starter content
+
+- **WHEN** a new installation starts and a person then removes a starter workflow
+- **THEN** Titan offers the initial native lifecycle and does not recreate the removed workflow during later startup or upgrade
+
+#### Scenario: Edit and hard reset starter content
+
+- **WHEN** a person edits a starter, upgrades Titan, and later completes a checked hard reset
+- **THEN** the upgrade preserves the edit and the reset restores the current starter manifest within the confirmed scope
+
+#### Scenario: Interrupted seed migration
+
+- **WHEN** installation or a seed migration stops before committing
+- **THEN** restart resumes without duplicate items, lost removals, or a partially accepted seed version

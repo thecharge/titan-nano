@@ -5,5 +5,5 @@ process.exitCode = await runPlainCheck([
   Development.Specs,
   Development.Docs,
   Development.CodexSkills,
-  Development.ClaudeSkills,
+  Development.PluginCommands,
 ]);

@@ -1,0 +1,27 @@
+export const Support = {
+  operation: "support.prepare",
+  tool: "support_prepare",
+  issueUrl: "https://github.com/thecharge/titan-nano/issues/new",
+  securityUrl: "https://github.com/thecharge/titan-nano/security/advisories/new",
+  policyUrl: "https://github.com/thecharge/titan-nano/blob/main/SECURITY.md",
+  kinds: ["bug", "feature", "security"],
+  platforms: ["macos", "windows", "linux", "other"],
+  titleLimit: 160,
+  detailLimit: 4000,
+  harnessLimit: 100,
+  mask: "[removed]",
+  empty: "",
+  titleKey: "title",
+  bodyKey: "body",
+} as const;
+export const SupportPatterns = [
+  /-----BEGIN [^-\r\n]*PRIVATE KEY-----[\s\S]*?-----END [^-\r\n]*PRIVATE KEY-----/g,
+  /\b(?:Bearer|Basic)\s+[^\s]+/gi,
+  /\b(?:password|passwd|secret|token|api[_-]?key|authorization|cookie)\b["']?\s*[=:]\s*[^\r\n]+/gi,
+  /\b(?:gh(?:p|o|u|s|r)_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]+|AKIA[A-Z0-9]{16})\b/g,
+  /[A-Za-z][A-Za-z0-9+.-]*:\/\/[^\s<>"']+/g,
+  /(?:[A-Za-z]:[\\/]|\\\\|\/(?:Users|home|private|tmp|var|etc|opt|Volumes|mnt)\/)[^\s<>"']+/g,
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,
+  /\b(?:\d{1,3}\.){3}\d{1,3}\b/g,
+  /(?![\r\n\t])[\p{Cc}\p{Cf}]/gu,
+] as const;

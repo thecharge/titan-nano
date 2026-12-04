@@ -1,0 +1,462 @@
+import { CatalogError } from "@titan/catalog";
+import {
+  Authoring,
+  CatalogKind,
+  CatalogKinds,
+  CatalogState,
+  DashboardSettings,
+  ErrorCode,
+  Lifecycle,
+  OperationName,
+  RunLimits,
+  RunOperations,
+  ServerSettings,
+  SettingsControl,
+  Support,
+  TextSymbol,
+} from "@titan/constants";
+import {
+  AuthoringMessages,
+  aboutTitle,
+  DashboardMessages,
+  dashboardAbout,
+  dashboardCapabilities,
+  dashboardCapability,
+  dashboardCatalogBody,
+  dashboardDetail,
+  dashboardDraft,
+  dashboardFailure,
+  dashboardForm,
+  dashboardKind,
+  dashboardLink,
+  dashboardPage,
+  dashboardPreview,
+  dashboardRow,
+  dashboardSignal,
+  dashboardTelemetry,
+  dashboardTemplateForm,
+  escapeDashboard,
+  RunMessages,
+  SettingsMessages,
+  SupportMessages,
+  supportForm,
+  supportPreview,
+} from "@titan/messages";
+import type { Telemetry } from "@titan/telemetry";
+import {
+  AboutResultSchema,
+  CatalogListResultSchema,
+  CatalogResultSchema,
+  DashboardFormSchema,
+  type DashboardQuery,
+  DashboardQuerySchema,
+  DiscoveryResultSchema,
+  type Identity,
+  type OperationDefinition,
+  SupportResultSchema,
+  TelemetryRowsSchema,
+} from "@titan/types";
+import { ZodError } from "zod";
+import { documentationPage } from "./dashboard-docs.ts";
+import { runsPage, runsSubmit } from "./dashboard-runs.ts";
+import { settingsPage, settingsSubmit } from "./dashboard-settings.ts";
+import { templateSubmit } from "./dashboard-templates.ts";
+import { invoke } from "./registry.ts";
+
+export async function dashboard(
+  request: Request,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+  pageSize: number = DashboardSettings.page,
+): Promise<Response> {
+  const url = new URL(request.url);
+  try {
+    if (request.method === ServerSettings.post)
+      return await submit(request, registry, identity, telemetry);
+    const entries = [...url.searchParams].filter((entry) => entry[1] !== TextSymbol.Empty);
+    if (new Set(entries.map(([name]) => name)).size !== entries.length)
+      throw new Error(ErrorCode.invalid);
+    const query = DashboardQuerySchema.parse(Object.fromEntries(entries));
+    if (query.view === DashboardSettings.docs)
+      await invoke(operation(registry, OperationName.list), identity, { limit: 1 }, telemetry);
+    const content =
+      query.view === RunLimits.view
+        ? await runsPage(registry, identity, telemetry, query.id, query.after)
+        : query.view === Lifecycle.about
+          ? await aboutPage(registry, identity, telemetry)
+          : query.view === SettingsControl.view
+            ? await settingsPage(registry, identity, telemetry, query.settingsSearch)
+            : query.view === DashboardSettings.telemetry
+              ? await signals(registry, identity, telemetry)
+              : query.view === DashboardSettings.docs
+                ? await documentationPage(query.doc)
+                : await catalogPage(query, registry, identity, telemetry, pageSize);
+    return html(
+      dashboardPage(
+        query.view === RunLimits.view
+          ? RunMessages.title
+          : query.view === Lifecycle.about
+            ? aboutTitle
+            : query.view === SettingsControl.view
+              ? SettingsMessages.title
+              : query.view === DashboardSettings.telemetry
+                ? DashboardMessages.telemetry
+                : query.view === DashboardSettings.docs
+                  ? DashboardMessages.docs
+                  : dashboardKind(query.kind),
+        navigation(query),
+        content,
+        identity.workspaceId,
+        identity.identityId,
+      ),
+    );
+  } catch (error) {
+    const code = dashboardErrorCode(error);
+    const status =
+      code === ErrorCode.internal
+        ? ServerSettings.failure
+        : code === ErrorCode.unavailable
+          ? ServerSettings.unavailable
+          : code === ErrorCode.denied
+            ? ServerSettings.denied
+            : code === ErrorCode.missing
+              ? ServerSettings.missing
+              : code === ErrorCode.conflict
+                ? ServerSettings.conflict
+                : ServerSettings.invalid;
+    return html(
+      dashboardPage(
+        DashboardMessages.title,
+        TextSymbol.Empty,
+        dashboardFailure(code),
+        identity.workspaceId,
+        identity.identityId,
+      ),
+      status,
+    );
+  }
+}
+
+function dashboardErrorCode(error: unknown): string {
+  if (error instanceof CatalogError) return error.code;
+  if (
+    error instanceof ZodError ||
+    error instanceof SyntaxError ||
+    (error instanceof Error && error.message === ErrorCode.invalid)
+  )
+    return ErrorCode.invalid;
+  return ErrorCode.internal;
+}
+
+function html(body: string, status: number = ServerSettings.success): Response {
+  return new Response(body, {
+    status,
+    headers: {
+      [DashboardSettings.contentType]: DashboardSettings.html,
+      [DashboardSettings.cache]: DashboardSettings.noStore,
+      [DashboardSettings.csp]: DashboardSettings.policy,
+    },
+  });
+}
+
+function operation(registry: readonly OperationDefinition[], name: string): OperationDefinition {
+  const found = registry.find((entry) => entry.name === name);
+  if (found === undefined) throw new Error(ErrorCode.missing);
+  return found;
+}
+
+async function submit(
+  request: Request,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<Response> {
+  const url = new URL(request.url);
+  if (
+    request.headers.get(ServerSettings.origin) !== url.origin ||
+    request.headers.get(DashboardSettings.contentType)?.split(DashboardSettings.separator)[0] !==
+      DashboardSettings.form
+  )
+    throw new CatalogError(ErrorCode.denied, DashboardMessages.denied);
+  const form = await request.formData();
+  const name = url.pathname.slice(DashboardSettings.operationPrefix.length);
+  if (name === Authoring.render)
+    return html(
+      dashboardPage(
+        AuthoringMessages.renderTitle,
+        navigation(DashboardQuerySchema.parse({ kind: CatalogKind.template })),
+        await templateSubmit(form, registry, identity, telemetry),
+        identity.workspaceId,
+        identity.identityId,
+      ),
+    );
+  if (name === Support.operation) {
+    const result = SupportResultSchema.parse(
+      await invoke(operation(registry, name), identity, Object.fromEntries(form), telemetry),
+    ).result;
+    return html(
+      dashboardPage(
+        SupportMessages.heading,
+        navigation(DashboardQuerySchema.parse({ view: Lifecycle.about })),
+        supportPreview(result.title, result.body, result.url, result.warning) + supportForm(),
+        identity.workspaceId,
+        identity.identityId,
+      ),
+    );
+  }
+  if (Object.values(RunOperations).some((operation) => operation === name)) {
+    const destination = await runsSubmit(form, name, registry, identity, telemetry);
+    return new Response(null, {
+      status: DashboardSettings.redirect,
+      headers: { [DashboardSettings.location]: destination },
+    });
+  }
+  if (name === OperationName.settingsUpdate || name === OperationName.settingsPreview) {
+    const result = await settingsSubmit(form, name, registry, identity, telemetry);
+    if (name === OperationName.settingsPreview)
+      return html(
+        dashboardPage(
+          SettingsMessages.title,
+          navigation(DashboardQuerySchema.parse({ view: SettingsControl.view })),
+          await settingsPage(registry, identity, telemetry, TextSymbol.Empty, result),
+          identity.workspaceId,
+          identity.identityId,
+        ),
+      );
+    return new Response(null, {
+      status: DashboardSettings.redirect,
+      headers: { [DashboardSettings.location]: SettingsControl.href },
+    });
+  }
+  if ([...form].length !== 1) throw new Error(ErrorCode.invalid);
+  const input = DashboardFormSchema.parse(Object.fromEntries(form));
+  const result = await invoke(
+    operation(registry, name),
+    identity,
+    JSON.parse(input.payload),
+    telemetry,
+  );
+  const record = CatalogResultSchema.parse(result).result;
+  const destination = new URL(DashboardSettings.path, url.origin);
+  destination.searchParams.set(DashboardSettings.kind, record.content.kind);
+  if (record.state !== CatalogState.retired)
+    destination.searchParams.set(DashboardSettings.id, record.id);
+  return new Response(null, {
+    status: DashboardSettings.redirect,
+    headers: { [DashboardSettings.location]: destination.pathname + destination.search },
+  });
+}
+
+function navigation(query: DashboardQuery): string {
+  const catalogs = CatalogKinds.map((kind) =>
+    dashboardLink(
+      dashboardKind(kind),
+      link({ ...query, kind, id: undefined, after: undefined, view: DashboardSettings.catalog }),
+      query.view === DashboardSettings.catalog && query.kind === kind,
+    ),
+  );
+  return (
+    catalogs.join(TextSymbol.Empty) +
+    dashboardLink(RunMessages.title, RunLimits.href, query.view === RunLimits.view) +
+    dashboardLink(
+      SettingsMessages.title,
+      SettingsControl.href,
+      query.view === SettingsControl.view,
+    ) +
+    dashboardLink(aboutTitle, Lifecycle.aboutView, query.view === Lifecycle.about) +
+    dashboardLink(
+      DashboardMessages.docs,
+      DashboardSettings.docsHref,
+      query.view === DashboardSettings.docs,
+    ) +
+    dashboardLink(
+      DashboardMessages.telemetry,
+      DashboardSettings.telemetryHref,
+      query.view === DashboardSettings.telemetry,
+    )
+  );
+}
+
+function link(query: DashboardQuery): string {
+  const url = new URL(DashboardSettings.path, DashboardSettings.baseOrigin);
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined) url.searchParams.set(key, String(value));
+  }
+  return url.pathname + url.search;
+}
+
+async function catalogPage(
+  query: DashboardQuery,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+  pageSize: number,
+): Promise<string> {
+  const result = await invoke(
+    operation(registry, OperationName.list),
+    identity,
+    {
+      kind: query.kind,
+      search: query.search,
+      after: query.after,
+      limit: query.limit ?? pageSize,
+      scope: query.scope,
+      projectId: query.projectId,
+    },
+    telemetry,
+  );
+  const records = CatalogListResultSchema.parse(result).result;
+  const rows = records
+    .map((record) =>
+      dashboardRow(
+        record.content.title,
+        record.content.kind,
+        record.revision,
+        record.id,
+        record.digest,
+        record.state,
+        link({ ...query, id: record.id }),
+        query.id === record.id,
+      ),
+    )
+    .join(TextSymbol.Empty);
+  const last = records.at(-1);
+  const next =
+    last !== undefined && records.length === (query.limit ?? pageSize)
+      ? dashboardLink(DashboardMessages.next, link({ ...query, id: undefined, after: last.id }))
+      : TextSymbol.Empty;
+  const create = dashboardForm(
+    OperationName.create,
+    DashboardMessages.create,
+    JSON.stringify(
+      {
+        requestKey: crypto.randomUUID(),
+        deduplicate: false,
+        content: {
+          ...dashboardDraft(query.kind, identity.identityId),
+          access: { projectId: query.projectId ?? null, readers: [] },
+        },
+      },
+      null,
+      DashboardSettings.indent,
+    ),
+  );
+  const detail =
+    query.id === undefined
+      ? TextSymbol.Empty
+      : await selected(query.id, registry, identity, telemetry);
+  return dashboardCatalogBody(
+    query.kind,
+    query.search ?? TextSymbol.Empty,
+    rows,
+    next,
+    create,
+    detail,
+    query.limit ?? pageSize,
+    query.scope,
+    query.projectId,
+  );
+}
+
+async function selected(
+  id: string,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const result = await invoke(operation(registry, OperationName.get), identity, { id }, telemetry);
+  const record = CatalogResultSchema.parse(result).result;
+  const guard = { id, expectedRevision: record.revision, requestKey: crypto.randomUUID() };
+  const detail = dashboardDetail(
+    JSON.stringify(record, null, DashboardSettings.indent),
+    dashboardForm(
+      OperationName.update,
+      DashboardMessages.save,
+      JSON.stringify(
+        {
+          ...guard,
+          content: {
+            ...record.content,
+            access: record.content.access ?? { projectId: null, readers: [] },
+          },
+        },
+        null,
+        DashboardSettings.indent,
+      ),
+    ),
+    dashboardForm(
+      OperationName.delete,
+      DashboardMessages.retire,
+      JSON.stringify({ ...guard, requestKey: crypto.randomUUID() }, null, DashboardSettings.indent),
+    ),
+    dashboardPreview(JSON.stringify(record.content)),
+  );
+  return (
+    detail +
+    (record.content.kind === CatalogKind.template
+      ? dashboardTemplateForm(JSON.stringify(record))
+      : TextSymbol.Empty)
+  );
+}
+
+async function signals(
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const result = await invoke(
+    operation(registry, OperationName.telemetryRead),
+    identity,
+    {},
+    telemetry,
+  );
+  const records = TelemetryRowsSchema.parse(result.result);
+  return dashboardTelemetry(
+    records
+      .map((record) =>
+        dashboardSignal(
+          record.signal,
+          record.sequence,
+          record.time,
+          JSON.stringify(record.payload, null, DashboardSettings.indent),
+        ),
+      )
+      .join(TextSymbol.Empty),
+    telemetry.health().exportFailures,
+  );
+}
+
+async function aboutPage(
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const result = AboutResultSchema.parse(
+    await invoke(operation(registry, OperationName.about), identity, {}, telemetry),
+  ).result;
+  const discovery = DiscoveryResultSchema.parse(
+    await invoke(operation(registry, OperationName.capabilities), identity, {}, telemetry),
+  ).result;
+  return (
+    dashboardCapabilities(
+      discovery.capabilities
+        .map((entry) =>
+          dashboardCapability(
+            escapeDashboard(entry.tool),
+            escapeDashboard(entry.description),
+            entry.available,
+          ),
+        )
+        .join(TextSymbol.Empty),
+    ) +
+    supportForm() +
+    dashboardAbout(
+      escapeDashboard(result.version),
+      escapeDashboard(result.dashboardUrl),
+      escapeDashboard(result.status),
+      escapeDashboard(result.checks.database.message),
+      escapeDashboard(result.checks.activity.message),
+    )
+  );
+}

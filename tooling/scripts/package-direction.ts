@@ -1,9 +1,11 @@
 import { posix } from "node:path";
-import { BoundaryRule, PackageArchitecture, PackageLayer, TitanPackage } from "@titan/constants";
-
-function adapter(name: string): boolean {
-  return PackageArchitecture.AdapterPrefixes.some((prefix) => name.startsWith(prefix));
-}
+import {
+  BoundaryRule,
+  PackageArchitecture,
+  PackageLayer,
+  PathPart,
+  TextSymbol,
+} from "@titan/constants";
 
 function testing(name: string): boolean {
   return (
@@ -12,10 +14,20 @@ function testing(name: string): boolean {
   );
 }
 
-export function vendorOwner(dependency: string): string | undefined {
-  return Object.entries(PackageArchitecture.AdapterVendors).find(([, names]) =>
-    names.some((name) => name === dependency),
-  )?.[0];
+function vendorOwner(dependency: string): readonly string[] | undefined {
+  return Object.entries(PackageArchitecture.VendorOwners).find(
+    ([name]) => name === dependency,
+  )?.[1];
+}
+
+export function vendorImportAllowed(owner: string, dependency: string, typeOnly = false): boolean {
+  const vendors = vendorOwner(dependency);
+  if (vendors === undefined || vendors.includes(owner)) return true;
+  return (
+    typeOnly &&
+    owner === PackageArchitecture.TypeOwner &&
+    PackageArchitecture.TypeVendors.some((name) => name === dependency)
+  );
 }
 
 export function dependencyDirection(
@@ -23,36 +35,18 @@ export function dependencyDirection(
   dependency: string,
   layer = PackageLayer.Product,
 ): BoundaryRule | undefined {
-  const foundation = PackageArchitecture.Foundation.some((name) => name === dependency);
-  if (owner === TitanPackage.Core && !foundation) return BoundaryRule.CoreDirection;
-  if (adapter(owner)) {
-    const vendors = Object.entries(PackageArchitecture.AdapterVendors).find(
-      ([name]) => name === owner,
-    )?.[1];
-    if (
-      dependency !== TitanPackage.Core &&
-      !foundation &&
-      !vendors?.some((name) => name === dependency)
-    )
-      return BoundaryRule.AdapterDirection;
-  }
-  const vendor = vendorOwner(dependency);
-  if (vendor && vendor !== owner && layer !== PackageLayer.Test)
+  if (layer === PackageLayer.Test || owner === PackageArchitecture.Root) return undefined;
+  if (testing(dependency)) return BoundaryRule.TestDirection;
+  const typeDependency =
+    owner === PackageArchitecture.TypeOwner &&
+    PackageArchitecture.TypeVendors.some((name) => name === dependency);
+  if (!typeDependency && !vendorImportAllowed(owner, dependency))
     return BoundaryRule.VendorIsolation;
-  if (adapter(dependency) && owner !== PackageArchitecture.Runtime && layer !== PackageLayer.Test)
-    return BoundaryRule.AdapterComposition;
-  if (testing(dependency)) {
-    const order: readonly string[] = PackageArchitecture.TestOrder;
-    const ownerRank = order.indexOf(owner);
-    const dependencyRank = order.indexOf(dependency);
-    if (
-      layer !== PackageLayer.Test ||
-      ownerRank < 0 ||
-      dependencyRank < 0 ||
-      dependencyRank >= ownerRank
-    )
-      return BoundaryRule.TestDirection;
-  }
+  if (!dependency.startsWith(PackageArchitecture.Scope)) return undefined;
+  const allowed = Object.entries(PackageArchitecture.Dependencies).find(
+    ([name]) => name === owner,
+  )?.[1];
+  if (!allowed?.some((name) => name === dependency)) return BoundaryRule.CoreDirection;
   return undefined;
 }
 
@@ -66,4 +60,18 @@ export function validPackageIdentity(directory: string, name: string): boolean {
     posix.dirname(directory) === PackageArchitecture.ProductDirectory &&
     !testing(name)
   );
+}
+
+export function declaredImport(
+  name: string,
+  dependencies: Readonly<Record<string, string>>,
+  typeOnly: boolean,
+): boolean {
+  if (Object.hasOwn(dependencies, name)) return true;
+  const types =
+    PackageArchitecture.TypePrefix +
+    name
+      .replace(PackageArchitecture.ScopeMarker, TextSymbol.Empty)
+      .replace(PathPart.Separator, PackageArchitecture.TypeScopeSeparator);
+  return typeOnly && Object.hasOwn(dependencies, types);
 }

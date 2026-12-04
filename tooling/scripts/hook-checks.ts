@@ -26,14 +26,7 @@ export async function checkHookSnapshot(
   await checkHookPolicy(directory);
   const exitCode = await scanSnapshotFiles(directory, files);
   if (exitCode !== 0) return exitCode;
-  const parsed = HookChangesSchema.safeParse(changes);
-  const scope =
-    parsed.success && parsed.data.length
-      ? hookScope(
-          parsed.data,
-          (await readWorkspaces(directory)).map((owner) => owner.directory),
-        )
-      : HookCheckScope.Full;
+  const scope = await snapshotScope(directory, changes);
   report(
     scope === HookCheckScope.Documentation ? HookMessage.DocumentationScope : HookMessage.FullScope,
   );
@@ -46,4 +39,14 @@ export async function checkHookSnapshot(
     if (code !== 0) return 1;
   }
   return exitCode;
+}
+
+export async function snapshotScope(directory: string, changes: readonly HookChange[] | null) {
+  const parsed = HookChangesSchema.safeParse(changes);
+  return parsed.success && parsed.data.length
+    ? hookScope(
+        parsed.data,
+        (await readWorkspaces(directory)).map((owner) => owner.directory),
+      )
+    : HookCheckScope.Full;
 }

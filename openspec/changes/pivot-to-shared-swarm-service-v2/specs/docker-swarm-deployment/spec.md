@@ -2,17 +2,29 @@
 
 ### Requirement: PostgreSQL-only Docker installation
 
-Every v2 mode SHALL run its service and PostgreSQL through Docker Compose without requiring host language runtimes or a native database installation. V2 dependency checks SHALL reject SQLite storage, cache, lock, and coordination implementations in the executable dependency graph.
+Every v2 mode SHALL run its service and PostgreSQL in its two containers without requiring host language runtimes or a native database installation. V2 dependency checks SHALL reject SQLite storage, cache, lock, and coordination implementations in the executable dependency graph.
+
+Local build and verification commands SHALL accept Docker and Podman through a shared command path. A Docker CLI connected to Podman SHALL be accepted. Reports SHALL record the actual engine. Local source builds SHALL proceed without a running container engine.
 
 #### Scenario: Clean local installation
 
-- **WHEN** an owner with Docker and Compose starts the documented local stack on a declared host
+- **WHEN** an owner with Docker starts the documented local stack on a declared host
 - **THEN** the API and MCP become ready using containerized PostgreSQL without host Bun, Python, or PostgreSQL
 
 #### Scenario: SQLite fallback introduced
 
 - **WHEN** a v2 package adds a SQLite persistence import or dependency to its executable graph
 - **THEN** dependency verification fails even if the package runs inside a container
+
+#### Scenario: Docker CLI connected to Podman
+
+- **WHEN** a developer runs the shared container commands through a Docker CLI connected to Podman
+- **THEN** the commands use that endpoint and record Podman results without claiming a Docker Engine pass
+
+#### Scenario: Local build without an engine
+
+- **WHEN** a developer builds the server with the pinned local runtime while the container engine is unavailable
+- **THEN** the server build and local command tests run without starting a container
 
 ### Requirement: One application across deployment modes
 
@@ -30,7 +42,7 @@ The service SHALL provide local owner, local team, hosted owner, and hosted team
 
 ### Requirement: Durable startup and recovery
 
-Compose SHALL manage migrations, readiness, internal database networking, explicit local state folders mounted as volumes, and non-destructive shutdown. The application SHALL recover from dependency restarts beyond initial startup ordering.
+Titan SHALL provide user-managed commands for migrations, readiness, internal database networking, explicit local state folders, and non-destructive shutdown. The application SHALL recover from dependency restarts beyond initial startup ordering.
 
 #### Scenario: Database restart
 
@@ -58,7 +70,7 @@ Release claims SHALL require retained acceptance results from actual declared ma
 
 ### Requirement: Bounded container authority
 
-Default service, executor, bridge, and verification containers SHALL run without privileged mode or host Docker socket access. Repository mounts and secret references SHALL be limited to the assigned executor's authority.
+Only the Titan server and PostgreSQL containers SHALL run. Both SHALL run without privileged mode or unrestricted host Docker socket access. Titan SHALL restrict repository access and secret references to current grants.
 
 #### Scenario: Scoped repository mount
 
@@ -105,7 +117,7 @@ Every installation SHALL retain a configured user home and registered project sp
 
 ### Requirement: Checked storage mounts
 
-The deployment controller SHALL check local roots, installation ownership, permissions, mount destinations, and access modes before startup or relocation. PostgreSQL data SHALL mount only into its database container. Applications and executors SHALL NOT gain access to another scope through a parent directory mount.
+Titan SHALL check local roots, installation ownership, permissions, mount destinations, and access modes before startup or relocation. PostgreSQL data SHALL mount only into its database container. The server SHALL NOT gain access to another scope through a parent directory mount.
 
 #### Scenario: Inspect effective storage
 
@@ -121,3 +133,22 @@ The deployment controller SHALL check local roots, installation ownership, permi
 
 - **WHEN** an owner approves moving a state root
 - **THEN** Titan checks a backup, drains affected work, verifies copied state, and retains a tested recovery path before switching mounts
+
+### Requirement: Helm installation keeps the same service boundary
+
+Titan SHALL provide templated Helm charts and local build and hosting commands for Kubernetes. Each installation SHALL contain one Titan server and one PostgreSQL database. The charts SHALL NOT add workers, queues, collectors, or other application services. Persistent volumes SHALL retain database state and user and project artifacts. Hosted readiness SHALL require checked authentication and encrypted ingress.
+
+#### Scenario: Build and install locally
+
+- **WHEN** a developer builds the local images and installs the chart into the local test cluster
+- **THEN** API, MCP, SDK, skills, dashboard, SSE, and scoped knowledge checks pass through the installed server
+
+#### Scenario: Replace pods and retain knowledge
+
+- **WHEN** Kubernetes replaces the application and database pods using their retained volumes
+- **THEN** authorized clients can read the same knowledge revisions and artifacts without reseeding removed starters
+
+#### Scenario: Invalid chart or insecure hosted access
+
+- **WHEN** chart values add an extra application service or omit required hosted identity or encryption settings
+- **THEN** chart checks or service readiness fail without exposing a ready distributed installation

@@ -1,0 +1,17 @@
+{
+  "name": "@titan/messages",
+  "version": "0.2.0-alpha.1",
+  "private": true,
+  "dependencies": {
+    "@titan/constants": "workspace:*",
+    "highlight.js": "11.12.0",
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-mdx": "3.0.0",
+    "micromark-extension-mdxjs": "3.0.0",
+    "@types/mdast": "4.0.4"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

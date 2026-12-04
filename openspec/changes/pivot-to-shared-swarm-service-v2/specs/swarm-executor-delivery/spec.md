@@ -69,3 +69,41 @@ The implementation SHALL provide a reproducible local path covering catalog crea
 
 - **WHEN** a configured calibration run needs a real external model
 - **THEN** it remains a separately authorized activity and is not reported as covered by offline fixture tests
+
+### Requirement: Visible task and turn ownership
+
+Every workflow run SHALL retain task and turn assignments with the real person, harness, agent session, and assigned persona kept distinct. Each assignment SHALL state its inputs, permitted actions, excluded actions, deadline, and result checks. Live views SHALL show queued, claimed, running, waiting, retrying, failed, cancelled, and completed states. Missing heartbeats SHALL show stale or unknown state. Assignment changes and results SHALL use current ownership and current grants.
+
+#### Scenario: Inspect multiplayer assignments
+
+- **WHEN** people and harnesses share a run with different task and knowledge grants
+- **THEN** each permitted viewer can inspect who owns each task and turn, what they may do, and its current authorized history
+
+#### Scenario: Reject an expired owner result
+
+- **WHEN** a disconnected agent submits a result after its task was reassigned or its access was removed
+- **THEN** Titan rejects the obsolete result and records the reason without exposing the new assignee private inputs
+
+### Requirement: Versioned OpenCode adaptation
+
+Titan SHALL provide checked OpenCode configuration, installation, discovery, hook reminders, opt-out, and a work adapter for each declared OpenCode version. The work adapter SHALL use native Titan assignments, personas, skills, task history, challenges, and knowledge operations. It SHALL retain participant identity and recover interrupted work without duplicate submissions. A setup or discovery check alone SHALL not establish working task execution.
+
+#### Scenario: Inspect and install a checked OpenCode connection
+
+- **WHEN** a user selects a declared OpenCode version and local or hosted Titan origin
+- **THEN** Titan generates that version configuration and preserves native authentication for hosted access
+
+#### Scenario: Complete assigned work through OpenCode
+
+- **WHEN** a registered OpenCode harness receives an authorized task with pinned personas and skills
+- **THEN** it reports work, challenge results, and knowledge changes through Titan with its own identity
+
+#### Scenario: Refuse an unchecked OpenCode version
+
+- **WHEN** a client version has no passing adapter contract checks
+- **THEN** Titan reports the missing compatibility check instead of claiming acceptance
+
+#### Scenario: Recover an interrupted OpenCode assignment
+
+- **WHEN** an OpenCode session disconnects after submitting work but before receiving its reply
+- **THEN** the adapter reads the retained assignment and retries without another submission

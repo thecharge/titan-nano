@@ -1,0 +1,75 @@
+import { createHash } from "node:crypto";
+import { CatalogKind, ErrorCode, Text } from "@titan/constants";
+import { CatalogMessages } from "@titan/messages";
+import type {
+  CatalogContent,
+  CatalogDependency,
+  CatalogErrorCode,
+  Identity,
+  PinnedReference,
+  Workflow,
+} from "@titan/types";
+
+export class CatalogError extends Error {
+  constructor(
+    readonly code: CatalogErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export function digest(value: unknown): string {
+  return createHash(Text.sha256).update(JSON.stringify(value)).digest(Text.hex);
+}
+
+export function checkWorkflow(workflow: Workflow): void {
+  const keys = new Set(workflow.steps.map((step) => step.key));
+  if (keys.size !== workflow.steps.length) failDependencies();
+  let pending = workflow.steps;
+  const completed = new Set<string>();
+  while (pending.length > 0) {
+    const ready = pending.filter((step) => step.after.every((key) => completed.has(key)));
+    if (ready.length === 0) failDependencies();
+    for (const step of ready) completed.add(step.key);
+    pending = pending.filter((step) => !completed.has(step.key));
+  }
+}
+
+export function dependencies(content: CatalogContent): CatalogDependency[] {
+  if (
+    content.kind === CatalogKind.knowledge ||
+    content.kind === CatalogKind.component ||
+    content.kind === CatalogKind.script ||
+    content.kind === CatalogKind.template
+  )
+    return [];
+  if (content.kind === CatalogKind.skill) {
+    return content.dependencies.map((ref) => ({ ...ref, kind: CatalogKind.skill }));
+  }
+  if (content.kind === CatalogKind.persona) {
+    return content.skills.map((ref) => ({ ...ref, kind: CatalogKind.skill }));
+  }
+  checkWorkflow(content);
+  return content.steps.flatMap((step) => workflowReferences(step.skill, step.persona));
+}
+
+function workflowReferences(
+  skill: PinnedReference,
+  persona: PinnedReference | null,
+): CatalogDependency[] {
+  const refs: CatalogDependency[] = [{ ...skill, kind: CatalogKind.skill }];
+  if (persona !== null) refs.push({ ...persona, kind: CatalogKind.persona });
+  return refs;
+}
+
+export function checkKnowledgeOwner(content: CatalogContent, identity: Identity): void {
+  if (content.kind !== CatalogKind.knowledge) return;
+  if (content.ownerId !== identity.identityId) {
+    throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
+  }
+}
+
+export function failDependencies(): never {
+  throw new CatalogError(ErrorCode.dependencies, CatalogMessages.dependencies);
+}

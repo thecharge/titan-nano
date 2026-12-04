@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "producers": [
+    {
+      "id": "dashboard-catalog",
+      "scenario": "testing/e2e/server/dashboard.test.ts",
+      "input": "documentation/inputs/dashboard.md",
+      "stage": ".titan-delivery/documentation-stage/dashboard.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "single-server-installation",
+      "scenario": "testing/e2e/commands/installation.test.ts",
+      "input": "documentation/inputs/server-installation.md",
+      "stage": ".titan-delivery/documentation-stage/server-installation.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "single-server-preview",
+      "scenario": "testing/e2e/commands/package.test.ts",
+      "input": "documentation/inputs/server-preview.md",
+      "stage": ".titan-delivery/documentation-stage/server-preview.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "local-catalog-command",
+      "scenario": "testing/e2e/commands/startup.test.ts",
+      "input": "documentation/inputs/catalog-command.md",
+      "stage": ".titan-delivery/documentation-stage/catalog-command.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "local-server-build",
+      "scenario": "testing/e2e/commands/build.test.ts",
+      "input": "documentation/inputs/local-build.md",
+      "stage": ".titan-delivery/documentation-stage/local-build.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "local-container-commands",
+      "scenario": "testing/e2e/commands/containers.test.ts",
+      "input": "documentation/inputs/container-commands.md",
+      "stage": ".titan-delivery/documentation-stage/container-commands.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "catalog-event-replay",
+      "scenario": "testing/e2e/server/events.test.ts",
+      "input": "documentation/inputs/catalog-events.md",
+      "stage": ".titan-delivery/documentation-stage/catalog-events.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "installed-sdk-consumer",
+      "scenario": "testing/e2e/server/installed-sdk.test.ts",
+      "input": "documentation/inputs/installed-sdk.md",
+      "stage": ".titan-delivery/documentation-stage/installed-sdk.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "native-client-codex",
+      "scenario": "testing/e2e/server/native-clients.test.ts",
+      "input": "documentation/inputs/native-client-codex.md",
+      "stage": ".titan-delivery/documentation-stage/native-client-codex.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "native-client-claude",
+      "scenario": "testing/e2e/server/native-clients.test.ts",
+      "input": "documentation/inputs/native-client-claude.md",
+      "stage": ".titan-delivery/documentation-stage/native-client-claude.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "native-client-antigravity",
+      "scenario": "testing/e2e/server/native-clients.test.ts",
+      "input": "documentation/inputs/native-client-antigravity.md",
+      "stage": ".titan-delivery/documentation-stage/native-client-antigravity.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "dashboard-mutations",
+      "scenario": "testing/e2e/commands/mutation.test.ts",
+      "input": "documentation/inputs/dashboard-mutations.md",
+      "stage": ".titan-delivery/documentation-stage/dashboard-mutations.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "about-and-startup",
+      "scenario": "testing/e2e/commands/lifecycle.test.ts",
+      "input": "documentation/inputs/about-and-startup.md",
+      "stage": ".titan-delivery/documentation-stage/about-and-startup.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "workspace-settings",
+      "scenario": "testing/e2e/server/settings.test.ts",
+      "input": "documentation/inputs/workspace-settings.md",
+      "stage": ".titan-delivery/documentation-stage/workspace-settings.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "dashboard-interactions",
+      "scenario": "testing/e2e/server/dashboard-interactions.test.ts",
+      "input": "documentation/inputs/dashboard-interactions.md",
+      "stage": ".titan-delivery/documentation-stage/dashboard-interactions.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "dashboard-accessibility",
+      "scenario": "testing/e2e/server/accessibility.test.ts",
+      "input": "documentation/inputs/dashboard-accessibility.md",
+      "stage": ".titan-delivery/documentation-stage/dashboard-accessibility.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "project-readme",
+      "scenario": "testing/e2e/server/readme.test.ts",
+      "input": "documentation/inputs/project-readme.md",
+      "stage": ".titan-delivery/documentation-stage/project-readme.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "harness-titan-mode",
+      "scenario": "testing/e2e/commands/harness.test.ts",
+      "input": "documentation/inputs/harness-titan-mode.md",
+      "stage": ".titan-delivery/documentation-stage/harness-titan-mode.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-server-app",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-server-app.md",
+      "stage": ".titan-delivery/documentation-stage/package-server-app.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-types",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-types.md",
+      "stage": ".titan-delivery/documentation-stage/package-types.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-constants",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-constants.md",
+      "stage": ".titan-delivery/documentation-stage/package-constants.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-config",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-config.md",
+      "stage": ".titan-delivery/documentation-stage/package-config.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-streams",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-streams.md",
+      "stage": ".titan-delivery/documentation-stage/package-streams.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-messages",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-messages.md",
+      "stage": ".titan-delivery/documentation-stage/package-messages.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-sdk",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-sdk.md",
+      "stage": ".titan-delivery/documentation-stage/package-sdk.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-catalog",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-catalog.md",
+      "stage": ".titan-delivery/documentation-stage/package-catalog.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-telemetry",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-telemetry.md",
+      "stage": ".titan-delivery/documentation-stage/package-telemetry.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-server",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-server.md",
+      "stage": ".titan-delivery/documentation-stage/package-server.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-testing",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-testing.md",
+      "stage": ".titan-delivery/documentation-stage/package-testing.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "dashboard-performance",
+      "scenario": "testing/e2e/server/dashboard-performance.test.ts",
+      "input": "documentation/inputs/dashboard-performance.md",
+      "stage": ".titan-delivery/documentation-stage/dashboard-performance.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "service-controls",
+      "scenario": "testing/e2e/server/service-controls.test.ts",
+      "input": "documentation/inputs/service-controls.md",
+      "stage": ".titan-delivery/documentation-stage/service-controls.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "capability-discovery",
+      "scenario": "testing/e2e/server/discovery.test.ts",
+      "input": "documentation/inputs/capability-discovery.md",
+      "stage": ".titan-delivery/documentation-stage/capability-discovery.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "private-catalog-items",
+      "scenario": "testing/e2e/server/item-privacy.test.ts",
+      "input": "documentation/inputs/private-catalog-items.md",
+      "stage": ".titan-delivery/documentation-stage/private-catalog-items.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "workflow-runs",
+      "scenario": "testing/e2e/server/runs.test.ts",
+      "input": "documentation/inputs/workflow-runs.md",
+      "stage": ".titan-delivery/documentation-stage/workflow-runs.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "installed-documentation",
+      "scenario": "testing/e2e/server/portable-docs.test.ts",
+      "input": "documentation/inputs/installed-documentation.md",
+      "stage": ".titan-delivery/documentation-stage/installed-documentation.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "report-a-problem",
+      "scenario": "testing/e2e/server/support.test.ts",
+      "input": "documentation/inputs/report-a-problem.md",
+      "stage": ".titan-delivery/documentation-stage/report-a-problem.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "dependency-licenses",
+      "scenario": "testing/e2e/commands/licenses.test.ts",
+      "input": "documentation/inputs/dependency-licenses.md",
+      "stage": ".titan-delivery/documentation-stage/dependency-licenses.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "component-authoring",
+      "scenario": "testing/e2e/server/components.test.ts",
+      "input": "documentation/inputs/component-authoring.md",
+      "stage": ".titan-delivery/documentation-stage/component-authoring.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "native-authoring",
+      "scenario": "testing/e2e/server/authoring.test.ts",
+      "input": "documentation/inputs/native-authoring.md",
+      "stage": ".titan-delivery/documentation-stage/native-authoring.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    }
+  ]
+}

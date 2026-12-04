@@ -18,7 +18,7 @@ import {
 } from "@titan/types";
 import { commandOutput } from "./hook-process.ts";
 
-export function parseHookChanges(value: string): HookChange[] | null {
+function parseHookChanges(value: string): HookChange[] | null {
   if (Buffer.byteLength(value) > HookLimit.OutputBytes) return null;
   const fields = value.split(GitHookFormat.Null);
   if (fields.pop() !== TextSymbol.Empty) return null;

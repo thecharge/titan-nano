@@ -62,7 +62,7 @@ Titan SHALL own authoritative turn and demand decisions through the shared servi
 
 #### Scenario: Competing acceptance decisions
 
-- **WHEN** two replicas attempt decisions while the candidate or agreement changes
+- **WHEN** two requests attempt decisions while the candidate or agreement changes
 - **THEN** only the decision with current revisions commits and the other receives a conflict with no accepted stale candidate
 
 #### Scenario: Majority seeks to bypass a gate

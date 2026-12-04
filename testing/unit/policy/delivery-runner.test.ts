@@ -1,0 +1,35 @@
+import { expect, test } from "bun:test";
+import {
+  invalidSelections,
+  invalidTestPlan,
+  packagePlan,
+  runnerCases,
+  testPlan,
+} from "../../factories/delivery-runner.ts";
+
+test.each(runnerCases)(
+  "enforces coverage after local tests: %#",
+  async ({ testCode, gateCode, expected, directory }) => {
+    const result = await testPlan(testCode, gateCode, directory);
+    expect(result.code).toBe(expected);
+    expect(result.commands).toHaveLength(2);
+    expect(result.commands[0]).toContain("--coverage");
+    expect(result.commands[0]).toContain("--coverage-reporter=lcov");
+    expect(result.commands[1]?.slice(1)).toEqual(["run", "check:coverage"]);
+  },
+);
+
+test.each(runnerCases)(
+  "blocks package qualification with an open release gate: %#",
+  async ({ testCode, gateCode, expected, directory }) => {
+    const result = await packagePlan(testCode, gateCode, directory);
+    expect(result.code).toBe(expected);
+    expect(result.commands).toHaveLength(2);
+    expect(result.commands[0]).toContain("./testing/e2e/server/installed-sdk.test.ts");
+    expect(result.commands[1]?.slice(1)).toEqual(["run", "check:release"]);
+  },
+);
+
+test.each(invalidSelections)("refuses unchecked test selections: %j", async ({ selected }) => {
+  await expect(invalidTestPlan(selected)).rejects.toThrow();
+});

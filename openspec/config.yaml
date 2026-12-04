@@ -3,13 +3,20 @@ schema: spec-driven
 context: |
   Project: titan-nano. Existing legacy code uses Bun and TypeScript.
   V2 uses TypeScript for the whole Titan-owned stack in one monorepo.
-  This includes services, workers, ingestion, dashboard, CLI, SDK, plugins,
+  This includes server modules, ingestion, dashboard, CLI, SDK, plugins,
   tests, documentation generation, and release tooling. No separate Python,
   Go, or Rust application services or delivery scripts are permitted.
+  User-authored scripts may use shell, PowerShell, SQL, Rust, Python, TypeScript,
+  C, C++, JavaScript, MJS, and registered language extensions. Missing tools must
+  not block editing or saving. Execution checks each executor toolchain and grants.
+  This authoring scope does not change the Titan-owned TypeScript stack.
   SQL, declarative infrastructure, formal models, and packaged vendor engines
   remain checked dependencies. Historical research is not a runtime dependency.
   Preserve every mandatory product capability, reference layer, and practice.
-  V2 uses PostgreSQL in every mode and Docker Compose for orchestration.
+  Each Titan installation has one server and one PostgreSQL database only.
+  No additional application containers or worker services are permitted.
+  Owner-requested Helm charts must keep one Titan server and one PostgreSQL database.
+  Ask the owner before introducing anything outside this deployment boundary.
   Preserve user-home and project-space knowledge scopes. Mount explicit local
   folders for PostgreSQL, knowledge, artifacts, backups, telemetry, and config.
   Disposable containers never replace persistent user and project spaces.
@@ -18,13 +25,19 @@ context: |
   V2 provides local and hosted deployment for one or multiple users.
   Skills are capabilities of the same MCP service, following scratch-pad.
   One operation registry feeds HTTP, MCP tools, skill guidance, and docs.
-  One MCP includes KB, personas, skills, workflows, channels, blackboards,
+  Automations and separate schedules are native capabilities of the same server.
+  Include authoring, named signals, cron and cadence previews, enable and disable,
+  controlled tests, visible runs, script and workflow actions, and harness job signals.
+  Use durable PostgreSQL admission and the existing executor, grants, and review gates.
+  Add no separate scheduler service, worker, host cron task, or paid test call.
+  End-to-end journeys generate automation guides, including mocked email and harness jobs.
+  One MCP includes KB, personas, skills, scripts, workflows, channels, blackboards,
   native specifications, priorities, backlog, tasks, campaigns, evidence,
   verification, continuous delivery, and operations with full lifecycles.
   Demands use planned persona turns, structured requests, independent
   falsification, correction, and Titan arbitration under current evidence.
   Acceptance cannot bypass mandatory gates or imply publication authority.
-  Versioned extensions use stable contracts, isolated Docker workers, and
+  Versioned extensions use stable contracts, restricted capabilities, and
   scoped conformance without repeating qualification of unchanged Titan core. Ship GitHub,
   GitLab, Jira Cloud, and Slack adapters plus checked authoring examples.
   Extension updates have separate policies, authority, and dependency checks.
@@ -44,24 +57,25 @@ context: |
   Directives retain requested, acknowledged, applied, and uncertain states.
   Every capability, operation, setting, and configuration field requires
   a usable dashboard control, with effective values and managed apply plans.
+  Configuration changes must apply without restarting the Titan server process.
   Knowledge inspection and work or workflow steering are prominent dashboard
   functions. Current grants and revision checks apply to every change.
   OpenTelemetry traces, metrics, and logs, local collection and queryable
   storage, and scoped dashboard views are mandatory across the lifecycle.
   Titan checks rolling releases itself. Automatic installation is opt-in;
   manual dashboard upgrade uses the same verified recoverable operation.
-  A restricted deployment controller applies approved plans without giving
-  ordinary product containers unrestricted Docker access.
+  Titan owns updates without another controller service. Updates cover Titan
+  packages, catalogs, plugins, third-party dependencies, and PostgreSQL.
   Formal verification covers coordination models and selected critical code,
   alongside source-grounded ingestion checks. Evidence states its proof limits.
   Delivery requires retained Docker acceptance results on macOS, Windows,
   and Linux. A container build alone does not establish host compatibility.
-  The product is a command-line tool (`titan`), packages, a local HTTP server
-  (`titan serve`), and MCP tool servers (`titan mcp` and `titan tool-server`).
+  One Titan server exposes the API, OpenAPI contract, MCP, streams, skills,
+  and dashboard. Commands and SDKs are clients of that same server.
   V2 requires a full dashboard for native planning, collaboration, delivery,
   operations, catalogs, and evidence with authorized human controls.
   Its colors and component language follow the sndv.xyz sibling blog.
-  Existing legacy dashboard behavior remains readable during migration.
+  Historical dashboard records remain readable through explicit import; v2 is rebuilt.
   V2 adopts the scratch-pad end-to-end flow through real container ingress,
   packaged CLI and SDK consumers, MCP clients, and browser acceptance.
   Every scratch-pad capability and layer is mandatory, alongside all Titan

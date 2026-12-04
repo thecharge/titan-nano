@@ -1,0 +1,19 @@
+{
+  "name": "@titan/telemetry",
+  "version": "0.2.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@titan/constants": "workspace:*",
+    "@titan/types": "workspace:*",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/core": "3.1.2",
+    "@opentelemetry/sdk-trace": "3.1.2",
+    "@opentelemetry/sdk-metrics": "3.1.2",
+    "@opentelemetry/sdk-logs": "3.1.2",
+    "@titan/messages": "workspace:*"
+  }
+}

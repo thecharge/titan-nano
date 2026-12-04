@@ -111,3 +111,59 @@ The dashboard SHALL combine KB, workflow and swarm inspection, calibration, stee
 
 - **WHEN** a required dashboard control renders but cannot perform its registered operation or recover after reconnect
 - **THEN** browser acceptance fails rather than treating its visual presence as capability coverage
+
+### Requirement: Readable catalog authoring and previews
+
+The dashboard SHALL provide named fields for knowledge, skills, personas, workflow steps, and pinned references. Advanced JSON editing SHALL show syntax colors and stay in sync with those fields. Saved previews SHALL show skill MDX, persona objectives, knowledge claims, and workflow dependency diagrams. Authored content SHALL NOT execute embedded code or expand permissions.
+
+#### Scenario: Author and inspect a workflow
+
+- **WHEN** a person saves two steps with pinned skills and a dependency between the steps
+- **THEN** the browser shows the saved graph and pinned inputs through the same catalog contract as MCP
+
+#### Scenario: Unsafe authored content
+
+- **WHEN** a skill contains an active link, raw script, unknown component, or embedded expression
+- **THEN** the preview excludes active behavior and preserves the service permission boundary
+
+### Requirement: Documentation within the dashboard
+
+The dashboard SHALL include a documentation section for all generated guides. Pages SHALL render Markdown, code blocks with syntax colors, Mermaid diagrams, and checked screenshots. Browser scenarios SHALL generate images for each described dashboard function. The recorder SHALL bind pages and images to their checked inputs and passing scenarios.
+
+#### Scenario: Read a generated guide
+
+- **WHEN** a person selects Documentation and opens a current generated guide
+- **THEN** the browser shows its text, code blocks, diagrams, screenshots, and evidence status without leaving Titan
+
+#### Scenario: Changed or missing guide
+
+- **WHEN** a page, image, checked source, or required test result is missing or changed
+- **THEN** the dashboard shows the guide as unavailable and the documentation gate blocks promotion
+
+### Requirement: Script editor and live workflow inspection
+
+The dashboard SHALL provide script catalog authoring with language selection, syntax colors, file editing, input forms, diagnostics, revision differences, and emulation controls. It SHALL show missing execution tools without blocking drafts. Workflow authoring SHALL expose personas, skills, scripts, knowledge, scheduling, retries, and error policy. Live run views SHALL show agents, people, tasks, turns, parallel branches, attempts, delays, errors, and redacted inputs and outputs. Permissions, audit history, connection state, and replay SHALL apply to every view.
+
+#### Scenario: Author a script and inspect its run
+
+- **WHEN** an owner saves a script without its compiler installed, selects a compatible executor, and starts an admitted workflow
+- **THEN** the browser preserves the draft and later displays actual task ownership, output, retry history, and linked knowledge
+
+#### Scenario: Lose the live connection or permission
+
+- **WHEN** a live run connection drops or the viewer loses a required grant
+- **THEN** the dashboard marks retained state stale, stops protected delivery, and resumes only through authorized replay
+
+### Requirement: Usable live authoring and discovery
+
+The dashboard SHALL provide a keyboard menu button, list filters, pagination, and filtered paginated reference pickers. Markdown and script editors SHALL provide formatting or syntax controls and safe previews. Workflow diagrams SHALL update after field edits and step removal. The same service contracts SHALL expose every data action through API, MCP, SDK, and applicable event streams. SSE status SHALL show connection state and last update. Reconnect SHALL resume from the last checked cursor without replacing unsaved edits.
+
+#### Scenario: Preview and choose a pinned input
+
+- **WHEN** a person filters saved inputs, reads another result page, selects a version, and edits a workflow step
+- **THEN** the form retains the exact input version and updates its diagram before saving through the shared catalog operation
+
+#### Scenario: Failed stream or invalid draft
+
+- **WHEN** SSE disconnects or a draft contains invalid JSON or active Markdown
+- **THEN** the dashboard marks stale data, reconnects with checked replay, or shows a safe authoring error while retaining unsaved source

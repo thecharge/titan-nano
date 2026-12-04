@@ -1,12 +1,38 @@
 import { posix } from "node:path";
 import { BoundaryRule, Development, HookFile, HookToolchain, PathPart } from "@titan/constants";
 import { VerificationMessage } from "@titan/messages";
-import type { BoundaryFinding, WorkspaceSource } from "@titan/types";
+import type { BoundaryFinding, ImportReference, WorkspaceSource } from "@titan/types";
 import ts from "typescript";
-import { dependencyDirection, validPackageIdentity, vendorOwner } from "./package-direction.ts";
+import {
+  declaredImport,
+  dependencyDirection,
+  validPackageIdentity,
+  vendorImportAllowed,
+} from "./package-direction.ts";
 
-function imports(source: string): string[] {
-  const result: string[] = [];
+function typeOnly(node: ts.ImportDeclaration | ts.ExportDeclaration): boolean {
+  if (ts.isExportDeclaration(node))
+    return (
+      node.isTypeOnly ||
+      (node.exportClause !== undefined &&
+        ts.isNamedExports(node.exportClause) &&
+        node.exportClause.elements.length > 0 &&
+        node.exportClause.elements.every((item) => item.isTypeOnly))
+    );
+  const clause = node.importClause;
+  return (
+    clause !== undefined &&
+    (clause.isTypeOnly ||
+      (clause.name === undefined &&
+        clause.namedBindings !== undefined &&
+        ts.isNamedImports(clause.namedBindings) &&
+        clause.namedBindings.elements.length > 0 &&
+        clause.namedBindings.elements.every((item) => item.isTypeOnly)))
+  );
+}
+
+function imports(source: string): ImportReference[] {
+  const result: ImportReference[] = [];
   const tree = ts.createSourceFile(Development.SourceFile, source, ts.ScriptTarget.Latest, true);
   const visit = (node: ts.Node): void => {
     if (
@@ -14,21 +40,22 @@ function imports(source: string): string[] {
       node.moduleSpecifier &&
       ts.isStringLiteral(node.moduleSpecifier)
     )
-      result.push(node.moduleSpecifier.text);
+      result.push({ specifier: node.moduleSpecifier.text, typeOnly: typeOnly(node) });
     if (
       ts.isCallExpression(node) &&
       (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
         (ts.isIdentifier(node.expression) && node.expression.text === Development.Require))
     ) {
       const argument = node.arguments[0];
-      if (argument && ts.isStringLiteral(argument)) result.push(argument.text);
+      if (argument && ts.isStringLiteral(argument))
+        result.push({ specifier: argument.text, typeOnly: false });
     }
     if (
       ts.isImportTypeNode(node) &&
       ts.isLiteralTypeNode(node.argument) &&
       ts.isStringLiteral(node.argument.literal)
     )
-      result.push(node.argument.literal.text);
+      result.push({ specifier: node.argument.literal.text, typeOnly: true });
     ts.forEachChild(node, visit);
   };
   visit(tree);
@@ -54,7 +81,7 @@ export function inspectPackageGraph(workspaces: readonly WorkspaceSource[]): Bou
     });
   const inspectDependencies = (workspace: WorkspaceSource): void => {
     const { manifest } = workspace;
-    const dependencies = manifest.dependencies ?? {};
+    const dependencies = { ...manifest.dependencies, ...manifest.devDependencies };
     for (const [name, version] of Object.entries(dependencies)) {
       if (version.startsWith(HookToolchain.Workspace) && !packages.has(name))
         report(workspace, HookFile.Manifest, BoundaryRule.MissingWorkspace, name);
@@ -65,12 +92,17 @@ export function inspectPackageGraph(workspaces: readonly WorkspaceSource[]): Bou
   const inspectImport = (
     workspace: WorkspaceSource,
     file: string,
-    specifier: string,
+    reference: ImportReference,
     graph: Set<string>,
   ): void => {
     const { manifest } = workspace;
+    const { specifier } = reference;
     const dependencies = manifest.dependencies ?? {};
-    if (specifier.startsWith(Development.NodePrefix) || specifier.startsWith(Development.BunPrefix))
+    if (
+      specifier.startsWith(Development.NodePrefix) ||
+      specifier.startsWith(Development.BunPrefix) ||
+      specifier === Development.BunModule
+    )
       return;
     if (specifier.startsWith(PathPart.Current)) {
       const target = posix.normalize(
@@ -81,10 +113,9 @@ export function inspectPackageGraph(workspaces: readonly WorkspaceSource[]): Bou
       return;
     }
     const name = packageName(specifier);
-    const vendor = vendorOwner(name);
-    if (vendor && vendor !== manifest.name)
+    if (!vendorImportAllowed(manifest.name, name, reference.typeOnly))
       report(workspace, file, BoundaryRule.VendorIsolation, specifier);
-    if (!Object.hasOwn(dependencies, name))
+    if (!declaredImport(name, dependencies, reference.typeOnly))
       report(workspace, file, BoundaryRule.UndeclaredImport, specifier);
     const target = packages.get(name);
     if (!target) return;
@@ -106,7 +137,7 @@ export function inspectPackageGraph(workspaces: readonly WorkspaceSource[]): Bou
     const { manifest } = workspace;
     if (!validPackageIdentity(workspace.directory, manifest.name))
       report(workspace, HookFile.Manifest, BoundaryRule.PackageIdentity, manifest.name);
-    const dependencies = manifest.dependencies ?? {};
+    const dependencies = { ...manifest.dependencies, ...manifest.devDependencies };
     const graph = new Set(Object.keys(dependencies).filter((name) => packages.has(name)));
     edges.set(manifest.name, graph);
     inspectDependencies(workspace);

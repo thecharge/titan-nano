@@ -20,9 +20,9 @@ Every step has MCP and installed SDK operations, usable dashboard controls, dura
 
 ## Existing behavior inspected
 
-The existing [helper-turn runner](../../../../packages/runner/src/helper-turns.ts) resolves requests only to known workflow personas. It retains origin, helper identity, question, and request identifiers. It checks expiry and keeps an already retained answer after a competing response.
+The existing [helper-turn runner](https://github.com/thecharge/titan-nano/blob/61ad7621/packages/runner/src/helper-turns.ts) resolves requests only to known workflow personas. It retains origin, helper identity, question, and request identifiers. It checks expiry and keeps an already retained answer after a competing response.
 
-The existing [phase runner](../../../../packages/runner/src/phases.ts) distinguishes request-bearing output from completed output and retains checkpoints. It uses execution identity and configured turn limits. These source observations guide migration; they are not proof that the proposed distributed protocol exists.
+The existing [phase runner](https://github.com/thecharge/titan-nano/blob/61ad7621/packages/runner/src/phases.ts) distinguishes request-bearing output from completed output and retains checkpoints. It uses execution identity and configured turn limits. These source observations guide migration; they are not proof that the proposed distributed protocol exists.
 
 ## New specification and tasks
 

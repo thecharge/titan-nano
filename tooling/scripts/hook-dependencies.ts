@@ -91,7 +91,7 @@ export async function linkOutgoingDependencies(
   await link(join(root, HookFile.Dependencies), join(snapshot, HookFile.Dependencies));
 }
 
-export async function linkSnapshotDependencies(root: string, snapshot: string): Promise<void> {
+async function linkSnapshotDependencies(root: string, snapshot: string): Promise<void> {
   const lock = await readInventoryBytes(join(root, HookFile.Lock), HookLimit.LockBytes);
   if (!lock.equals(await readInventoryBytes(join(snapshot, HookFile.Lock), HookLimit.LockBytes)))
     throw new Error(HookMessage.MissingDependencies);

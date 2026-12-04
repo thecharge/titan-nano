@@ -1,0 +1,64 @@
+# Run a workflow with connected harnesses
+
+Open **Workflow runs** in the dashboard. Select a saved workflow and write its work brief. Titan saves the workflow version, skills, personas, and their linked inputs. Starting a run does not launch a model or execute a script on the host.
+
+A run is private to its owner and listed participants. Each participant also needs current access to every pinned input. A participant list cannot grant access to private knowledge or skills. Removing input access blocks later reads, claims, results, and stream delivery.
+
+## Claim and report work
+
+Choose **Claim task** for a ready task. Give the harness a name and a session ID. A session ID separates two harness sessions for the same person. The claim has a time limit and a new token. The token identifies this claim. Titan checks the person, session, token, deadline, and run version before saving a result.
+
+Use **Save result** to report work or a failed attempt. A later task becomes ready after its required earlier tasks report success. Independent tasks can be claimed together. The run version prevents competing changes from overwriting one another. Read the run again after a conflict.
+
+```mermaid
+flowchart TD
+  Start[Start pinned workflow] --> Queue[Wait for a connected harness]
+  Queue --> Claim[Claim a ready task]
+  Claim --> Work[Harness performs work]
+  Work --> Check{Current claim and access?}
+  Check -->|No| Refuse[Refuse result]
+  Check -->|Yes| Report[Save report]
+  Report --> Result{Work reported successful?}
+  Result -->|Yes| Next[Make dependent tasks ready]
+  Result -->|No| Budget{Attempts remain?}
+  Budget -->|Yes| Queue
+  Budget -->|No| Failed[Keep failed task for inspection]
+  Next --> Review[Wait for independent review]
+```
+
+The TypeScript SDK uses the same operations as MCP and the dashboard. Use the ID returned when you save the workflow.
+
+```typescript
+const started = await titan.call("runs.start", {
+  requestKey: crypto.randomUUID(),
+  workflow: { id: workflowId, revision: 1 },
+  brief: "Build the change and retain the test results.",
+});
+const sessionId = crypto.randomUUID();
+const claimed = await titan.call("runs.claim", {
+  id: started.result.id,
+  expectedRevision: started.result.revision,
+  requestKey: crypto.randomUUID(),
+  step: "build",
+  sessionId,
+  harness: "My coding harness",
+});
+```
+
+Read `claimed.result.steps` for the pinned skill, persona, instructions, and token. Perform the work through the harness. Call `runs.finish` with that token, session ID, observed revision, result, and a new request key. Reuse a request key only when retrying the same request. Titan returns the saved result without another state change.
+
+## Inspect progress and failures
+
+Use `runs.read` for a run or `runs.list` for a bounded page. Filter the list with `state: "failed"` to inspect tasks that exhausted their attempts. Each task allows three attempts. Expired claims can be replaced. A replaced claim cannot submit a result. Only the owner can cancel a run. Cancellation stops new claims and reports; it does not undo external work.
+
+Use `runs.events` with a run ID and cursor for saved changes. The HTTP operation accepts `text/event-stream` for live updates. The SDK exposes the same stream through `titan.events({ id, after })`. The dashboard uses it to announce later changes. Reload when ready; it preserves the page while you edit.
+
+![Workflow tasks and claim controls](/dashboard-images/workflow-runs.png)
+
+## Current limits
+
+Runs allow at most sixteen steps, thirty-two participants, and 128 linked inputs. Claim times are between one and 300 seconds. New claims stop after one hour. The saved run has a 512 KiB size limit. These are current product limits, not measured capacity claims.
+
+Harness reports await independent review. This path does not implement script execution, automatic scheduling, effect recovery, project membership, federation, or release approval. It does not provide complete retry replay or runtime recursion checks. Those v2 requirements remain open.
+
+{{results}}

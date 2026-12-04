@@ -16,7 +16,7 @@ The SDK SHALL derive from common service schemas and cover all declared lifecycl
 
 ### Requirement: Private local npm pipeline
 
-A local private pipeline SHALL build, pack, scan, upload, install, and exercise the SDK through a private npm-compatible registry. Acceptance SHALL use the actual package rather than workspace imports and retain package integrity and source provenance.
+A local private pipeline SHALL build, pack, scan, upload, install, and exercise the SDK through a private npm-compatible registry. The private registry SHALL run inside Titan with PostgreSQL storage and SHALL add no registry service or container. Acceptance SHALL use the actual package rather than workspace imports and retain package integrity and source provenance.
 
 #### Scenario: Clean private registry consumer
 

@@ -2,7 +2,7 @@
 
 ### Requirement: Whole stack TypeScript ownership
 
-Titan SHALL use TypeScript for its entire owned application and delivery stack in one monorepo. This includes services, workers, ingestion, orchestration, dashboard, CLI, SDK, plugins, adapters, tests, document generation, and release tooling. Production paths SHALL exclude separate Python, Go, and Rust application services and scripts. SQL, declarative infrastructure, formal models, proof source, and packaged vendor engines SHALL retain checked dependency boundaries. Historical research SHALL remain outside production dependency paths.
+Titan SHALL use TypeScript for its entire owned application and delivery stack in one monorepo. This includes server modules, ingestion, dashboard, CLI, SDK, plugins, adapters, tests, document generation, and release tooling. Production paths SHALL exclude separate Python, Go, and Rust application services and scripts. SQL, declarative infrastructure, formal models, proof source, and packaged vendor engines SHALL retain checked dependency boundaries. Historical research SHALL remain outside production dependency paths.
 
 #### Scenario: Complete ownership inventory
 
@@ -11,12 +11,12 @@ Titan SHALL use TypeScript for its entire owned application and delivery stack i
 
 #### Scenario: Hidden second application language
 
-- **WHEN** a TypeScript worker delegates ingestion or document generation to a custom Python script
+- **WHEN** a TypeScript module delegates ingestion or document generation to a custom Python script
 - **THEN** the ownership check fails even when that script runs inside the same container
 
 ### Requirement: Complete stack qualification
 
-The assessment SHALL qualify the complete TypeScript stack against every mandatory capability and practice. Workloads SHALL include MCP, SSE, storage, ingestion, evidence, proof integration, SDK, extensions, federation, provider synchronization, and recovery. Measurements SHALL include all worker and vendor engine costs. Missing or failed evidence SHALL block the affected fitness and release claim. The earlier four-language comparison SHALL NOT remain a prerequisite for implementation.
+The assessment SHALL qualify the complete TypeScript stack against every mandatory capability and practice. Workloads SHALL include MCP, SSE, storage, ingestion, evidence, proof integration, SDK, extensions, federation, provider synchronization, and recovery. Measurements SHALL include all module and vendor engine costs. Missing or failed evidence SHALL block the affected fitness and release claim. The earlier four-language comparison SHALL NOT remain a prerequisite for implementation.
 
 #### Scenario: Comparable complete workloads
 

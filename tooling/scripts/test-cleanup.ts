@@ -68,7 +68,6 @@ async function inventory(kind: TestCleanupKind, label: string): Promise<TestClea
 
 async function ownedTargets(kind: TestCleanupKind): Promise<TestCleanupTarget[]> {
   const targets = await inventory(kind, TestCleanup.Label);
-  targets.push(...(await inventory(kind, TestCleanup.ProjectLabel)));
   const owned: TestCleanupTarget[] = [];
   for (const target of TestCleanupTargetsSchema.parse(targets)) {
     if (await labels(kind, target.id)) owned.push(target);

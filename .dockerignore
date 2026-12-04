@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!.dockerignore
+!dist/
+!dist/plugin/
+!dist/plugin/main.js
+!dist/plugin/documentation.json
+!LICENSE
+!NOTICE
+!THIRD_PARTY_NOTICES

@@ -1,0 +1,492 @@
+import { Catalog, CatalogError } from "@titan/catalog";
+import { CatalogSql, ErrorCode, RunOperations, RunSql, RunState } from "@titan/constants";
+import { TitanClient } from "@titan/sdk";
+import { serveLocal } from "@titan/server";
+import { type RunRecord, RunResultSchema, type Transaction } from "@titan/types";
+import { workflowRunBrowser } from "./browser-process.ts";
+import { FixtureDatabase, skill } from "./catalog.ts";
+import { api, mcpClient, serverFixture } from "./server.ts";
+
+async function runFixture() {
+  const fixture = await serverFixture();
+  const peer = { ...fixture.identity, identityId: crypto.randomUUID() };
+  await fixture.database.unsafe(FixtureDatabase.membership, [
+    peer.workspaceId,
+    peer.identityId,
+    "editor",
+  ]);
+  const access = { projectId: null, readers: [peer.identityId] };
+  const savedSkill = await fixture.catalog.create(fixture.identity, {
+    requestKey: "skill",
+    content: { ...skill(), access },
+  });
+  const persona = await fixture.catalog.create(fixture.identity, {
+    requestKey: "persona",
+    content: {
+      kind: "persona",
+      title: "Runtime builder",
+      objective: "Report work and its checks.",
+      access,
+      skills: [{ id: savedSkill.id, revision: 1 }],
+    },
+  });
+  const workflow = await fixture.catalog.create(fixture.identity, {
+    requestKey: "workflow",
+    content: {
+      kind: "workflow",
+      title: "Build and check",
+      access,
+      steps: [
+        {
+          key: "build",
+          skill: { id: savedSkill.id, revision: 1 },
+          persona: { id: persona.id, revision: 1 },
+          after: [],
+        },
+        {
+          key: "check",
+          skill: { id: savedSkill.id, revision: 1 },
+          persona: null,
+          after: ["build"],
+        },
+      ],
+    },
+  });
+  const client = await mcpClient(fixture.server.url);
+  const sdk = new TitanClient({ origin: fixture.server.url.origin });
+  const start = {
+    requestKey: "start",
+    workflow: { id: workflow.id, revision: 1 },
+    participants: [peer.identityId],
+    brief: "Build the change, then run its checks.",
+  };
+  const record = RunResultSchema.parse(
+    (await client.callTool({ name: "runs_start", arguments: start })).structuredContent,
+  ).result;
+  return {
+    ...fixture,
+    peer,
+    savedSkill,
+    workflow,
+    client,
+    sdk,
+    start,
+    record,
+    sessionId: crypto.randomUUID(),
+  };
+}
+async function usingRun<T>(
+  work: (fixture: Awaited<ReturnType<typeof runFixture>>) => Promise<T>,
+): Promise<T> {
+  const fixture = await runFixture();
+  try {
+    return await work(fixture);
+  } finally {
+    await fixture.client.close();
+    await fixture.server.stop(true);
+    await fixture.telemetry.shutdown();
+    await fixture.database.close();
+  }
+}
+function claim(record: RunRecord, sessionId: string, step = "build") {
+  return {
+    id: record.id,
+    expectedRevision: record.revision,
+    requestKey: crypto.randomUUID(),
+    step,
+    sessionId,
+    harness: "Scripted coding harness",
+  };
+}
+function finish(record: RunRecord, sessionId: string, success = true, step = "build") {
+  const current = record.steps.find((entry) => entry.key === step);
+  return {
+    id: record.id,
+    expectedRevision: record.revision,
+    requestKey: crypto.randomUUID(),
+    step,
+    sessionId,
+    token: current?.token ?? crypto.randomUUID(),
+    success,
+    output: success
+      ? "Command checks passed for the recorded change."
+      : "The command failed. No external effect was requested.",
+  };
+}
+export async function runJourney(mode: string) {
+  return usingRun(async (fixture) => {
+    const claimed = (
+      await fixture.sdk.call(RunOperations.claim, claim(fixture.record, fixture.sessionId))
+    ).result;
+    const sent = finish(claimed, fixture.sessionId);
+    const reported = (await fixture.sdk.call(RunOperations.finish, sent)).result;
+    const retry = (await fixture.sdk.call(RunOperations.finish, sent)).result;
+    await fixture.server.stop(true);
+    const replacement = serveLocal(fixture.catalog, fixture.identity, fixture.telemetry);
+    try {
+      const read = RunResultSchema.parse(
+        await (await api(replacement.url, RunOperations.read, { id: reported.id })).json(),
+      ).result;
+      const next = await fixture.catalog.runs.claim(
+        fixture.identity,
+        claim(read, fixture.sessionId, "check"),
+      );
+      const done = await fixture.catalog.runs.finish(
+        fixture.identity,
+        finish(next, fixture.sessionId, true, "check"),
+      );
+      return {
+        replay: retry.revision === reported.revision,
+        recovered: read.steps[0]?.output === reported.steps[0]?.output,
+        state: done.state,
+        pinned:
+          done.steps[0]?.persona?.id ===
+          (mode === "persona"
+            ? fixture.record.steps[0]?.persona?.id
+            : claimed.steps[0]?.persona?.id),
+        attempts: done.steps.map((step) => step.attempts),
+      };
+    } finally {
+      await replacement.stop(true);
+    }
+  });
+}
+export async function refusedRun(mode: string) {
+  return usingRun(async (fixture) => {
+    if (mode === "dependency")
+      return (
+        await api(
+          fixture.server.url,
+          RunOperations.claim,
+          claim(fixture.record, fixture.sessionId, "check"),
+        )
+      ).status;
+    const claimed = await fixture.catalog.runs.claim(
+      fixture.identity,
+      claim(fixture.record, fixture.sessionId),
+    );
+    const input = finish(claimed, fixture.sessionId);
+    if (mode === "token") input.token = crypto.randomUUID();
+    if (mode === "session") input.sessionId = crypto.randomUUID();
+    if (mode === "revision") input.expectedRevision = 1;
+    return (await api(fixture.server.url, RunOperations.finish, input)).status;
+  });
+}
+export async function competingClaims(mode: string) {
+  return usingRun(async (fixture) => {
+    const first = fixture.catalog.runs
+      .claim(fixture.identity, claim(fixture.record, fixture.sessionId))
+      .then(
+        () => true,
+        () => false,
+      );
+    const second = fixture.catalog.runs
+      .claim(fixture.identity, claim(fixture.record, crypto.randomUUID()))
+      .then(
+        () => true,
+        () => false,
+      );
+    const results = [await first, await second];
+    const record = await fixture.catalog.runs.read(fixture.identity, { id: fixture.record.id });
+    return {
+      winners: results.filter(Boolean).length,
+      attempts: record.steps[0]?.attempts,
+      revision: record.revision,
+      mode,
+    };
+  });
+}
+export async function exhaustedRun(mode: string) {
+  return usingRun(async (fixture) => {
+    let record = fixture.record;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      record = await fixture.catalog.runs.claim(fixture.identity, claim(record, fixture.sessionId));
+      record = await fixture.catalog.runs.finish(
+        fixture.identity,
+        finish(record, fixture.sessionId, false),
+      );
+    }
+    const listed = await fixture.catalog.runs.list(fixture.identity, { state: RunState.failed });
+    const refused = await fixture.catalog.runs
+      .claim(fixture.identity, claim(record, fixture.sessionId))
+      .then(
+        () => false,
+        () => true,
+      );
+    const status = (
+      await fetch(new URL(`/dashboard?view=runs&id=${record.id}`, fixture.server.url))
+    ).status;
+    return {
+      failed: listed[0]?.id === record.id,
+      attempts: record.steps[0]?.attempts,
+      refused,
+      status,
+      mode,
+    };
+  });
+}
+export async function revokedRun(mode: string) {
+  return usingRun(async (fixture) => {
+    const before = await fixture.catalog.runs.read(fixture.peer, { id: fixture.record.id });
+    await fixture.catalog.update(fixture.identity, {
+      id: fixture.savedSkill.id,
+      expectedRevision: 1,
+      requestKey: "revoke",
+      content: { ...fixture.savedSkill.content, access: { projectId: null, readers: [] } },
+    });
+    const denied = await fixture.catalog.runs.read(fixture.peer, { id: before.id }).then(
+      () => false,
+      () => true,
+    );
+    const listed = await fixture.catalog.runs.list(fixture.peer, {});
+    const result = await fixture.catalog.runs
+      .claim(fixture.peer, claim(before, fixture.sessionId))
+      .then(
+        () => false,
+        () => true,
+      );
+    return { denied, list: listed.length, claimDenied: result, mode };
+  });
+}
+export async function expiredClaim(mode: string) {
+  return usingRun(async (fixture) => {
+    const old = await fixture.catalog.runs.claim(
+      fixture.identity,
+      claim(fixture.record, fixture.sessionId),
+    );
+    await fixture.database.unsafe(
+      "UPDATE titan_run SET record=jsonb_set(record,'{steps,0,expiresAt}',to_jsonb($3::bigint)) WHERE workspace_id=$1 AND id=$2",
+      [fixture.identity.workspaceId, old.id, Date.now() - 1],
+    );
+    const renewed = await fixture.catalog.runs.claim(
+      fixture.identity,
+      claim(old, crypto.randomUUID()),
+    );
+    const stale = finish(old, fixture.sessionId);
+    stale.expectedRevision = renewed.revision;
+    const rejected = await fixture.catalog.runs.finish(fixture.identity, stale).then(
+      () => false,
+      () => true,
+    );
+    return {
+      rejected,
+      attempts: renewed.steps[0]?.attempts,
+      tokenChanged: old.steps[0]?.token !== renewed.steps[0]?.token,
+      mode,
+    };
+  });
+}
+export async function abandonedRun(mode: string) {
+  return usingRun(async (fixture) => {
+    const actor = mode === "owner" ? fixture.identity : fixture.peer;
+    let record = fixture.record;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      record = await fixture.catalog.runs.claim(actor, claim(record, crypto.randomUUID()));
+      await fixture.database.unsafe(
+        "UPDATE titan_run SET record=jsonb_set(record,'{steps,0,expiresAt}',to_jsonb($3::bigint)) WHERE workspace_id=$1 AND id=$2",
+        [fixture.identity.workspaceId, record.id, Date.now() - 1],
+      );
+    }
+    const abandoned = await fixture.catalog.runs.claim(actor, claim(record, crypto.randomUUID()));
+    const stale = finish(record, record.steps[0]?.sessionId ?? fixture.sessionId);
+    stale.expectedRevision = abandoned.revision;
+    const refused = await fixture.catalog.runs.finish(actor, stale).then(
+      () => false,
+      () => true,
+    );
+    const saved = await fixture.catalog.runs.read(actor, { id: record.id });
+    return {
+      state: saved.state,
+      attempts: saved.steps[0]?.attempts,
+      token: saved.steps[0]?.token,
+      expiresAt: saved.steps[0]?.expiresAt,
+      history: saved.history.length,
+      refused,
+    };
+  });
+}
+export async function cancelledRun(mode: string) {
+  return usingRun(async (fixture) => {
+    const input = { id: fixture.record.id, expectedRevision: 1, requestKey: "cancel" };
+    const cancelled = RunResultSchema.parse(
+      mode === "first"
+        ? await (await api(fixture.server.url, RunOperations.cancel, input)).json()
+        : (await fixture.client.callTool({ name: "runs_cancel", arguments: input }))
+            .structuredContent,
+    ).result;
+    const refused = await fixture.catalog.runs
+      .claim(fixture.identity, claim(cancelled, fixture.sessionId))
+      .then(
+        () => false,
+        () => true,
+      );
+    return { state: cancelled.state, refused, mode };
+  });
+}
+
+export async function runsInBrowser(width: number) {
+  return usingRun(async (fixture) => workflowRunBrowser(fixture.server.url, width));
+}
+export async function runStream(mode: string) {
+  return usingRun(async (fixture) => {
+    const claimed = await fixture.catalog.runs.claim(
+      fixture.identity,
+      claim(fixture.record, fixture.sessionId),
+    );
+    const events = fixture.sdk.events({ id: claimed.id, after: mode === "replay" ? "1" : "0" });
+    try {
+      const next = await events.next();
+      return {
+        revision: next.value?.revision,
+        entry: next.value?.entryId === claimed.id,
+        action: next.value?.action,
+      };
+    } finally {
+      await events.return();
+    }
+  });
+}
+
+export async function privateRun(mode: string) {
+  return usingRun(async (fixture) => {
+    const outsider = { ...fixture.identity, identityId: crypto.randomUUID() };
+    await fixture.database.unsafe(FixtureDatabase.membership, [
+      outsider.workspaceId,
+      outsider.identityId,
+      "editor",
+    ]);
+    const caller = mode === "outsider" ? outsider : fixture.peer;
+    const id = mode === "unknown" ? crypto.randomUUID() : fixture.record.id;
+    const refused = await fixture.catalog.runs.read(caller, { id }).then(
+      () => false,
+      () => true,
+    );
+    const listed = await fixture.catalog.runs.list(outsider, {});
+    return { refused, visible: listed.length };
+  });
+}
+export async function revokedRunStream(mode: string) {
+  return usingRun(async (fixture) => {
+    const server = serveLocal(fixture.catalog, fixture.peer, fixture.telemetry);
+    const sdk = new TitanClient({ origin: server.url.origin });
+    const events = sdk.events({ id: fixture.record.id });
+    try {
+      const first = await events.next();
+      await fixture.catalog.update(fixture.identity, {
+        id: fixture.savedSkill.id,
+        expectedRevision: 1,
+        requestKey: "revoke-stream",
+        content: { ...fixture.savedSkill.content, access: { projectId: null, readers: [] } },
+      });
+      await fixture.catalog.runs.claim(fixture.identity, claim(fixture.record, fixture.sessionId));
+      const closed = await events.next().then(
+        (next) => next.done === true,
+        () => true,
+      );
+      return { first: first.value?.revision, closed, mode };
+    } finally {
+      await events.return();
+      await server.stop(true);
+    }
+  });
+}
+export async function runCapacity(mode: string) {
+  return usingRun(async (fixture) => {
+    await fixture.database.unsafe(
+      "WITH ids AS MATERIALIZED (SELECT gen_random_uuid() AS id FROM generate_series(1,127)) INSERT INTO titan_run(workspace_id,id,owner_id,revision,record) SELECT r.workspace_id,ids.id,r.owner_id,r.revision,jsonb_set(r.record,'{id}',to_jsonb(ids.id::text)) FROM titan_run r CROSS JOIN ids WHERE r.workspace_id=$1 AND r.id=$2",
+      [fixture.identity.workspaceId, fixture.record.id],
+    );
+    const result = await api(fixture.server.url, RunOperations.start, {
+      ...fixture.start,
+      requestKey: "capacity",
+    });
+    const other = await fixture.catalog.runs.start(fixture.peer, {
+      ...fixture.start,
+      requestKey: "peer-capacity",
+    });
+    return { status: result.status, other: other.ownerId === fixture.peer.identityId, mode };
+  });
+}
+
+export async function visibleRunPage(mode: string) {
+  return usingRun(async (fixture) => {
+    const access = { projectId: null, readers: [fixture.peer.identityId] };
+    const saved = await fixture.catalog.create(fixture.identity, {
+      requestKey: "page-skill",
+      content: { ...skill(), access },
+    });
+    const workflow = await fixture.catalog.create(fixture.identity, {
+      requestKey: "page-workflow",
+      content: {
+        kind: "workflow",
+        title: "Visible workflow",
+        access,
+        steps: [{ key: "read", skill: { id: saved.id, revision: 1 }, persona: null, after: [] }],
+      },
+    });
+    const visible = await fixture.catalog.runs.start(fixture.identity, {
+      requestKey: "page-run",
+      workflow: { id: workflow.id, revision: 1 },
+      participants: [fixture.peer.identityId],
+      brief: "Keep this run visible.",
+    });
+    const revoked = mode === "skill" ? fixture.savedSkill : fixture.workflow;
+    await fixture.catalog.update(fixture.identity, {
+      id: revoked.id,
+      expectedRevision: 1,
+      requestKey: "page-revoke",
+      content: { ...revoked.content, access: { projectId: null, readers: [] } },
+    });
+    await fixture.database.unsafe(
+      "UPDATE titan_run SET id=$3::uuid,record=jsonb_set(record,'{id}',to_jsonb($3::uuid::text)) WHERE workspace_id=$1 AND id=$2",
+      [fixture.identity.workspaceId, fixture.record.id, "00000000-0000-4000-8000-000000000001"],
+    );
+    await fixture.database.unsafe(
+      "UPDATE titan_run SET id=$3::uuid,record=jsonb_set(record,'{id}',to_jsonb($3::uuid::text)) WHERE workspace_id=$1 AND id=$2",
+      [fixture.identity.workspaceId, visible.id, "ffffffff-ffff-4fff-bfff-ffffffffffff"],
+    );
+    const page = await fixture.catalog.runs.list(fixture.peer, { limit: 1 });
+    return { count: page.length, title: page[0]?.workflow.content.title };
+  });
+}
+
+export async function changedRunRead(mode: string) {
+  return usingRun(async (fixture) => {
+    let listed = false;
+    const database = new Proxy(fixture.database, {
+      get(target, key) {
+        if (key === "begin")
+          return (work: (transaction: Transaction) => Promise<unknown>) =>
+            target.begin(async (transaction) =>
+              work(
+                new Proxy(transaction, {
+                  get(current, field) {
+                    if (field === "unsafe")
+                      return (query: string, values: unknown[]) => {
+                        if (listed && query === CatalogSql.read)
+                          throw new CatalogError(
+                            mode === "missing" ? ErrorCode.missing : ErrorCode.internal,
+                            "Read changed after listing",
+                          );
+                        if (query === RunSql.list) listed = true;
+                        return current.unsafe(query, values);
+                      };
+                    const value = Reflect.get(current, field);
+                    return typeof value === "function" ? value.bind(current) : value;
+                  },
+                }),
+              ),
+            );
+        const value = Reflect.get(target, key);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    return await new Catalog(database).runs.list(fixture.identity, {}).then(
+      (records) => ({ count: records.length, error: null }),
+      (error: unknown) => ({
+        count: null,
+        error: error instanceof CatalogError ? error.code : "unknown",
+      }),
+    );
+  });
+}
