@@ -505,3 +505,17 @@ The rebuilt image is `55e3fc1677e5dfa58e35fc785f8497c86b4392b90bc6e9e2cfdfcd4583
 Staged tree `3c986f48d9e3eedb177d463603a8b9ec2ae8f9f5` passed 1,153 tests across 87 files in 397.77 seconds. It matched ten snapshots and made 2,974 assertions. Its coverage check failed on three lines in the new file-start command. The source path had only run in child processes. New tests now call that entry path directly for valid local and container settings, missing arguments, and extra arguments. Coverage requirements and source inventory did not change. A new complete gate is required before commit.
 
 Review then found a run deadline defect. A still-live claim could submit a result after the overall run limit. New MCP and HTTP tests both reproduced that failure. The shared claim-owner guard now checks the run limit. New claims also cap their expiry at that deadline. All 16 focused renewal and deadline tests passed after the repair. Type and code quality checks passed. The earlier gate for tree `a4a2e8443e578952030a21d89aaf1338e5568687` was stopped after this source change. It did not receive a passing receipt. Only its identified process group was stopped. The complete gate must run on the corrected snapshot.
+
+## Verified native skill review push
+
+Commit `8f69bddaa0a68ac5abdde57325b816402cb01d6e` reached `origin/review/titan-v2`. Its tree `6691002dbdb7615f3f1ab84e14c3168e41a56c7a` passed 1,161 tests across 87 files in 399.75 seconds. It matched ten snapshots and made 2,990 assertions. Coverage checked 139 product sources with zero gaps. All 26 configured source mutations caused assertion failures. Commit and push hooks stayed enabled. GitHub Actions was disabled before the push. These checks do not establish full v2 acceptance.
+
+The review server now runs image `0a43dfe3fe26715b4622f049ef5362daf9aa90e4332ddf6389a6b2ebe7ee3f81`. Its bundle SHA-256 is `d2a24a4ee4dedfde8670c19576fd8c03a22f2a46edf35442dbee554805ca5d44`. The running file matched the checked local bundle. The existing database and saved work survived this manual replacement. This does not prove automatic updates or rolling release recovery.
+
+The delivery run exceeded its time limit and its verification claim expired. It was cancelled through MCP without reporting verification success. Its saved state survived container replacement. Draft knowledge revision twenty records the passing gate and review push. Draft knowledge does not grant release acceptance.
+
+## Removed inputs and new run admission
+
+Further review found that new runs could use removed workflows and skills. Four MCP and HTTP tests reproduced this defect. Each request created an unwanted second run. The shared admission path now refuses removed inputs while retaining existing run history. Retries of an already saved start request return the original run.
+
+The repair checks the workflow and every linked input under the existing database read locks. Tests also cover removed personas. The mutation suite now includes a change that disables this admission check. These later changes require a new complete staged gate and container check before another push. No acceptance task was closed from the earlier passing gate.

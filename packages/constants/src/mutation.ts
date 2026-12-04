@@ -55,6 +55,11 @@ export const MutationSettings = {
 } as const;
 
 export const RunMutations = [
+  {
+    id: "admit-removed-run-inputs",
+    search: "record.state === CatalogState.retired",
+    replacement: "false",
+  },
   { id: "ignore-claim-token", search: "step.token !== request.token", replacement: "false" },
   {
     id: "ignore-harness-session",

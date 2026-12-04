@@ -31,6 +31,7 @@ export const RunMessages = {
   conflict: "The run changed, the task is not ready, or its claim expired. Read the run again.",
   capacity: "The active run limit has been reached.",
   invalid: "Choose a nonempty workflow within the task limit.",
+  retired: "The workflow or a linked item was removed. Choose active inputs for a new run.",
   limits:
     "Harnesses perform the work. Reports await independent review. Script execution, automatic scheduling, and release approval remain unfinished.",
 } as const;

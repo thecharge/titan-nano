@@ -4,6 +4,8 @@ Open **Workflow runs** in the dashboard. Select a saved workflow and write its w
 
 A run is private to its owner and listed participants. Each participant also needs current access to every pinned input. A participant list cannot grant access to private knowledge or skills. Removing input access blocks later reads, claims, results, and stream delivery.
 
+Removing a workflow, skill, or persona blocks new runs that use it, including earlier saved versions. Existing run history stays readable under current access. Retrying an already saved start request returns that same run; it does not create another run.
+
 ## Claim and report work
 
 Choose **Claim task** for a ready task. Give the harness a name and a session ID. A session ID separates two harness sessions for the same person. The claim has a time limit and a new token. The token identifies this claim. Titan checks the person, session, token, deadline, and run version before saving a result.

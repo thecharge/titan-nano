@@ -423,6 +423,37 @@ export async function lateRunReport(mode: string) {
   });
 }
 
+export async function retiredRunInput(kind: string, transport: string) {
+  return usingRun(async (fixture) => {
+    const target =
+      kind === "workflow"
+        ? fixture.workflow
+        : kind === "persona"
+          ? fixture.record.steps[0]?.persona
+          : fixture.savedSkill;
+    if (!target) throw new Error("Missing pinned test input");
+    await fixture.sdk.call("catalog.delete", {
+      id: target.id,
+      expectedRevision: target.revision,
+      requestKey: crypto.randomUUID(),
+    });
+    const input = { ...fixture.start, requestKey: crypto.randomUUID() };
+    const refused =
+      transport === "mcp"
+        ? (await fixture.client.callTool({ name: "runs_start", arguments: input })).isError === true
+        : !(await api(fixture.server.url, RunOperations.start, input)).ok;
+    const retained = (await fixture.sdk.call(RunOperations.read, { id: fixture.record.id })).result;
+    const listed = (await fixture.sdk.call(RunOperations.list, {})).result;
+    const retried = (await fixture.sdk.call(RunOperations.start, fixture.start)).result;
+    return {
+      refused,
+      count: listed.length,
+      retained: retained.id === fixture.record.id,
+      replay: retried.id === fixture.record.id,
+    };
+  });
+}
+
 export async function cappedRunClaim(seconds: number) {
   return usingRun(async (fixture) => {
     const deadline = Date.now() + 5000;

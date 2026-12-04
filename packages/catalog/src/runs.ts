@@ -1,6 +1,7 @@
 import {
   CatalogKind,
   CatalogSql,
+  CatalogState,
   ErrorCode,
   RunField,
   RunLimits,
@@ -55,11 +56,8 @@ export class WorkflowRuns {
       );
       if ((capacity[0]?.count ?? RunLimits.active) >= RunLimits.active)
         throw new CatalogError(ErrorCode.unavailable, RunMessages.capacity);
-      const workflow = await read(
-        transaction,
-        identity,
-        request.workflow.id,
-        request.workflow.revision,
+      const workflow = admitted(
+        await read(transaction, identity, request.workflow.id, request.workflow.revision),
       );
       if (
         workflow.content.kind !== CatalogKind.workflow ||
@@ -344,7 +342,7 @@ async function pinnedInputs(
     if (!reference) break;
     const key = JSON.stringify(reference);
     if (records.has(key)) continue;
-    const record = await read(transaction, identity, reference.id, reference.revision);
+    const record = admitted(await read(transaction, identity, reference.id, reference.revision));
     records.set(key, record);
     const children = dependencies(record.content);
     if (records.size + pending.length + children.length > RunLimits.inputs)
@@ -352,6 +350,11 @@ async function pinnedInputs(
     pending.push(...children);
   }
   return [...records.values()];
+}
+function admitted(record: CatalogRecord): CatalogRecord {
+  if (record.state === CatalogState.retired)
+    throw new CatalogError(ErrorCode.dependencies, RunMessages.retired);
+  return record;
 }
 function readyStep(record: RunRecord, key: string): RunStep {
   const step = record.steps.find((entry) => entry.key === key);

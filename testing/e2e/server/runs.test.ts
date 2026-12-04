@@ -13,6 +13,7 @@ import {
   refusedRenewal,
   refusedRun,
   renewedRun,
+  retiredRunInput,
   revokedRun,
   revokedRunStream,
   runCapacity,
@@ -125,6 +126,22 @@ test.each(["mcp", "http"])("rejects a report after its run time limit through %s
 
 test.each([1, 300])("caps a %s-second claim at its run deadline", async (seconds) => {
   expect(await cappedRunClaim(seconds)).toEqual({ bounded: true, active: true, attempts: 1 });
+});
+
+test.each([
+  { kind: "workflow", transport: "mcp" },
+  { kind: "workflow", transport: "http" },
+  { kind: "skill", transport: "mcp" },
+  { kind: "skill", transport: "http" },
+  { kind: "persona", transport: "mcp" },
+  { kind: "persona", transport: "http" },
+])("refuses new runs with retired $kind through $transport", async ({ kind, transport }) => {
+  expect(await retiredRunInput(kind, transport)).toEqual({
+    refused: true,
+    count: 1,
+    retained: true,
+    replay: true,
+  });
 });
 
 test.each(["mcp", "http"])(

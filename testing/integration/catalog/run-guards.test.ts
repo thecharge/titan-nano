@@ -1,5 +1,11 @@
 import { expect, test } from "bun:test";
-import { changedRunRead, exhaustedRun, refusedRun, revokedRun } from "../../factories/runs.ts";
+import {
+  changedRunRead,
+  exhaustedRun,
+  refusedRun,
+  retiredRunInput,
+  revokedRun,
+} from "../../factories/runs.ts";
 
 test.each(["token", "session", "revision", "dependency"])(
   "enforces the saved task claim guard: %s",
@@ -17,6 +23,15 @@ test.each(["first", "second"])("retains exhausted work: %s", async (mode) => {
     refused: true,
     status: 200,
     mode,
+  });
+});
+
+test.each(["workflow", "skill"])("refuses removed inputs for new runs: %s", async (kind) => {
+  expect(await retiredRunInput(kind, "mcp")).toEqual({
+    refused: true,
+    count: 1,
+    retained: true,
+    replay: true,
   });
 });
 
