@@ -9,6 +9,7 @@ import type * as performance from "./dashboard-performance.ts";
 import type * as rich from "./dashboard-rich.ts";
 import type * as settings from "./dashboard-settings.ts";
 import { workspaceRoot } from "./paths.ts";
+import type * as people from "./people-browser.ts";
 import type * as privacy from "./privacy-browser.ts";
 import type * as runs from "./run-browser.ts";
 import type * as support from "./support-browser.ts";
@@ -186,4 +187,8 @@ export function authoringBrowser(base: URL, kind: string, width: number) {
     base,
     [kind, width],
   );
+}
+
+export function peopleBrowser(base: URL, narrow: boolean) {
+  return runBrowser<Awaited<ReturnType<typeof people.peopleBrowser>>>("people", base, [narrow]);
 }

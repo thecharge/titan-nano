@@ -1,5 +1,8 @@
+import { AdmissionSql } from "./admission.ts";
 import { Authoring } from "./authoring.ts";
-import { RunOperations } from "./runs.ts";
+import { PeopleOperations, PeopleSql } from "./people.ts";
+import { RunOperations, RunSql } from "./runs.ts";
+import { SettingsSql } from "./settings.ts";
 import { Support } from "./support.ts";
 export const CatalogKind = {
   knowledge: "knowledge",
@@ -83,7 +86,17 @@ export const Discovery = {
   maximum: 100,
   searchLength: 100,
 } as const;
+export const EventOperations: ReadonlySet<string> = new Set([
+  OperationName.eventsRead,
+  RunOperations.events,
+  PeopleOperations.events,
+]);
 export const OwnerOperations: ReadonlySet<string> = new Set([
+  PeopleOperations.read,
+  PeopleOperations.list,
+  PeopleOperations.update,
+  PeopleOperations.history,
+  PeopleOperations.events,
   OperationName.settingsRead,
   OperationName.settingsPreview,
   OperationName.settingsUpdate,
@@ -482,6 +495,14 @@ $$;
 
 `;
 
+export const DatabaseChanges = [
+  DatabaseSchema,
+  SettingsSql.schema,
+  RunSql.schema,
+  AdmissionSql.schema,
+  PeopleSql.schema,
+] as const;
+
 export const TelemetrySettings = {
   scope: "titan.operations",
   counter: "titan.operation.count",
@@ -570,6 +591,7 @@ export * from "./mcp-clients.ts";
 export * from "./mutation.ts";
 export * from "./offline-selection.ts";
 export * from "./package-output.ts";
+export * from "./people.ts";
 export * from "./readme.ts";
 export * from "./release.ts";
 export * from "./sdk.ts";

@@ -1,4 +1,5 @@
 import { Authoring } from "./authoring.ts";
+import { PeopleOperations } from "./people.ts";
 import { Support } from "./support.ts";
 export const McpClient = {
   codex: "codex",
@@ -7,6 +8,11 @@ export const McpClient = {
   opencode: "opencode",
 } as const;
 export const McpReadOnlyOperations: ReadonlySet<string> = new Set([
+  PeopleOperations.me,
+  PeopleOperations.read,
+  PeopleOperations.list,
+  PeopleOperations.history,
+  PeopleOperations.events,
   Authoring.render,
   Support.operation,
   "runs.events",

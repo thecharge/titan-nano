@@ -36,5 +36,8 @@ test("runs dashboard mutations through the public command and generates its guid
   expect(result.discoveryAccess.baseline).toBe("pass");
   expect(result.discoveryAccess.sourceHash).toBe(result.discoveryAccessHash);
   expect(result.discoveryAccess.mutants).toEqual(result.discoveryAccessExpected);
+  expect(result.people.baseline).toBe("pass");
+  expect(result.people.sourceHash).toBe(result.peopleHash);
+  expect(result.people.mutants).toEqual(result.peopleExpected);
   await stageMutationGuide(result.hash);
 }, 90000);

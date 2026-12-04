@@ -105,6 +105,8 @@ export const DashboardBrowser = {
   empty: "",
 } as const;
 export const DashboardImages = [
+  "dashboard-people.png",
+  "dashboard-people-mobile.png",
   "authoring-script-320.png",
   "authoring-script-1440.png",
   "authoring-template-320.png",
@@ -168,6 +170,8 @@ export const DashboardLayoutStyle = `.shell>main{min-width:0}.article{min-width:
 export const DashboardEditorStyle = `.enhanced .json-editor{position:relative}.enhanced .json-editor textarea{position:relative;z-index:1;display:block;margin:0;background:transparent;color:transparent;caret-color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace;padding:12px;tab-size:2}.enhanced .json-editor pre{position:absolute;inset:0;z-index:0;margin:0;max-height:none;overflow:hidden;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace;border:0;tab-size:2}.enhanced .json-editor textarea::selection{background:#f8bb5c66;color:transparent}.fields>legend{font-size:13px}.fields{border:0;padding:0}.array-row dl{font-size:14px}dd{margin-left:0;margin-bottom:12px}`;
 
 export const DashboardImageGuides: Readonly<Record<string, string>> = {
+  "dashboard-people.png": "people-and-access",
+  "dashboard-people-mobile.png": "people-and-access",
   "authoring-script-320.png": "native-authoring",
   "authoring-script-1440.png": "native-authoring",
   "authoring-template-320.png": "native-authoring",

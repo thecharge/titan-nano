@@ -39,4 +39,6 @@ A GET discovery mutation moves query checks ahead of access and request limits. 
 
 Request limit mutations check the shared call step, refusal when a window is full, and access to basic health checks. Their reports use `admission-dispatch-mutation` and `admission-store-mutation` names. Saved database checks also catch a future version that a fixed read limit would hide.
 
+The command also checks two broken membership rules. One removes last-owner protection. The other ignores an account reserved for another member.
+
 {{results}}

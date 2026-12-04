@@ -17,11 +17,11 @@ import {
   Discovery,
   ErrorCode,
   ErrorStatus,
+  EventOperations,
   EventSettings,
   Lifecycle,
   McpReadOnlyOperations,
   OperationName,
-  RunOperations,
   SdkSettings,
   ServerSettings,
   TextSymbol,
@@ -59,7 +59,7 @@ export function serveLocal(
     (): string => settings.origin ?? server.url.origin,
     telemetry,
   );
-  const events = new EventStreams(() => catalog.settings.effective(identity));
+  const events = new EventStreams((caller) => catalog.settings.effective(caller));
   const server = Bun.serve({
     hostname: settings.host,
     port,
@@ -160,7 +160,7 @@ async function dispatch(
   }
   const input: unknown = await request.json();
   if (
-    (operation.name === OperationName.eventsRead || operation.name === RunOperations.events) &&
+    EventOperations.has(operation.name) &&
     request.headers.get(EventSettings.accept) === EventSettings.media
   )
     return events.open(request, operation, identity, telemetry, input);

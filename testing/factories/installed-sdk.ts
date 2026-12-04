@@ -320,6 +320,20 @@ if (process.argv[3] === 'admission') {
   const replay = await client.call('runs.renew',input);
   const result = await client.call('runs.finish',{id:input.id,step:input.step,sessionId,token:input.token,expectedRevision:renewed.result.revision,requestKey:crypto.randomUUID(),success:true,output:'The installed SDK renewed its active claim.'});
   console.log(JSON.stringify({extended:renewed.result.steps[0].expiresAt>claimed.result.steps[0].expiresAt,replay:replay.result.revision===renewed.result.revision,attempts:renewed.result.steps[0].attempts,state:result.result.state}));
+} else if (process.argv[3] === 'people') {
+  const before = await client.call('people.events',{topic:'people'});
+  const input = {identityId:crypto.randomUUID(),expectedRevision:0,requestKey:crypto.randomUUID(),name:'Installed member',role:'editor',active:true,bindings:[]};
+  const created = await client.call('people.update',input);
+  const replay = await client.call('people.update',input);
+  const updated = await client.call('people.update',{...input,expectedRevision:1,requestKey:crypto.randomUUID(),role:'reader'});
+  const read = await client.call('people.read',{identityId:input.identityId});
+  const history = await client.call('people.history',{identityId:input.identityId});
+  const page = await client.call('people.list',{limit:1});
+  let conflict = 'missing';
+  try { await client.call('people.update',{...input,requestKey:crypto.randomUUID()}); } catch(error) { conflict=error.code; }
+  const stream = client.events({topic:'people',after:before.result.cursor});
+  try { const next = await stream.next(); console.log(JSON.stringify({version:read.result.revision,role:updated.result.role,history:history.result.map(record=>record.revision),page:page.result.length,event:next.value.entryId===input.identityId,replay:JSON.stringify(created)===JSON.stringify(replay),conflict})); }
+  finally {await stream.return();}
 } else if (process.argv[3] === 'settings') {
   const before = await client.call('settings.read', {});
   const values = {...before.result.values, dashboardPageSize: before.result.values.dashboardPageSize === 13 ? 14 : 13};
@@ -361,6 +375,10 @@ const nativeScript: OperationInput<'catalog.create'> = {requestKey:'typed-script
 void nativeScript;
 const renderedTemplate: OperationOutput<'templates.render'> = await client.call('templates.render',{id:'10000000-0000-4000-8000-000000000001',revision:1,values:{status:'done'}});
 void renderedTemplate;
+const member: OperationOutput<'people.me'> = await client.call('people.me',{});
+void member;
+const members = client.events({topic:'people',after:'0'},new AbortController().signal);
+await members.return();
 const renewed: OperationOutput<'runs.renew'> = await client.call('runs.renew',{id:'10000000-0000-4000-8000-000000000001',expectedRevision:2,requestKey:'renew',step:'check',sessionId:'10000000-0000-4000-8000-000000000002',token:'10000000-0000-4000-8000-000000000003',leaseSeconds:60});
 void renewed;
 `;
@@ -408,6 +426,20 @@ export async function installedSdkComponents(
   return JSON.parse(
     await execute(
       [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "components"],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}
+
+export async function installedSdkPeople(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "people"],
       fixture.root,
       fixture.env,
     ),

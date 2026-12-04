@@ -52,7 +52,7 @@ test("generates the accessibility guide after browser checks", async () => {
   expect(reports).toHaveLength(accessibilityCases.length);
   expect(reports.flatMap((report) => report.violations)).toEqual([]);
   await stageGuide("dashboard-accessibility", [
-    "Chrome checked nine page, theme, and width combinations with axe-core.",
+    `Chrome checked ${accessibilityCases.length} page, theme, and width combinations with axe-core.`,
     "All scanned pages had no reported violations. Each scan opened the available editors and details.",
     "Keyboard checks covered skip links, menu focus, pause controls, and workflow row focus.",
     "Each fault check caught an unnamed button and text with poor contrast.",

@@ -120,9 +120,9 @@ export async function changedMigrationHistory(mode: string) {
 function migrationHistoryChange(mode: string): string {
   if (mode === "current" || mode === "repeat") return "SELECT 1";
   if (mode === "gap")
-    return "UPDATE titan_schema_migration SET version=version+4; UPDATE titan_schema_migration SET version=version-3";
+    return "UPDATE titan_schema_migration SET version=version+1000; UPDATE titan_schema_migration SET version=version-999";
   if (mode === "future")
-    return "INSERT INTO titan_schema_migration(version,digest) VALUES (5,repeat('0',64))";
+    return "INSERT INTO titan_schema_migration(version,digest) VALUES (6,repeat('0',64))";
   return "UPDATE titan_schema_migration SET digest=repeat('0',64) WHERE version=2";
 }
 

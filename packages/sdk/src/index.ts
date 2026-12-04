@@ -4,6 +4,8 @@ import {
   EventSettings,
   McpReadOnlyOperations,
   OperationName,
+  PeopleOperations,
+  PeopleSettings,
   RunField,
   RunOperations,
   SdkSettings,
@@ -18,8 +20,6 @@ import {
   type OperationKey,
   type OperationOutput,
   OperationSchemas,
-  ReadEventsSchema,
-  RunEventsSchema,
   type SdkConfiguration,
   type SdkConfigurationInput,
   SdkConfigurationSchema,
@@ -58,9 +58,8 @@ export class TitanClient {
     input: EventStreamInput = {},
     signal?: AbortSignal,
   ): AsyncGenerator<CatalogEvent, void> {
-    const parameters =
-      RunField.id in input ? RunEventsSchema.parse(input) : ReadEventsSchema.parse(input);
-    const operation = RunField.id in input ? RunOperations.events : OperationName.eventsRead;
+    const operation = eventOperation(input);
+    const parameters = OperationSchemas[operation].input.parse(input);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.#configuration.timeoutMs);
     try {
@@ -160,4 +159,9 @@ export class TitanClient {
       throw new TitanClientError(ErrorCode.apiVersion, response.status);
     }
   }
+}
+
+function eventOperation(input: EventStreamInput) {
+  if (PeopleSettings.topicField in input) return PeopleOperations.events;
+  return RunField.id in input ? RunOperations.events : OperationName.eventsRead;
 }

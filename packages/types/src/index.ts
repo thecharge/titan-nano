@@ -235,6 +235,7 @@ export * from "./mutation.ts";
 export * from "./offline-selection.ts";
 export * from "./operations.ts";
 export * from "./package-output.ts";
+export * from "./people.ts";
 export * from "./portable-documentation.ts";
 export * from "./quality.ts";
 export * from "./release.ts";

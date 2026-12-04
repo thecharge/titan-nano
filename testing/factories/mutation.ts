@@ -8,6 +8,7 @@ import {
   MigrationMutations,
   MutationSettings,
   MutationTargets,
+  PeopleMutations,
   PipelineMutations,
   RunMutations,
   SdkCloseMutations,
@@ -50,7 +51,12 @@ export async function mutationCommand() {
     const admissionStoreSource = await readFile(MutationTargets[9].source);
     const discoveryAccess = JSON.parse(await readFile(MutationTargets[10].result, "utf8"));
     const discoveryAccessSource = await readFile(MutationTargets[10].source);
+    const people = JSON.parse(await readFile(MutationTargets[11].result, "utf8"));
+    const peopleSource = await readFile(MutationTargets[11].source);
     return {
+      people,
+      peopleHash: createHash("sha256").update(peopleSource).digest("hex"),
+      peopleExpected: PeopleMutations.map((entry) => ({ id: entry.id, status: "killed" })),
       discoveryAccess,
       discoveryAccessHash: createHash("sha256").update(discoveryAccessSource).digest("hex"),
       discoveryAccessExpected: DiscoveryAccessMutations.map((entry) => ({

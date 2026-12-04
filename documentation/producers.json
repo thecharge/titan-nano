@@ -280,6 +280,13 @@
       "input": "documentation/inputs/lease-formal-check.md",
       "stage": ".titan-delivery/documentation-stage/lease-formal-check.md",
       "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "people-and-access",
+      "scenario": "testing/e2e/server/people.test.ts",
+      "input": "documentation/inputs/people-and-access.md",
+      "stage": ".titan-delivery/documentation-stage/people-and-access.md",
+      "promotion": "blocked-until-complete-documentation-gate"
     }
   ]
 }

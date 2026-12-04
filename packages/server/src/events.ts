@@ -13,12 +13,12 @@ import { invoke } from "./registry.ts";
 
 export class EventStreams {
   private active = 0;
-  constructor(private readonly settings: () => Promise<SettingsValues>) {}
+  constructor(private readonly settings: (identity: Identity) => Promise<SettingsValues>) {}
 
-  private async wait(signal: AbortSignal): Promise<void> {
+  private async wait(signal: AbortSignal, identity: Identity): Promise<void> {
     const started = performance.now();
     while (!signal.aborted) {
-      const remaining = (await this.settings()).eventPollMs - (performance.now() - started);
+      const remaining = (await this.settings(identity)).eventPollMs - (performance.now() - started);
       if (remaining <= 0) return;
       await delay(Math.min(remaining, SettingsControl.refreshMs), undefined, { signal });
     }
@@ -36,7 +36,7 @@ export class EventStreams {
     const requestInput = streamInput(input, cursor);
     await invoke(operation, identity, requestInput, telemetry);
     const parameters = operation.input.parse(requestInput);
-    const settings = await this.settings();
+    const settings = await this.settings(identity);
     if (this.active >= settings.eventMaxStreams)
       return Response.json(
         { error: ErrorCode.unavailable },
@@ -50,7 +50,7 @@ export class EventStreams {
       AbortSignal.timeout(EventSettings.lifetimeMs),
     ]);
     const encoder = new TextEncoder();
-    const wait = () => this.wait(signal);
+    const wait = () => this.wait(signal, identity);
     let after = EventCursorSchema.parse(parameters.after);
     let released = false;
     const release = () => {

@@ -1,17 +1,10 @@
-import {
-  AdmissionSql,
-  CatalogSql,
-  DatabaseSchema,
-  ErrorCode,
-  RunSql,
-  SettingsSql,
-} from "@titan/constants";
+import { CatalogSql, DatabaseChanges, ErrorCode } from "@titan/constants";
 import { CatalogMessages } from "@titan/messages";
 import { type Database, DatabaseMigrationRowsSchema } from "@titan/types";
 import { CatalogError, digest } from "./validation.ts";
 
 export async function initializeCatalog(database: Database): Promise<void> {
-  const changes = [DatabaseSchema, SettingsSql.schema, RunSql.schema, AdmissionSql.schema];
+  const changes = DatabaseChanges;
   await database.begin(async (transaction) => {
     await transaction.unsafe(CatalogSql.migrationTimeouts);
     await transaction.unsafe(CatalogSql.migrationLock);

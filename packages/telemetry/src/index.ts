@@ -196,7 +196,12 @@ async function store(
   payload: unknown,
 ): Promise<void> {
   const workspaceId = TelemetryWorkspaceSchema.parse(attributes.workspaceId);
-  await database.unsafe(TelemetrySettings.insert, [workspaceId, signal, payload]);
+  const connection = await database.reserve();
+  try {
+    await connection.unsafe(TelemetrySettings.insert, [workspaceId, signal, payload]);
+  } finally {
+    connection.release();
+  }
 }
 
 function complete(work: Promise<void>, callback: ExportCallback, failed: () => void): void {

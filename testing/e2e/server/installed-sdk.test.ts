@@ -7,6 +7,7 @@ import {
   installedSdkCall,
   installedSdkComponents,
   installedSdkContinuity,
+  installedSdkPeople,
   installedSdkReadme,
   installedSdkRenewal,
   installedSdkSettings,
@@ -169,5 +170,20 @@ test.each(["bun", "node"])(
       { type: "mcp-stdio", same: true, found: true },
       { type: "script", same: true, found: true },
     ]);
+  },
+);
+
+test.each(["bun", "node"])(
+  "installed SDK manages members and their stream through %s",
+  async (runtime) => {
+    expect(await installedSdkPeople(consumer, runtime, server.server.url.origin)).toEqual({
+      version: 2,
+      role: "reader",
+      history: [2, 1],
+      page: 1,
+      event: true,
+      replay: true,
+      conflict: "REVISION_CONFLICT",
+    });
   },
 );

@@ -651,3 +651,41 @@ The saved database archive passed its table listing through the existing Postgre
 Four regression cases found that malformed GET discovery queries ran field checks too early. Removed access returned 400 instead of 403. Malformed queries also bypassed the saved request count. Query parsing now runs inside the existing guarded operation call. Access and admission come first. The focused discovery and request suite passed 48 tests and 101 assertions in 8.42 seconds. A new source mutation restores the old order and must fail the unchanged tests. Complete verification remains required before this next repair can be pushed.
 
 The public mutation scenario then passed in 72.72 seconds with 33 assertions. All 38 configured mutations caused assertion failures after passing unchanged tests. This includes the new discovery query mutation. No source was changed during those isolated mutation runs. The selected checks do not establish complete mutation coverage.
+
+## Discovery repair checked and pushed
+
+The complete discovery gate passed 1,325 tests and 3,240 assertions in 489.06 seconds. It matched ten snapshots. Coverage checked 147 product sources with zero line or function gaps. The checked tree was `429774783b23777fa834f20f781afbff62837604`.
+
+Commit `20e63e9785eb50b9d425eaee838ad1cf3e132a7b` reached the review branch with normal hooks. GitHub Actions was disabled before the push. Local and remote branch heads matched.
+
+The replacement container kept the same database and configuration folder. Its server bundle matched SHA-256 `4f3805a8ffad07a4fa9219a85731dad3dfc5cb6993233a40c084fc25c4c2ca02`. Its 40 packaged guides matched documentation SHA-256 `d0a732b91d2afcc66d2d37d79cf354dfe50c9dc2804d0371cb2339f807922f44`.
+
+A native container check first recorded the old defect. With a one-call limit, a malformed discovery query returned 400. The next call returned 200. The new bundle returned 400 followed by 429. About stayed ready. The original settings were restored through MCP at revision ten. This remains Linux Podman evidence, not a macOS or Windows pass.
+
+## Member management in progress
+
+The current candidate adds versioned members, current roles, access removal, account links, saved history, and member events. Six operations share the same registry across HTTP, MCP, SDK, discovery, and OpenAPI. Dashboard forms can create and edit members and inspect saved versions. Reader and editor sessions cannot use private member controls.
+
+The database change is additive. The first four saved schema changes remain unchanged. The new member tables are the fifth change. Tests keep an independent expected list of all five versions. The gap fixture needed a larger temporary offset to avoid colliding with the new fifth row. It still tests a missing first version.
+
+The member checks cover repeatable requests, stale versions, foreign identities, current access, stream revocation, and account links reserved for another member. Competing owner changes use two database connections. One active owner remains. The event switch now covers catalog, run, and member streams without a restart.
+
+One focused run passed 66 tests and 133 assertions in 8.12 seconds. Repetition then found a stall after the browser returned. The next database read did not finish. Database inspection showed idle transactions whose last statement was a telemetry insert.
+
+Telemetry writes now reserve and release a connection from the existing pool. The same repeated browser check changed from five passes and three timeouts to eight passes with no timeouts. The passing repetition ran 56 assertions in 15.22 seconds. This evidence does not establish the vendor's internal cause or explain every earlier stall. No timeout or assertion was weakened.
+
+A fresh private database archive contains 63,008,576 bytes. Its copied bytes matched SHA-256 `6c2696be1332342bc26cd3488f586902277a09b3478d9bada6768068f302b4ec`. The archive table listing passed in the existing PostgreSQL container. The temporary copy was removed. Restore qualification remains open.
+
+The candidate is not yet a checked complete release. Sign-in verification, authenticated multiplayer, distributed identity, and the rest of v2 remain open. No acceptance task was closed. Full v2 remains two accepted tasks out of 274.
+
+The expanded public mutation scenario passed in 83.41 seconds with 36 assertions. All 40 selected source mutations caused assertion failures. Two new mutations remove last-owner protection and ignore an account reservation. Build failures and timeouts did not count as kills.
+
+Five harness snapshots then reported the expected contract change. Each adds six member tools and changes the schema hash. The other snapshot fields remain unchanged. The corrected snapshots require fresh verification. These scripted harness sessions do not establish native model choices or authenticated multiplayer.
+
+The first member tree was `d9647ac6c108855807ad3bc71f5022fe8d2e4d42`. Its complete gate passed 1,393 tests and 3,378 assertions in 506.23 seconds. It matched ten snapshots. Coverage checked 152 product sources with zero line or function gaps. All 40 selected mutations caused assertion failures after passing unchanged tests.
+
+Review found that the new member page was missing from the shared accessibility scan table. Two added cases scan a saved member and expanded history. They use wide light and narrow dark pages. The corrected candidate requires a fresh complete gate.
+
+The first added accessibility run failed before opening pages. Its Node process imported a Bun-only database helper through the new member factory. Shared member inputs now live in a portable factory. Database helpers and browser checks use that same source. The failed run passed no cases and failed twelve. No browser assertion or timeout was changed.
+
+The corrected accessibility run passed twelve tests and 57 assertions in 26.56 seconds. All eleven page, theme, and width combinations reported no scanned violations. This includes saved member controls and expanded history. Each fault check detected an unnamed button and unreadable text. Manual accessibility checks remain open.

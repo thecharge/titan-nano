@@ -4,12 +4,11 @@ import {
   AccessRoles,
   ApiContract,
   Discovery,
+  EventOperations,
   FeatureOperations,
   Lifecycle,
   McpReadOnlyOperations,
-  OperationName,
   OwnerOperations,
-  RunOperations,
   ServerSettings,
   WriteOperations,
 } from "@titan/constants";
@@ -70,7 +69,7 @@ export async function discoverCapabilities(
         permitted,
         available: enabled && permitted,
         roles,
-        streams: entry.name === OperationName.eventsRead || entry.name === RunOperations.events,
+        streams: EventOperations.has(entry.name),
       };
     }),
     limits: DiscoveryMessages.limits,

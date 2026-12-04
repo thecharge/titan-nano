@@ -8,6 +8,8 @@ import {
   ErrorCode,
   Lifecycle,
   OperationName,
+  PeopleOperations,
+  PeopleSettings,
   RunLimits,
   RunOperations,
   ServerSettings,
@@ -36,6 +38,7 @@ import {
   dashboardTelemetry,
   dashboardTemplateForm,
   escapeDashboard,
+  PeopleMessages,
   RunMessages,
   SettingsMessages,
   SupportMessages,
@@ -58,6 +61,7 @@ import {
 } from "@titan/types";
 import { ZodError } from "zod";
 import { documentationPage } from "./dashboard-docs.ts";
+import { peoplePage, peopleSubmit } from "./dashboard-people.ts";
 import { runsPage, runsSubmit } from "./dashboard-runs.ts";
 import { settingsPage, settingsSubmit } from "./dashboard-settings.ts";
 import { templateSubmit } from "./dashboard-templates.ts";
@@ -80,31 +84,10 @@ export async function dashboard(
     const query = DashboardQuerySchema.parse(Object.fromEntries(entries));
     if (query.view === DashboardSettings.docs)
       await invoke(operation(registry, OperationName.list), identity, { limit: 1 }, telemetry);
-    const content =
-      query.view === RunLimits.view
-        ? await runsPage(registry, identity, telemetry, query.id, query.after)
-        : query.view === Lifecycle.about
-          ? await aboutPage(registry, identity, telemetry)
-          : query.view === SettingsControl.view
-            ? await settingsPage(registry, identity, telemetry, query.settingsSearch)
-            : query.view === DashboardSettings.telemetry
-              ? await signals(registry, identity, telemetry)
-              : query.view === DashboardSettings.docs
-                ? await documentationPage(query.doc)
-                : await catalogPage(query, registry, identity, telemetry, pageSize);
+    const content = await pageContent(query, registry, identity, telemetry, pageSize);
     return html(
       dashboardPage(
-        query.view === RunLimits.view
-          ? RunMessages.title
-          : query.view === Lifecycle.about
-            ? aboutTitle
-            : query.view === SettingsControl.view
-              ? SettingsMessages.title
-              : query.view === DashboardSettings.telemetry
-                ? DashboardMessages.telemetry
-                : query.view === DashboardSettings.docs
-                  ? DashboardMessages.docs
-                  : dashboardKind(query.kind),
+        pageTitle(query),
         navigation(query),
         content,
         identity.workspaceId,
@@ -136,6 +119,44 @@ export async function dashboard(
       status,
     );
   }
+}
+
+async function pageContent(
+  query: DashboardQuery,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+  pageSize: number,
+): Promise<string> {
+  return query.view === PeopleSettings.view
+    ? await peoplePage(registry, identity, telemetry, query.id, query.after)
+    : query.view === RunLimits.view
+      ? await runsPage(registry, identity, telemetry, query.id, query.after)
+      : query.view === Lifecycle.about
+        ? await aboutPage(registry, identity, telemetry)
+        : query.view === SettingsControl.view
+          ? await settingsPage(registry, identity, telemetry, query.settingsSearch)
+          : query.view === DashboardSettings.telemetry
+            ? await signals(registry, identity, telemetry)
+            : query.view === DashboardSettings.docs
+              ? await documentationPage(query.doc)
+              : await catalogPage(query, registry, identity, telemetry, pageSize);
+}
+
+function pageTitle(query: DashboardQuery): string {
+  return query.view === PeopleSettings.view
+    ? PeopleMessages.title
+    : query.view === RunLimits.view
+      ? RunMessages.title
+      : query.view === Lifecycle.about
+        ? aboutTitle
+        : query.view === SettingsControl.view
+          ? SettingsMessages.title
+          : query.view === DashboardSettings.telemetry
+            ? DashboardMessages.telemetry
+            : query.view === DashboardSettings.docs
+              ? DashboardMessages.docs
+              : dashboardKind(query.kind);
 }
 
 function dashboardErrorCode(error: unknown): string {
@@ -181,6 +202,13 @@ async function submit(
     throw new CatalogError(ErrorCode.denied, DashboardMessages.denied);
   const form = await request.formData();
   const name = url.pathname.slice(DashboardSettings.operationPrefix.length);
+  if (name === PeopleOperations.update) {
+    const destination = await peopleSubmit(form, registry, identity, telemetry);
+    return new Response(null, {
+      status: DashboardSettings.redirect,
+      headers: { [DashboardSettings.location]: destination },
+    });
+  }
   if (name === Authoring.render)
     return html(
       dashboardPage(
@@ -258,6 +286,7 @@ function navigation(query: DashboardQuery): string {
   );
   return (
     catalogs.join(TextSymbol.Empty) +
+    dashboardLink(PeopleMessages.title, PeopleSettings.href, query.view === PeopleSettings.view) +
     dashboardLink(RunMessages.title, RunLimits.href, query.view === RunLimits.view) +
     dashboardLink(
       SettingsMessages.title,

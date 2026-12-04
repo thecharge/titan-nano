@@ -1,4 +1,12 @@
-import { McpToolName, OperationName, RunOperations, RunTools, Support } from "@titan/constants";
+import {
+  McpToolName,
+  OperationName,
+  PeopleOperations,
+  PeopleTools,
+  RunOperations,
+  RunTools,
+  Support,
+} from "@titan/constants";
 import { z } from "zod";
 import { TemplateRenderResultSchema, TemplateRenderSchema } from "./authoring.ts";
 import {
@@ -13,6 +21,15 @@ import { ReadTelemetrySchema, TelemetryRowsSchema } from "./dashboard.ts";
 import { DiscoveryInputSchema, DiscoveryResultSchema } from "./discovery.ts";
 import { EventResultSchema, ReadEventsSchema } from "./events.ts";
 import { AboutInputSchema, AboutResultSchema } from "./lifecycle.ts";
+import {
+  PeopleEventsSchema,
+  PeopleListSchema,
+  PeopleResultSchema,
+  PersonHistorySchema,
+  PersonReadSchema,
+  PersonResultSchema,
+  PersonUpdateSchema,
+} from "./people.ts";
 import {
   RunChangeSchema,
   RunClaimSchema,
@@ -38,6 +55,37 @@ import { SupportInputSchema, SupportResultSchema } from "./support.ts";
 export const CatalogResultSchema = z.strictObject({ result: CatalogRecordSchema });
 export const CatalogListResultSchema = z.strictObject({ result: z.array(CatalogRecordSchema) });
 export const OperationSchemas = {
+  [PeopleOperations.me]: {
+    toolName: PeopleTools[PeopleOperations.me],
+    input: AboutInputSchema,
+    output: PersonResultSchema,
+  },
+  [PeopleOperations.read]: {
+    toolName: PeopleTools[PeopleOperations.read],
+    input: PersonReadSchema,
+    output: PersonResultSchema,
+  },
+  [PeopleOperations.list]: {
+    toolName: PeopleTools[PeopleOperations.list],
+    input: PeopleListSchema,
+    output: PeopleResultSchema,
+  },
+  [PeopleOperations.update]: {
+    toolName: PeopleTools[PeopleOperations.update],
+    input: PersonUpdateSchema,
+    output: PersonResultSchema,
+  },
+  [PeopleOperations.history]: {
+    toolName: PeopleTools[PeopleOperations.history],
+    input: PersonHistorySchema,
+    output: PeopleResultSchema,
+  },
+  [PeopleOperations.events]: {
+    toolName: PeopleTools[PeopleOperations.events],
+    input: PeopleEventsSchema,
+    output: EventResultSchema,
+  },
+
   [OperationName.templateRender]: {
     toolName: McpToolName[OperationName.templateRender],
     input: TemplateRenderSchema,

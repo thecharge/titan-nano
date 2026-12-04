@@ -5,10 +5,12 @@ import {
   CatalogKind,
   Discovery,
   ErrorCode,
+  EventOperations,
   EventSettings,
   FeatureOperations,
   Lifecycle,
   OperationName,
+  PeopleOperations,
   RunOperations,
   SdkSettings,
   ServerSettings,
@@ -21,6 +23,7 @@ import {
   DiscoveryMessages,
   EventMessages,
   LifecycleMessages,
+  PeopleMessages,
   RunMessages,
   ServerMessages,
   SettingsMessages,
@@ -48,6 +51,43 @@ export function operations(
   telemetry: Telemetry,
 ): readonly OperationDefinition[] {
   const registry: readonly OperationHandler[] = [
+    {
+      name: PeopleOperations.me,
+      description: PeopleMessages.me,
+      ...OperationSchemas[PeopleOperations.me],
+      execute: (identity) => catalog.people.me(identity),
+    },
+    {
+      name: PeopleOperations.read,
+      description: PeopleMessages.read,
+      ...OperationSchemas[PeopleOperations.read],
+      execute: (identity, input) => catalog.people.read(identity, input),
+    },
+    {
+      name: PeopleOperations.list,
+      description: PeopleMessages.list,
+      ...OperationSchemas[PeopleOperations.list],
+      execute: (identity, input) => catalog.people.list(identity, input),
+    },
+    {
+      name: PeopleOperations.update,
+      description: PeopleMessages.update,
+      ...OperationSchemas[PeopleOperations.update],
+      execute: (identity, input) => catalog.people.update(identity, input),
+    },
+    {
+      name: PeopleOperations.history,
+      description: PeopleMessages.history,
+      ...OperationSchemas[PeopleOperations.history],
+      execute: (identity, input) => catalog.people.history(identity, input),
+    },
+    {
+      name: PeopleOperations.events,
+      description: PeopleMessages.events,
+      ...OperationSchemas[PeopleOperations.events],
+      execute: (identity, input) => catalog.people.events(identity, input),
+    },
+
     {
       name: OperationName.templateRender,
       description: AuthoringMessages.render,
@@ -309,8 +349,7 @@ function operationPath(operation: OperationDefinition, legacy: boolean) {
             description: ServerMessages.success,
             content: {
               [ServerSettings.json]: { schema: z.toJSONSchema(operation.output) },
-              ...(operation.name === OperationName.eventsRead ||
-              operation.name === RunOperations.events
+              ...(EventOperations.has(operation.name)
                 ? {
                     [EventSettings.media]: { schema: z.toJSONSchema(EventStreamBodySchema) },
                   }

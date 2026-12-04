@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { OperationName } from "@titan/constants";
-import { type CatalogContent, CatalogResultSchema } from "@titan/types";
+import { type CatalogContent, CatalogResultSchema, PersonResultSchema } from "@titan/types";
 import { chromium, type Page } from "playwright";
 import { closeBrowser } from "./browser.ts";
+import { newPerson } from "./people-input.ts";
 import { api } from "./server-client.ts";
 
 export const accessibilityCases = [
@@ -15,6 +16,8 @@ export const accessibilityCases = [
   { view: "about", theme: "light", width: 320 },
   { view: "telemetry", theme: "dark", width: 1440 },
   { view: "docs", theme: "light", width: 320 },
+  { view: "people", theme: "light", width: 1440 },
+  { view: "people", theme: "dark", width: 320 },
 ];
 
 export async function accessibilityAudit(
@@ -46,7 +49,10 @@ export async function accessibilityAudit(
       const record = CatalogResultSchema.parse(await response.json()).result;
       url.searchParams.set("kind", view);
       url.searchParams.set("id", record.id);
-    } else url.searchParams.set("view", view);
+    } else {
+      url.searchParams.set("view", view);
+      if (view === "people") url.searchParams.set("id", await accessiblePerson(base));
+    }
     await page.goto(url.href);
     await page.waitForSelector('html[data-dashboard-ready="true"]');
     await page.locator("details").evaluateAll((nodes) => {
@@ -72,6 +78,11 @@ export async function accessibilityAudit(
   } finally {
     await closeBrowser(browser);
   }
+}
+
+async function accessiblePerson(base: URL): Promise<string> {
+  const response = await api(base, "people.update", newPerson("editor"));
+  return PersonResultSchema.parse(await response.json()).result.identityId;
 }
 
 async function accessibleContent(

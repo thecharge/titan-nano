@@ -4,6 +4,7 @@ import {
   KnowledgeScope,
   Lifecycle,
   Limits,
+  PeopleSettings,
   RunLimits,
   SettingsControl,
 } from "@titan/constants";
@@ -30,6 +31,7 @@ export const DashboardQuerySchema = z.strictObject({
       Lifecycle.about,
       SettingsControl.view,
       RunLimits.view,
+      PeopleSettings.view,
     ])
     .default(DashboardSettings.catalog),
 });

@@ -6,6 +6,7 @@ export * from "./discovery.ts";
 export * from "./events.ts";
 export * from "./lifecycle.ts";
 export * from "./operations.ts";
+export * from "./people.ts";
 export * from "./runs.ts";
 export * from "./sdk.ts";
 export * from "./settings.ts";

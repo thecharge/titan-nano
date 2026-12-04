@@ -20,11 +20,13 @@ import {
   richDashboardJourney,
 } from "../factories/dashboard-rich.ts";
 import { rejectedSettingsForm, settingsBrowser } from "../factories/dashboard-settings.ts";
+import { peopleBrowser } from "../factories/people-browser.ts";
 import { privacyBrowser } from "../factories/privacy-browser.ts";
 import { runBrowser } from "../factories/run-browser.ts";
 import { supportBrowser } from "../factories/support-browser.ts";
 
 const actions = {
+  people: (base: URL, args: unknown[]) => peopleBrowser(base, Boolean(args[0])),
   "native-authoring": (base: URL, args: unknown[]) =>
     authoringBrowser(base, String(args[0]), Number(args[1])),
   component: (base: URL, args: unknown[]) =>

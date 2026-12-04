@@ -44,6 +44,7 @@ import { authorize, read } from "./access.ts";
 import { RequestAdmission } from "./admission.ts";
 import { queryBeforeDeadline } from "./deadline.ts";
 import { initializeCatalog } from "./migrations.ts";
+import { PeopleStore } from "./people.ts";
 import { WorkflowRuns } from "./runs.ts";
 import { SettingsStore } from "./settings.ts";
 import { renderTemplate } from "./templates.ts";
@@ -60,10 +61,12 @@ export { acceptLease } from "./lease.ts";
 export { CatalogError, checkWorkflow } from "./validation.ts";
 
 export class Catalog {
+  readonly people: PeopleStore;
   readonly settings: SettingsStore;
   readonly runs: WorkflowRuns;
   readonly admission: RequestAdmission;
   constructor(private readonly database: Database) {
+    this.people = new PeopleStore(database);
     this.settings = new SettingsStore(database);
     this.admission = new RequestAdmission(database, this.settings);
     this.runs = new WorkflowRuns(database);

@@ -129,6 +129,7 @@ export * from "./licenses.ts";
 export * from "./lifecycle.ts";
 export * from "./markdown.ts";
 export * from "./mutation.ts";
+export * from "./people.ts";
 export * from "./quality.ts";
 export * from "./readme.ts";
 export * from "./runs.ts";

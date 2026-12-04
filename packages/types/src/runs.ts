@@ -9,6 +9,7 @@ import {
 import { z } from "zod";
 import { CatalogRecordSchema, PinnedReferenceSchema } from "./catalog.ts";
 import { ReadEventsSchema } from "./events.ts";
+import type { PeopleEventsSchema } from "./people.ts";
 export const RunReadSchema = z.strictObject({ id: z.uuid() });
 export const RunListSchema = z.strictObject({
   after: z.uuid().nullable().default(null),
@@ -109,4 +110,7 @@ export type RunStep = z.infer<typeof RunStepSchema>;
 export type RunChange = z.infer<typeof RunChangeSchema>;
 
 export const RunEventsSchema = ReadEventsSchema.extend({ id: z.uuid() });
-export type EventStreamInput = z.input<typeof ReadEventsSchema> | z.input<typeof RunEventsSchema>;
+export type EventStreamInput =
+  | z.input<typeof ReadEventsSchema>
+  | z.input<typeof RunEventsSchema>
+  | z.input<typeof PeopleEventsSchema>;

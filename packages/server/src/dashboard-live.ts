@@ -4,13 +4,20 @@ import {
   DashboardInteraction,
   EventSettings,
   OperationName,
+  PeopleOperations,
+  PeopleSettings,
   RunField,
   RunLimits,
   RunOperations,
   ServerSettings,
 } from "@titan/constants";
 import { DashboardLiveMessages } from "@titan/messages";
-import { CatalogEventSchema, ReadEventsSchema, RunEventsSchema } from "@titan/types/client";
+import {
+  CatalogEventSchema,
+  PeopleEventsSchema,
+  ReadEventsSchema,
+  RunEventsSchema,
+} from "@titan/types/client";
 
 export function liveUpdates(): void {
   const status = document.querySelector<HTMLElement>(DashboardInteraction.liveSelector);
@@ -64,21 +71,28 @@ async function connection(
   const query = new URL(location.href).searchParams;
   const id = query.get(RunField.id);
   const run = query.get(RunField.view) === RunLimits.view && id !== null;
-  const response = await fetch(
-    ServerSettings.apiPrefix + (run ? RunOperations.events : OperationName.eventsRead),
-    {
-      method: ServerSettings.post,
-      headers: {
-        [EventSettings.accept]: EventSettings.media,
-        [EventSettings.contentType]: ServerSettings.json,
-      },
-      body: JSON.stringify(
-        run ? RunEventsSchema.parse({ id, after }) : ReadEventsSchema.parse({ after }),
-      ),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(DashboardInteraction.streamMs)]),
-      redirect: DashboardInteraction.redirect,
+  const people = query.get(RunField.view) === PeopleSettings.view;
+  const operation = people
+    ? PeopleOperations.events
+    : run
+      ? RunOperations.events
+      : OperationName.eventsRead;
+  const response = await fetch(ServerSettings.apiPrefix + operation, {
+    method: ServerSettings.post,
+    headers: {
+      [EventSettings.accept]: EventSettings.media,
+      [EventSettings.contentType]: ServerSettings.json,
     },
-  );
+    body: JSON.stringify(
+      people
+        ? PeopleEventsSchema.parse({ topic: PeopleSettings.topic, after })
+        : run
+          ? RunEventsSchema.parse({ id, after })
+          : ReadEventsSchema.parse({ after }),
+    ),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(DashboardInteraction.streamMs)]),
+    redirect: DashboardInteraction.redirect,
+  });
   if (response.status === ServerSettings.denied) {
     status.textContent = DashboardLiveMessages.denied;
     const pause = document.querySelector<HTMLButtonElement>(DashboardAccessibility.pauseSelector);

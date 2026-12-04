@@ -225,6 +225,20 @@ export const DiscoveryAccessMutations = [
       "DiscoveryQuerySchema.parse(Object.fromEntries(new URL(request.url).searchParams)),",
   },
 ] as const;
+export const PeopleMutations = [
+  {
+    id: "remove-last-owner-check",
+    search:
+      "if (!others.length) throw new CatalogError(ErrorCode.conflict, PeopleMessages.ownerRequired);",
+    replacement:
+      "if (false) throw new CatalogError(ErrorCode.conflict, PeopleMessages.ownerRequired);",
+  },
+  {
+    id: "ignore-account-reservation",
+    search: "if (saved.length !== 1)",
+    replacement: "if (false)",
+  },
+] as const;
 export const MutationTargets = [
   {
     source: MutationSettings.source,
@@ -313,5 +327,13 @@ export const MutationTargets = [
     result: ".titan-delivery/documentation-stage/discovery-access-mutation.json",
     report: ".titan-delivery/documentation-stage/discovery-access-mutation.md",
     mutants: DiscoveryAccessMutations,
+  },
+  {
+    source: "packages/catalog/src/people.ts",
+    test: "testing/integration/catalog/people.test.ts",
+    filter: /packages\/catalog\/src\/people\.ts$/,
+    result: ".titan-delivery/documentation-stage/people-mutation.json",
+    report: ".titan-delivery/documentation-stage/people-mutation.md",
+    mutants: PeopleMutations,
   },
 ] as const;

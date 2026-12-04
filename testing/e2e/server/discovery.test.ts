@@ -1,5 +1,12 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { McpToolName, OperationName, RunOperations, RunTools } from "@titan/constants";
+import {
+  McpToolName,
+  OperationName,
+  PeopleOperations,
+  PeopleTools,
+  RunOperations,
+  RunTools,
+} from "@titan/constants";
 import { TitanClient } from "@titan/sdk";
 import { aboutBrowser } from "../../factories/browser-process.ts";
 import { discoveryContracts, discoveryResult, discoveryToggle } from "../../factories/discovery.ts";
@@ -21,10 +28,16 @@ test.each(["get", "api", "mcp", "sdk"])(
   async (transport) => {
     const result = (await discoveryResult(fixture.server.url, transport)).result;
     expect(result.capabilities.map((entry) => entry.tool).sort()).toEqual(
-      [...Object.values(McpToolName), ...Object.values(RunTools)].sort(),
+      [
+        ...Object.values(McpToolName),
+        ...Object.values(RunTools),
+        ...Object.values(PeopleTools),
+      ].sort(),
     );
     expect(result.total).toBe(
-      Object.keys(OperationName).length + Object.keys(RunOperations).length,
+      Object.keys(OperationName).length +
+        Object.keys(RunOperations).length +
+        Object.keys(PeopleOperations).length,
     );
     expect(result.nextOffset).toBeNull();
     expect(result.capabilities.every((entry) => entry.available)).toBe(true);
