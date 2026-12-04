@@ -56,6 +56,11 @@ export const MutationSettings = {
 
 export const RunMutations = [
   {
+    id: "forget-final-history-reservation",
+    search: "record.history.length >= RunLimits.events",
+    replacement: "false",
+  },
+  {
     id: "admit-removed-run-inputs",
     search: "record.state === CatalogState.retired",
     replacement: "false",

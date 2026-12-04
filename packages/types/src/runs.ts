@@ -1,4 +1,11 @@
-import { Limits, RunLimits, RunState, StepState } from "@titan/constants";
+import {
+  ActiveRunStates,
+  ClosedRunStates,
+  Limits,
+  RunLimits,
+  RunState,
+  StepState,
+} from "@titan/constants";
 import { z } from "zod";
 import { CatalogRecordSchema, PinnedReferenceSchema } from "./catalog.ts";
 import { ReadEventsSchema } from "./events.ts";
@@ -55,7 +62,7 @@ export const RunStepSchema = z.strictObject({
   expiresAt: z.int().nonnegative().nullable(),
   output: z.string().max(RunLimits.output).nullable(),
 });
-export const RunRecordSchema = z.strictObject({
+const RunRecordFieldsSchema = z.strictObject({
   id: z.uuid(),
   workspaceId: z.uuid(),
   ownerId: z.uuid(),
@@ -79,8 +86,15 @@ export const RunRecordSchema = z.strictObject({
         attempt: z.int().nonnegative().max(RunLimits.attempts),
       }),
     )
-    .max(RunLimits.events),
+    .max(RunLimits.events + RunLimits.finalEvents),
 });
+export const RunRecordSchema = z.union([
+  RunRecordFieldsSchema.extend({
+    state: z.enum(ActiveRunStates),
+    history: RunRecordFieldsSchema.shape.history.max(RunLimits.events),
+  }),
+  RunRecordFieldsSchema.extend({ state: z.enum(ClosedRunStates) }),
+]);
 export const RunResultSchema = z.strictObject({ result: RunRecordSchema });
 export const RunListResultSchema = z.strictObject({
   result: z.array(RunRecordSchema).max(Limits.page),

@@ -519,3 +519,19 @@ The delivery run exceeded its time limit and its verification claim expired. It 
 Further review found that new runs could use removed workflows and skills. Four MCP and HTTP tests reproduced this defect. Each request created an unwanted second run. The shared admission path now refuses removed inputs while retaining existing run history. Retries of an already saved start request return the original run.
 
 The repair checks the workflow and every linked input under the existing database read locks. Tests also cover removed personas. The mutation suite now includes a change that disables this admission check. These later changes require a new complete staged gate and container check before another push. No acceptance task was closed from the earlier passing gate.
+
+## Removed-input repair verification
+
+Commit `ad9c89a889ad04b026ef2235844d5710f7a4b868` reached `origin/review/titan-v2`. Its complete gate passed 1,169 tests, ten snapshots, and 2,998 assertions in 404.17 seconds. Coverage checked 139 product sources with zero gaps. The sequential guide run passed another 54 tests. All 27 source mutations had passing baselines and caused assertion failures. Their saved reports matched current source hashes. A separate concurrent mutation attempt timed out during migration-lock tests. That timeout did not count as a killed mutation.
+
+The container first reproduced unwanted admission with a removed skill. The repaired image refused a new request through MCP. It replayed the original saved start request and retained both saved cancellations. Its bundle hash matched the local packaged file. Exactly two task containers remained running. Hooks stayed enabled and GitHub Actions was disabled before the push. Full v2 acceptance remains open.
+
+## Full history recovery
+
+A later MCP check made 128 saved changes in a controlled run. The server then refused cancellation and kept the run active. Four regression cases reproduced missing cancellation, missing completion, and unclear limit errors.
+
+The repair preserves the 128 work-change limit and adds one final slot. Only a closed run may use that slot. New work and renewals stop at the work limit. Cancellation and a result that closes the run may save the final event. Existing full runs can close without deleting their earlier history. Schema checks reject active runs that consume the final slot. The extra slot has a fixed bound; it does not permit further active work.
+
+Six focused cases now pass. The run mutation list includes the reservation check. Generated mutation counts now come from the registered cases. The new source needs its complete gate and a container recovery check before another push. No completed task or full release acceptance is claimed here.
+
+The first complete check stopped after five harness snapshots reported an old contract hash. That run did not pass. The schema now states both history bounds in OpenAPI. The reviewed snapshot changes contain only five contract hashes. All ten snapshots remain. The harness run passed twelve tests and 121 assertions in 50.54 seconds. A new complete check must pass on this exact source.

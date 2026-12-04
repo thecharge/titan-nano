@@ -12,6 +12,8 @@ export const StepState = {
   reported: "reported",
   failed: "failed",
 } as const;
+export const ActiveRunStates = [RunState.queued, RunState.running] as const;
+export const ClosedRunStates = [RunState.reported, RunState.failed, RunState.cancelled] as const;
 export const RunOperations = {
   events: "runs.events",
   start: "runs.start",
@@ -42,6 +44,7 @@ export const RunLimits = {
   output: 16000,
   active: 128,
   events: 128,
+  finalEvents: 1,
   inputs: 128,
   maximumRuntimeMs: 3600000,
   milliseconds: 1000,

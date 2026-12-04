@@ -8,6 +8,8 @@ import {
   competingClaims,
   exhaustedRun,
   expiredClaim,
+  fullRunHistory,
+  invalidRunHistory,
   lateRunReport,
   privateRun,
   refusedRenewal,
@@ -143,6 +145,22 @@ test.each([
     replay: true,
   });
 });
+
+test.each([
+  { mode: "cancel", status: 200, state: "cancelled", history: 129, revision: 129 },
+  { mode: "complete", status: 200, state: "awaiting-review", history: 129, revision: 129 },
+  { mode: "renew", status: 503, state: "running", history: 128, revision: 128 },
+  { mode: "continue", status: 503, state: "running", history: 128, revision: 128 },
+])("keeps recovery possible at the history limit: $mode", async ({ mode, ...expected }) => {
+  expect(await fullRunHistory(mode)).toEqual(expected);
+});
+
+test.each(["queued", "running"])(
+  "reserves final history only for closed runs: %s",
+  async (state) => {
+    expect(await invalidRunHistory(state)).toBe(false);
+  },
+);
 
 test.each(["mcp", "http"])(
   "renews active claims through %s and replays through SDK",

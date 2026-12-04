@@ -9,7 +9,7 @@ import {
 } from "@titan/constants";
 import { TitanClient } from "@titan/sdk";
 import { serveLocal } from "@titan/server";
-import { type RunRecord, RunResultSchema, type Transaction } from "@titan/types";
+import { type RunRecord, RunRecordSchema, RunResultSchema, type Transaction } from "@titan/types";
 import { workflowRunBrowser } from "./browser-process.ts";
 import { FixtureDatabase, skill } from "./catalog.ts";
 import { api, mcpClient, serverFixture } from "./server.ts";
@@ -105,7 +105,7 @@ function claim(record: RunRecord, sessionId: string, step = "build") {
     harness: "Scripted coding harness",
   };
 }
-function finish(record: RunRecord, sessionId: string, success = true, step = "build") {
+function ownedClaim(record: RunRecord, sessionId: string, step = "build") {
   const current = record.steps.find((entry) => entry.key === step);
   return {
     id: record.id,
@@ -114,6 +114,11 @@ function finish(record: RunRecord, sessionId: string, success = true, step = "bu
     step,
     sessionId,
     token: current?.token ?? crypto.randomUUID(),
+  };
+}
+function finish(record: RunRecord, sessionId: string, success = true, step = "build") {
+  return {
+    ...ownedClaim(record, sessionId, step),
     success,
     output: success
       ? "Command checks passed for the recorded change."
@@ -451,6 +456,73 @@ export async function retiredRunInput(kind: string, transport: string) {
       retained: retained.id === fixture.record.id,
       replay: retried.id === fixture.record.id,
     };
+  });
+}
+
+export async function fullRunHistory(mode: string) {
+  return usingRun(async (fixture) => {
+    let record = await fixture.catalog.runs.claim(
+      fixture.identity,
+      claim(fixture.record, fixture.sessionId),
+    );
+    if (mode === "complete") {
+      record = await fixture.catalog.runs.finish(
+        fixture.identity,
+        finish(record, fixture.sessionId),
+      );
+      record = await fixture.catalog.runs.claim(
+        fixture.identity,
+        claim(record, fixture.sessionId, "check"),
+      );
+    }
+    const last = record.history.at(-1);
+    if (!last) throw new Error("Missing test history");
+    record.history = Array.from({ length: RunLimits.events }, (_, index) => ({
+      ...last,
+      revision: index + 1,
+      time: Date.now(),
+    }));
+    record.revision = RunLimits.events;
+    await fixture.database.unsafe(RunSql.update, [
+      fixture.identity.workspaceId,
+      record.id,
+      record.revision,
+      record,
+    ]);
+    const operation = mode === "renew" ? RunOperations.renew : RunOperations.finish;
+    const input =
+      mode === "renew"
+        ? {
+            ...ownedClaim(record, fixture.sessionId),
+            leaseSeconds: 300,
+          }
+        : finish(record, fixture.sessionId, true, mode === "complete" ? "check" : "build");
+    const response =
+      mode === "cancel"
+        ? await api(fixture.server.url, RunOperations.cancel, {
+            id: record.id,
+            expectedRevision: record.revision,
+            requestKey: crypto.randomUUID(),
+          })
+        : await api(fixture.server.url, operation, input);
+    const current = await fixture.catalog.runs.read(fixture.identity, { id: record.id });
+    return {
+      status: response.status,
+      state: current.state,
+      history: current.history.length,
+      revision: current.revision,
+    };
+  });
+}
+
+export async function invalidRunHistory(state: string) {
+  return usingRun(async (fixture) => {
+    const first = fixture.record.history[0];
+    return RunRecordSchema.safeParse({
+      ...fixture.record,
+      state,
+      history: Array.from({ length: RunLimits.events + RunLimits.finalEvents }, () => first),
+    }).success;
   });
 }
 

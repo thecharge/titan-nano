@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
   changedRunRead,
   exhaustedRun,
+  fullRunHistory,
   refusedRun,
   retiredRunInput,
   revokedRun,
@@ -33,6 +34,15 @@ test.each(["workflow", "skill"])("refuses removed inputs for new runs: %s", asyn
     retained: true,
     replay: true,
   });
+});
+
+test.each([
+  { mode: "cancel", status: 200, state: "cancelled", history: 129, revision: 129 },
+  { mode: "complete", status: 200, state: "awaiting-review", history: 129, revision: 129 },
+  { mode: "renew", status: 503, state: "running", history: 128, revision: 128 },
+  { mode: "continue", status: 503, state: "running", history: 128, revision: 128 },
+])("preserves a final history slot: $mode", async ({ mode, ...expected }) => {
+  expect(await fullRunHistory(mode)).toEqual(expected);
 });
 
 test.each([

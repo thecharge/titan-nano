@@ -1,4 +1,5 @@
 import {
+  ActiveRunStates,
   CatalogKind,
   CatalogSql,
   CatalogState,
@@ -263,10 +264,15 @@ export class WorkflowRuns {
       const record = await load(transaction, identity, request.id);
       if (
         record.revision !== request.expectedRevision ||
-        ![RunState.queued, RunState.running].some((state) => state === record.state)
+        !ActiveRunStates.some((state) => state === record.state)
       )
         conflict();
       await mutate(record, identity);
+      if (
+        record.history.length >= RunLimits.events &&
+        ActiveRunStates.some((state) => state === record.state)
+      )
+        throw new CatalogError(ErrorCode.unavailable, RunMessages.historyFull);
       record.revision++;
       const step = RunClaimSchema.shape.step.safeParse(Reflect.get(Object(input), RunField.step));
       const changedStep = record.steps.find((entry) => step.success && entry.key === step.data);

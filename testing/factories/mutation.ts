@@ -66,7 +66,7 @@ export async function stageMutationGuide(hash: string) {
     "The end-to-end command ran the unchanged renderer tests, then eight isolated source mutations.",
     "All eight mutations caused test assertion failures. No build error or timeout counted as a kill.",
     `Renderer SHA-256: \`${hash}\`.`,
-    "Five run guard mutations and four SDK stream recovery mutations also caused assertion failures after passing unchanged tests.",
+    `${RunMutations.length} run guard mutations and ${StreamMutations.length} SDK stream recovery mutations caused assertion failures after passing unchanged tests.`,
     "Four template field, output limit, and escaping mutations also caused assertion failures after passing unchanged tests.",
     "Three saved database change mutations also caused assertion failures after passing unchanged tests.",
     "Two SDK stream close mutations also caused assertion failures after passing unchanged tests.",

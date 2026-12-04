@@ -30,6 +30,8 @@ export const RunMessages = {
   missing: "The run or one of its pinned inputs is not available.",
   conflict: "The run changed, the task is not ready, or its claim expired. Read the run again.",
   capacity: "The active run limit has been reached.",
+  historyFull:
+    "The run has reached its saved change limit. Cancel it or finish its last task before starting more work.",
   invalid: "Choose a nonempty workflow within the task limit.",
   retired: "The workflow or a linked item was removed. Choose active inputs for a new run.",
   limits:
