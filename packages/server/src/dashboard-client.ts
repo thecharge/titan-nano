@@ -40,10 +40,12 @@ function readFields(form: HTMLFormElement): void {
     }
     const project = form.querySelector<HTMLInputElement>(DashboardBrowser.accessProject);
     const readers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessReaders);
-    if (project && readers)
+    const writers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessWriters);
+    if (project && readers && writers)
       parsed.content.access = {
         projectId: project.value || null,
         readers: readers.value.split(DashboardBrowser.readerSeparator).filter(Boolean),
+        writers: writers.value.split(DashboardBrowser.readerSeparator).filter(Boolean),
       };
     const deduplicate = form.querySelector<HTMLInputElement>(DashboardBrowser.deduplicate);
     if (deduplicate) parsed.deduplicate = deduplicate.checked;
@@ -78,9 +80,11 @@ function readJson(form: HTMLFormElement): void {
     }
     const project = form.querySelector<HTMLInputElement>(DashboardBrowser.accessProject);
     const readers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessReaders);
-    if (project && readers) {
+    const writers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessWriters);
+    if (project && readers && writers) {
       project.value = parsed.content.access?.projectId ?? DashboardBrowser.empty;
       readers.value = (parsed.content.access?.readers ?? []).join(DashboardBrowser.readerJoin);
+      writers.value = (parsed.content.access?.writers ?? []).join(DashboardBrowser.readerJoin);
     }
     const deduplicate = form.querySelector<HTMLInputElement>(DashboardBrowser.deduplicate);
     if (deduplicate) deduplicate.checked = parsed.deduplicate === true;

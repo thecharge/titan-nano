@@ -7,7 +7,7 @@ import { accountPost } from "./auth.ts";
 import { FixtureDatabase } from "./catalog.ts";
 import { withPeople } from "./people.ts";
 
-async function waitingOn(database: SQL, blocked: number, blocker: number) {
+export async function waitingOn(database: SQL, blocked: number, blocker: number) {
   for (let attempt = 0; attempt < 100; attempt++) {
     const rows = DatabaseWaitRowsSchema.parse(
       await database.unsafe("SELECT $2::integer=ANY(pg_blocking_pids($1::integer)) AS blocked", [
@@ -21,7 +21,7 @@ async function waitingOn(database: SQL, blocked: number, blocker: number) {
   return false;
 }
 
-async function processId(database: SQL) {
+export async function processId(database: SQL) {
   const rows = DatabaseProcessRowsSchema.parse(
     await database.unsafe("SELECT pg_backend_pid() AS pid"),
   );

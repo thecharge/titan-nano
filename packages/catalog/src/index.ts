@@ -8,6 +8,7 @@ import {
   ErrorCode,
   EventSettings,
   EventSql,
+  ItemAccessSql,
   PeopleSql,
   Text,
 } from "@titan/constants";
@@ -28,6 +29,7 @@ import {
   type EventPage,
   EventRowsSchema,
   type Identity,
+  ItemWriteRowsSchema,
   ListCatalogSchema,
   ReadCatalogSchema,
   ReadEventsSchema,
@@ -50,6 +52,7 @@ import { SettingsStore } from "./settings.ts";
 import { renderTemplate } from "./templates.ts";
 import {
   CatalogError,
+  checkItemSharing,
   checkKnowledgeOwner,
   dependencies,
   digest,
@@ -148,7 +151,8 @@ export class Catalog {
         request.expectedRevision,
       );
       if (current.kind !== request.content.kind) failConflict();
-      checkKnowledgeOwner(request.content, identity);
+      checkKnowledgeOwner(request.content, identity, current.ownerId);
+      checkItemSharing(request.content, current.content, identity, current.ownerId);
       await checkReadable(transaction, identity, request.id);
       await checkDependencies(transaction, identity, request.content);
       const record = makeRecord(identity, request.id, current.revision + 1, request.content, false);
@@ -284,7 +288,22 @@ async function replay(
   const previous = RequestRowsSchema.parse(rows)[0];
   if (previous === undefined) return null;
   if (previous.digest !== fingerprint) failConflict();
+  await lockWritable(transaction, identity, previous.response.id);
+  await read(transaction, identity, previous.response.id, previous.response.revision);
   return previous.response;
+}
+
+async function lockWritable(transaction: Transaction, identity: Identity, id: string) {
+  const rows = await queryBeforeDeadline(
+    transaction.unsafe(CatalogSql.current, [identity.workspaceId, id]),
+  );
+  const current = CurrentRowsSchema.parse(rows)[0];
+  if (current === undefined) failMissing();
+  const access = ItemWriteRowsSchema.parse(
+    await transaction.unsafe(ItemAccessSql.write, [identity.workspaceId, id, identity.identityId]),
+  )[0];
+  if (access === undefined) failMissing();
+  return { ...current, ...access };
 }
 
 async function lockCurrent(
@@ -293,13 +312,8 @@ async function lockCurrent(
   id: string,
   revision: number,
 ) {
-  const rows = await transaction.unsafe(CatalogSql.current, [
-    identity.workspaceId,
-    id,
-    identity.identityId,
-  ]);
-  const current = CurrentRowsSchema.parse(rows)[0];
-  if (current === undefined || current.retired) failMissing();
+  const current = await lockWritable(transaction, identity, id);
+  if (current.retired) failMissing();
   if (current.revision !== revision) failConflict();
   return current;
 }

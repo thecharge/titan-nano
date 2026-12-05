@@ -13,9 +13,11 @@ import {
   installedSdkSettings,
   installedSdkSupport,
   installedSdkTypes,
+  installedSdkWriters,
   removeSdkConsumer,
   sdkConsumerFixture,
 } from "../../factories/installed-sdk.ts";
+import { writableContents } from "../../factories/item-writers.ts";
 import { serverFixture } from "../../factories/server.ts";
 
 let server: Awaited<ReturnType<typeof serverFixture>>;
@@ -37,6 +39,23 @@ test.each(["bun", "node"])("installed SDK calls Titan and streams through %s", a
     event: true,
   });
 });
+
+test.each(["bun", "node"])(
+  "installed SDK checks every catalog writer through %s",
+  async (runtime) => {
+    expect(await installedSdkWriters(consumer, runtime)).toEqual(
+      writableContents.map((content) => ({
+        kind: content.kind,
+        read: true,
+        replay: true,
+        event: true,
+        sharing: "ACCESS_DENIED",
+        refused: "NOT_FOUND",
+      })),
+    );
+  },
+  30000,
+);
 
 test.each(["bun", "node"])(
   "installed SDK observes shared request limits through %s",

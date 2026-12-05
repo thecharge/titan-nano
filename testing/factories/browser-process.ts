@@ -171,6 +171,10 @@ export function privacyBrowser(base: URL, mode: string) {
   return runBrowser<Awaited<ReturnType<typeof privacy.privacyBrowser>>>("privacy", base, [mode]);
 }
 
+export function writerBrowser(base: URL, id: string, mode: string) {
+  return runBrowser<Awaited<ReturnType<typeof privacy.writerBrowser>>>("writer", base, [id, mode]);
+}
+
 export function workflowRunBrowser(base: URL, width: number) {
   return runBrowser<Awaited<ReturnType<typeof runs.runBrowser>>>("runs", base, [width]);
 }

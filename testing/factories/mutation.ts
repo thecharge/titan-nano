@@ -264,6 +264,7 @@ export async function stageMutationGuide(hash: string) {
     "At most two source groups ran at once, with separate temporary test files. Each group retained its passing baseline and every registered mutation.",
     "Six broken parallel work rules caused assertion failures. They checked eager starts, skipped cleanup waits, replaced errors, lost empty errors, new work after failure, and changed input lists.",
     "Five broken documentation rules caused assertion failures. They checked guide input, output and image hashes, the complete producer list, and the total size limit.",
+    "Five broken item writer rules caused test failures after unchanged tests passed. They checked sharing, knowledge ownership, removed grants, repeated writes, and locking during revocation.",
     "Separate command fixtures refused a failed baseline, a surviving mutation, and a failed build. None reported a killed mutation or changed its source file.",
     "Mutation checks for the full product remain unfinished.",
   ]);

@@ -22,7 +22,7 @@ import {
 } from "../factories/dashboard-rich.ts";
 import { rejectedSettingsForm, settingsBrowser } from "../factories/dashboard-settings.ts";
 import { peopleBrowser } from "../factories/people-browser.ts";
-import { privacyBrowser } from "../factories/privacy-browser.ts";
+import { privacyBrowser, writerBrowser } from "../factories/privacy-browser.ts";
 import { runBrowser } from "../factories/run-browser.ts";
 import { supportBrowser } from "../factories/support-browser.ts";
 
@@ -37,6 +37,7 @@ const actions = {
   support: (base: URL, args: unknown[]) => supportBrowser(base, Number(args[0])),
   runs: (base: URL, args: unknown[]) => runBrowser(base, Number(args[0])),
   privacy: (base: URL, args: unknown[]) => privacyBrowser(base, String(args[0])),
+  writer: (base: URL, args: unknown[]) => writerBrowser(base, String(args[0]), String(args[1])),
   "service-controls": (base: URL) =>
     documentationBrowser(base, false, "Feature switches and API versions"),
   "performance-guide": (base: URL) =>

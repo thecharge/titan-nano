@@ -775,3 +775,27 @@ The next complete gate failed during guide generation. It passed 1,531 tests and
 Image-serving tests found three missing guide-owner mappings. Valid images were refused, while a different guide could supply their image check. Two positive cases and two negative cases failed before the repair. All 13 source-documentation cases passed after the repair. Two deliberate mapping changes then caused assertion failures. The expanded documentation group now has seven mutations.
 
 The combined report and source-documentation run passed 32 tests and 82 assertions in 4.87 seconds. Both report screen sizes passed. A fresh complete gate remains required. Full v2 is still incomplete.
+
+## Complete guide package checked and pushed
+
+The next complete gate passed 1,537 tests and 3,684 assertions in 552.64 seconds. It matched ten snapshots. Coverage checked 162 source files with no gaps. All 60 selected mutations caused test failures after unchanged tests passed. The exact tree was `f64ddf0dd242b5a838cceee813650209256aa2f8`.
+
+Commit `6cc8584b` reached the review branch with normal hooks. Actions was disabled before the push. Local and remote branch heads matched. The serial root guide run passed 505 tests and 1,821 assertions in 387.43 seconds. The package contained all 42 registered guides and 24 referenced images.
+
+The replacement app matched the bundle and guide hashes. Its bundle hash was `0797b07a0d08a68751a497fd56af03746aa843468b5cbbd4072318e6ccf70bc0`. Its guide hash was `ccb52468081209e595db9a4a51d34fd9fb03c4e3596cb9639597e9fb858f1c77`. HTTP checks matched all 42 pages against their packaged text and all 24 images against their byte hashes. Official MCP calls passed all 16 account checks. Local mode and the original owner links were restored.
+
+The earlier bounded work turn ended before its time limit. Its report recorded the pending container checks and was cancelled. A new turn recorded the completed checks and now awaits review. This is not independent approval. Linux Podman and manual replacement do not establish automatic upgrades or other host qualification.
+
+## Item writer checks in progress
+
+The next candidate adds explicit writers to all seven catalog types. Only the first author can change sharing or move an item. Knowledge keeps its first owner. Workspace roles still restrict writes. Reading requires access in both the current and requested versions. A removed writer cannot replay an earlier write while keeping reading access.
+
+A private backup was saved before database change seven. Its size was 99,756,757 bytes. Its hash was `d67db2d5baf70eff87f74641bcda352d4e5d97e902aaf4b9f62f98db8d96a93b`. The copied hash matched. PostgreSQL listed its 83 archive entries without error. A restore has not been tested for this backup.
+
+The installed SDK and migration run passed 44 tests and 74 assertions in 29.74 seconds. Node and Bun checked writers for all seven catalog types, including events and removed grants. Two upgrade cases preserved stored text, hashes, and the first six database change records. The new optional writer field did not rewrite old content.
+
+The privacy and writer run passed 83 tests and 136 assertions in 23.91 seconds. It included wide and narrow dashboard edits by another user. Sharing and project changes by writers were refused. Four database races checked new edits and repeated requests while grants were removed.
+
+Five deliberate writer defects each caused test failures after unchanged tests passed. Removing the item lock first survived the new-edit tests. The added repeated-request race exposed it when reading access remained. No build error or timeout counted as a kill. A fresh complete gate and container checks remain required for this candidate. No additional v2 task is accepted by these focused checks.
+
+The next complete run passed 1,604 tests and failed five tests in 581.69 seconds. Coverage checked 163 sources with no gaps. All five failures were stale harness contract hashes after the writer field was added. The reviewed snapshot changes replace only those hashes. All behavior and snapshot checks remain enabled. This failed run did not permit a commit or push. The corrected tree requires a fresh complete run.

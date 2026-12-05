@@ -61,7 +61,72 @@ export const MutationGroup = {
   access: "request-access",
   parallel: "parallel-work",
   documentation: "documentation-package",
+  writers: "item-writers",
 } as const;
+export const WriterMutationTargets = [
+  {
+    source: "packages/catalog/src/index.ts",
+    test: "testing/integration/catalog/item-writers.test.ts",
+    filter: /packages\/catalog\/src\/index\.ts$/,
+    result: ".titan-delivery/documentation-stage/writer-replay-mutation.json",
+    report: ".titan-delivery/documentation-stage/writer-replay-mutation.md",
+    mutants: [
+      {
+        id: "replay-a-revoked-writer-request",
+        search: "await lockWritable(transaction, identity, previous.response.id);",
+        replacement: "undefined;",
+      },
+    ],
+  },
+  {
+    source: "packages/catalog/src/validation.ts",
+    test: "testing/integration/catalog/item-writers.test.ts",
+    filter: /packages\/catalog\/src\/validation\.ts$/,
+    result: ".titan-delivery/documentation-stage/writer-sharing-mutation.json",
+    report: ".titan-delivery/documentation-stage/writer-sharing-mutation.md",
+    mutants: [
+      {
+        id: "let-writers-change-sharing",
+        search: "identity.identityId === ownerId || sharing(content) === sharing(current)",
+        replacement: "true",
+      },
+      {
+        id: "let-writers-change-knowledge-owner",
+        search: "if (content.ownerId !== ownerId)",
+        replacement: "if (false)",
+      },
+    ],
+  },
+  {
+    source: "packages/constants/src/catalog-access.ts",
+    test: "testing/integration/catalog/item-writers.test.ts",
+    filter: /packages\/constants\/src\/catalog-access\.ts$/,
+    result: ".titan-delivery/documentation-stage/writer-grant-mutation.json",
+    report: ".titan-delivery/documentation-stage/writer-grant-mutation.md",
+    mutants: [
+      {
+        id: "ignore-current-writer-revocation",
+        search:
+          "first_version.author_id=$3::uuid\n      OR COALESCE(current_version.content#>'{access,writers}','[]'::jsonb) ? $3::text",
+        replacement: "true",
+      },
+    ],
+  },
+  {
+    source: "packages/constants/src/index.ts",
+    test: "testing/integration/catalog/item-writers.test.ts",
+    filter: /packages\/constants\/src\/index\.ts$/,
+    result: ".titan-delivery/documentation-stage/writer-lock-mutation.json",
+    report: ".titan-delivery/documentation-stage/writer-lock-mutation.md",
+    mutants: [
+      {
+        id: "skip-current-item-lock",
+        search: "WHERE workspace_id=$1 AND id=$2 FOR UPDATE",
+        replacement: "WHERE workspace_id=$1 AND id=$2",
+      },
+    ],
+  },
+] as const;
 export const DocumentationPackageMutations = [
   {
     id: "ignore-guide-input-hash",
@@ -515,10 +580,12 @@ export const MutationTargetsByGroup = {
   [MutationGroup.access]: RequestAccessMutationTargets,
   [MutationGroup.parallel]: ParallelMutationTargets,
   [MutationGroup.documentation]: DocumentationMutationTargets,
+  [MutationGroup.writers]: WriterMutationTargets,
 } as const;
 export const AllMutationTargets = [
   ...MutationTargets,
   ...RequestAccessMutationTargets,
   ...ParallelMutationTargets,
   ...DocumentationMutationTargets,
+  ...WriterMutationTargets,
 ] as const;

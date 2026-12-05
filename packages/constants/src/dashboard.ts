@@ -65,7 +65,9 @@ main{padding:40px clamp(20px,4vw,64px);max-width:1500px;width:100%}.eyebrow{text
 export const DashboardBrowser = {
   accessProject: "[data-access-project]",
   accessReaders: "[data-access-readers]",
-  accessControls: "[data-access-project], [data-access-readers], [data-deduplicate]",
+  accessWriters: "[data-access-writers]",
+  accessControls:
+    "[data-access-project], [data-access-readers], [data-access-writers], [data-deduplicate]",
   deduplicate: "[data-deduplicate]",
   readerSeparator: /\s+/,
   readerJoin: "\n",

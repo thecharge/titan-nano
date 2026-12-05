@@ -14,13 +14,25 @@ export async function privacyBrowser(base: URL, mode: string) {
     const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
     const projectId = "10000000-0000-4000-8000-000000000033";
     const reader = "10000000-0000-4000-8000-000000000044";
+    const writerMode = mode.includes("writer");
     await page.goto(new URL(`/dashboard?kind=skill&projectId=${projectId}`, base).href);
     await page.waitForSelector('html[data-dashboard-ready="true"]');
     const form = page.locator("form[data-authoring]").last();
     await form.getByLabel("Title", { exact: true }).fill(`Private review ${mode}`);
     await form
       .getByLabel("Reader user IDs, one per line", { exact: true })
-      .fill(mode === "duplicate-reader" ? `${reader}\n${reader}` : reader);
+      .fill(writerMode ? "" : mode === "duplicate-reader" ? `${reader}\n${reader}` : reader);
+    await form
+      .getByLabel("Writer user IDs, one per line", { exact: true })
+      .fill(
+        !writerMode
+          ? ""
+          : mode === "duplicate-writer"
+            ? `${reader}\n${reader}`
+            : mode === "invalid-writer"
+              ? "not-a-user-id"
+              : reader,
+      );
     await form
       .getByLabel("Project ID", { exact: true })
       .fill(mode === "invalid-project" ? "not-a-project-id" : projectId);
@@ -48,6 +60,44 @@ export async function privacyBrowser(base: URL, mode: string) {
       payload,
       id: location.searchParams.get("id"),
       project: location.searchParams.get("projectId"),
+    };
+  } finally {
+    await closeBrowser(browser);
+  }
+}
+
+export async function writerBrowser(base: URL, id: string, mode: string) {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/google-chrome",
+    args: ["--no-sandbox"],
+    headless: true,
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: mode === "narrow" ? 390 : 1440, height: 900 },
+    });
+    await page.goto(new URL(`/dashboard?kind=skill&id=${id}`, base).href);
+    await page.waitForSelector('html[data-dashboard-ready="true"]');
+    await page.getByText("Edit this draft", { exact: true }).click();
+    const form = page.locator("form[data-authoring]").first();
+    await form.getByLabel("Title", { exact: true }).fill("Edited by a shared writer");
+    if (mode === "sharing")
+      await form
+        .getByLabel("Reader user IDs, one per line", { exact: true })
+        .fill(crypto.randomUUID());
+    if (mode === "project")
+      await form.getByLabel("Project ID", { exact: true }).fill(crypto.randomUUID());
+    const responsePromise = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/dashboard/catalog.update") &&
+        response.request().method() === "POST",
+    );
+    await form.getByRole("button", { name: "Save a new version", exact: true }).click();
+    const response = await responsePromise;
+    await page.waitForLoadState();
+    return {
+      status: response.status(),
+      fits: await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     };
   } finally {
     await closeBrowser(browser);

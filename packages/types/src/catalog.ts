@@ -41,6 +41,11 @@ export const ItemAccessSchema = z.strictObject({
     .array(z.uuid())
     .max(Limits.references)
     .refine((ids) => new Set(ids).size === ids.length),
+  writers: z
+    .array(z.uuid())
+    .max(Limits.references)
+    .refine((ids) => new Set(ids).size === ids.length)
+    .optional(),
 });
 
 export const KnowledgeSchema = z
@@ -164,6 +169,9 @@ export const CurrentRowsSchema = z.array(
     revision: z.int().positive(),
     retired: z.boolean(),
   }),
+);
+export const ItemWriteRowsSchema = z.array(
+  z.strictObject({ ownerId: z.uuid(), content: CatalogContentSchema }),
 );
 export const MembershipRowsSchema = z.array(MembershipSchema);
 export const DuplicateRowsSchema = z.array(z.strictObject({ id: z.uuid() }));

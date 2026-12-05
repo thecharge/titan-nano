@@ -1,12 +1,14 @@
+import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { Catalog } from "@titan/catalog";
-import { DatabaseSchema } from "@titan/constants";
+import { CatalogSql, DatabaseChanges, DatabaseSchema } from "@titan/constants";
 import {
   DatabaseMigrationRowsSchema,
   DatabaseTableRowsSchema,
   DatabaseTimeoutRowsSchema,
 } from "@titan/types";
 import { SQL } from "bun";
-import { FixtureDatabase } from "./catalog.ts";
+import { FixtureDatabase, newOwner, skill } from "./catalog.ts";
 
 export async function isolatedMigration(mode: string) {
   const database = new SQL(FixtureDatabase.url, { max: 1, connectionTimeout: 5 });
@@ -122,8 +124,61 @@ function migrationHistoryChange(mode: string): string {
   if (mode === "gap")
     return "UPDATE titan_schema_migration SET version=version+1000; UPDATE titan_schema_migration SET version=version-999";
   if (mode === "future")
-    return "INSERT INTO titan_schema_migration(version,digest) VALUES (7,repeat('0',64))";
+    return `INSERT INTO titan_schema_migration(version,digest) VALUES (${DatabaseChanges.length + 1},repeat('0',64))`;
   return "UPDATE titan_schema_migration SET digest=repeat('0',64) WHERE version=2";
+}
+
+export async function upgradeWriterMigration() {
+  const database = new SQL(FixtureDatabase.url, { max: 1, connectionTimeout: 5 });
+  const schema = `titan_migration_${crypto.randomUUID().replaceAll("-", "")}`;
+  try {
+    await database.unsafe(`CREATE SCHEMA "${schema}"`);
+    await database.unsafe(`SET search_path TO "${schema}"`);
+    await database.unsafe(CatalogSql.migrationSchema);
+    for (const [index, source] of DatabaseChanges.slice(0, 6).entries()) {
+      await database.unsafe(source);
+      await database.unsafe(CatalogSql.migrationSave, [
+        index + 1,
+        createHash("sha256").update(JSON.stringify(source)).digest("hex"),
+      ]);
+    }
+    const identity = newOwner();
+    const catalog = new Catalog(database);
+    await database.unsafe(FixtureDatabase.workspace, [identity.workspaceId]);
+    await database.unsafe(FixtureDatabase.membership, [
+      identity.workspaceId,
+      identity.identityId,
+      "owner",
+    ]);
+    const original = await catalog.create(identity, { requestKey: "old-skill", content: skill() });
+    const storedBefore = await database.unsafe(
+      "SELECT digest,content::text FROM titan_catalog_revision WHERE workspace_id=$1 AND entry_id=$2 ORDER BY revision",
+      [identity.workspaceId, original.id],
+    );
+    const before = DatabaseMigrationRowsSchema.parse(
+      await database.unsafe("SELECT version,digest FROM titan_schema_migration ORDER BY version"),
+    );
+    await catalog.initialize();
+    await catalog.initialize();
+    const after = DatabaseMigrationRowsSchema.parse(
+      await database.unsafe("SELECT version,digest FROM titan_schema_migration ORDER BY version"),
+    );
+    const read = await catalog.get(identity, { id: original.id });
+    const storedAfter = await database.unsafe(
+      "SELECT digest,content::text FROM titan_catalog_revision WHERE workspace_id=$1 AND entry_id=$2 ORDER BY revision",
+      [identity.workspaceId, original.id],
+    );
+    return {
+      preservedMigrations: JSON.stringify(before) === JSON.stringify(after.slice(0, 6)),
+      preservedRecord:
+        isDeepStrictEqual(original, read) && isDeepStrictEqual(storedBefore, storedAfter),
+      versions: after.map((row) => row.version),
+      absentWriterDefault: read.content.access?.writers === undefined,
+    };
+  } finally {
+    await database.unsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+    await database.close();
+  }
 }
 
 export async function installedMigrationHistory() {

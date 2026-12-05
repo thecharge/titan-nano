@@ -1,6 +1,7 @@
 import { AdmissionSql } from "./admission.ts";
 import { AuthOperations, AuthSql } from "./auth.ts";
 import { Authoring } from "./authoring.ts";
+import { ItemAccessSql } from "./catalog-access.ts";
 import { PeopleOperations, PeopleSql } from "./people.ts";
 import { RunOperations, RunSql } from "./runs.ts";
 import { SettingsSql } from "./settings.ts";
@@ -506,6 +507,7 @@ export const DatabaseChanges = [
   AdmissionSql.schema,
   PeopleSql.schema,
   AuthSql.schema,
+  ItemAccessSql.schema,
 ] as const;
 
 export const TelemetrySettings = {
@@ -550,9 +552,7 @@ export const CatalogSql = {
     WHERE c.workspace_id=$1 AND first_version.author_id=$2 AND r.digest=$3 AND NOT c.retired
     ORDER BY c.id LIMIT 1 FOR SHARE OF c`,
   current: `SELECT kind,revision,retired FROM titan_catalog
-    WHERE workspace_id=$1 AND id=$2
-    AND EXISTS (SELECT 1 FROM titan_catalog_revision r WHERE r.workspace_id=$1
-      AND r.entry_id=$2 AND r.revision=1 AND r.author_id=$3) FOR UPDATE`,
+    WHERE workspace_id=$1 AND id=$2 FOR UPDATE`,
   advance: `UPDATE titan_catalog SET revision=$3,retired=$4 WHERE workspace_id=$1 AND id=$2`,
   revision: `INSERT INTO titan_catalog_revision
     (workspace_id,entry_id,revision,author_id,digest,content) VALUES ($1,$2,$3,$4,$5,$6::jsonb)`,
@@ -584,6 +584,7 @@ export const CatalogSql = {
 } as const;
 
 export * from "./boundaries.ts";
+export * from "./catalog-access.ts";
 export * from "./catalog-decisions.ts";
 export * from "./delivery.ts";
 export * from "./document-checks.ts";

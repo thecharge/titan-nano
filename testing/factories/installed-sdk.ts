@@ -4,10 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { verificationEnvironment } from "@titan/config";
 import { ServerSettings } from "@titan/constants";
-import { readResponseBytes } from "@titan/streams";
+import { mapCapped, readResponseBytes } from "@titan/streams";
 import { closeAdmission, configureAdmission } from "./admission.ts";
 import { scriptContent, scriptLanguages, templateContent, templateFormats } from "./authoring.ts";
 import { workspaceRoot } from "./commands.ts";
+import { withWriter, writableContents } from "./item-writers.ts";
 import { sdkContinuityFixture } from "./sdk-continuity.ts";
 import { serverFixture } from "./server.ts";
 
@@ -260,7 +261,28 @@ export async function removeSdkConsumer(
 
 const consumerSource = `import { TitanClient } from '@titan/sdk';
 const client = new TitanClient({origin: process.argv[2], timeoutMs:5000});
-if (process.argv[3] === 'admission') {
+if (process.argv[3] === 'writers' || process.argv[3] === 'writer-replay') {
+  const {readFile} = await import('node:fs/promises');
+  const input = JSON.parse(await readFile('writer.json','utf8'));
+  if (process.argv[3] === 'writer-replay') {
+    let refused = 'missing';
+    try { await client.call('catalog.update',input); } catch(error) { refused=error.code; }
+    console.log(JSON.stringify({refused}));
+  } else {
+    const before = await client.call('events.read',{});
+    const edited = await client.call('catalog.update',input);
+    const replay = await client.call('catalog.update',input);
+    const read = await client.call('catalog.get',{id:input.id});
+    let sharing = 'missing';
+    try {await client.call('catalog.update',{...input,expectedRevision:edited.result.revision,requestKey:'writer-sharing',content:{...input.content,access:{...input.content.access,readers:[crypto.randomUUID()]}}});}
+    catch(error) {sharing=error.code;}
+    const stream = client.events({after:before.result.cursor});
+    try {
+      const event = await stream.next();
+      console.log(JSON.stringify({read:read.result.revision===edited.result.revision,replay:JSON.stringify(edited)===JSON.stringify(replay),event:event.value.entryId===input.id&&event.value.revision===edited.result.revision,sharing}));
+    } finally {await stream.return();}
+  }
+} else if (process.argv[3] === 'admission') {
   const limited = new TitanClient({origin:process.argv[2],maxAttempts:1,timeoutMs:5000});
   const results = [];
   for (let index=0;index<3;index++) {
@@ -354,6 +376,43 @@ try { const next = await stream.next(); console.log(JSON.stringify({same:discove
 finally {await stream.return();}
 }
 `;
+
+export async function installedSdkWriters(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+) {
+  return mapCapped(writableContents, 1, (content) =>
+    withWriter(content, async (writer) => {
+      const request = {
+        id: writer.shared.id,
+        expectedRevision: writer.shared.revision,
+        requestKey: "installed-writer-edit",
+        content: { ...writer.shared.content, title: "Changed through the installed SDK" },
+      };
+      await writeFile(join(fixture.root, "writer.json"), JSON.stringify(request));
+      const command = [
+        runtime === "bun" ? process.execPath : "node",
+        "consumer.mjs",
+        writer.server.url.origin,
+      ];
+      const result = JSON.parse(await execute([...command, "writers"], fixture.root, fixture.env));
+      const edited = await writer.catalog.get(writer.identity, { id: writer.shared.id });
+      await writer.catalog.update(writer.identity, {
+        id: edited.id,
+        expectedRevision: edited.revision,
+        requestKey: "revoke-installed-writer",
+        content: {
+          ...edited.content,
+          access: { projectId: null, readers: [writer.peer.identityId], writers: [] },
+        },
+      });
+      const denied = JSON.parse(
+        await execute([...command, "writer-replay"], fixture.root, fixture.env),
+      );
+      return { kind: content.kind, ...result, ...denied };
+    }),
+  );
+}
 
 const typeConsumerSource = `import { TitanClient, type OperationInput, type OperationOutput } from '@titan/sdk';
 const input: OperationInput<'catalog.list'> = {};

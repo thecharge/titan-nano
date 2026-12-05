@@ -2,13 +2,20 @@ import { AccessRole } from "@titan/constants";
 import { TitanClient } from "@titan/sdk";
 import { serveLocal } from "@titan/server";
 import { type CatalogContent, CatalogResultSchema } from "@titan/types";
+import { scriptContent, templateContent } from "./authoring.ts";
 import { privacyBrowser } from "./browser-process.ts";
 import { FixtureDatabase, skill, validContents } from "./catalog.ts";
+import { componentContent } from "./components.ts";
 import { api, mcpClient, serverFixture } from "./server.ts";
 
-export const privateContents = validContents.map((content) =>
-  content.kind === "workflow" ? { ...content, steps: [] } : content,
-);
+export const privateContents = [
+  ...validContents.map((content) =>
+    content.kind === "workflow" ? { ...content, steps: [] } : content,
+  ),
+  scriptContent(),
+  templateContent(),
+  componentContent(),
+];
 
 export async function itemPrivacy(content: CatalogContent) {
   const fixture = await serverFixture();

@@ -1,5 +1,21 @@
 import { expect, test } from "bun:test";
-import { blockedMigration, isolatedMigration } from "../../factories/migrations.ts";
+import {
+  blockedMigration,
+  isolatedMigration,
+  upgradeWriterMigration,
+} from "../../factories/migrations.ts";
+
+test.each(["first", "repeat"])(
+  "adds writer grants without changing older records: %s",
+  async () => {
+    expect(await upgradeWriterMigration()).toEqual({
+      preservedMigrations: true,
+      preservedRecord: true,
+      versions: [1, 2, 3, 4, 5, 6, 7],
+      absentWriterDefault: true,
+    });
+  },
+);
 
 test.each(["fresh", "repeat"])("initializes a separate schema and reopens it: %s", async (mode) => {
   const result = await isolatedMigration(mode);
@@ -7,7 +23,7 @@ test.each(["fresh", "repeat"])("initializes a separate schema and reopens it: %s
   expect(result.recovered).toEqual(result.tables);
   expect(result.tables).toContain("titan_settings_revision");
   expect(result.tables).toContain("titan_run");
-  expect(result.migrations.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(result.migrations.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7]);
 });
 test.each(["advisory", "table"])(
   "bounds a blocked migration and recovers after the lock is released: %s",

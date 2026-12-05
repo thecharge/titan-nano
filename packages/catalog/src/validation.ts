@@ -64,11 +64,35 @@ function workflowReferences(
   return refs;
 }
 
-export function checkKnowledgeOwner(content: CatalogContent, identity: Identity): void {
+export function checkKnowledgeOwner(
+  content: CatalogContent,
+  identity: Identity,
+  ownerId = identity.identityId,
+): void {
   if (content.kind !== CatalogKind.knowledge) return;
-  if (content.ownerId !== identity.identityId) {
+  if (content.ownerId !== ownerId) {
     throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
   }
+}
+
+function sharing(content: CatalogContent): string {
+  return digest({
+    projectId: content.access?.projectId ?? null,
+    readers: (content.access?.readers ?? []).toSorted(),
+    writers: (content.access?.writers ?? []).toSorted(),
+    knowledgeProject: content.kind === CatalogKind.knowledge ? content.projectId : null,
+    knowledgeScope: content.kind === CatalogKind.knowledge ? content.scope : null,
+  });
+}
+
+export function checkItemSharing(
+  content: CatalogContent,
+  current: CatalogContent,
+  identity: Identity,
+  ownerId: string,
+): void {
+  if (identity.identityId === ownerId || sharing(content) === sharing(current)) return;
+  throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
 }
 
 export function failDependencies(): never {
