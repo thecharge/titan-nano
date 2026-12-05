@@ -34,6 +34,7 @@
     "check:release": "bun tooling/scripts/check-scenarios.ts --release",
     "check:links": "bun tooling/scripts/check-document-links.ts",
     "check:docs": "bun tooling/scripts/check-docs.ts",
+    "check:documentation-package": "bun tooling/scripts/check-documentation-package.ts",
     "check:readmes": "bun tooling/scripts/check-readmes.ts",
     "test": "bun tooling/scripts/test-runner.ts",
     "check": "bun tooling/scripts/check.ts",

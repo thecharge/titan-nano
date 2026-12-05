@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { closeBrowser } from "./browser.ts";
 import { workspaceRoot } from "./paths.ts";
 
-export async function aboutBrowser(base: URL, narrow: boolean) {
+export async function aboutBrowser(base: URL, narrow: boolean, installed = false) {
   const browser = await chromium.launch({
     executablePath: "/usr/bin/google-chrome",
     args: ["--no-sandbox"],
@@ -32,7 +32,7 @@ export async function aboutBrowser(base: URL, narrow: boolean) {
     await page.screenshot({
       path: join(
         workspaceRoot,
-        `.titan-delivery/documentation-stage/dashboard-about${narrow ? "-mobile" : ""}.png`,
+        `.titan-delivery/documentation-stage/${installed ? "installed-about" : "dashboard-about"}${narrow ? "-mobile" : ""}.png`,
       ),
       fullPage: true,
     });

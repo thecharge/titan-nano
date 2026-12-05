@@ -53,7 +53,7 @@ const actions = {
   live: (base: URL, args: unknown[]) => liveInteraction(base, String(args[0])),
   settings: (base: URL, args: unknown[]) => settingsBrowser(base, Boolean(args[0])),
   "settings-denied": (base: URL, args: unknown[]) => rejectedSettingsForm(base, String(args[0])),
-  about: (base: URL, args: unknown[]) => aboutBrowser(base, Boolean(args[0])),
+  about: (base: URL, args: unknown[]) => aboutBrowser(base, Boolean(args[0]), Boolean(args[1])),
   journey: (base: URL, args: unknown[]) =>
     dashboardJourney(base, String(args[0]), Boolean(args[1])),
   stale: (base: URL, args: unknown[]) => staleDashboardFixture(base, String(args[0])),

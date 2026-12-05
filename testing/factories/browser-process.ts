@@ -80,8 +80,11 @@ export function invalidWorkflowBrowser(base: URL, mode: string) {
   ]);
 }
 
-export function aboutBrowser(base: URL, narrow: boolean) {
-  return runBrowser<Awaited<ReturnType<typeof about.aboutBrowser>>>("about", base, [narrow]);
+export function aboutBrowser(base: URL, narrow: boolean, installed = false) {
+  return runBrowser<Awaited<ReturnType<typeof about.aboutBrowser>>>("about", base, [
+    narrow,
+    installed,
+  ]);
 }
 export function settingsBrowser(base: URL, narrow: boolean) {
   return runBrowser<Awaited<ReturnType<typeof settings.settingsBrowser>>>("settings", base, [

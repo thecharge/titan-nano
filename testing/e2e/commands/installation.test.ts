@@ -1,18 +1,26 @@
-import { beforeAll, expect, test } from "bun:test";
-import { packServer } from "../../../tooling/scripts/pack.ts";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { buildFixture } from "../../factories/build.ts";
-import { workspaceRoot } from "../../factories/commands.ts";
 import { stageGuide } from "../../factories/documentation.ts";
 import {
   installedPreviewFixture,
   refusedInstallationFixture,
 } from "../../factories/installation.ts";
+import {
+  preparedPreviewArchive,
+  removePreviewArchive,
+} from "../../factories/portable-documentation.ts";
 
 let archive: string;
+let root: string | undefined;
 
 beforeAll(async () => {
   await buildFixture();
-  archive = await packServer(workspaceRoot);
+  const prepared = await preparedPreviewArchive();
+  root = prepared.root;
+  archive = prepared.archive;
+});
+afterAll(async () => {
+  await removePreviewArchive(root);
 });
 
 test.each(["codex", "claude", "antigravity"])(

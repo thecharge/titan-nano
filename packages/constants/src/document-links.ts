@@ -9,6 +9,9 @@ export const DocumentLinkPolicy = {
   Query: "?",
   Children: "children",
   Heading: "heading",
+  Image: "image",
+  ImageReference: "imageReference",
+  Definition: "definition",
   Targets: ["link", "image", "definition"],
   MissingLine: 0,
 } as const;

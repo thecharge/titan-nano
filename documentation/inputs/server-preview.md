@@ -2,7 +2,9 @@
 
 Use Bun 1.3.10 from the repository root. Run `bun install --ignore-scripts` first. The host must have `tar` on its command path.
 
-Run `bun run build`, then run `bun run pack:preview`. The command writes `dist/preview/titan-server-0.2.0-alpha.1.tgz`. The command takes no arguments. It does not publish the package.
+Run the complete test suite with `bun run test` before packaging. The suite needs the local test PostgreSQL database and browser tools. It generates every registered guide and checks the complete documentation package after coverage passes.
+
+Run `bun run build`, then run `bun run pack:preview`. The command writes `dist/preview/titan-server-0.2.0-alpha.1.tgz`. The command takes no arguments. It does not publish the package. Missing or changed guides block packaging.
 
 The archive contains the server bundle, its package record, and the license. The package is private. It has no install scripts or package dependencies. The command checks the file list and package record, then scans the file contents for secrets. It rejects links, extra files, and contents that exceed its limits. It removes the temporary folders that it creates.
 

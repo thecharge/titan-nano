@@ -6,7 +6,6 @@ import {
   dashboardPagingFixture,
   staleDashboardFixture,
 } from "../../factories/browser-process.ts";
-import { stageDashboardGuide } from "../../factories/dashboard.ts";
 import { nativeDashboardProcess } from "../../factories/dashboard-process.ts";
 import { api, changedGrants, mcpClient, serverFixture } from "../../factories/server.ts";
 
@@ -51,7 +50,6 @@ test.each([
     expect(result.retired.revision).toBe(3);
     expect(result.retired.state).toBe("retired");
     expect(result.width.actual).toBeLessThanOrEqual(result.width.viewport);
-    await stageDashboardGuide(result.version);
   },
   15000,
 );

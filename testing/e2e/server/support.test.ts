@@ -8,6 +8,7 @@ import { api, changedGrants, mcpClient, serverFixture } from "../../factories/se
 
 let fixture: Awaited<ReturnType<typeof serverFixture>>;
 let client: Awaited<ReturnType<typeof mcpClient>>;
+let checkedWidths = 0;
 const input = SupportInputSchema.parse({
   kind: "bug",
   title: "Cannot load the workflow",
@@ -131,12 +132,16 @@ test.each([320, 1440])(
     expect(result.errors).toEqual([]);
     expect(result.overflow).toBe(false);
     expect(result.violations).toEqual([]);
-    await stageGuide("report-a-problem", [
-      "The scenario checked the same report draft through HTTP, MCP, and the SDK.",
-      "Sensitive test values were masked. Security reports returned no report text.",
-      `The browser checked the form at ${width} CSS pixels with no page errors, horizontal overflow, or measured accessibility violations.`,
-      "No GitHub issue was created. Private reporting availability was not checked.",
-    ]);
+    checkedWidths++;
   },
   20000,
 );
+test("stages the report guide after both browser checks", async () => {
+  expect(checkedWidths).toBe(2);
+  await stageGuide("report-a-problem", [
+    "The scenario checked the same report draft through HTTP, MCP, and the SDK.",
+    "Sensitive test values were masked. Security reports returned no report text.",
+    "The browser checked the form at 320 and 1440 CSS pixels with no page errors, horizontal overflow, or measured accessibility violations.",
+    "No GitHub issue was created. Private reporting availability was not checked.",
+  ]);
+});

@@ -9,6 +9,7 @@ import { AboutResultSchema, DoctorSchema, SavedInstallationSchema } from "@titan
 import { SQL } from "bun";
 import { installServerPreview } from "../../tooling/scripts/bootstrap-install.ts";
 import { accountIssuer } from "./auth.ts";
+import { aboutBrowser } from "./browser-process.ts";
 import { FixtureDatabase } from "./catalog.ts";
 import { nativeClientToolJourney } from "./client-model.ts";
 import { installedMigrationHistory } from "./migrations.ts";
@@ -84,6 +85,8 @@ export async function installedLifecycle(archive: string, scope: string) {
     const native = [];
     for (const name of ["codex", "claude", "antigravity"] as const)
       native.push(await nativeClientToolJourney(name, base, about.dashboardUrl, "about"));
+    const screens = [];
+    for (const narrow of [false, true]) screens.push(await aboutBrowser(base, narrow, true));
     await client.close();
     client = undefined;
     child.kill("SIGTERM");
@@ -100,6 +103,7 @@ export async function installedLifecycle(archive: string, scope: string) {
       sdk: sdk.result,
       report,
       native,
+      screens,
       migrations,
       stopped: { code: stopped.code, report: DoctorSchema.parse(JSON.parse(stopped.stdout)) },
       plugin: await readFile(join(installation, "commands/start.md"), "utf8"),

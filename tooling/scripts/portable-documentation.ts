@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
-import { basename, join, resolve, sep } from "node:path";
+import { join, resolve, sep } from "node:path";
 import {
   DashboardImages,
   DashboardSettings,
   ErrorCode,
-  LifecycleContainer,
   PortableDocumentationSettings,
 } from "@titan/constants";
+import { ReleaseMessages } from "@titan/messages";
 import { readFileBytes } from "@titan/streams";
 import {
   DocumentationManifestSchema,
@@ -16,6 +16,7 @@ import {
   PortableDocumentationSchema,
   type PortableGuide,
 } from "@titan/types";
+import { documentImageTargets } from "./document-links.ts";
 
 function hash(bytes: Uint8Array): string {
   return createHash(DashboardSettings.sha256).update(bytes).digest(DashboardSettings.hex);
@@ -32,69 +33,96 @@ async function guide(
   id: string,
   input: string,
   stage: string,
-): Promise<PortableGuide | null> {
-  try {
-    const source = await bytes(root, input, DashboardSettings.documentLimit);
-    const output = await bytes(root, stage, DashboardSettings.documentLimit);
-    const receipt = DocumentationReceiptSchema.parse(
-      JSON.parse(
-        (
-          await bytes(
-            root,
-            stage + DashboardSettings.receiptSuffix,
-            DashboardSettings.documentLimit,
-          )
-        ).toString(),
-      ),
-    );
-    if (
-      receipt.id !== id ||
-      hash(source) !== receipt.inputSha256 ||
-      hash(output) !== receipt.outputSha256
-    )
-      return null;
-    return { id, input: source.toString(), output: output.toString(), receipt };
-  } catch {
-    return null;
-  }
+): Promise<PortableGuide> {
+  const source = await bytes(root, input, DashboardSettings.documentLimit);
+  const output = await bytes(root, stage, DashboardSettings.documentLimit);
+  const receipt = DocumentationReceiptSchema.parse(
+    JSON.parse(
+      (
+        await bytes(root, stage + DashboardSettings.receiptSuffix, DashboardSettings.documentLimit)
+      ).toString(),
+    ),
+  );
+  if (
+    receipt.id !== id ||
+    hash(source) !== receipt.inputSha256 ||
+    hash(output) !== receipt.outputSha256
+  )
+    throw new Error(ReleaseMessages.documentation);
+  return { id, input: source.toString(), output: output.toString(), receipt };
 }
-export async function packageDocumentation(root: string): Promise<Buffer> {
+async function appendImages(
+  root: string,
+  checked: PortableGuide,
+  result: PortableDocumentation,
+  remaining: number,
+) {
+  for (const target of documentImageTargets(checked.output)) {
+    const name = target.startsWith(DashboardSettings.imagePrefix)
+      ? target.slice(DashboardSettings.imagePrefix.length)
+      : target;
+    const key = DashboardImages.find((entry) => entry === name);
+    if (!key) throw new Error(ReleaseMessages.documentation);
+    const saved = result.images[key];
+    const image =
+      saved === undefined
+        ? await bytes(root, join(DashboardSettings.documentRoot, key), DashboardSettings.imageLimit)
+        : Buffer.from(saved, PortableDocumentationSettings.encoding);
+    if (checked.receipt.images[key] !== hash(image))
+      throw new Error(ReleaseMessages.documentation, {
+        cause: { guideId: checked.id, image: key },
+      });
+    if (saved !== undefined) continue;
+    const encoded = image.toString(PortableDocumentationSettings.encoding);
+    remaining = reserve(
+      remaining,
+      JSON.stringify(key).length +
+        1 +
+        JSON.stringify(encoded).length +
+        Number(Object.keys(result.images).length > 0),
+    );
+    result.images[key] = encoded;
+  }
+  return remaining;
+}
+function reserve(remaining: number, amount: number): number {
+  if (amount > remaining) throw new Error(ReleaseMessages.documentation);
+  return remaining - amount;
+}
+async function collectDocumentation(root: string): Promise<Buffer> {
+  const manifest = DocumentationManifestSchema.parse(
+    JSON.parse(
+      (
+        await bytes(root, DashboardSettings.documentManifest, DashboardSettings.documentLimit)
+      ).toString(),
+    ),
+  );
   const result: PortableDocumentation = {
     version: PortableDocumentationSettings.version,
-    manifest: null,
+    manifest,
     guides: [],
     images: {},
   };
-  const manifest = await bytes(
-    root,
-    DashboardSettings.documentManifest,
-    DashboardSettings.documentLimit,
-  ).catch((error: unknown) => {
-    if (
-      error instanceof Error &&
-      Reflect.get(error, LifecycleContainer.errorCode) === LifecycleContainer.missing
-    )
-      return null;
-    throw error;
-  });
-  if (manifest)
-    result.manifest = DocumentationManifestSchema.parse(JSON.parse(manifest.toString()));
-  for (const entry of result.manifest?.producers ?? []) {
+  let remaining = reserve(
+    PortableDocumentationSettings.maximumBytes,
+    Buffer.byteLength(JSON.stringify(result)),
+  );
+  for (const entry of manifest.producers) {
     const checked = await guide(root, entry.id, entry.input, entry.stage);
-    if (checked) result.guides.push(checked);
+    remaining = reserve(
+      remaining,
+      Buffer.byteLength(JSON.stringify(checked)) + Number(result.guides.length > 0),
+    );
+    result.guides.push(checked);
+    remaining = await appendImages(root, checked, result, remaining);
   }
-  for (const name of DashboardImages) {
-    const image = await bytes(
-      root,
-      join(DashboardSettings.documentRoot, basename(name)),
-      DashboardSettings.imageLimit,
-    ).catch(() => null);
-    const digest = image ? hash(image) : null;
-    if (image && result.guides.some((entry) => entry.receipt.images[name] === digest))
-      result.images[name] = image.toString(PortableDocumentationSettings.encoding);
+  return Buffer.from(JSON.stringify(PortableDocumentationSchema.parse(result)));
+}
+
+export async function packageDocumentation(root: string): Promise<Buffer> {
+  try {
+    return await collectDocumentation(root);
+  } catch (error) {
+    throw new Error(ReleaseMessages.documentation, { cause: error });
   }
-  const output = Buffer.from(JSON.stringify(PortableDocumentationSchema.parse(result)));
-  if (output.byteLength > PortableDocumentationSettings.maximumBytes)
-    throw new Error(ErrorCode.invalid);
-  return output;
 }

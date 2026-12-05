@@ -1,4 +1,8 @@
 export const ReleaseMessages = {
+  documentationChecked:
+    "Checked registered guides and package bytes. Full release approval remains separate.",
+  documentation:
+    "The documentation package is incomplete or changed. Run every registered guide scenario before packaging.",
   invalid: "The preview archive does not match the single-server file contract.",
   artifact: "Build the server before creating its preview archive.",
   preview: "Created a checked preview archive. Full release qualification remains required.",

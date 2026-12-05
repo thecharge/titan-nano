@@ -33,6 +33,22 @@ function documentAnchors(text: string, limits: DocumentLinkLimits): string[] {
     .map((node) => slugger.slug(markdownText(node)));
 }
 
+export function documentImageTargets(text: string): string[] {
+  const nodes = documentNodes(text, DocumentLinkLimitsSchema.parse({}));
+  const definitions = new Map<string, string>();
+  for (const node of nodes) {
+    if (node.type === DocumentLinkPolicy.Definition && !definitions.has(node.identifier))
+      definitions.set(node.identifier, node.url);
+  }
+  const images: string[] = [];
+  for (const node of nodes) {
+    if (node.type === DocumentLinkPolicy.Image) images.push(node.url);
+    if (node.type === DocumentLinkPolicy.ImageReference)
+      images.push(definitions.get(node.identifier) ?? TextSymbol.Empty);
+  }
+  return [...new Set(images)];
+}
+
 function containedPath(path: string): boolean {
   return !isAbsolute(path) && path !== PathPart.Parent && !path.startsWith(PathPart.ParentPrefix);
 }

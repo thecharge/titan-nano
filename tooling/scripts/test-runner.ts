@@ -17,7 +17,8 @@ export async function runTests(
     root,
   );
   const coverage = await run([process.execPath, ...DeliverySettings.coverage], root);
-  return tests || coverage;
+  if (tests || coverage) return tests || coverage;
+  return run([process.execPath, ...DeliverySettings.documentation], root);
 }
 
 if (import.meta.main)

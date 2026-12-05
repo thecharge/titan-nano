@@ -23,16 +23,19 @@ const image = Buffer.from(
 function hash(value: Uint8Array) {
   return createHash("sha256").update(value).digest("hex");
 }
-async function source(root: string) {
+export async function portableDocumentationSource(root: string) {
   await mkdir(join(root, "dist/server"), { recursive: true });
-  await mkdir(join(root, "documentation/inputs"), { recursive: true });
-  await mkdir(join(root, ".titan-delivery/documentation-stage"), { recursive: true });
   await copyFile(join(workspaceRoot, "dist/server/main.js"), join(root, "dist/server/main.js"));
   await copyFile(join(workspaceRoot, "LICENSE"), join(root, "LICENSE"));
   await copyFile(join(workspaceRoot, "NOTICE"), join(root, "NOTICE"));
   await copyFile(join(workspaceRoot, "THIRD_PARTY_NOTICES"), join(root, "THIRD_PARTY_NOTICES"));
   await copyFile(join(workspaceRoot, ".secretlintrc.json"), join(root, ".secretlintrc.json"));
   await symlink(join(workspaceRoot, "node_modules"), join(root, "node_modules"));
+  await portableDocumentationInputs(root);
+}
+export async function portableDocumentationInputs(root: string) {
+  await mkdir(join(root, "documentation/inputs"), { recursive: true });
+  await mkdir(join(root, ".titan-delivery/documentation-stage"), { recursive: true });
   const input =
     '# Installed guide fixture\n\nRead this guide without the source repository.\n\n```shell\ncurl "http://127.0.0.1:7733/about"\n```\n\n![Example](/dashboard-images/dashboard-skill.png)\n\n{{results}}\n';
   const output = input.replace(
@@ -94,7 +97,7 @@ export async function portableGuideJourney(mode: string) {
   const root = await mkdtemp(join(tmpdir(), "titan-portable-docs-"));
   let child: ReturnType<typeof Bun.spawn> | undefined;
   try {
-    await source(root);
+    await portableDocumentationSource(root);
     const archive = await packServer(root);
     const installed = join(root, "installed");
     const installedEntry = await installServerPreview(archive, installed, root);
@@ -151,7 +154,7 @@ export async function portableBoundary(mode: string) {
   try {
     const project = join(root, "project");
     await mkdir(project);
-    await source(project);
+    await portableDocumentationSource(project);
     let target = project;
     if (mode.startsWith("root")) {
       target = join(root, "project-alias");
@@ -182,4 +185,19 @@ export async function portableBoundary(mode: string) {
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+}
+
+export async function preparedPreviewArchive() {
+  const root = await mkdtemp(join(tmpdir(), "titan-complete-preview-"));
+  try {
+    await portableDocumentationSource(root);
+    return { root, archive: await packServer(root) };
+  } catch (error) {
+    await rm(root, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+export async function removePreviewArchive(root: string | undefined) {
+  if (root) await rm(root, { recursive: true, force: true });
 }

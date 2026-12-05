@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { DashboardImages } from "@titan/constants";
+import { DashboardImages, DashboardSettings } from "@titan/constants";
 import { DocumentationManifestSchema } from "@titan/types";
 
 export async function stageGuide(id: string, lines: readonly string[]): Promise<void> {
+  const { documentImageTargets } = await import("../../tooling/scripts/document-links.ts");
   const root = new URL("../../", import.meta.url);
   const manifest = DocumentationManifestSchema.parse(
     JSON.parse(await readFile(new URL("documentation/producers.json", root), "utf8")),
@@ -28,15 +29,18 @@ export async function stageGuide(id: string, lines: readonly string[]): Promise<
   const destination = new URL(producer.stage, root);
   await mkdir(new URL("./", destination), { recursive: true });
   const output = input.replace("{{results}}", results);
-  await writeFile(destination, output);
   const images: Record<string, string> = {};
-  for (const name of DashboardImages) {
-    try {
-      images[name] = createHash("sha256")
-        .update(await readFile(new URL(name, destination)))
-        .digest("hex");
-    } catch {}
+  for (const target of documentImageTargets(output)) {
+    const name = target.startsWith(DashboardSettings.imagePrefix)
+      ? target.slice(DashboardSettings.imagePrefix.length)
+      : target;
+    if (!DashboardImages.some((image) => image === name))
+      throw new Error("The guide references an unregistered image.");
+    images[name] = createHash("sha256")
+      .update(await readFile(new URL(name, destination)))
+      .digest("hex");
   }
+  await writeFile(destination, output);
   await writeFile(
     new URL(`${producer.stage}.receipt.json`, root),
     JSON.stringify({

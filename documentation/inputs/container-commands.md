@@ -2,7 +2,9 @@
 
 Use the repository root and Bun 1.3.10. Docker is the default command name. To select Podman, set `TITAN_CONTAINER_ENGINE` to `podman` in your shell. A Docker CLI connected to Podman can use the default setting. CLI means command-line interface.
 
-Run `bun run build`, then `bun run pack:preview`, then `bun run container build` to build the server image. Packaging needs passing document scenarios. The image includes the server, checked guides, license, and third-party notices. The build context excludes local knowledge and state. The Docker command uses its classic builder to avoid a separate BuildKit container. This builder mode depends on the installed Docker version.
+Run `bun run test` before packaging. The suite needs the local test PostgreSQL database and browser tools. It generates every registered guide and checks the complete guide package.
+
+Run `bun run build`, then `bun run pack:preview`, then `bun run container build` to build the server image. Missing or changed guides block packaging. The image includes the server, checked guides, license, and third-party notices. The build context excludes local knowledge and state. The Docker command uses its classic builder to avoid a separate BuildKit container. This builder mode depends on the installed Docker version.
 
 The server accepts a checked JSON file through `serve-config`. The config package reads the file and rejects oversized files, symbolic links, invalid fields, and unsafe addresses. This command does not read server settings from environment variables.
 

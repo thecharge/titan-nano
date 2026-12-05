@@ -49,14 +49,17 @@ Three request access mutations check saved sign-in versions, current account lin
 
 Six parallel work mutations check lazy starts, cleanup waits, and new work after failure. They also check that the first error survives. This includes errors with an empty value. A changed input list cannot add or replace queued work.
 
-The complete command runs every registered mutation. You can run its three groups separately:
+Seven documentation mutations check source, output, and image hashes. They also check that no registered guide is skipped and the total size stays within its limit. Image checks must use the registered guide for that image.
+
+The complete command runs every registered mutation. You can run its four groups separately:
 
 ```bash
 bun run test:mutation base
 bun run test:mutation request-access
 bun run test:mutation parallel-work
+bun run test:mutation documentation-package
 ```
 
-The end-to-end producer checks all three groups. Each group retains its own command time limit. No build error or timeout counts as a killed mutation.
+The end-to-end producer checks all four groups. Each group retains its own command time limit. No build error or timeout counts as a killed mutation.
 
 {{results}}

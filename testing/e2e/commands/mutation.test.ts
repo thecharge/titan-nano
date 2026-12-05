@@ -9,6 +9,7 @@ import {
 
 let accessChecked = false;
 let parallelChecked = false;
+let documentationChecked = false;
 let refusedChecked = 0;
 test.each(mutationFailureCases)(
   "refuses invalid mutation scoring: $mode",
@@ -28,6 +29,11 @@ test("checks bounded work mutations through the public command", async () => {
   expect(result.actual).toEqual(result.expected);
   parallelChecked = true;
 }, 90000);
+test("checks documentation package mutations through the public command", async () => {
+  const result = await selectedMutationCommand("documentation-package");
+  expect(result.actual).toEqual(result.expected);
+  documentationChecked = true;
+}, 90000);
 test("checks request access mutations through the public command", async () => {
   const result = await selectedMutationCommand("request-access");
   expect(result.actual).toEqual(result.expected);
@@ -37,6 +43,7 @@ test("checks request access mutations through the public command", async () => {
 test("runs dashboard mutations through the public command and generates its guide", async () => {
   expect(accessChecked).toBe(true);
   expect(parallelChecked).toBe(true);
+  expect(documentationChecked).toBe(true);
   expect(refusedChecked).toBe(mutationFailureCases.length);
   const result = await mutationCommand();
   expect(result.report.baseline).toBe("pass");

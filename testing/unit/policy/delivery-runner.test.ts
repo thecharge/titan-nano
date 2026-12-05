@@ -12,12 +12,22 @@ test.each(runnerCases)(
   async ({ testCode, gateCode, expected, directory }) => {
     const result = await testPlan(testCode, gateCode, directory);
     expect(result.code).toBe(expected);
-    expect(result.commands).toHaveLength(2);
+    expect(result.commands).toHaveLength(expected === 0 ? 3 : 2);
     expect(result.commands[0]).toContain("--coverage");
     expect(result.commands[0]).toContain("--coverage-reporter=lcov");
     expect(result.commands[1]?.slice(1)).toEqual(["run", "check:coverage"]);
+    expect(result.commands[2]?.slice(1)).toEqual(
+      expected === 0 ? ["run", "check:documentation-package"] : undefined,
+    );
   },
 );
+
+test.each([1, 7])("blocks successful tests when documentation exits with %s", async (code) => {
+  const result = await testPlan(0, 0, false, code);
+  expect(result.code).toBe(code);
+  expect(result.commands).toHaveLength(3);
+  expect(result.commands[2]?.slice(1)).toEqual(["run", "check:documentation-package"]);
+});
 
 test.each(runnerCases)(
   "blocks package qualification with an open release gate: %#",

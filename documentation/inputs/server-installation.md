@@ -2,9 +2,11 @@
 
 Use this guide to test a built server outside the source tree. You need the saved Bun runtime and tar command. This command installs a local preview. Complete container installation and upgrade checks remain open.
 
-From the repository root, build and pack the server:
+From the repository root, run the tests, build, and pack the server. Start the local test PostgreSQL database first. The preparation command checks the required database and browser tools.
 
 ```bash
+bun run test:prepare
+bun run test
 bun run build
 bun run pack:preview
 ```

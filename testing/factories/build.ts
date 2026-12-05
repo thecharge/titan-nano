@@ -1,9 +1,12 @@
-import { dirname } from "node:path";
+import { copyFile, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { ReleaseSettings } from "@titan/constants";
-import { PortableDocumentationSchema } from "@titan/types";
+import { DocumentationManifestSchema, PortableDocumentationSchema } from "@titan/types";
 import { packageDocumentation } from "../../tooling/scripts/portable-documentation.ts";
 import { commandFixture, workspaceRoot } from "./commands.ts";
 import { stageGuide } from "./documentation.ts";
+import { portableDocumentationSource } from "./portable-documentation.ts";
 
 export const buildProbe = "titan_build_environment_probe_fixture_only_183ac56";
 
@@ -56,8 +59,25 @@ export async function stageBuildGuide(): Promise<void> {
 }
 
 export async function packagedBuildGuide() {
-  const archive = PortableDocumentationSchema.parse(
-    JSON.parse((await packageDocumentation(workspaceRoot)).toString()),
-  );
-  return archive.guides.find((guide) => guide.id === "local-server-build");
+  const root = await mkdtemp(join(tmpdir(), "titan-build-guide-"));
+  try {
+    await portableDocumentationSource(root);
+    const manifest = DocumentationManifestSchema.parse(
+      await Bun.file(join(workspaceRoot, "documentation/producers.json")).json(),
+    );
+    const entry = manifest.producers.find((producer) => producer.id === "local-server-build");
+    if (!entry) throw new Error("The checked build guide is not registered.");
+    for (const name of [entry.input, entry.stage, `${entry.stage}.receipt.json`])
+      await copyFile(join(workspaceRoot, name), join(root, name));
+    await writeFile(
+      join(root, "documentation/producers.json"),
+      JSON.stringify({ ...manifest, producers: [entry] }),
+    );
+    const archive = PortableDocumentationSchema.parse(
+      JSON.parse((await packageDocumentation(root)).toString()),
+    );
+    return archive.guides.find((guide) => guide.id === entry.id);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 }

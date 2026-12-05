@@ -1,16 +1,24 @@
-import { beforeAll, expect, test } from "bun:test";
-import { packServer } from "../../../tooling/scripts/pack.ts";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { buildFixture } from "../../factories/build.ts";
 import { stageGuide } from "../../factories/documentation.ts";
 import { installedLifecycle, refusedSetup } from "../../factories/lifecycle.ts";
 import { mockedBootstrap } from "../../factories/lifecycle-container.ts";
 import { migrationProcess } from "../../factories/migration-process.ts";
-import { workspaceRoot } from "../../factories/paths.ts";
+import {
+  preparedPreviewArchive,
+  removePreviewArchive,
+} from "../../factories/portable-documentation.ts";
 
 let archive: string;
+let root: string | undefined;
 beforeAll(async () => {
   await buildFixture();
-  archive = await packServer(workspaceRoot);
+  const prepared = await preparedPreviewArchive();
+  root = prepared.root;
+  archive = prepared.archive;
+});
+afterAll(async () => {
+  await removePreviewArchive(root);
 });
 test.each(["user", "project"])(
   "bootstraps and starts the installed plugin with %s state",
@@ -29,6 +37,12 @@ test.each(["user", "project"])(
     expect(result.native.map((entry) => entry.client)).toEqual(["codex", "claude", "antigravity"]);
     expect(result.native.map((entry) => entry.tools)).toEqual([["about"], ["about"], ["about"]]);
     expect(result.native.map((entry) => entry.receivedEvidence)).toEqual([true, true, true]);
+    expect(result.screens.map((screen) => screen.errors)).toEqual([[], []]);
+    expect(result.screens.map((screen) => screen.overflow)).toEqual([false, false]);
+    expect(result.screens.map((screen) => screen.url)).toEqual([
+      result.about.dashboardUrl,
+      result.about.dashboardUrl,
+    ]);
     expect(result.stopped.code).toBe(1);
     expect(result.stopped.report.status).toBe("needs-attention");
     expect(result.stopped.report.database?.status).toBe("ready");

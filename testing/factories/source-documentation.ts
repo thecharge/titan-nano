@@ -3,10 +3,32 @@ import { createHash } from "node:crypto";
 import * as filesystem from "node:fs/promises";
 import { lstat, rm, symlink, writeFile } from "node:fs/promises";
 import { documentationPaths } from "@titan/config";
+import type { PortableDocumentation } from "@titan/types";
 import { serverFixture } from "./server.ts";
 
 function digest(value: string | Buffer) {
   return createHash("sha256").update(value).digest("hex");
+}
+function imageOwnerFixture(payload: PortableDocumentation, mode: string): string {
+  if (!mode.includes("owner-image")) return "dashboard-skill.png";
+  const access = mode.startsWith("access");
+  const id = access ? "account-sign-in" : "private-catalog-items";
+  const name = access ? "dashboard-access-1440.png" : "private-catalog.png";
+  const producer = payload.manifest?.producers[0];
+  const first = payload.guides[0];
+  const encoded = payload.images["dashboard-skill.png"];
+  if (!producer || !first || !encoded) throw new Error("Missing image owner fixture.");
+  const hash = digest(Buffer.from(encoded, "base64"));
+  const borrowed = mode.endsWith("borrowed");
+  payload.manifest?.producers.push({ ...producer, id, stage: `${producer.stage}.${id}` });
+  payload.guides.push({
+    ...first,
+    id,
+    receipt: { ...first.receipt, id, images: { [name]: borrowed ? "0".repeat(64) : hash } },
+  });
+  first.receipt.images = borrowed ? { [name]: hash } : {};
+  payload.images = { [name]: encoded };
+  return name;
 }
 export async function sourceDocumentation(mode: string) {
   const archive = documentationPaths().archive;
@@ -21,7 +43,7 @@ export async function sourceDocumentation(mode: string) {
   const input = "# Private installed guide\n\nRead this guide.\n";
   const output = "# Private installed guide\n\nRead the checked results.\n";
   const image = Buffer.from("synthetic image bytes");
-  const payload = {
+  const payload: PortableDocumentation = {
     version: 1,
     manifest: {
       version: 1,
@@ -50,6 +72,7 @@ export async function sourceDocumentation(mode: string) {
     ],
     images: { "dashboard-skill.png": image.toString("base64") },
   };
+  const pictureName = imageOwnerFixture(payload, mode);
   const guide = payload.guides[0];
   if (!guide) throw new Error("Missing fixture guide.");
   try {
@@ -68,9 +91,7 @@ export async function sourceDocumentation(mode: string) {
       new URL("/dashboard?view=docs&doc=dashboard-catalog", fixture.server.url),
     );
     const text = await page.text();
-    const picture = await fetch(
-      new URL("/dashboard-images/dashboard-skill.png", fixture.server.url),
-    );
+    const picture = await fetch(new URL(`/dashboard-images/${pictureName}`, fixture.server.url));
     return {
       status: page.status,
       guide: text.includes("Private installed guide"),

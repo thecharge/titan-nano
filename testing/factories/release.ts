@@ -1,14 +1,5 @@
 import { generateKeyPair } from "node:crypto";
-import {
-  copyFile,
-  mkdir,
-  mkdtemp,
-  readdir,
-  readFile,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -17,6 +8,7 @@ import { packServer } from "../../tooling/scripts/pack.ts";
 import { packageOutput } from "../../tooling/scripts/package-output.ts";
 import { verifyServerArchive } from "../../tooling/scripts/release-archive.ts";
 import { commandFixture, workspaceRoot } from "./commands.ts";
+import { portableDocumentationSource } from "./portable-documentation.ts";
 
 export async function archiveRefusalFixture(mode: string) {
   const root = await mkdtemp(join(tmpdir(), "titan-archive-fixture-"));
@@ -77,13 +69,7 @@ async function archiveSource(mode: string) {
 export async function packedServerFixture(values: Record<string, string>) {
   const root = await mkdtemp(join(tmpdir(), "titan-packed-server-"));
   try {
-    await mkdir(join(root, "dist/server"), { recursive: true });
-    await copyFile(join(workspaceRoot, "dist/server/main.js"), join(root, "dist/server/main.js"));
-    await copyFile(join(workspaceRoot, "LICENSE"), join(root, "LICENSE"));
-    await copyFile(join(workspaceRoot, "NOTICE"), join(root, "NOTICE"));
-    await copyFile(join(workspaceRoot, "THIRD_PARTY_NOTICES"), join(root, "THIRD_PARTY_NOTICES"));
-    await copyFile(join(workspaceRoot, ".secretlintrc.json"), join(root, ".secretlintrc.json"));
-    await symlink(join(workspaceRoot, "node_modules"), join(root, "node_modules"));
+    await portableDocumentationSource(root);
     await writeFile(
       join(root, "private-kb.json"),
       "Never include this local fixture in an archive.",

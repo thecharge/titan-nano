@@ -747,3 +747,31 @@ The expanded command passed six tests and 62 assertions in 69.05 seconds. Its ba
 Typed report parsing also found widened expected values and an imprecise process-stream type. The fixtures now use the shared result constants and the checked process type. Type checking then passed. This does not turn a failed check into a mutation kill.
 
 Further review found that a caller could change the input list while work was queued. The helper now copies its bounded input list before starting actions. Eighteen focused tests passed with 38 assertions. All six broken helper rules then caused assertion failures. The new rule catches later additions and replacements. A fresh complete gate remains required after this correction.
+
+## Bounded work checked and pushed
+
+The complete gate passed 1,499 tests and 3,628 assertions in 537.70 seconds. It matched ten snapshots. Coverage checked 162 source files with no gaps. The exact tree was `db5350f72477b6c513fd4ac9a16d8cf9cbba77dc`. All 53 selected mutations caused assertion failures after unchanged tests passed.
+
+Commit `303c2e1c` reached the review branch with normal hooks. Actions was disabled before the push. Local and remote branch heads matched. The root guide run passed 486 tests and 1,780 assertions in 377.15 seconds. Its package contained all 42 registered guides, with none missing or extra.
+
+The replacement app container matched the checked bundle and guide hashes. Its bundle hash was `d0d8294ab74dbd7ff278da8ffb0d2769cf4e6473bfc94768b8432bb0b28ffab7`. Its guide hash was `3f0ac0c0b7254b0038a24d8ffe40ba9db8a733653e6072e05f785ef592ed27a1`. Official MCP calls passed all 16 account checks. Local mode and the original owner links were restored. Titan saved the implementation report as awaiting review. This manual replacement does not prove automatic upgrades or complete v2 acceptance.
+
+## Complete guide packaging in progress
+
+Review found that preview packaging could silently skip missing or changed guides. It could also include an image because another guide had checked it. The next candidate requires every registered guide. Each used image must match the record for its own guide. Unused images stay out of the package. Duplicate guide identifiers and output paths are refused. Linked private inputs remain refused. The existing byte limits remain unchanged.
+
+Installation fixtures now declare complete isolated guide lists. They no longer depend on which root guide tests have already run. The owned producer list still has all 42 entries. The full test command checks their complete package after tests and coverage pass. This does not grant release approval.
+
+The first focused run passed 67 tests and 186 assertions in 34.68 seconds. Expanded guide and command-order checks passed 50 tests and 88 assertions in 12.87 seconds. Cases covered size limits, Markdown references, shared images, and unchanged earlier archives after refusal. A type check found a readonly expected array. The expectation now copies that array before comparison.
+
+Five deliberate packaging changes each caused assertion failures after unchanged tests passed. They removed source, output, or image checks, skipped registered guides, or removed the total size limit. The public package check also refused the root guide set after its inputs changed. A fresh complete gate and regenerated guides remain required before this candidate is committed or packaged.
+
+The next complete run passed 1,532 tests and 3,671 assertions in 543.24 seconds. Coverage checked 162 source files with no gaps. The new final package check then refused an image that did not match its guide record. The complete gate failed. No commit or push was made for that candidate.
+
+The installed About guide had relied on images captured by a later browser scenario. Its own installation scenario now captures both screen sizes before saving the guide. It uses separate image names so later health tests cannot overwrite those captures. Guide generation checks each referenced image before saving its output. It no longer ignores missing images. The dashboard guide now names the scenario that creates its referenced images. Fresh focused and complete checks remain required.
+
+The next complete gate failed during guide generation. It passed 1,531 tests and failed one test in 551.93 seconds. Coverage still had no gaps across 162 files. The report guide was saved before its wide-screen image existed. It now waits for both browser cases to pass. No missing-image check was removed.
+
+Image-serving tests found three missing guide-owner mappings. Valid images were refused, while a different guide could supply their image check. Two positive cases and two negative cases failed before the repair. All 13 source-documentation cases passed after the repair. Two deliberate mapping changes then caused assertion failures. The expanded documentation group now has seven mutations.
+
+The combined report and source-documentation run passed 32 tests and 82 assertions in 4.87 seconds. Both report screen sizes passed. A fresh complete gate remains required. Full v2 is still incomplete.

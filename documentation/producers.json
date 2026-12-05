@@ -3,7 +3,7 @@
   "producers": [
     {
       "id": "dashboard-catalog",
-      "scenario": "testing/e2e/server/dashboard.test.ts",
+      "scenario": "testing/e2e/server/dashboard-docs.test.ts",
       "input": "documentation/inputs/dashboard.md",
       "stage": ".titan-delivery/documentation-stage/dashboard.md",
       "promotion": "blocked-until-complete-documentation-gate"

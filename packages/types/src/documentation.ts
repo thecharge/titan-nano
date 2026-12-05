@@ -13,7 +13,9 @@ export const DocumentationManifestSchema = z.strictObject({
       }),
     )
     .min(1)
-    .max(DocumentationSettings.producers),
+    .max(DocumentationSettings.producers)
+    .refine((entries) => new Set(entries.map((entry) => entry.id)).size === entries.length)
+    .refine((entries) => new Set(entries.map((entry) => entry.stage)).size === entries.length),
 });
 
 export type DocumentationProducer = z.infer<

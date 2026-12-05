@@ -12,6 +12,7 @@ import { changedGrants, serverFixture } from "../../factories/server.ts";
 
 let fixture: Awaited<ReturnType<typeof serverFixture>>;
 let native: Awaited<ReturnType<typeof nativeDashboardProcess>>;
+let checkedAuthors = 0;
 beforeAll(async () => {
   const report = await leaseProofCommand();
   await stageLeaseProofGuide(report.sourceHash);
@@ -48,7 +49,7 @@ test.each([
     expect(result.notes).toBe(notes);
     expect(result.bold).toBeGreaterThan(0);
     expect(result.highlighted).toBeGreaterThanOrEqual(code);
-    await stageDashboardGuide(result.version);
+    checkedAuthors++;
   },
   20000,
 );
@@ -56,6 +57,7 @@ test.each([
 test.each([false, true])(
   "reads generated documentation in a browser with narrow=%s",
   async (narrow) => {
+    expect(checkedAuthors).toBe(4);
     await stageDashboardGuide("Chrome local documentation browser");
     const result = await documentationBrowser(native.url, narrow);
     expect(result.body).toContain("Use the Titan dashboard");

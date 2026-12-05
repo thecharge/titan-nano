@@ -15,14 +15,23 @@ export const invalidSelections = [
   { selected: ["--fast"] },
 ];
 
-export async function testPlan(testCode: number, gateCode: number, directory: boolean) {
+export async function testPlan(
+  testCode: number,
+  gateCode: number,
+  directory: boolean,
+  documentationCode = 0,
+) {
   const observed: string[][] = [];
   const code = await runTests(
     workspaceRoot,
     [directory ? "testing/unit/policy" : "testing/unit/policy/delivery.test.ts"],
     async (command) => {
       observed.push([...command]);
-      return observed.length === 1 ? testCode : gateCode;
+      return observed.length === 1
+        ? testCode
+        : observed.length === 2
+          ? gateCode
+          : documentationCode;
     },
   );
   return { code, commands: observed };

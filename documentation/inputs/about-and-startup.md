@@ -66,9 +66,9 @@ flowchart LR
   Start --> Doctor[Run doctor if a check fails]
 ```
 
-![About Titan on a desktop](/dashboard-images/dashboard-about.png)
+![About Titan on a desktop](/dashboard-images/installed-about.png)
 
-![About Titan on a phone](/dashboard-images/dashboard-about-mobile.png)
+![About Titan on a phone](/dashboard-images/installed-about-mobile.png)
 
 ## Check a stopped installation
 

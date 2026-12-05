@@ -7,6 +7,7 @@ export const DeliverySettings = {
   test: "test",
   arguments: ["--coverage", "--coverage-reporter=lcov", "--coverage-dir=coverage"],
   coverage: ["run", "check:coverage"],
+  documentation: ["run", "check:documentation-package"],
   release: ["run", "check:release"],
   database: "postgres://titan_test@127.0.0.1:65439/titan_test",
   databaseQuery: "SELECT 1 AS ready",

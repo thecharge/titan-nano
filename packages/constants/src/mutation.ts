@@ -60,7 +60,61 @@ export const MutationGroup = {
   base: "base",
   access: "request-access",
   parallel: "parallel-work",
+  documentation: "documentation-package",
 } as const;
+export const DocumentationPackageMutations = [
+  {
+    id: "ignore-guide-input-hash",
+    search: "hash(source) !== receipt.inputSha256",
+    replacement: "false",
+  },
+  {
+    id: "ignore-guide-output-hash",
+    search: "hash(output) !== receipt.outputSha256",
+    replacement: "false",
+  },
+  {
+    id: "ignore-guide-image-hash",
+    search: "checked.receipt.images[key] !== hash(image)",
+    replacement: "false",
+  },
+  {
+    id: "drop-registered-guides",
+    search: "for (const entry of manifest.producers)",
+    replacement: "for (const entry of manifest.producers.slice(0, 1))",
+  },
+  { id: "ignore-documentation-size", search: "if (amount > remaining)", replacement: "if (false)" },
+] as const;
+export const DocumentationImageMutations = [
+  {
+    id: "wrong-sign-in-image-guide",
+    search: '"dashboard-access-1440.png": "account-sign-in"',
+    replacement: '"dashboard-access-1440.png": "dashboard-catalog"',
+  },
+  {
+    id: "wrong-private-image-guide",
+    search: '"private-catalog.png": "private-catalog-items"',
+    replacement: '"private-catalog.png": "dashboard-catalog"',
+  },
+] as const;
+export const DocumentationMutationTargets = [
+  {
+    source: "tooling/scripts/portable-documentation.ts",
+    test: "testing/unit/policy/documentation-package.test.ts",
+    filter: /tooling\/scripts\/portable-documentation\.ts$/,
+    result: ".titan-delivery/documentation-stage/documentation-package-mutation.json",
+    report: ".titan-delivery/documentation-stage/documentation-package-mutation.md",
+    mutants: DocumentationPackageMutations,
+  },
+  {
+    source: "packages/constants/src/dashboard.ts",
+    test: "testing/integration/server/source-documentation.test.ts",
+    filter: /packages\/constants\/src\/dashboard\.ts$/,
+    result: ".titan-delivery/documentation-stage/documentation-images-mutation.json",
+    report: ".titan-delivery/documentation-stage/documentation-images-mutation.md",
+    mutants: DocumentationImageMutations,
+  },
+] as const;
 export const ParallelMutations = [
   {
     id: "start-every-item",
@@ -460,9 +514,11 @@ export const MutationTargetsByGroup = {
   [MutationGroup.base]: MutationTargets,
   [MutationGroup.access]: RequestAccessMutationTargets,
   [MutationGroup.parallel]: ParallelMutationTargets,
+  [MutationGroup.documentation]: DocumentationMutationTargets,
 } as const;
 export const AllMutationTargets = [
   ...MutationTargets,
   ...RequestAccessMutationTargets,
   ...ParallelMutationTargets,
+  ...DocumentationMutationTargets,
 ] as const;
