@@ -152,6 +152,11 @@ export async function documentationBrowser(base: URL, narrow: boolean, guide?: s
     }
     page.setDefaultTimeout(5000);
     const article = page.getByRole("region", { name: "Documentation", exact: true });
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll(".article img")).every(
+        (image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
+      ),
+    );
     const images = await page
       .locator(".article img")
       .evaluateAll((elements) =>

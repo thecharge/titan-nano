@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Catalog } from "@titan/catalog";
-import { CatalogSql, Lifecycle } from "@titan/constants";
+import { AuthSql, Lifecycle } from "@titan/constants";
 import { TitanClient } from "@titan/sdk";
 import { FixtureDatabase } from "./catalog.ts";
 import { parentCommand } from "./local-command.ts";
@@ -19,7 +19,7 @@ export async function blockedHealthRead(mode: string) {
   if (setup.code) throw new Error("Health fixture setup failed");
   const original = fixture.database.unsafe;
   const access = spyOn(fixture.database, "unsafe").mockImplementation((query, values) => {
-    if (mode === "access" && query === CatalogSql.membership)
+    if (mode === "access" && query === AuthSql.member)
       return Reflect.apply(original, fixture.database, ["SELECT pg_sleep(15)"]);
     return Reflect.apply(original, fixture.database, [query, values]);
   });

@@ -18,7 +18,7 @@ import {
   type Database,
   EventPageSchema,
   type Identity,
-  IdentitySchema,
+  RequestIdentitySchema,
   RunCapacitySchema,
   type RunChange,
   RunChangeSchema,
@@ -45,7 +45,7 @@ export class WorkflowRuns {
   constructor(private readonly database: Database) {}
 
   async start(caller: Identity, input: unknown): Promise<RunRecord> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = RunStartSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, true);
@@ -145,7 +145,7 @@ export class WorkflowRuns {
   }
 
   async read(caller: Identity, input: unknown): Promise<RunRecord> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = RunReadSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, false);
@@ -154,7 +154,7 @@ export class WorkflowRuns {
   }
 
   async list(caller: Identity, input: unknown): Promise<RunRecord[]> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = RunListSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, false);
@@ -257,7 +257,7 @@ export class WorkflowRuns {
     action: string,
     mutate: (record: RunRecord, identity: Identity) => Promise<void>,
   ): Promise<RunRecord> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = input;
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, true);

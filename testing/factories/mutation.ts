@@ -12,6 +12,7 @@ import {
   OwnerAccessMutations,
   PeopleMutations,
   PipelineMutations,
+  RequestAccessMutationTargets,
   RunMutations,
   SdkCloseMutations,
   StreamAccessMutations,
@@ -22,7 +23,7 @@ import { workspaceRoot } from "./commands.ts";
 import { stageGuide } from "./documentation.ts";
 
 export async function mutationCommand() {
-  const child = Bun.spawn([process.execPath, "run", "test:mutation"], {
+  const child = Bun.spawn([process.execPath, "run", "test:mutation", "base"], {
     cwd: workspaceRoot,
     stdout: "ignore",
     stderr: "inherit",
@@ -127,6 +128,40 @@ export async function mutationCommand() {
   }
 }
 
+export async function accessMutationCommand() {
+  const child = Bun.spawn([process.execPath, "run", "test:mutation", "request-access"], {
+    cwd: workspaceRoot,
+    stdout: "ignore",
+    stderr: "inherit",
+    timeout: 90000,
+  });
+  try {
+    if ((await child.exited) !== 0 || child.signalCode)
+      throw new Error("The access mutation command failed.");
+    const actual = [];
+    const expected = [];
+    for (const target of RequestAccessMutationTargets) {
+      const report = JSON.parse(await readFile(target.result, "utf8"));
+      actual.push({
+        baseline: report.baseline,
+        sourceHash: report.sourceHash,
+        mutants: report.mutants,
+      });
+      expected.push({
+        baseline: "pass",
+        sourceHash: createHash("sha256")
+          .update(await readFile(target.source))
+          .digest("hex"),
+        mutants: target.mutants.map((entry) => ({ id: entry.id, status: "killed" })),
+      });
+    }
+    return { actual, expected };
+  } finally {
+    child.kill();
+    await child.exited;
+  }
+}
+
 export async function stageMutationGuide(hash: string) {
   await stageGuide("dashboard-mutations", [
     "The end-to-end command ran the unchanged renderer tests, then eight isolated source mutations.",
@@ -140,6 +175,7 @@ export async function stageMutationGuide(hash: string) {
     "A GET discovery query mutation also caused assertion failures after passing unchanged tests.",
     "Three shared request limit mutations caused assertion failures after passing unchanged tests.",
     "Two account issuer and audience mutations and two owner access mutations caused assertion failures after passing unchanged tests.",
+    "Three request access mutations checked saved versions, current account links, and policy changes during an active write. Each caused assertion failures after passing unchanged tests.",
     "An unchanged test bundle can reuse a passing baseline with the exact same SHA-256 during this command. Every changed mutant still runs its own tests.",
     "Mutation checks for the full product remain unfinished.",
   ]);

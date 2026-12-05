@@ -19,13 +19,21 @@ export class RequestAccess {
 
   async resolve(request: Request): Promise<Identity> {
     const state = await this.catalog.access.effective(this.local.workspaceId);
-    if (state.policy.mode === AuthMode.local) return this.local;
+    if (state.policy.mode === AuthMode.local)
+      return {
+        ...this.local,
+        requestAccess: { mode: AuthMode.local, revision: state.revision },
+      };
     const token = requestToken(request);
     const verified = await verifyAccountToken(state.policy, token);
-    return this.catalog.people.resolve(this.local.workspaceId, {
+    const identity = await this.catalog.people.resolve(this.local.workspaceId, {
       issuer: verified.issuer,
       subject: verified.subject,
     });
+    return {
+      ...identity,
+      requestAccess: { mode: AuthMode.jwt, revision: state.revision, ...verified },
+    };
   }
 
   async check(request: Request, identity: Identity): Promise<void> {

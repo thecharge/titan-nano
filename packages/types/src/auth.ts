@@ -74,6 +74,10 @@ export const AccessHistoryResultSchema = z.strictObject({
 });
 export const AccessBootstrapRowsSchema = PersonIdsSchema;
 export const VerifiedSubjectSchema = SubjectBindingSchema.extend({ expiresAt: z.int().positive() });
+export const RequestAccessSchema = z.union([
+  z.strictObject({ mode: z.literal(AuthMode.local), revision: z.int().nonnegative() }),
+  VerifiedSubjectSchema.extend({ mode: z.literal(AuthMode.jwt), revision: z.int().positive() }),
+]);
 export const TokenClaimsSchema = z
   .object({
     iss: IdentityIssuerSchema,

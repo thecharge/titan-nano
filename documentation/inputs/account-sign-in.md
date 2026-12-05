@@ -28,6 +28,8 @@ console.log(me.result.name, me.result.role);
 
 HTTP and MCP clients send the same account token in the `Authorization: Bearer` header. The browser sign-in page is `/login`. Its account cookie uses `HttpOnly` and `SameSite=Strict`. The cookie ends when the token or its allowed age ends. Signing out clears it. Titan checks current account links and membership on each call. Open event streams check access again while waiting and before reading their next page. If Titan cannot read the sign-in rules, it refuses protected requests, including About. It does not fall back to the local owner. Expired tokens, removed links, revoked membership, and changed signing keys stop further access.
 
+Each protected database action checks the sign-in version used for that request. It also checks the current account link and member. A changed sign-in version or removed link refuses a waiting action. Send a fresh request after reading the current settings. An active database action keeps its checked access until its transaction ends. Sign-in and membership changes wait for those active actions before taking effect. Database rule reads have a five-second limit. A failed or timed-out read grants no access.
+
 ```mermaid
 flowchart LR
   Client --> Signature[Check token signature and times]

@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { serveLocal } from "@titan/server";
+import { nativeDashboardProcess } from "./dashboard-process.ts";
 import { workspaceRoot } from "./paths.ts";
 import type { serverFixture } from "./server.ts";
 
@@ -10,7 +10,6 @@ export async function tamperedDocumentation(
   part: string,
 ) {
   const directory = await mkdtemp(join(tmpdir(), "titan-document-tamper-"));
-  const original = Bun.env.TITAN_DOCUMENTATION_ROOT;
   try {
     const source = join(workspaceRoot, ".titan-delivery/documentation-stage");
     await mkdir(directory, { recursive: true });
@@ -24,8 +23,7 @@ export async function tamperedDocumentation(
       receipt.inputSha256 = "0".repeat(64);
       await writeFile(join(directory, "dashboard.md.receipt.json"), JSON.stringify(receipt));
     }
-    Bun.env.TITAN_DOCUMENTATION_ROOT = directory;
-    const server = serveLocal(fixture.catalog, fixture.identity, fixture.telemetry);
+    const server = await nativeDashboardProcess(fixture.identity, directory);
     try {
       return {
         body: await (await fetch(new URL("/dashboard?view=docs", server.url))).text(),
@@ -33,11 +31,9 @@ export async function tamperedDocumentation(
           .status,
       };
     } finally {
-      await server.stop(true);
+      await server.stop();
     }
   } finally {
-    if (original === undefined) delete Bun.env.TITAN_DOCUMENTATION_ROOT;
-    else Bun.env.TITAN_DOCUMENTATION_ROOT = original;
     await rm(directory, { recursive: true, force: true });
   }
 }

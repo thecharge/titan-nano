@@ -12,10 +12,13 @@ import {
   IdentitySchema,
   MembershipRowsSchema,
   PersonIdsSchema,
+  RequestIdentitySchema,
   SettingsHistoryInputSchema,
   type Transaction,
   VerifiedSubjectSchema,
 } from "@titan/types";
+import { authorize } from "./access.ts";
+import { queryBeforeDeadline } from "./deadline.ts";
 import { CatalogError, digest } from "./validation.ts";
 
 export class AccessStore {
@@ -23,11 +26,13 @@ export class AccessStore {
 
   async effective(workspaceId: string): Promise<AccessState> {
     const workspace = IdentitySchema.shape.workspaceId.parse(workspaceId);
-    return this.database.begin((transaction) => currentAccess(transaction, workspace));
+    return parsedAccess(
+      await queryBeforeDeadline(this.database.unsafe(AuthSql.latest, [workspace])),
+    );
   }
 
   async read(caller: Identity): Promise<AccessState> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
       return currentAccess(transaction, identity.workspaceId);
@@ -35,7 +40,7 @@ export class AccessStore {
   }
 
   async history(caller: Identity, input: unknown): Promise<AccessState[]> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = SettingsHistoryInputSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
@@ -50,7 +55,7 @@ export class AccessStore {
   }
 
   async update(caller: Identity, input: unknown, checkedProof?: unknown): Promise<AccessState> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = AccessUpdateSchema.parse(input);
     const saved = AccessSavedChangeSchema.parse({
       expectedRevision: request.expectedRevision,
@@ -58,7 +63,7 @@ export class AccessStore {
       policy: request.policy,
     });
     return this.database.begin(async (transaction) => {
-      await transaction.unsafe(PeopleSql.lock, [identity.workspaceId]);
+      await queryBeforeDeadline(transaction.unsafe(PeopleSql.lock, [identity.workspaceId]));
       await owner(transaction, identity);
       const replay = AccessReplayRowsSchema.parse(
         await transaction.unsafe(AuthSql.replay, [
@@ -104,8 +109,12 @@ export class AccessStore {
 }
 
 async function currentAccess(transaction: Transaction, workspaceId: string): Promise<AccessState> {
+  return parsedAccess(await transaction.unsafe(AuthSql.latest, [workspaceId]));
+}
+
+function parsedAccess(rows: unknown): AccessState {
   return (
-    AccessRowsSchema.parse(await transaction.unsafe(AuthSql.latest, [workspaceId]))[0] ?? {
+    AccessRowsSchema.parse(rows)[0] ?? {
       revision: 0,
       policy: { mode: AuthMode.local },
       ownerSubject: null,
@@ -179,9 +188,6 @@ async function checkOwnerProof(
 }
 
 async function owner(transaction: Transaction, identity: Identity): Promise<void> {
-  const rows = MembershipRowsSchema.parse(
-    await transaction.unsafe(CatalogSql.membership, [identity.workspaceId, identity.identityId]),
-  );
-  if (rows[0]?.role !== AccessRole.owner)
+  if ((await authorize(transaction, identity, false)) !== AccessRole.owner)
     throw new CatalogError(ErrorCode.denied, AuthMessages.ownerRequired);
 }

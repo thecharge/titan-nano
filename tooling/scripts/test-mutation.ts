@@ -2,10 +2,16 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { FileEncoding, MutationSettings, MutationTargets } from "@titan/constants";
+import {
+  FileEncoding,
+  MutationGroup,
+  MutationSettings,
+  MutationTargets,
+  RequestAccessMutationTargets,
+} from "@titan/constants";
 import { dashboardMutationReport, MutationMessages } from "@titan/messages";
 import { readResponseBytes } from "@titan/streams";
-import type { MutationTarget } from "@titan/types";
+import { MutationSelectionSchema, type MutationTarget } from "@titan/types";
 
 async function bundle(directory: string, source: string, target: MutationTarget): Promise<string> {
   const result = await Bun.build({
@@ -104,7 +110,14 @@ async function targetMutations(
   }
 }
 async function main(): Promise<void> {
+  const [group] = MutationSelectionSchema.parse(process.argv.slice(2));
+  const targets =
+    group === MutationGroup.base
+      ? MutationTargets
+      : group === MutationGroup.access
+        ? RequestAccessMutationTargets
+        : [...MutationTargets, ...RequestAccessMutationTargets];
   const passedBaselines = new Set<string>();
-  for (const target of MutationTargets) await targetMutations(target, passedBaselines);
+  for (const target of targets) await targetMutations(target, passedBaselines);
 }
 await main();

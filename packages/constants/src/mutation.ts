@@ -53,6 +53,40 @@ export const MutationSettings = {
   resultPattern: /\n\s+[1-9][0-9]* fail\n/,
   ran: "Ran ",
 } as const;
+export const MutationGroup = { base: "base", access: "request-access" } as const;
+export const RequestVersionMutations = [
+  { id: "ignore-request-access-version", search: "COALESCE(a.revision,0)=$3", replacement: "true" },
+  {
+    id: "ignore-current-account-link",
+    search: "AND b.subject=$6 AND b.active",
+    replacement: "AND b.subject=$6",
+  },
+] as const;
+export const RequestLockMutations = [
+  {
+    id: "allow-access-change-during-write",
+    search: "transaction.unsafe(AuthSql.readLock, [identity.workspaceId])",
+    replacement: 'transaction.unsafe("SELECT 1", [])',
+  },
+] as const;
+export const RequestAccessMutationTargets = [
+  {
+    source: "packages/constants/src/auth.ts",
+    test: "testing/integration/server/access-races.test.ts",
+    filter: /packages\/constants\/src\/auth\.ts$/,
+    result: ".titan-delivery/documentation-stage/request-version-mutation.json",
+    report: ".titan-delivery/documentation-stage/request-version-mutation.md",
+    mutants: RequestVersionMutations,
+  },
+  {
+    source: "packages/catalog/src/access.ts",
+    test: "testing/integration/server/access-races.test.ts",
+    filter: /packages\/catalog\/src\/access\.ts$/,
+    result: ".titan-delivery/documentation-stage/request-lock-mutation.json",
+    report: ".titan-delivery/documentation-stage/request-lock-mutation.md",
+    mutants: RequestLockMutations,
+  },
+] as const;
 
 export const RunMutations = [
   {

@@ -1,13 +1,27 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Catalog } from "@titan/catalog";
-import { TitanClient } from "@titan/sdk";
-import { type Identity, JwtPolicySchema, type Person, PersonResultSchema } from "@titan/types";
+import { TitanClient, TitanClientError } from "@titan/sdk";
+import {
+  CreateCatalogSchema,
+  type Identity,
+  JwtPolicySchema,
+  type Person,
+  PersonResultSchema,
+} from "@titan/types";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { newPerson } from "./people-input.ts";
 import { withPeopleServer } from "./people-server.ts";
 
 export const authAlgorithms = ["RS256", "ES256"];
+export const changedAccessCases = [
+  { mode: "local", transport: "api" },
+  { mode: "local", transport: "mcp" },
+  { mode: "local", transport: "sdk" },
+  { mode: "jwt", transport: "api" },
+  { mode: "jwt", transport: "mcp" },
+  { mode: "jwt", transport: "sdk" },
+];
 export const refusedTokens = [
   "signature",
   "issuer",
@@ -117,6 +131,127 @@ export async function accountPost(base: URL, operation: string, input: unknown, 
       ...(token === undefined ? {} : { authorization: `Bearer ${token}` }),
     },
     body: JSON.stringify(input),
+  });
+}
+
+export async function changedAccessWrite(mode: string, transport: string) {
+  return withPeopleServer(async (catalog, owner, base) => {
+    const issuer = await accountIssuer();
+    let token: string | undefined;
+    if (mode === "jwt") {
+      await catalog.people.update(owner, {
+        ...newPerson("owner", owner.identityId),
+        bindings: [{ issuer: issuer.policy.issuer, subject: "owner-account" }],
+      });
+      token = await issuer.sign();
+      const enabled = await accountPost(base, "access.update", {
+        expectedRevision: 0,
+        requestKey: crypto.randomUUID(),
+        policy: issuer.policy,
+        proofToken: token,
+      });
+      if (!enabled.ok) throw new Error("Account setup refused");
+    }
+    const create = catalog.create.bind(catalog);
+    catalog.create = async (identity, input) => {
+      catalog.create = create;
+      const current = await catalog.access.read(owner);
+      const changed = await accountPost(
+        base,
+        "access.update",
+        {
+          expectedRevision: current.revision,
+          requestKey: crypto.randomUUID(),
+          policy: current.policy,
+          ...(token ? { proofToken: token } : {}),
+        },
+        token,
+      );
+      if (!changed.ok) throw new Error("Sign-in change refused");
+      return create(identity, input);
+    };
+    const input = {
+      requestKey: crypto.randomUUID(),
+      content: {
+        kind: "skill",
+        title: "Changed access write",
+        instructions: "Check access.",
+        dependencies: [],
+      },
+    };
+    const refused = await accountCreate(base, transport, input, token);
+    const afterRefusal = await catalog.list(owner, { kind: "skill", search: input.content.title });
+    const fresh = await accountCreate(base, transport, input, token);
+    const afterFresh = await catalog.list(owner, { kind: "skill", search: input.content.title });
+    return { refused, fresh, refusedItems: afterRefusal.length, freshItems: afterFresh.length };
+  });
+}
+
+async function accountCreate(base: URL, transport: string, input: unknown, token?: string) {
+  const parsed = CreateCatalogSchema.parse(input);
+  const headers = token ? { authorization: `Bearer ${token}` } : {};
+  if (transport === "api") return (await accountPost(base, "catalog.create", input, token)).status;
+  if (transport === "sdk") {
+    const client = new TitanClient({ origin: base.origin, ...(token ? { token } : {}) });
+    return client.call("catalog.create", parsed).then(
+      () => 200,
+      (error: unknown) => {
+        if (!(error instanceof TitanClientError) || error.code !== "ACCESS_DENIED") throw error;
+        return error.status;
+      },
+    );
+  }
+  const client = new Client({ name: "changed-access", version: "1" });
+  try {
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL("/mcp", base), { requestInit: { headers } }),
+    );
+    const response = await client.callTool({ name: "catalog_create", arguments: parsed });
+    if (!response.isError) return 200;
+    if (!JSON.stringify(response.content).includes("ACCESS_DENIED"))
+      throw new Error("Unexpected MCP failure");
+    return 403;
+  } finally {
+    await client.close();
+  }
+}
+
+export async function changedAccountBinding(transport: string) {
+  return withAccounts(async (catalog, owner, base, issuer, members) => {
+    const member = requiredMember(members, "editor");
+    const create = catalog.create.bind(catalog);
+    catalog.create = async (identity, input) => {
+      catalog.create = create;
+      await catalog.people.update(owner, {
+        ...newPerson("editor", member.identityId),
+        expectedRevision: member.revision,
+        bindings: [],
+      });
+      return create(identity, input);
+    };
+    const status = await accountCreate(
+      base,
+      transport,
+      {
+        requestKey: crypto.randomUUID(),
+        content: {
+          kind: "skill",
+          title: "Removed account write",
+          instructions: "Check access.",
+          dependencies: [],
+        },
+      },
+      await issuer.sign("editor-account"),
+    );
+    const items = await catalog.list(
+      { workspaceId: owner.workspaceId, identityId: member.identityId },
+      { kind: "skill" },
+    );
+    return {
+      status,
+      items: items.length,
+      active: (await catalog.people.read(owner, { identityId: member.identityId })).active,
+    };
   });
 }
 

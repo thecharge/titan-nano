@@ -1,7 +1,19 @@
 import { expect, test } from "bun:test";
-import { mutationCommand, stageMutationGuide } from "../../factories/mutation.ts";
+import {
+  accessMutationCommand,
+  mutationCommand,
+  stageMutationGuide,
+} from "../../factories/mutation.ts";
+
+let accessChecked = false;
+test("checks request access mutations through the public command", async () => {
+  const result = await accessMutationCommand();
+  expect(result.actual).toEqual(result.expected);
+  accessChecked = true;
+}, 90000);
 
 test("runs dashboard mutations through the public command and generates its guide", async () => {
+  expect(accessChecked).toBe(true);
   const result = await mutationCommand();
   expect(result.report.baseline).toBe("pass");
   expect(result.report.sourceHash).toBe(result.hash);

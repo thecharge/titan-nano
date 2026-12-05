@@ -12,7 +12,6 @@ import {
   EventRowsSchema,
   type Identity,
   IdentitySchema,
-  MembershipRowsSchema,
   PeopleEventsSchema,
   PeopleListSchema,
   type Person,
@@ -23,6 +22,7 @@ import {
   PersonRowsSchema,
   type PersonUpdate,
   PersonUpdateSchema,
+  RequestIdentitySchema,
   type SubjectBinding,
   SubjectBindingSchema,
   type Transaction,
@@ -36,7 +36,7 @@ export class PeopleStore {
   constructor(private readonly database: Database) {}
 
   async me(caller: Identity): Promise<Person> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, false);
       return requiredPerson(transaction, identity.workspaceId, identity.identityId);
@@ -44,7 +44,7 @@ export class PeopleStore {
   }
 
   async read(caller: Identity, input: unknown): Promise<Person> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = PersonReadSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
@@ -53,7 +53,7 @@ export class PeopleStore {
   }
 
   async list(caller: Identity, input: unknown): Promise<Person[]> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = PeopleListSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
@@ -72,10 +72,10 @@ export class PeopleStore {
   }
 
   async update(caller: Identity, input: unknown): Promise<Person> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = PersonUpdateSchema.parse(input);
     return this.database.begin(async (transaction) => {
-      await transaction.unsafe(PeopleSql.lock, [identity.workspaceId]);
+      await queryBeforeDeadline(transaction.unsafe(PeopleSql.lock, [identity.workspaceId]));
       await owner(transaction, identity);
       const replay = await previousRequest(transaction, identity, request);
       if (replay) return replay;
@@ -98,7 +98,7 @@ export class PeopleStore {
   }
 
   async history(caller: Identity, input: unknown): Promise<Person[]> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = PersonHistorySchema.parse(input);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
@@ -115,7 +115,7 @@ export class PeopleStore {
   }
 
   async events(caller: Identity, input: unknown) {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = PeopleEventsSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
@@ -146,10 +146,7 @@ export class PeopleStore {
 }
 
 async function owner(transaction: Transaction, identity: Identity): Promise<void> {
-  const rows = MembershipRowsSchema.parse(
-    await transaction.unsafe(CatalogSql.membership, [identity.workspaceId, identity.identityId]),
-  );
-  if (rows[0]?.role !== AccessRole.owner)
+  if ((await authorize(transaction, identity, false)) !== AccessRole.owner)
     throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
 }
 

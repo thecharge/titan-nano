@@ -69,6 +69,9 @@ export async function accessSubmit(
           maximumAgeSeconds: parsed.maximumAgeSeconds,
           keys: JSON.parse(parsed.keys),
         };
+  const me = PersonResultSchema.parse(
+    await invoke(find(registry, PeopleOperations.me), identity, {}, telemetry),
+  ).result;
   const saved = AccessResultSchema.parse(
     await invoke(
       find(registry, AuthOperations.update),
@@ -88,9 +91,6 @@ export async function accessSubmit(
       cookie: accountCookie(TextSymbol.Empty, 0, origin.protocol === SdkSettings.secureProtocol),
     };
   const proof = await verifyAccountToken(saved.policy, parsed.proofToken);
-  const me = PersonResultSchema.parse(
-    await invoke(find(registry, PeopleOperations.me), identity, {}, telemetry),
-  ).result;
   const currentAccount = me.bindings.some(
     (binding) => binding.issuer === proof.issuer && binding.subject === proof.subject,
   );

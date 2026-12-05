@@ -49,6 +49,16 @@ export const AuthSettings = {
   claims: ["iss", "aud", "sub", "iat", "exp"],
 } as const;
 export const AuthSql = {
+  readLock: "SELECT pg_advisory_xact_lock_shared(hashtextextended($1,3))",
+  member: `SELECT m.role FROM titan_membership m LEFT JOIN LATERAL (
+      SELECT revision,policy FROM titan_access_revision WHERE workspace_id=m.workspace_id
+      ORDER BY revision DESC LIMIT 1
+    ) a ON true WHERE m.workspace_id=$1 AND m.identity_id=$2 AND m.active
+    AND ($3::integer IS NULL OR (COALESCE(a.revision,0)=$3
+      AND COALESCE(a.policy->>'mode','local')=$4 AND ($4='local' OR (
+        a.policy->>'issuer'=$5 AND clock_timestamp()<to_timestamp($7::double precision/1000)
+        AND EXISTS (SELECT 1 FROM titan_subject_binding b WHERE b.workspace_id=m.workspace_id
+          AND b.identity_id=m.identity_id AND b.issuer=$5 AND b.subject=$6 AND b.active)))))`,
   schema: `CREATE TABLE titan_access_bootstrap (
     workspace_id uuid PRIMARY KEY REFERENCES titan_workspace(id), identity_id uuid NOT NULL,
     FOREIGN KEY(workspace_id,identity_id) REFERENCES titan_membership(workspace_id,identity_id));

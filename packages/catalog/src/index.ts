@@ -28,19 +28,18 @@ import {
   type EventPage,
   EventRowsSchema,
   type Identity,
-  IdentitySchema,
   ListCatalogSchema,
-  MembershipRowsSchema,
   ReadCatalogSchema,
   ReadEventsSchema,
   ReadTelemetrySchema,
+  RequestIdentitySchema,
   RequestRowsSchema,
   TelemetryRowsSchema,
   TemplateRenderSchema,
   type Transaction,
   UpdateCatalogSchema,
 } from "@titan/types";
-import { authorize, read } from "./access.ts";
+import { authorize, currentMember, read } from "./access.ts";
 import { RequestAdmission } from "./admission.ts";
 import { AccessStore, initializeAccess } from "./auth.ts";
 import { queryBeforeDeadline } from "./deadline.ts";
@@ -76,14 +75,8 @@ export class Catalog {
   }
 
   async checkAccess(caller: Identity) {
-    const identity = IdentitySchema.parse(caller);
-    const query = this.database.unsafe(CatalogSql.membership, [
-      identity.workspaceId,
-      identity.identityId,
-    ]);
-    const rows = MembershipRowsSchema.parse(await queryBeforeDeadline(query));
-    if (!rows[0]) throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
-    return rows[0].role;
+    const identity = RequestIdentitySchema.parse(caller);
+    return currentMember(this.database, identity);
   }
 
   async render(caller: Identity, input: unknown) {
@@ -97,9 +90,9 @@ export class Catalog {
   }
 
   async initializeOwner(caller: Identity, name: string): Promise<void> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     await this.database.begin(async (transaction) => {
-      await transaction.unsafe(PeopleSql.lock, [identity.workspaceId]);
+      await queryBeforeDeadline(transaction.unsafe(PeopleSql.lock, [identity.workspaceId]));
       const created = await transaction.unsafe(CatalogSql.workspaceCreate, [
         identity.workspaceId,
         name,
@@ -116,7 +109,7 @@ export class Catalog {
   }
 
   async create(caller: Identity, input: unknown): Promise<CatalogRecord> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = CreateCatalogSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, true);
@@ -142,7 +135,7 @@ export class Catalog {
   }
 
   async update(caller: Identity, input: unknown): Promise<CatalogRecord> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = UpdateCatalogSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, true);
@@ -170,7 +163,7 @@ export class Catalog {
   }
 
   async delete(caller: Identity, input: unknown): Promise<CatalogRecord> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = DeleteCatalogSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, true);
@@ -195,7 +188,7 @@ export class Catalog {
   }
 
   async get(caller: Identity, input: unknown): Promise<CatalogRecord> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = ReadCatalogSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, false);
@@ -204,7 +197,7 @@ export class Catalog {
   }
 
   async events(caller: Identity, input: unknown): Promise<EventPage> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = ReadEventsSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, false);
@@ -221,7 +214,7 @@ export class Catalog {
   }
 
   async telemetry(caller: Identity, input: unknown) {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = ReadTelemetrySchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, false);
@@ -237,7 +230,7 @@ export class Catalog {
   }
 
   async list(caller: Identity, input: unknown): Promise<CatalogRecord[]> {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = ListCatalogSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await authorize(transaction, identity, false);

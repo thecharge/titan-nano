@@ -1,6 +1,5 @@
 import {
   AccessRole,
-  CatalogSql,
   ErrorCode,
   FeatureFields,
   IntegrationProfiles,
@@ -13,8 +12,7 @@ import { CatalogMessages } from "@titan/messages";
 import {
   type Database,
   type Identity,
-  IdentitySchema,
-  MembershipRowsSchema,
+  RequestIdentitySchema,
   SettingsChangeSchema,
   SettingsControlSchema,
   SettingsHistoryInputSchema,
@@ -28,13 +26,14 @@ import {
   SettingsValuesSchema,
   type Transaction,
 } from "@titan/types";
+import { authorize } from "./access.ts";
 import { CatalogError, digest } from "./validation.ts";
 
 export class SettingsStore {
   constructor(private readonly database: Database) {}
 
   async read(caller: Identity) {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
       return {
@@ -47,7 +46,7 @@ export class SettingsStore {
   }
 
   async preview(caller: Identity, input: unknown) {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = SettingsChangeSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
@@ -62,7 +61,7 @@ export class SettingsStore {
   }
 
   async update(caller: Identity, input: unknown) {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = SettingsUpdateSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
@@ -98,7 +97,7 @@ export class SettingsStore {
   }
 
   async history(caller: Identity, input: unknown) {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     const request = SettingsHistoryInputSchema.parse(input);
     return this.database.begin(async (transaction) => {
       await owner(transaction, identity);
@@ -113,25 +112,16 @@ export class SettingsStore {
   }
 
   async effective(caller: Identity) {
-    const identity = IdentitySchema.parse(caller);
+    const identity = RequestIdentitySchema.parse(caller);
     return this.database.begin(async (transaction) => {
-      const rows = MembershipRowsSchema.parse(
-        await transaction.unsafe(CatalogSql.membership, [
-          identity.workspaceId,
-          identity.identityId,
-        ]),
-      );
-      if (!rows[0]) throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
+      await authorize(transaction, identity, false);
       return (await current(transaction, identity)).values;
     });
   }
 }
 
 async function owner(transaction: Transaction, identity: Identity): Promise<void> {
-  const rows = MembershipRowsSchema.parse(
-    await transaction.unsafe(CatalogSql.membership, [identity.workspaceId, identity.identityId]),
-  );
-  if (rows[0]?.role !== AccessRole.owner)
+  if ((await authorize(transaction, identity, false)) !== AccessRole.owner)
     throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
 }
 

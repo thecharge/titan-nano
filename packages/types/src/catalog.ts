@@ -9,11 +9,15 @@ import {
   TrustState,
 } from "@titan/constants";
 import { z } from "zod";
+import { RequestAccessSchema } from "./auth.ts";
 import { ScriptDefinitionSchema, TemplateDefinitionSchema } from "./authoring.ts";
 import { ComponentDefinitionSchema } from "./components.ts";
 export const IdentitySchema = z.strictObject({
   workspaceId: z.uuid(),
   identityId: z.uuid(),
+});
+export const RequestIdentitySchema = IdentitySchema.extend({
+  requestAccess: RequestAccessSchema.optional(),
 });
 
 export const MembershipSchema = z.strictObject({ role: z.enum(AccessRoles) });
@@ -168,7 +172,7 @@ export const DependencySchema = PinnedReferenceSchema.extend({ kind: z.enum(Cata
 
 export type CatalogDependency = z.infer<typeof DependencySchema>;
 export type CatalogRecord = z.infer<typeof CatalogRecordSchema>;
-export type Identity = z.infer<typeof IdentitySchema>;
+export type Identity = z.infer<typeof RequestIdentitySchema>;
 export type PinnedReference = z.infer<typeof PinnedReferenceSchema>;
 export type Workflow = z.infer<typeof WorkflowSchema>;
 export type CatalogCreate = z.infer<typeof CreateCatalogSchema>;

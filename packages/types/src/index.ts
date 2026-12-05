@@ -19,6 +19,8 @@ export const DatabaseTableRowsSchema = z.array(z.strictObject({ table_name: z.st
 export const DatabaseActivityRowsSchema = z.array(
   z.strictObject({ wait_event_type: z.string().nullable() }),
 );
+export const DatabaseProcessRowsSchema = z.array(z.strictObject({ pid: z.int().positive() }));
+export const DatabaseWaitRowsSchema = z.array(z.strictObject({ blocked: z.boolean() }));
 export const DatabaseTimeoutRowsSchema = z.array(
   z.strictObject({ lock_timeout: z.string(), statement_timeout: z.string() }),
 );

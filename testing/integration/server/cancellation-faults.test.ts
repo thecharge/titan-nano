@@ -10,6 +10,7 @@ test.each(["access", "database"])(
   async (mode) => {
     const result = await blockedHealthRead(mode);
     expect(result.failed).toBe(true);
+    expect(result.elapsed).toBeGreaterThanOrEqual(4500);
     expect(result.elapsed).toBeLessThan(8000);
   },
   10000,
