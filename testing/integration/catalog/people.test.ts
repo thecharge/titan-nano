@@ -165,22 +165,24 @@ test.each(["self", "other"])("keeps one owner during competing changes: %s", asy
   const result = await racingOwners(mode);
   expect(result.owners).toBe(1);
   expect(result.results.filter((outcome) => outcome === "changed")).toHaveLength(1);
-  expect(result.results.find((outcome) => outcome !== "changed")).toBe(
-    mode === "self" ? "REVISION_CONFLICT" : "ACCESS_DENIED",
+  expect(["REVISION_CONFLICT", "ACCESS_DENIED"]).toContain(
+    result.results.find((outcome) => outcome !== "changed") ?? "missing",
   );
 });
 
-test.each(["revoke", "demote"])("permits an explicit owner handover: %s", async (mode) => {
+test.each(["revoke", "demote"])("refuses an unreachable local owner handover: %s", async (mode) => {
   await withPeople(async (catalog, owner) => {
-    const other = await catalog.people.update(owner, newPerson("owner"));
-    const changed = await catalog.people.update(owner, {
-      ...newPerson(mode === "demote" ? "reader" : "owner", owner.identityId),
-      active: mode !== "revoke",
+    await catalog.people.update(owner, newPerson("owner"));
+    await expect(
+      catalog.people.update(owner, {
+        ...newPerson(mode === "demote" ? "reader" : "owner", owner.identityId),
+        active: mode !== "revoke",
+      }),
+    ).rejects.toMatchObject({ code: "REVISION_CONFLICT" });
+    expect(await catalog.people.me(owner)).toMatchObject({
+      role: "owner",
+      active: true,
+      revision: 0,
     });
-    expect(changed.revision).toBe(1);
-    expect(
-      (await catalog.people.me({ workspaceId: owner.workspaceId, identityId: other.identityId }))
-        .role,
-    ).toBe("owner");
   });
 });

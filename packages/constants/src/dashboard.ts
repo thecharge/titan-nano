@@ -105,6 +105,8 @@ export const DashboardBrowser = {
   empty: "",
 } as const;
 export const DashboardImages = [
+  "dashboard-access-1440.png",
+  "dashboard-access-390.png",
   "dashboard-people.png",
   "dashboard-people-mobile.png",
   "authoring-script-320.png",

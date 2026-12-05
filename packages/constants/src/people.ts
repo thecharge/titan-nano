@@ -68,8 +68,6 @@ export const PeopleSql = {
   membership: `INSERT INTO titan_membership(workspace_id,identity_id,role,active)
     VALUES ($1,$2,$3,$4) ON CONFLICT(workspace_id,identity_id)
     DO UPDATE SET role=EXCLUDED.role,active=EXCLUDED.active`,
-  otherOwners: `SELECT identity_id FROM titan_membership
-    WHERE workspace_id=$1 AND identity_id<>$2 AND active=true AND role='owner' LIMIT 1`,
   deactivateBindings: `UPDATE titan_subject_binding SET active=false
     WHERE workspace_id=$1 AND identity_id=$2`,
   bind: `INSERT INTO titan_subject_binding(workspace_id,issuer,subject,identity_id,active)

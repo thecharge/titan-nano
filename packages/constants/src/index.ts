@@ -1,4 +1,5 @@
 import { AdmissionSql } from "./admission.ts";
+import { AuthOperations, AuthSql } from "./auth.ts";
 import { Authoring } from "./authoring.ts";
 import { PeopleOperations, PeopleSql } from "./people.ts";
 import { RunOperations, RunSql } from "./runs.ts";
@@ -92,6 +93,7 @@ export const EventOperations: ReadonlySet<string> = new Set([
   PeopleOperations.events,
 ]);
 export const OwnerOperations: ReadonlySet<string> = new Set([
+  ...Object.values(AuthOperations),
   PeopleOperations.read,
   PeopleOperations.list,
   PeopleOperations.update,
@@ -501,6 +503,7 @@ export const DatabaseChanges = [
   RunSql.schema,
   AdmissionSql.schema,
   PeopleSql.schema,
+  AuthSql.schema,
 ] as const;
 
 export const TelemetrySettings = {
@@ -608,6 +611,7 @@ export const ApiContract = {
 } as const;
 
 export * from "./admission.ts";
+export * from "./auth.ts";
 export * from "./authoring.ts";
 export * from "./components.ts";
 export * from "./lease-proof.ts";

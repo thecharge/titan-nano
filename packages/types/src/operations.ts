@@ -1,4 +1,6 @@
 import {
+  AuthOperations,
+  AuthTools,
   McpToolName,
   OperationName,
   PeopleOperations,
@@ -8,6 +10,7 @@ import {
   Support,
 } from "@titan/constants";
 import { z } from "zod";
+import { AccessHistoryResultSchema, AccessResultSchema, AccessUpdateSchema } from "./auth.ts";
 import { TemplateRenderResultSchema, TemplateRenderSchema } from "./authoring.ts";
 import {
   CatalogRecordSchema,
@@ -55,6 +58,21 @@ import { SupportInputSchema, SupportResultSchema } from "./support.ts";
 export const CatalogResultSchema = z.strictObject({ result: CatalogRecordSchema });
 export const CatalogListResultSchema = z.strictObject({ result: z.array(CatalogRecordSchema) });
 export const OperationSchemas = {
+  [AuthOperations.read]: {
+    toolName: AuthTools[AuthOperations.read],
+    input: AboutInputSchema,
+    output: AccessResultSchema,
+  },
+  [AuthOperations.update]: {
+    toolName: AuthTools[AuthOperations.update],
+    input: AccessUpdateSchema,
+    output: AccessResultSchema,
+  },
+  [AuthOperations.history]: {
+    toolName: AuthTools[AuthOperations.history],
+    input: SettingsHistoryInputSchema,
+    output: AccessHistoryResultSchema,
+  },
   [PeopleOperations.me]: {
     toolName: PeopleTools[PeopleOperations.me],
     input: AboutInputSchema,

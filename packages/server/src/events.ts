@@ -15,9 +15,14 @@ export class EventStreams {
   private active = 0;
   constructor(private readonly settings: (identity: Identity) => Promise<SettingsValues>) {}
 
-  private async wait(signal: AbortSignal, identity: Identity): Promise<void> {
+  private async wait(
+    signal: AbortSignal,
+    identity: Identity,
+    check: () => Promise<void>,
+  ): Promise<void> {
     const started = performance.now();
     while (!signal.aborted) {
+      await check();
       const remaining = (await this.settings(identity)).eventPollMs - (performance.now() - started);
       if (remaining <= 0) return;
       await delay(Math.min(remaining, SettingsControl.refreshMs), undefined, { signal });
@@ -31,6 +36,7 @@ export class EventStreams {
     identity: Identity,
     telemetry: Telemetry,
     input: unknown,
+    check: () => Promise<void>,
   ): Promise<Response> {
     const cursor = request.headers.get(EventSettings.lastEventId);
     const requestInput = streamInput(input, cursor);
@@ -50,7 +56,7 @@ export class EventStreams {
       AbortSignal.timeout(EventSettings.lifetimeMs),
     ]);
     const encoder = new TextEncoder();
-    const wait = () => this.wait(signal, identity);
+    const wait = () => this.wait(signal, identity, check);
     let after = EventCursorSchema.parse(parameters.after);
     let released = false;
     const release = () => {
@@ -72,6 +78,7 @@ export class EventStreams {
       async pull(controller) {
         if (released) return;
         try {
+          await check();
           const result = EventResultSchema.parse(
             await invoke(operation, identity, { ...parameters, after }, telemetry),
           ).result;

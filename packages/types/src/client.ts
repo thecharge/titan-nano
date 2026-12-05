@@ -1,3 +1,4 @@
+export * from "./auth.ts";
 export * from "./authoring.ts";
 export * from "./catalog.ts";
 export * from "./components.ts";

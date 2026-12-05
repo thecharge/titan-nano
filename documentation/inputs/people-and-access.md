@@ -18,7 +18,7 @@ A link has an issuer URL and an account ID called the subject. Subjects can cont
 
 Account links reserve each issuer and subject for one member in this workspace. Removing a link does not transfer it to another member.
 
-Do not put passwords or tokens in account links. Links alone do not enable sign-in. Token verification and distributed access remain unfinished.
+Do not put passwords or tokens in account links. Links alone do not enable sign-in. Set signed account tokens in Sign-in settings. Distributed access remains unfinished.
 
 ## Use the SDK
 

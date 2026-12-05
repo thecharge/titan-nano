@@ -1,6 +1,8 @@
 import { CatalogError } from "@titan/catalog";
 import {
+  AuthOperations,
   Authoring,
+  AuthSettings,
   CatalogKind,
   CatalogKinds,
   CatalogState,
@@ -18,6 +20,7 @@ import {
   TextSymbol,
 } from "@titan/constants";
 import {
+  AuthMessages,
   AuthoringMessages,
   aboutTitle,
   DashboardMessages,
@@ -60,6 +63,7 @@ import {
   TelemetryRowsSchema,
 } from "@titan/types";
 import { ZodError } from "zod";
+import { accessPage, accessSubmit } from "./dashboard-access.ts";
 import { documentationPage } from "./dashboard-docs.ts";
 import { peoplePage, peopleSubmit } from "./dashboard-people.ts";
 import { runsPage, runsSubmit } from "./dashboard-runs.ts";
@@ -128,6 +132,7 @@ async function pageContent(
   telemetry: Telemetry,
   pageSize: number,
 ): Promise<string> {
+  if (query.view === AuthSettings.view) return accessPage(registry, identity, telemetry);
   return query.view === PeopleSettings.view
     ? await peoplePage(registry, identity, telemetry, query.id, query.after)
     : query.view === RunLimits.view
@@ -144,6 +149,7 @@ async function pageContent(
 }
 
 function pageTitle(query: DashboardQuery): string {
+  if (query.view === AuthSettings.view) return AuthMessages.title;
   return query.view === PeopleSettings.view
     ? PeopleMessages.title
     : query.view === RunLimits.view
@@ -202,6 +208,16 @@ async function submit(
     throw new CatalogError(ErrorCode.denied, DashboardMessages.denied);
   const form = await request.formData();
   const name = url.pathname.slice(DashboardSettings.operationPrefix.length);
+  if (name === AuthOperations.update) {
+    const result = await accessSubmit(form, registry, identity, telemetry, url);
+    return new Response(null, {
+      status: DashboardSettings.redirect,
+      headers: {
+        [DashboardSettings.location]: result.destination,
+        [AuthSettings.cookieHeader]: result.cookie,
+      },
+    });
+  }
   if (name === PeopleOperations.update) {
     const destination = await peopleSubmit(form, registry, identity, telemetry);
     return new Response(null, {
@@ -287,6 +303,7 @@ function navigation(query: DashboardQuery): string {
   return (
     catalogs.join(TextSymbol.Empty) +
     dashboardLink(PeopleMessages.title, PeopleSettings.href, query.view === PeopleSettings.view) +
+    dashboardLink(AuthMessages.title, AuthSettings.href, query.view === AuthSettings.view) +
     dashboardLink(RunMessages.title, RunLimits.href, query.view === RunLimits.view) +
     dashboardLink(
       SettingsMessages.title,

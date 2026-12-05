@@ -36,12 +36,15 @@ import {
   ServerBindingSchema,
 } from "@titan/types";
 import { ZodError } from "zod";
+import { RequestAccess } from "./auth.ts";
 import { dashboard } from "./dashboard.ts";
 import { dashboardBrowserSource } from "./dashboard-assets.ts" with { type: "macro" };
 import { dashboardImage } from "./dashboard-docs.ts";
 import { EventStreams } from "./events.ts";
 import { invoke, openapi, operations } from "./registry.ts";
+import { sessionResponse } from "./session.ts";
 
+export { verifyAccountToken } from "./auth.ts";
 export { dashboardBrowserSource as buildDashboardAsset } from "./dashboard-assets.ts";
 export { invoke, openapi, operations } from "./registry.ts";
 export { stopLocal } from "./shutdown.ts";
@@ -59,12 +62,13 @@ export function serveLocal(
     (): string => settings.origin ?? server.url.origin,
     telemetry,
   );
+  const access = new RequestAccess(catalog, identity);
   const events = new EventStreams((caller) => catalog.settings.effective(caller));
   const server = Bun.serve({
     hostname: settings.host,
     port,
     maxRequestBodySize: ServerSettings.bodyLimit,
-    fetch: (request) => route(request, registry, identity, telemetry, events, catalog),
+    fetch: (request) => route(request, registry, access, telemetry, events, catalog),
   });
   return server;
 }
@@ -72,7 +76,7 @@ export function serveLocal(
 async function route(
   request: Request,
   registry: readonly OperationDefinition[],
-  identity: Identity,
+  access: RequestAccess,
   telemetry: Telemetry,
   events: EventStreams,
   catalog: Catalog,
@@ -86,7 +90,26 @@ async function route(
       (pathVersion !== undefined && pathVersion !== ApiContract.version)
     )
       throw new CatalogError(ErrorCode.apiVersion, ServerMessages.apiVersion);
-    const response = await dispatch(request, registry, identity, telemetry, events, catalog);
+    const asset = await publicAsset(request);
+    if (asset) {
+      asset.headers.set(ApiContract.header, ApiContract.version);
+      return asset;
+    }
+    const session = await sessionResponse(request, access);
+    if (session) {
+      session.headers.set(ApiContract.header, ApiContract.version);
+      return session;
+    }
+    const identity = await access.resolve(request);
+    const response = await dispatch(
+      request,
+      registry,
+      identity,
+      telemetry,
+      events,
+      catalog,
+      access,
+    );
     response.headers.set(ApiContract.header, ApiContract.version);
     return response;
   } catch (error) {
@@ -113,6 +136,7 @@ async function dispatch(
   telemetry: Telemetry,
   events: EventStreams,
   catalog: Catalog,
+  access: RequestAccess,
 ): Promise<Response> {
   const path = new URL(request.url).pathname;
   if (path === Discovery.path && request.method === ServerSettings.get) {
@@ -150,7 +174,8 @@ async function dispatch(
   if (path === ServerSettings.openapiPath && request.method === ServerSettings.get) {
     return Response.json(openapi(registry));
   }
-  if (path === ServerSettings.mcpPath) return mcp(request, registry, identity, telemetry);
+  if (path === ServerSettings.mcpPath)
+    return mcp(request, registry, identity, telemetry, () => access.check(request, identity));
   const operation = registry.find(
     (entry) =>
       ServerSettings.apiPrefix + entry.name === path || ApiContract.prefix + entry.name === path,
@@ -163,7 +188,9 @@ async function dispatch(
     EventOperations.has(operation.name) &&
     request.headers.get(EventSettings.accept) === EventSettings.media
   )
-    return events.open(request, operation, identity, telemetry, input);
+    return events.open(request, operation, identity, telemetry, input, () =>
+      access.check(request, identity),
+    );
   return Response.json(await invoke(operation, identity, input, telemetry));
 }
 
@@ -174,14 +201,19 @@ async function dashboardAsset(
   telemetry: Telemetry,
 ): Promise<Response | null> {
   const path = new URL(request.url).pathname;
-  if (path === DashboardSettings.scriptPath && request.method === ServerSettings.get)
-    return scriptResponse(request);
   if (path.startsWith(DashboardSettings.imagePrefix) && request.method === ServerSettings.get) {
     const read = registry.find((entry) => entry.name === OperationName.list);
     if (!read) throw new Error(ErrorCode.missing);
     await invoke(read, identity, { limit: 1 }, telemetry);
     return dashboardImage(path);
   }
+  return null;
+}
+
+async function publicAsset(request: Request): Promise<Response | null> {
+  const path = new URL(request.url).pathname;
+  if (path === DashboardSettings.scriptPath && request.method === ServerSettings.get)
+    return scriptResponse(request);
   if (path === DashboardSettings.stylePath && request.method === ServerSettings.get)
     return new Response(
       DashboardStyle +
@@ -203,6 +235,7 @@ async function mcp(
   registry: readonly OperationDefinition[],
   identity: Identity,
   telemetry: Telemetry,
+  check: () => Promise<void>,
 ): Promise<Response> {
   if (request.method !== ServerSettings.post) {
     return new Response(null, {
@@ -214,7 +247,7 @@ async function mcp(
     { name: ServerSettings.name, version: ServerSettings.version },
     { instructions: ServerMessages.instructions },
   );
-  for (const operation of registry) register(server, operation, identity, telemetry);
+  for (const operation of registry) register(server, operation, identity, telemetry, check);
   const transport = new WebStandardStreamableHTTPServerTransport();
   await server.connect(transport);
   try {
@@ -231,6 +264,7 @@ function register(
   operation: OperationDefinition,
   identity: Identity,
   telemetry: Telemetry,
+  check: () => Promise<void>,
 ): void {
   server.registerTool(
     operation.toolName,
@@ -242,6 +276,7 @@ function register(
     },
     async (input) => {
       try {
+        await check();
         const result = await invoke(operation, identity, input, telemetry);
         return {
           content: [{ type: ServerSettings.text, text: JSON.stringify(result) }],

@@ -1,4 +1,5 @@
 import {
+  AuthSettings,
   CatalogKinds,
   DashboardSettings,
   KnowledgeScope,
@@ -32,6 +33,7 @@ export const DashboardQuerySchema = z.strictObject({
       SettingsControl.view,
       RunLimits.view,
       PeopleSettings.view,
+      AuthSettings.view,
     ])
     .default(DashboardSettings.catalog),
 });

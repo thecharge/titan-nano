@@ -260,6 +260,14 @@ export const SpellingConfiguration = {
   overrides: [
     {
       filename: [
+        "packages/constants/src/auth.ts",
+        "cspell.json",
+        "packages/constants/src/spelling.ts",
+      ],
+      words: ["AQAB"],
+    },
+    {
+      filename: [
         "testing/cases/flat-tests.ts",
         "cspell.json",
         "packages/constants/src/spelling.ts",

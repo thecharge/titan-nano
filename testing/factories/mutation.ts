@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import {
+  AccountTokenMutations,
   AdmissionDispatchMutations,
   AdmissionStoreMutations,
   DashboardMutations,
@@ -8,6 +9,7 @@ import {
   MigrationMutations,
   MutationSettings,
   MutationTargets,
+  OwnerAccessMutations,
   PeopleMutations,
   PipelineMutations,
   RunMutations,
@@ -53,7 +55,23 @@ export async function mutationCommand() {
     const discoveryAccessSource = await readFile(MutationTargets[10].source);
     const people = JSON.parse(await readFile(MutationTargets[11].result, "utf8"));
     const peopleSource = await readFile(MutationTargets[11].source);
+    const accountTokens = JSON.parse(await readFile(MutationTargets[12].result, "utf8"));
+    const accountTokenSource = await readFile(MutationTargets[12].source);
+    const ownerAccess = JSON.parse(await readFile(MutationTargets[13].result, "utf8"));
+    const ownerAccessSource = await readFile(MutationTargets[13].source);
     return {
+      accountTokens,
+      accountTokenHash: createHash("sha256").update(accountTokenSource).digest("hex"),
+      accountTokenExpected: AccountTokenMutations.map((entry) => ({
+        id: entry.id,
+        status: "killed",
+      })),
+      ownerAccess,
+      ownerAccessHash: createHash("sha256").update(ownerAccessSource).digest("hex"),
+      ownerAccessExpected: OwnerAccessMutations.map((entry) => ({
+        id: entry.id,
+        status: "killed",
+      })),
       people,
       peopleHash: createHash("sha256").update(peopleSource).digest("hex"),
       peopleExpected: PeopleMutations.map((entry) => ({ id: entry.id, status: "killed" })),
@@ -121,6 +139,8 @@ export async function stageMutationGuide(hash: string) {
     "Three shared request and stream access mutations caused assertion failures after passing unchanged tests.",
     "A GET discovery query mutation also caused assertion failures after passing unchanged tests.",
     "Three shared request limit mutations caused assertion failures after passing unchanged tests.",
+    "Two account issuer and audience mutations and two owner access mutations caused assertion failures after passing unchanged tests.",
+    "An unchanged test bundle can reuse a passing baseline with the exact same SHA-256 during this command. Every changed mutant still runs its own tests.",
     "Mutation checks for the full product remain unfinished.",
   ]);
 }

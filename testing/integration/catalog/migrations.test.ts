@@ -7,7 +7,7 @@ test.each(["fresh", "repeat"])("initializes a separate schema and reopens it: %s
   expect(result.recovered).toEqual(result.tables);
   expect(result.tables).toContain("titan_settings_revision");
   expect(result.tables).toContain("titan_run");
-  expect(result.migrations.map((row) => row.version)).toEqual([1, 2, 3, 4, 5]);
+  expect(result.migrations.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6]);
 });
 test.each(["advisory", "table"])(
   "bounds a blocked migration and recovers after the lock is released: %s",

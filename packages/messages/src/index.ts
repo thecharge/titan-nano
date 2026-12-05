@@ -119,6 +119,7 @@ export const PackageOutputMessage = {
 } as const;
 
 export * from "./admission.ts";
+export * from "./auth.ts";
 export * from "./authoring.ts";
 export * from "./authoring-dashboard.ts";
 export * from "./components.ts";

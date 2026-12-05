@@ -6,7 +6,7 @@ Each component keeps its own terms. Absence of a policy finding does not prove
 full legal compliance. External harnesses, runtimes, database images, operating
 system packages, fonts, and model services require separate checks.
 
-Lock SHA256: cefaf9027fc267a414ee1d63c62157ef7aca219b0920d0c18c23cf8a2e02e863
+Lock SHA256: 88822c1f250d27582aaff521532ef893b7702aba57d0ba6f183537b8a2faf668
 
 
 ========================================================================
@@ -8483,6 +8483,36 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ========================================================================
 jose 6.2.15
+Declared license: MIT
+
+LICENSE.md
+
+The MIT License (MIT)
+
+Copyright (c) 2018 Filip Skokan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+========================================================================
+jose 6.2.19
 Declared license: MIT
 
 LICENSE.md

@@ -8,6 +8,7 @@
     "./dashboard": "./src/dashboard-client.ts"
   },
   "dependencies": {
+    "jose": "6.2.19",
     "@modelcontextprotocol/sdk": "catalog:",
     "@titan/catalog": "workspace:*",
     "@titan/constants": "workspace:*",

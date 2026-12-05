@@ -7,6 +7,8 @@ import { newPerson } from "./people-input.ts";
 import { api } from "./server-client.ts";
 
 export const accessibilityCases = [
+  { view: "access", theme: "light", width: 1440 },
+  { view: "access", theme: "dark", width: 320 },
   { view: "skill", theme: "light", width: 1440 },
   { view: "skill", theme: "dark", width: 320 },
   { view: "workflow", theme: "light", width: 320 },

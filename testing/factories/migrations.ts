@@ -122,7 +122,7 @@ function migrationHistoryChange(mode: string): string {
   if (mode === "gap")
     return "UPDATE titan_schema_migration SET version=version+1000; UPDATE titan_schema_migration SET version=version-999";
   if (mode === "future")
-    return "INSERT INTO titan_schema_migration(version,digest) VALUES (6,repeat('0',64))";
+    return "INSERT INTO titan_schema_migration(version,digest) VALUES (7,repeat('0',64))";
   return "UPDATE titan_schema_migration SET digest=repeat('0',64) WHERE version=2";
 }
 

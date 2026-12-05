@@ -2,6 +2,7 @@ import type { Catalog } from "@titan/catalog";
 import { CatalogError } from "@titan/catalog";
 import {
   ApiContract,
+  AuthOperations,
   CatalogKind,
   Discovery,
   ErrorCode,
@@ -17,6 +18,7 @@ import {
   Support,
 } from "@titan/constants";
 import {
+  AuthMessages,
   AuthoringMessages,
   CatalogMessages,
   DashboardMessages,
@@ -42,6 +44,7 @@ import {
 } from "@titan/types";
 import { z } from "zod";
 import { serverAbout } from "./about.ts";
+import { changeAccess } from "./auth.ts";
 import { discoverCapabilities, operationRoles } from "./discovery.ts";
 import { prepareSupport } from "./support.ts";
 
@@ -51,6 +54,24 @@ export function operations(
   telemetry: Telemetry,
 ): readonly OperationDefinition[] {
   const registry: readonly OperationHandler[] = [
+    {
+      name: AuthOperations.read,
+      description: AuthMessages.read,
+      ...OperationSchemas[AuthOperations.read],
+      execute: (identity) => catalog.access.read(identity),
+    },
+    {
+      name: AuthOperations.update,
+      description: AuthMessages.update,
+      ...OperationSchemas[AuthOperations.update],
+      execute: (identity, input) => changeAccess(catalog, identity, input),
+    },
+    {
+      name: AuthOperations.history,
+      description: AuthMessages.history,
+      ...OperationSchemas[AuthOperations.history],
+      execute: (identity, input) => catalog.access.history(identity, input),
+    },
     {
       name: PeopleOperations.me,
       description: PeopleMessages.me,

@@ -28,6 +28,7 @@ import {
   type Transaction,
 } from "@titan/types";
 import { authorize } from "./access.ts";
+import { keepReachableOwner } from "./auth.ts";
 import { queryBeforeDeadline } from "./deadline.ts";
 import { CatalogError, digest } from "./validation.ts";
 
@@ -81,7 +82,6 @@ export class PeopleStore {
       const current = await person(transaction, identity.workspaceId, request.identityId);
       if ((current?.revision ?? 0) !== request.expectedRevision)
         throw new CatalogError(ErrorCode.conflict, CatalogMessages.conflict);
-      await keepOwner(transaction, identity.workspaceId, current, request);
       const record: Person = {
         workspaceId: identity.workspaceId,
         identityId: request.identityId,
@@ -92,6 +92,7 @@ export class PeopleStore {
         bindings: request.bindings,
       };
       await savePerson(transaction, identity, request, record);
+      await keepReachableOwner(transaction, identity.workspaceId);
       return record;
     });
   }
@@ -184,22 +185,6 @@ async function previousRequest(
   if (replay.digest !== digest(request))
     throw new CatalogError(ErrorCode.conflict, CatalogMessages.conflict);
   return replay.response;
-}
-
-async function keepOwner(
-  transaction: Transaction,
-  workspaceId: string,
-  current: Person | undefined,
-  request: PersonUpdate,
-) {
-  if (
-    !current?.active ||
-    current.role !== AccessRole.owner ||
-    (request.active && request.role === AccessRole.owner)
-  )
-    return;
-  const others = await transaction.unsafe(PeopleSql.otherOwners, [workspaceId, request.identityId]);
-  if (!others.length) throw new CatalogError(ErrorCode.conflict, PeopleMessages.ownerRequired);
 }
 
 async function saveBindings(transaction: Transaction, record: Person): Promise<void> {

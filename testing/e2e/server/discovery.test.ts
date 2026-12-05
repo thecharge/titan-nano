@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import {
+  AuthOperations,
+  AuthTools,
   McpToolName,
   OperationName,
   PeopleOperations,
@@ -32,12 +34,14 @@ test.each(["get", "api", "mcp", "sdk"])(
         ...Object.values(McpToolName),
         ...Object.values(RunTools),
         ...Object.values(PeopleTools),
+        ...Object.values(AuthTools),
       ].sort(),
     );
     expect(result.total).toBe(
       Object.keys(OperationName).length +
         Object.keys(RunOperations).length +
-        Object.keys(PeopleOperations).length,
+        Object.keys(PeopleOperations).length +
+        Object.keys(AuthOperations).length,
     );
     expect(result.nextOffset).toBeNull();
     expect(result.capabilities.every((entry) => entry.available)).toBe(true);

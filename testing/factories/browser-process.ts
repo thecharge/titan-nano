@@ -1,5 +1,6 @@
 import { readResponseBytes } from "@titan/streams";
 import type * as accessibility from "./accessibility.ts";
+import type * as accounts from "./auth-browser.ts";
 import type * as authoring from "./authoring-browser.ts";
 import type * as components from "./component-browser.ts";
 import type * as catalog from "./dashboard.ts";
@@ -191,4 +192,12 @@ export function authoringBrowser(base: URL, kind: string, width: number) {
 
 export function peopleBrowser(base: URL, narrow: boolean) {
   return runBrowser<Awaited<ReturnType<typeof people.peopleBrowser>>>("people", base, [narrow]);
+}
+
+export function accountBrowser(base: URL, width: number, policy: string, token: string) {
+  return runBrowser<Awaited<ReturnType<typeof accounts.accountBrowser>>>("accounts", base, [
+    width,
+    policy,
+    token,
+  ]);
 }

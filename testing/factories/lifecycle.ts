@@ -2,16 +2,18 @@ import { chmod, lstat, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TitanClient, TitanClientError } from "@titan/sdk";
-import { serveLocal } from "@titan/server";
+import { operations, serveLocal } from "@titan/server";
 import { readResponseBytes } from "@titan/streams";
 import { Telemetry } from "@titan/telemetry";
 import { AboutResultSchema, DoctorSchema, SavedInstallationSchema } from "@titan/types";
 import { SQL } from "bun";
 import { installServerPreview } from "../../tooling/scripts/bootstrap-install.ts";
+import { accountIssuer } from "./auth.ts";
 import { FixtureDatabase } from "./catalog.ts";
 import { nativeClientToolJourney } from "./client-model.ts";
 import { installedMigrationHistory } from "./migrations.ts";
 import { workspaceRoot } from "./paths.ts";
+import { newPerson } from "./people-input.ts";
 import { freePort } from "./ports.ts";
 import { changedGrants, mcpClient, serverFixture } from "./server.ts";
 
@@ -128,14 +130,38 @@ export async function refusedSetup(mode: string) {
     await rm(root, { recursive: true, force: true });
   }
 }
-export async function databaseFailureAbout() {
+export async function databaseFailureAbout(mode: string) {
   const fixture = await serverFixture();
   try {
+    const headers: Record<string, string> = {};
+    if (mode === "jwt") {
+      const issuer = await accountIssuer();
+      await fixture.catalog.people.update(fixture.identity, {
+        ...newPerson("owner", fixture.identity.identityId),
+        bindings: [{ issuer: issuer.policy.issuer, subject: "owner-account" }],
+      });
+      const token = await issuer.sign();
+      await new TitanClient({ origin: fixture.server.url.origin }).call("access.update", {
+        expectedRevision: 0,
+        requestKey: crypto.randomUUID(),
+        policy: issuer.policy,
+        proofToken: token,
+      });
+      headers.authorization = `Bearer ${token}`;
+    }
     await fixture.telemetry.shutdown();
     await fixture.database.close();
-    return AboutResultSchema.parse(
-      await (await fetch(new URL("/about", fixture.server.url))).json(),
-    ).result;
+    const response = await fetch(new URL("/about", fixture.server.url), { headers });
+    const operation = operations(
+      fixture.catalog,
+      () => fixture.server.url.origin,
+      fixture.telemetry,
+    ).find((entry) => entry.name === "about");
+    if (!operation) throw new Error("Missing health operation");
+    const diagnostic = AboutResultSchema.parse({
+      result: await operation.execute(fixture.identity, {}),
+    }).result;
+    return { diagnostic, status: response.status, body: await response.json() };
   } finally {
     await fixture.server.stop(true);
   }

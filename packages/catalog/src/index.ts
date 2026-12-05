@@ -1,5 +1,4 @@
 import {
-  AccessRole,
   BuiltinCatalog,
   CatalogAction,
   CatalogKind,
@@ -9,6 +8,7 @@ import {
   ErrorCode,
   EventSettings,
   EventSql,
+  PeopleSql,
   Text,
 } from "@titan/constants";
 import { CatalogMessages, TitanWorkSkill, TitanWorkSkillTitle } from "@titan/messages";
@@ -42,6 +42,7 @@ import {
 } from "@titan/types";
 import { authorize, read } from "./access.ts";
 import { RequestAdmission } from "./admission.ts";
+import { AccessStore, initializeAccess } from "./auth.ts";
 import { queryBeforeDeadline } from "./deadline.ts";
 import { initializeCatalog } from "./migrations.ts";
 import { PeopleStore } from "./people.ts";
@@ -61,11 +62,13 @@ export { acceptLease } from "./lease.ts";
 export { CatalogError, checkWorkflow } from "./validation.ts";
 
 export class Catalog {
+  readonly access: AccessStore;
   readonly people: PeopleStore;
   readonly settings: SettingsStore;
   readonly runs: WorkflowRuns;
   readonly admission: RequestAdmission;
   constructor(private readonly database: Database) {
+    this.access = new AccessStore(database);
     this.people = new PeopleStore(database);
     this.settings = new SettingsStore(database);
     this.admission = new RequestAdmission(database, this.settings);
@@ -96,6 +99,7 @@ export class Catalog {
   async initializeOwner(caller: Identity, name: string): Promise<void> {
     const identity = IdentitySchema.parse(caller);
     await this.database.begin(async (transaction) => {
+      await transaction.unsafe(PeopleSql.lock, [identity.workspaceId]);
       const created = await transaction.unsafe(CatalogSql.workspaceCreate, [
         identity.workspaceId,
         name,
@@ -106,15 +110,8 @@ export class Catalog {
           identity.identityId,
         ]);
         await seedWorkSkill(transaction, identity);
-        return;
       }
-      const rows = await transaction.unsafe(CatalogSql.membership, [
-        identity.workspaceId,
-        identity.identityId,
-      ]);
-      if (MembershipRowsSchema.parse(rows)[0]?.role !== AccessRole.owner) {
-        throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
-      }
+      await initializeAccess(transaction, identity);
     });
   }
 

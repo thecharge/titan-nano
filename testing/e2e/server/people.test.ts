@@ -43,6 +43,6 @@ test("stages the checked people guide", async () => {
     "Desktop and narrow dashboard tests created a member, changed the role, removed access, and read saved versions.",
     "Both dashboard journeys checked page errors and horizontal overflow.",
     "Separate reader and editor sessions were refused the private member controls.",
-    "Sign-in verification and distributed collaboration remain unfinished.",
+    "Account-token checks have a separate guide. Distributed collaboration remains unfinished.",
   ]);
 });

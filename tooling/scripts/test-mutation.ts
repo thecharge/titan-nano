@@ -48,13 +48,23 @@ async function execute(file: string) {
     await child.exited;
   }
 }
-async function targetMutations(target: MutationTarget): Promise<void> {
+async function targetMutations(
+  target: MutationTarget,
+  passedBaselines: Set<string>,
+): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), MutationSettings.temporary));
   try {
     const source = await readFile(target.source, { encoding: FileEncoding.Utf8 });
-    const baseline = await execute(await bundle(directory, source, target));
-    if (baseline.code !== 0 || !baseline.output.includes(MutationSettings.ran))
-      throw new Error(MutationMessages.baselineFailed);
+    const baselineFile = await bundle(directory, source, target);
+    const baselineHash = createHash(MutationSettings.sha256)
+      .update(await readFile(baselineFile))
+      .digest(MutationSettings.hex);
+    if (!passedBaselines.has(baselineHash)) {
+      const baseline = await execute(baselineFile);
+      if (baseline.code !== 0 || !baseline.output.includes(MutationSettings.ran))
+        throw new Error(MutationMessages.baselineFailed);
+      passedBaselines.add(baselineHash);
+    }
     const rows: Record<string, string>[] = [];
     for (const mutant of target.mutants) {
       if (source.split(mutant.search).length !== 2)
@@ -79,6 +89,7 @@ async function targetMutations(target: MutationTarget): Promise<void> {
         {
           scope: target.source,
           sourceHash: hash,
+          baselineHash,
           baseline: MutationSettings.pass,
           mutants: rows,
         },
@@ -92,4 +103,8 @@ async function targetMutations(target: MutationTarget): Promise<void> {
     await rm(directory, { recursive: true, force: true });
   }
 }
-for (const target of MutationTargets) await targetMutations(target);
+async function main(): Promise<void> {
+  const passedBaselines = new Set<string>();
+  for (const target of MutationTargets) await targetMutations(target, passedBaselines);
+}
+await main();

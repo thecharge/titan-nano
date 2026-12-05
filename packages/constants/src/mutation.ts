@@ -227,16 +227,36 @@ export const DiscoveryAccessMutations = [
 ] as const;
 export const PeopleMutations = [
   {
-    id: "remove-last-owner-check",
-    search:
-      "if (!others.length) throw new CatalogError(ErrorCode.conflict, PeopleMessages.ownerRequired);",
-    replacement:
-      "if (false) throw new CatalogError(ErrorCode.conflict, PeopleMessages.ownerRequired);",
+    id: "ignore-member-version",
+    search: "if ((current?.revision ?? 0) !== request.expectedRevision)",
+    replacement: "if (false)",
   },
   {
     id: "ignore-account-reservation",
     search: "if (saved.length !== 1)",
     replacement: "if (false)",
+  },
+] as const;
+export const AccountTokenMutations = [
+  {
+    id: "ignore-token-issuer",
+    search: "issuer: policy.issuer,",
+    replacement: "issuer: undefined,",
+  },
+  {
+    id: "ignore-token-audience",
+    search: "audience: policy.audience,",
+    replacement: "audience: undefined,",
+  },
+] as const;
+export const OwnerAccessMutations = [
+  { id: "remove-proven-owner-check", search: "if (!reachable.length)", replacement: "if (false)" },
+  {
+    id: "remove-local-owner-check",
+    search:
+      "if (rows[0]?.role !== AccessRole.owner)\n    throw new CatalogError(ErrorCode.conflict, AuthMessages.ownerRequired);",
+    replacement:
+      "if (false) throw new CatalogError(ErrorCode.conflict, AuthMessages.ownerRequired);",
   },
 ] as const;
 export const MutationTargets = [
@@ -335,5 +355,21 @@ export const MutationTargets = [
     result: ".titan-delivery/documentation-stage/people-mutation.json",
     report: ".titan-delivery/documentation-stage/people-mutation.md",
     mutants: PeopleMutations,
+  },
+  {
+    source: "packages/server/src/auth.ts",
+    test: "testing/unit/server/auth.test.ts",
+    filter: /packages\/server\/src\/auth\.ts$/,
+    result: ".titan-delivery/documentation-stage/account-token-mutation.json",
+    report: ".titan-delivery/documentation-stage/account-token-mutation.md",
+    mutants: AccountTokenMutations,
+  },
+  {
+    source: "packages/catalog/src/auth.ts",
+    test: "testing/integration/catalog/auth-guards.test.ts",
+    filter: /packages\/catalog\/src\/auth\.ts$/,
+    result: ".titan-delivery/documentation-stage/owner-access-mutation.json",
+    report: ".titan-delivery/documentation-stage/owner-access-mutation.md",
+    mutants: OwnerAccessMutations,
   },
 ] as const;

@@ -64,10 +64,14 @@ test.each(["/about", "/dashboard?view=about"])("denies revoked access to %s", as
     ),
   ).toBe(403);
 });
-test.each(["first", "second"])(
-  "reports a failed database without leaking settings: %s",
-  async () => {
-    const about = await databaseFailureAbout();
+test.each(["local", "jwt"])(
+  "refuses unverifiable access and retains safe diagnostics: %s",
+  async (mode) => {
+    const result = await databaseFailureAbout(mode);
+    const about = result.diagnostic;
+    expect(result.status).toBe(500);
+    expect(result.body).toEqual({ error: "INTERNAL_ERROR" });
+    expect(JSON.stringify(result.body)).not.toContain("postgres://");
     expect(about.status).toBe("needs-attention");
     expect(about.checks.database.status).toBe("needs-attention");
     expect(JSON.stringify(about)).not.toContain("postgres://");

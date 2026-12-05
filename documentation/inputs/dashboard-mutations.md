@@ -41,4 +41,6 @@ Request limit mutations check the shared call step, refusal when a window is ful
 
 The command also checks two broken membership rules. One removes last-owner protection. The other ignores an account reserved for another member.
 
+Four account issuer, audience, local owner, and proved owner mutations exercise the sign-in checks.
+
 {{results}}

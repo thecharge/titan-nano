@@ -39,6 +39,7 @@ export const PackageArchitecture = {
   TypeScopeSeparator: "__",
   TypeOwner: "@titan/types",
   VendorOwners: {
+    jose: ["@titan/server"],
     "mdast-util-mdx": ["@titan/messages"],
     "micromark-extension-mdxjs": ["@titan/messages"],
     "mdast-util-from-markdown": ["@titan/messages"],

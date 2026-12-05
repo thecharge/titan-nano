@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "jose": "6.2.19",
     "@axe-core/playwright": "4.14.1",
     "@modelcontextprotocol/sdk": "catalog:",
     "@opencode-ai/plugin": "1.15.13",

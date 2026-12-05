@@ -213,6 +213,7 @@ export const LintPolicySchema = z.object({
 });
 
 export * from "./admission.ts";
+export * from "./auth.ts";
 export * from "./authoring.ts";
 export * from "./boundaries.ts";
 export * from "./catalog.ts";

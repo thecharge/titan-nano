@@ -287,6 +287,13 @@
       "input": "documentation/inputs/people-and-access.md",
       "stage": ".titan-delivery/documentation-stage/people-and-access.md",
       "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "account-sign-in",
+      "scenario": "testing/e2e/server/auth.test.ts",
+      "input": "documentation/inputs/account-sign-in.md",
+      "stage": ".titan-delivery/documentation-stage/account-sign-in.md",
+      "promotion": "blocked-until-complete-documentation-gate"
     }
   ]
 }
