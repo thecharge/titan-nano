@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import {
   AccountTokenMutations,
   AdmissionDispatchMutations,
@@ -9,18 +11,78 @@ import {
   MigrationMutations,
   MutationSettings,
   MutationTargets,
+  MutationTargetsByGroup,
   OwnerAccessMutations,
+  ParallelMutationTargets,
   PeopleMutations,
   PipelineMutations,
-  RequestAccessMutationTargets,
   RunMutations,
   SdkCloseMutations,
   StreamAccessMutations,
   StreamMutations,
   TemplateMutations,
 } from "@titan/constants";
+import { readFileBytes, readResponseBytes } from "@titan/streams";
+import { type MutationGroupName, MutationReportSchema, type MutationTarget } from "@titan/types";
 import { workspaceRoot } from "./commands.ts";
 import { stageGuide } from "./documentation.ts";
+
+async function readMutationReport(file: string) {
+  return MutationReportSchema.parse(
+    JSON.parse((await readFileBytes(file, MutationSettings.limit)).toString()),
+  );
+}
+
+export const mutationFailureCases = [
+  { mode: "baseline", message: "The unchanged test bundle failed.", report: false },
+  { mode: "survivor", message: "A mutation survived.", report: true },
+  { mode: "build", message: "The mutation bundle could not be built.", report: false },
+];
+
+export async function refusedMutationCommand(mode: string) {
+  const root = await mkdtemp(join(tmpdir(), "titan-mutation-refusal-"));
+  let child: ReturnType<typeof Bun.spawn> | undefined;
+  try {
+    const target = ParallelMutationTargets[0];
+    const source = await readFile(join(workspaceRoot, target.source));
+    await mkdir(dirname(join(root, target.source)), { recursive: true });
+    await mkdir(dirname(join(root, target.test)), { recursive: true });
+    await copyFile(join(workspaceRoot, target.source), join(root, target.source));
+    await symlink(join(workspaceRoot, "node_modules"), join(root, "node_modules"));
+    const valid = [
+      'import { expect, test } from "bun:test";',
+      'import { mapCapped } from "../../../packages/streams/src/parallel.ts";',
+      'test("Command refusal fixture", () => expect(typeof mapCapped).toBe("function"));',
+    ].join("\n");
+    const content = mode === "baseline" ? valid.replace('"function"', '"not-a-function"') : valid;
+    await writeFile(join(root, target.test), mode === "build" ? "export const = ;" : content);
+    const running = Bun.spawn(
+      [process.execPath, join(workspaceRoot, "tooling/scripts/test-mutation.ts"), "parallel-work"],
+      { cwd: root, stdout: "ignore", stderr: "pipe", timeout: 15000 },
+    );
+    child = running;
+    const output = new TextDecoder().decode(
+      await readResponseBytes(new Response(running.stderr), 1048576),
+    );
+    const exit = await child.exited;
+    if (child.signalCode) throw new Error("The mutation refusal fixture timed out.");
+    const reportPath = join(root, target.result);
+    const report = (await Bun.file(reportPath).exists())
+      ? await readMutationReport(reportPath)
+      : null;
+    return {
+      exit,
+      output,
+      report: report !== null,
+      killed: report?.mutants.filter((entry) => entry.status === "killed").length ?? 0,
+      unchanged: source.equals(await readFile(join(root, target.source))),
+    };
+  } finally {
+    child?.kill();
+    if (child) await child.exited;
+    await rm(root, { recursive: true, force: true });
+  }
+}
 
 export async function mutationCommand() {
   const child = Bun.spawn([process.execPath, "run", "test:mutation", "base"], {
@@ -32,95 +94,116 @@ export async function mutationCommand() {
   try {
     const exit = await child.exited;
     if (exit !== 0 || child.signalCode) throw new Error("The mutation command failed.");
-    const report = JSON.parse(await readFile(MutationSettings.result, "utf8"));
+    const report = await readMutationReport(MutationSettings.result);
     const source = await readFile(MutationSettings.source);
-    const runs = JSON.parse(await readFile(MutationTargets[1].result, "utf8"));
+    const runs = await readMutationReport(MutationTargets[1].result);
     const runSource = await readFile(MutationTargets[1].source);
-    const streams = JSON.parse(await readFile(MutationTargets[2].result, "utf8"));
+    const streams = await readMutationReport(MutationTargets[2].result);
     const streamSource = await readFile(MutationTargets[2].source);
-    const templates = JSON.parse(await readFile(MutationTargets[3].result, "utf8"));
+    const templates = await readMutationReport(MutationTargets[3].result);
     const templateSource = await readFile(MutationTargets[3].source);
-    const migrations = JSON.parse(await readFile(MutationTargets[4].result, "utf8"));
+    const migrations = await readMutationReport(MutationTargets[4].result);
     const migrationSource = await readFile(MutationTargets[4].source);
-    const closedStreams = JSON.parse(await readFile(MutationTargets[5].result, "utf8"));
+    const closedStreams = await readMutationReport(MutationTargets[5].result);
     const closedStreamSource = await readFile(MutationTargets[5].source);
-    const pipeline = JSON.parse(await readFile(MutationTargets[6].result, "utf8"));
+    const pipeline = await readMutationReport(MutationTargets[6].result);
     const pipelineSource = await readFile(MutationTargets[6].source);
-    const streamAccess = JSON.parse(await readFile(MutationTargets[7].result, "utf8"));
+    const streamAccess = await readMutationReport(MutationTargets[7].result);
     const streamAccessSource = await readFile(MutationTargets[7].source);
-    const admissionDispatch = JSON.parse(await readFile(MutationTargets[8].result, "utf8"));
+    const admissionDispatch = await readMutationReport(MutationTargets[8].result);
     const admissionDispatchSource = await readFile(MutationTargets[8].source);
-    const admissionStore = JSON.parse(await readFile(MutationTargets[9].result, "utf8"));
+    const admissionStore = await readMutationReport(MutationTargets[9].result);
     const admissionStoreSource = await readFile(MutationTargets[9].source);
-    const discoveryAccess = JSON.parse(await readFile(MutationTargets[10].result, "utf8"));
+    const discoveryAccess = await readMutationReport(MutationTargets[10].result);
     const discoveryAccessSource = await readFile(MutationTargets[10].source);
-    const people = JSON.parse(await readFile(MutationTargets[11].result, "utf8"));
+    const people = await readMutationReport(MutationTargets[11].result);
     const peopleSource = await readFile(MutationTargets[11].source);
-    const accountTokens = JSON.parse(await readFile(MutationTargets[12].result, "utf8"));
+    const accountTokens = await readMutationReport(MutationTargets[12].result);
     const accountTokenSource = await readFile(MutationTargets[12].source);
-    const ownerAccess = JSON.parse(await readFile(MutationTargets[13].result, "utf8"));
+    const ownerAccess = await readMutationReport(MutationTargets[13].result);
     const ownerAccessSource = await readFile(MutationTargets[13].source);
     return {
       accountTokens,
       accountTokenHash: createHash("sha256").update(accountTokenSource).digest("hex"),
       accountTokenExpected: AccountTokenMutations.map((entry) => ({
         id: entry.id,
-        status: "killed",
+        status: MutationSettings.killed,
       })),
       ownerAccess,
       ownerAccessHash: createHash("sha256").update(ownerAccessSource).digest("hex"),
       ownerAccessExpected: OwnerAccessMutations.map((entry) => ({
         id: entry.id,
-        status: "killed",
+        status: MutationSettings.killed,
       })),
       people,
       peopleHash: createHash("sha256").update(peopleSource).digest("hex"),
-      peopleExpected: PeopleMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      peopleExpected: PeopleMutations.map((entry) => ({
+        id: entry.id,
+        status: MutationSettings.killed,
+      })),
       discoveryAccess,
       discoveryAccessHash: createHash("sha256").update(discoveryAccessSource).digest("hex"),
       discoveryAccessExpected: DiscoveryAccessMutations.map((entry) => ({
         id: entry.id,
-        status: "killed",
+        status: MutationSettings.killed,
       })),
       admissionDispatch,
       admissionDispatchHash: createHash("sha256").update(admissionDispatchSource).digest("hex"),
       admissionDispatchExpected: AdmissionDispatchMutations.map((entry) => ({
         id: entry.id,
-        status: "killed",
+        status: MutationSettings.killed,
       })),
       admissionStore,
       admissionStoreHash: createHash("sha256").update(admissionStoreSource).digest("hex"),
       admissionStoreExpected: AdmissionStoreMutations.map((entry) => ({
         id: entry.id,
-        status: "killed",
+        status: MutationSettings.killed,
       })),
       pipeline,
       pipelineHash: createHash("sha256").update(pipelineSource).digest("hex"),
-      pipelineExpected: PipelineMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      pipelineExpected: PipelineMutations.map((entry) => ({
+        id: entry.id,
+        status: MutationSettings.killed,
+      })),
       streamAccess,
       streamAccessHash: createHash("sha256").update(streamAccessSource).digest("hex"),
       streamAccessExpected: StreamAccessMutations.map((entry) => ({
         id: entry.id,
-        status: "killed",
+        status: MutationSettings.killed,
       })),
       closedStreams,
       closedStreamHash: createHash("sha256").update(closedStreamSource).digest("hex"),
-      closedStreamExpected: SdkCloseMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      closedStreamExpected: SdkCloseMutations.map((entry) => ({
+        id: entry.id,
+        status: MutationSettings.killed,
+      })),
       migrations,
       migrationHash: createHash("sha256").update(migrationSource).digest("hex"),
-      migrationExpected: MigrationMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      migrationExpected: MigrationMutations.map((entry) => ({
+        id: entry.id,
+        status: MutationSettings.killed,
+      })),
       templates,
       templateHash: createHash("sha256").update(templateSource).digest("hex"),
-      templateExpected: TemplateMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      templateExpected: TemplateMutations.map((entry) => ({
+        id: entry.id,
+        status: MutationSettings.killed,
+      })),
       report,
       runs,
       streams,
       streamHash: createHash("sha256").update(streamSource).digest("hex"),
-      streamExpected: StreamMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      streamExpected: StreamMutations.map((entry) => ({
+        id: entry.id,
+        status: MutationSettings.killed,
+      })),
       runHash: createHash("sha256").update(runSource).digest("hex"),
-      runExpected: RunMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      runExpected: RunMutations.map((entry) => ({ id: entry.id, status: MutationSettings.killed })),
       hash: createHash("sha256").update(source).digest("hex"),
-      expected: DashboardMutations.map((entry) => ({ id: entry.id, status: "killed" })),
+      expected: DashboardMutations.map((entry) => ({
+        id: entry.id,
+        status: MutationSettings.killed,
+      })),
     };
   } finally {
     child.kill();
@@ -128,8 +211,9 @@ export async function mutationCommand() {
   }
 }
 
-export async function accessMutationCommand() {
-  const child = Bun.spawn([process.execPath, "run", "test:mutation", "request-access"], {
+export async function selectedMutationCommand(group: MutationGroupName) {
+  const targets: readonly MutationTarget[] = MutationTargetsByGroup[group];
+  const child = Bun.spawn([process.execPath, "run", "test:mutation", group], {
     cwd: workspaceRoot,
     stdout: "ignore",
     stderr: "inherit",
@@ -137,22 +221,22 @@ export async function accessMutationCommand() {
   });
   try {
     if ((await child.exited) !== 0 || child.signalCode)
-      throw new Error("The access mutation command failed.");
+      throw new Error("The selected mutation command failed.");
     const actual = [];
     const expected = [];
-    for (const target of RequestAccessMutationTargets) {
-      const report = JSON.parse(await readFile(target.result, "utf8"));
+    for (const target of targets) {
+      const report = await readMutationReport(target.result);
       actual.push({
         baseline: report.baseline,
         sourceHash: report.sourceHash,
         mutants: report.mutants,
       });
       expected.push({
-        baseline: "pass",
+        baseline: MutationSettings.pass,
         sourceHash: createHash("sha256")
           .update(await readFile(target.source))
           .digest("hex"),
-        mutants: target.mutants.map((entry) => ({ id: entry.id, status: "killed" })),
+        mutants: target.mutants.map((entry) => ({ id: entry.id, status: MutationSettings.killed })),
       });
     }
     return { actual, expected };
@@ -177,6 +261,9 @@ export async function stageMutationGuide(hash: string) {
     "Two account issuer and audience mutations and two owner access mutations caused assertion failures after passing unchanged tests.",
     "Three request access mutations checked saved versions, current account links, and policy changes during an active write. Each caused assertion failures after passing unchanged tests.",
     "An unchanged test bundle can reuse a passing baseline with the exact same SHA-256 during this command. Every changed mutant still runs its own tests.",
+    "At most two source groups ran at once, with separate temporary test files. Each group retained its passing baseline and every registered mutation.",
+    "Six broken parallel work rules caused assertion failures. They checked eager starts, skipped cleanup waits, replaced errors, lost empty errors, new work after failure, and changed input lists.",
+    "Separate command fixtures refused a failed baseline, a surviving mutation, and a failed build. None reported a killed mutation or changed its source file.",
     "Mutation checks for the full product remain unfinished.",
   ]);
 }

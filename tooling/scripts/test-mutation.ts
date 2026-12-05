@@ -3,14 +3,13 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import {
+  AllMutationTargets,
   FileEncoding,
-  MutationGroup,
   MutationSettings,
-  MutationTargets,
-  RequestAccessMutationTargets,
+  MutationTargetsByGroup,
 } from "@titan/constants";
 import { dashboardMutationReport, MutationMessages } from "@titan/messages";
-import { readResponseBytes } from "@titan/streams";
+import { mapCapped, readResponseBytes } from "@titan/streams";
 import { MutationSelectionSchema, type MutationTarget } from "@titan/types";
 
 async function bundle(directory: string, source: string, target: MutationTarget): Promise<string> {
@@ -28,6 +27,8 @@ async function bundle(directory: string, source: string, target: MutationTarget)
         },
       },
     ],
+  }).catch(() => {
+    throw new Error(MutationMessages.buildFailed);
   });
   const output = result.outputs[0];
   if (!result.success || !output || result.outputs.length !== 1)
@@ -104,20 +105,18 @@ async function targetMutations(
       ),
     );
     await writeFile(target.report, dashboardMutationReport(hash, rows, target.source));
-    if (rows.some((row) => row.status !== MutationSettings.killed)) process.exitCode = 1;
+    if (rows.some((row) => row.status !== MutationSettings.killed))
+      throw new Error(MutationMessages.survived);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
 }
 async function main(): Promise<void> {
   const [group] = MutationSelectionSchema.parse(process.argv.slice(2));
-  const targets =
-    group === MutationGroup.base
-      ? MutationTargets
-      : group === MutationGroup.access
-        ? RequestAccessMutationTargets
-        : [...MutationTargets, ...RequestAccessMutationTargets];
+  const targets = group ? MutationTargetsByGroup[group] : AllMutationTargets;
   const passedBaselines = new Set<string>();
-  for (const target of targets) await targetMutations(target, passedBaselines);
+  await mapCapped(targets, MutationSettings.parallelTargets, (target) =>
+    targetMutations(target, passedBaselines),
+  );
 }
 await main();

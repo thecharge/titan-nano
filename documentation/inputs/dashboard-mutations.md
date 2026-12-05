@@ -8,7 +8,9 @@ Run the public command from the repository root:
 bun run test:mutation
 ```
 
-The command first runs the unchanged renderer tests. It then builds a separate temporary test bundle for each source change. It keeps the working source unchanged. A failed build or a timeout stops scoring. Each mutation must cause a test assertion to fail.
+Each source group first runs its unchanged tests. It then builds a separate temporary test bundle for each source change. It keeps the working source unchanged. A failed build or a timeout stops scoring. Each mutation must cause a test assertion to fail.
+
+At most two source groups run at once. Each group uses its own temporary folder and runs its mutations in order. A failure stops new groups from starting. The command waits for active groups to finish and remove their temporary files before it returns an error.
 
 ```mermaid
 flowchart LR
@@ -45,13 +47,16 @@ Four account issuer, audience, local owner, and proved owner mutations exercise 
 
 Three request access mutations check saved sign-in versions, current account links, and changes during an active write. Their tests use real PostgreSQL transactions. The tests pause a write and check which database process blocks a settings change.
 
-The complete command runs every registered mutation. You can run its two groups separately:
+Six parallel work mutations check lazy starts, cleanup waits, and new work after failure. They also check that the first error survives. This includes errors with an empty value. A changed input list cannot add or replace queued work.
+
+The complete command runs every registered mutation. You can run its three groups separately:
 
 ```bash
 bun run test:mutation base
 bun run test:mutation request-access
+bun run test:mutation parallel-work
 ```
 
-The end-to-end producer checks both groups. Each group retains its own command time limit. No build error or timeout counts as a killed mutation.
+The end-to-end producer checks all three groups. Each group retains its own command time limit. No build error or timeout counts as a killed mutation.
 
 {{results}}

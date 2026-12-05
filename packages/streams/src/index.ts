@@ -4,6 +4,8 @@ import { dirname, join, resolve } from "node:path";
 import { FileSettings } from "@titan/constants";
 import { FileMessages, SdkMessages } from "@titan/messages";
 
+export { mapCapped } from "./parallel.ts";
+
 export async function atomicWrite(path: string, contents: string | Uint8Array): Promise<void> {
   const size = contents instanceof Uint8Array ? contents.byteLength : Buffer.byteLength(contents);
   if (size > FileSettings.maximumBytes) throw new RangeError(FileMessages.limit);

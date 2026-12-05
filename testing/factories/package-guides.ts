@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { TitanClient } from "@titan/sdk";
+import { mapCapped } from "@titan/streams";
 import { CatalogResultSchema } from "@titan/types";
 import { skill } from "./catalog.ts";
 import { commandJourney } from "./commands.ts";
@@ -81,6 +82,9 @@ export async function packageDocumentationJourney() {
       arguments: { id: created.result.id },
     });
     const record = CatalogResultSchema.parse(read.structuredContent).result;
+    const parallel = await mapCapped([created.result.id, created.result.id], 2, (id) =>
+      sdk.call("catalog.get", { id }),
+    );
     const dashboard = await fetch(new URL("/dashboard", fixture.server.url));
     const openapi = await fetch(new URL("/openapi.json", fixture.server.url));
     await fixture.telemetry.flush();
@@ -88,6 +92,8 @@ export async function packageDocumentationJourney() {
     return {
       command,
       same: record.id === created.result.id && record.revision === created.result.revision,
+      recordId: record.id,
+      parallel: parallel.map((entry) => entry.result.id),
       title: record.content.title,
       dashboard: dashboard.status,
       openapi: openapi.status,
@@ -106,6 +112,7 @@ export async function writePackageGuide(slug: string, directory: string) {
   await stageGuide(id, [
     "- The local command started and stopped with real PostgreSQL.",
     "- The SDK created a skill. MCP read the same saved revision.",
+    "- Two bounded parallel SDK reads returned the same saved skill.",
     "- The test checked HTTP dashboard and OpenAPI responses and flushed operation telemetry.",
     "- This is a workspace integration check. Full release and installed-package checks remain separate.",
   ]);

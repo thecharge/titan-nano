@@ -42,7 +42,10 @@ export const MutationSettings = {
   stderr: "pipe",
   stdout: "ignore",
   timeout: 10000,
+  parallelTargets: 2,
   limit: 1048576,
+  maximumMutants: 256,
+  pathLength: 1024,
   kill: "SIGKILL",
   sha256: "sha256",
   hex: "hex",
@@ -53,7 +56,53 @@ export const MutationSettings = {
   resultPattern: /\n\s+[1-9][0-9]* fail\n/,
   ran: "Ran ",
 } as const;
-export const MutationGroup = { base: "base", access: "request-access" } as const;
+export const MutationGroup = {
+  base: "base",
+  access: "request-access",
+  parallel: "parallel-work",
+} as const;
+export const ParallelMutations = [
+  {
+    id: "start-every-item",
+    search: "Math.min(concurrency, items.length)",
+    replacement: "items.length",
+  },
+  {
+    id: "skip-active-work-drain",
+    search: "for (const worker of workers) await worker;",
+    replacement: "for (const worker of workers) void worker;",
+  },
+  {
+    id: "replace-first-work-failure",
+    search: "if (!failed) failure = error;",
+    replacement: "failure = error;",
+  },
+  {
+    id: "lose-empty-work-failure",
+    search: "if (failed) throw failure;",
+    replacement: "if (failure) throw failure;",
+  },
+  {
+    id: "admit-work-after-failure",
+    search: "while (!failed)",
+    replacement: "while (true)",
+  },
+  {
+    id: "follow-changed-input-list",
+    search: "const items = values.slice();",
+    replacement: "const items = values;",
+  },
+] as const;
+export const ParallelMutationTargets = [
+  {
+    source: "packages/streams/src/parallel.ts",
+    test: "testing/unit/streams/parallel.test.ts",
+    filter: /packages\/streams\/src\/parallel\.ts$/,
+    result: ".titan-delivery/documentation-stage/parallel-mutation.json",
+    report: ".titan-delivery/documentation-stage/parallel-mutation.md",
+    mutants: ParallelMutations,
+  },
+] as const;
 export const RequestVersionMutations = [
   { id: "ignore-request-access-version", search: "COALESCE(a.revision,0)=$3", replacement: "true" },
   {
@@ -406,4 +455,14 @@ export const MutationTargets = [
     report: ".titan-delivery/documentation-stage/owner-access-mutation.md",
     mutants: OwnerAccessMutations,
   },
+] as const;
+export const MutationTargetsByGroup = {
+  [MutationGroup.base]: MutationTargets,
+  [MutationGroup.access]: RequestAccessMutationTargets,
+  [MutationGroup.parallel]: ParallelMutationTargets,
+} as const;
+export const AllMutationTargets = [
+  ...MutationTargets,
+  ...RequestAccessMutationTargets,
+  ...ParallelMutationTargets,
 ] as const;

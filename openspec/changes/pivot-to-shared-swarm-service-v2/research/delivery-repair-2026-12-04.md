@@ -721,3 +721,29 @@ Two blocked policy-read tests passed with six assertions in 10.72 seconds. Each 
 The full run also found unloaded documentation images, followed by fixture timeouts and unavailable guides. The browser check now waits for each image to finish loading within its existing timeout. It still requires a nonzero image width. The focused documentation run passed all 16 tests with 94 assertions in 29.66 seconds. This does not establish that the full-run failure sequence is resolved. The complete corrected run must pass before this candidate is committed.
 
 That full run ended with 1,449 passing tests, 28 failures, and four errors in 570.38 seconds. Coverage found one file with three missed lines. A timed-out tamper test could leave a changed documentation path in the shared process. Later tests then read the wrong guide folder. Tamper checks now use a separate server process with its own configured folder. They do not change the parent process environment. The corrected documentation run passed all 16 tests and 94 assertions in 29.17 seconds. Types and formatting also passed. All image, tamper, permission, and coverage checks remain required in the next complete run.
+
+## Request access repair checked and pushed
+
+The corrected tree was `b036ea7a37cab04edeeb2b93c9cf3b163e3dcb0a`. Its complete gate passed 1,477 tests and 3,561 assertions in 564.84 seconds. It matched ten snapshots. Coverage checked 159 source files with no line or function gaps. All 47 selected mutations caused assertion failures after passing unchanged tests.
+
+Commit `56349a47` reached the review branch with normal hooks. GitHub Actions was disabled before the push. Local and remote branch heads matched. The root guide run passed 482 tests and 1,751 assertions in 404.85 seconds. Its package contained all 42 registered guides, with none missing or extra. Source documentation checks and owned links passed.
+
+The actual replacement container matched the checked bundle and guide hashes. Its bundle hash was `f79e743c808608e007b87af087cfb6e0346eb4824af090c8fb6724b7bcee47ff`. Its guide hash was `950d7c01b0bc3306a4135082ad546c31424cbcd535635f6419493aee1817fa1c`. Official MCP calls passed all 16 account checks. Refused actions required an actual access-denied code or HTTP 403. Local mode and the original owner links were restored.
+
+Titan saved the implementation report and marked it as awaiting review. This is not independent approval. The running pair remains one server and one PostgreSQL database on Linux Podman. Request race tests used real PostgreSQL source fixtures. The packaged container check did not inject those races. Manual replacement does not prove automatic upgrades. Full v2 remains incomplete, with two accepted tasks out of 274.
+
+## Bounded parallel checks in progress
+
+The base mutation group took 89.47 seconds in the complete run. Its existing command limit is 90 seconds. The next candidate runs at most two source groups at once. Each group keeps its own temporary folder, unchanged baseline, and complete mutation list. Changed mutants still run separately. No timeout or scoring rule was weakened.
+
+The shared helper starts work only when a place is free. It keeps result order, stops new work after failure, and waits for active work before rejecting. Sixteen focused cases passed with 36 assertions. Five broken helper rules each caused assertion failures after unchanged tests passed. These cover eager starts, skipped cleanup waits, replaced errors, lost empty errors, and new work after failure.
+
+On this host, the earlier two-group command then passed in 65.75 seconds. Its base group took 57.31 seconds. The request access group took 7.84 seconds. This is one local comparison, not a complete performance report. The expanded three-group command and complete gate remain required for the new candidate.
+
+Review also found that the startup guide still claimed four database versions. Its tests actually required six. The generated text now uses the checked run results for that count. The current guide must be generated again before packaging.
+
+The expanded command passed six tests and 62 assertions in 69.05 seconds. Its base group took 59.69 seconds. Three command fixtures refused a failed baseline, a surviving mutation, and a failed build. None claimed a kill or changed its source. The build fixture first found a raw compiler error. The runner now returns its checked build-failure message when the compiler rejects. All three refusal cases then passed.
+
+Typed report parsing also found widened expected values and an imprecise process-stream type. The fixtures now use the shared result constants and the checked process type. Type checking then passed. This does not turn a failed check into a mutation kill.
+
+Further review found that a caller could change the input list while work was queued. The helper now copies its bounded input list before starting actions. Eighteen focused tests passed with 38 assertions. All six broken helper rules then caused assertion failures. The new rule catches later additions and replacements. A fresh complete gate remains required after this correction.

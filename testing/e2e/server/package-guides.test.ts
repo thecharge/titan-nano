@@ -16,6 +16,7 @@ test.each(packageGuideCases)(
     expect(observed.command.exit).toBe(0);
     expect(observed.command.status).toBe(200);
     expect(observed.same).toBe(true);
+    expect(observed.parallel).toEqual([observed.recordId, observed.recordId]);
     expect(observed.title).toBe("Package guide skill");
     expect(observed.dashboard).toBe(200);
     expect(observed.openapi).toBe(200);

@@ -32,6 +32,7 @@ Producer: `package-server`.
 
 - The local command started and stopped with real PostgreSQL.
 - The SDK created a skill. MCP read the same saved revision.
+- Two bounded parallel SDK reads returned the same saved skill.
 - The test checked HTTP dashboard and OpenAPI responses and flushed operation telemetry.
 - This is a workspace integration check. Full release and installed-package checks remain separate.
 

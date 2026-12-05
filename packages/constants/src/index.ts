@@ -5,6 +5,8 @@ import { PeopleOperations, PeopleSql } from "./people.ts";
 import { RunOperations, RunSql } from "./runs.ts";
 import { SettingsSql } from "./settings.ts";
 import { Support } from "./support.ts";
+
+export * from "./parallel.ts";
 export const CatalogKind = {
   knowledge: "knowledge",
   skill: "skill",

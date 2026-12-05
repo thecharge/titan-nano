@@ -1,19 +1,43 @@
 import { expect, test } from "bun:test";
 import {
-  accessMutationCommand,
   mutationCommand,
+  mutationFailureCases,
+  refusedMutationCommand,
+  selectedMutationCommand,
   stageMutationGuide,
 } from "../../factories/mutation.ts";
 
 let accessChecked = false;
+let parallelChecked = false;
+let refusedChecked = 0;
+test.each(mutationFailureCases)(
+  "refuses invalid mutation scoring: $mode",
+  async (fixture) => {
+    const result = await refusedMutationCommand(fixture.mode);
+    expect(result.exit).toBe(1);
+    expect(result.output).toContain(fixture.message);
+    expect(result.report).toBe(fixture.report);
+    expect(result.killed).toBe(0);
+    expect(result.unchanged).toBe(true);
+    refusedChecked++;
+  },
+  20000,
+);
+test("checks bounded work mutations through the public command", async () => {
+  const result = await selectedMutationCommand("parallel-work");
+  expect(result.actual).toEqual(result.expected);
+  parallelChecked = true;
+}, 90000);
 test("checks request access mutations through the public command", async () => {
-  const result = await accessMutationCommand();
+  const result = await selectedMutationCommand("request-access");
   expect(result.actual).toEqual(result.expected);
   accessChecked = true;
 }, 90000);
 
 test("runs dashboard mutations through the public command and generates its guide", async () => {
   expect(accessChecked).toBe(true);
+  expect(parallelChecked).toBe(true);
+  expect(refusedChecked).toBe(mutationFailureCases.length);
   const result = await mutationCommand();
   expect(result.report.baseline).toBe("pass");
   expect(result.report.sourceHash).toBe(result.hash);

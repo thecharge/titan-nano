@@ -63,6 +63,7 @@ export * from "./test-cleanup.ts";
 export const FileMessages = {
   limit: "The file exceeds its read limit or is not a regular file.",
 } as const;
+export * from "./parallel.ts";
 export const ContainerMessages = {
   failed: "The container command failed. No other installation was changed.",
   foreign: "The named resource does not have the expected test ownership label.",
