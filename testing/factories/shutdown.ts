@@ -32,8 +32,6 @@ export async function shutdownJourney(mode: string) {
   } finally {
     server.mockRestore();
     telemetry.mockRestore();
-    await stop(true).catch(() => undefined);
-    await shutdown().catch(() => undefined);
-    await fixture.database.close();
+    await fixture.close();
   }
 }

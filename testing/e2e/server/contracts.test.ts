@@ -14,9 +14,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await client?.close();
-  await fixture?.server.stop(true);
-  await fixture?.telemetry.shutdown();
-  await fixture?.database.close();
+  await fixture?.close();
 });
 
 test.each(validContents)(

@@ -195,9 +195,7 @@ export async function dashboardDom(mode: string) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
       else Reflect.deleteProperty(globalThis, key);
     }
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 

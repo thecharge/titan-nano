@@ -56,9 +56,7 @@ export async function builtinSkillJourney(mode: string) {
     };
   } finally {
     await client.close();
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 
@@ -81,8 +79,6 @@ export async function refusedBuiltinChange(mode: string) {
     };
   } finally {
     await client.close();
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }

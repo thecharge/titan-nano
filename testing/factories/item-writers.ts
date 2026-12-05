@@ -4,6 +4,7 @@ import { serveLocal } from "@titan/server";
 import { type CatalogContent, CatalogResultSchema, type CatalogUpdate } from "@titan/types";
 import { writerBrowser } from "./browser-process.ts";
 import { FixtureDatabase } from "./catalog.ts";
+import { closeFixtureResources } from "./fixture-cleanup.ts";
 import { privateContents } from "./item-privacy.ts";
 import { api, mcpClient, serverFixture } from "./server.ts";
 
@@ -23,13 +24,8 @@ async function writerFixture(content: CatalogContent) {
   const server = serveLocal(fixture.catalog, peer, fixture.telemetry);
   const mcp = await mcpClient(server.url);
   const sdk = new TitanClient({ origin: server.url.origin });
-  const close = async () => {
-    await mcp.close();
-    await server.stop(true);
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
-  };
+  const close = () =>
+    closeFixtureResources([() => mcp.close(), () => server.stop(true), () => fixture.close()]);
   try {
     const ownContent =
       content.kind === "knowledge" ? { ...content, ownerId: fixture.identity.identityId } : content;

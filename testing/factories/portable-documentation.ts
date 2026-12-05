@@ -15,6 +15,11 @@ import { installServerPreview } from "../../tooling/scripts/bootstrap-install.ts
 import { packServer } from "../../tooling/scripts/pack.ts";
 import { packageDocumentation } from "../../tooling/scripts/portable-documentation.ts";
 import { commandFixture, workspaceRoot } from "./commands.ts";
+import {
+  closeFixtureResources,
+  removeFixtureWorkspace,
+  stopFixtureProcess,
+} from "./fixture-cleanup.ts";
 
 const image = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+V0AAAAASUVORK5CYII=",
@@ -96,6 +101,7 @@ async function response(url: URL) {
 export async function portableGuideJourney(mode: string) {
   const root = await mkdtemp(join(tmpdir(), "titan-portable-docs-"));
   let child: ReturnType<typeof Bun.spawn> | undefined;
+  const fixture = commandFixture();
   try {
     await portableDocumentationSource(root);
     const archive = await packServer(root);
@@ -108,7 +114,6 @@ export async function portableGuideJourney(mode: string) {
     await rm(join(root, ".titan-delivery"), { recursive: true });
     const cwd = join(root, "empty-working-folder");
     await mkdir(cwd);
-    const fixture = commandFixture();
     const running = Bun.spawn([process.execPath, entry, "serve"], {
       cwd,
       env: fixture.environment,
@@ -126,9 +131,11 @@ export async function portableGuideJourney(mode: string) {
     if (mode.startsWith("recover")) return await recoverGuide(install, mode, url);
     return await response(url);
   } finally {
-    child?.kill("SIGTERM");
-    if (child) await child.exited;
-    await rm(root, { recursive: true, force: true });
+    await closeFixtureResources([
+      () => stopFixtureProcess(child),
+      () => removeFixtureWorkspace(fixture.identity.workspaceId),
+      () => rm(root, { recursive: true, force: true }),
+    ]);
   }
 }
 

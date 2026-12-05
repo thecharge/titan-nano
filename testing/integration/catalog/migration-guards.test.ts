@@ -5,7 +5,7 @@ import { changedMigrationHistory } from "../../factories/migrations.ts";
 test.each(["current", "repeat"])("keeps matching saved database changes: %s", async (mode) => {
   const result = await changedMigrationHistory(mode);
   expect(result.failure).toBeNull();
-  expect(result.before.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  expect(result.before.map((row) => row.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   expect(result.after).toEqual(result.before);
 });
 

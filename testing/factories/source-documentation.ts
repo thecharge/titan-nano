@@ -102,8 +102,6 @@ export async function sourceDocumentation(mode: string) {
     await lstat(archive)
       .then(() => rm(archive))
       .catch(() => undefined);
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }

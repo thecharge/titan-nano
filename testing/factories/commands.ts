@@ -3,6 +3,11 @@ import { McpToolName, OperationName } from "@titan/constants";
 import { CatalogResultSchema } from "@titan/types";
 import { FixtureDatabase, newOwner, skill } from "./catalog.ts";
 import { stageGuide } from "./documentation.ts";
+import {
+  closeFixtureResources,
+  removeFixtureWorkspace,
+  stopFixtureProcess,
+} from "./fixture-cleanup.ts";
 import { workspaceRoot } from "./paths.ts";
 import { freePort } from "./ports.ts";
 import { api, mcpClient } from "./server.ts";
@@ -66,9 +71,11 @@ export async function commandJourney() {
       exit: await child.exited,
     };
   } finally {
-    await client?.close();
-    child.kill("SIGTERM");
-    await child.exited;
+    await closeFixtureResources([
+      async () => client?.close(),
+      () => stopFixtureProcess(child),
+      () => removeFixtureWorkspace(fixture.identity.workspaceId),
+    ]);
   }
 }
 

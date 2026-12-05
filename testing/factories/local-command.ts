@@ -3,7 +3,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Telemetry } from "@titan/telemetry";
+import { SavedInstallationSchema } from "@titan/types";
 import { FixtureDatabase } from "./catalog.ts";
+import { removeFixtureWorkspace } from "./fixture-cleanup.ts";
 import { freePort } from "./ports.ts";
 import { serverFixture } from "./server.ts";
 
@@ -85,10 +87,15 @@ export async function parentLifecycle(mode: string) {
     TITAN_WORKSPACE_NAME: "Parent test workspace",
     TITAN_PORT: String(freePort()),
   };
+  let workspaceId: string | undefined =
+    mode === "serve" ? environment.TITAN_WORKSPACE_ID : undefined;
   try {
     if (mode === "bootstrap" || mode === "doctor" || mode === "start") {
       const setup = await parentCommand(["entry", "bootstrap", state], environment);
       if (setup.code !== 0) throw new Error("Fixture bootstrap failed.");
+      workspaceId = SavedInstallationSchema.parse(
+        await Bun.file(join(state, "settings.json")).json(),
+      ).workspaceId;
       if (mode === "bootstrap") return setup;
       return await parentCommand(["entry", mode, state], environment);
     }
@@ -99,6 +106,7 @@ export async function parentLifecycle(mode: string) {
       );
     return await parentCommand(["entry", mode], environment);
   } finally {
+    if (workspaceId) await removeFixtureWorkspace(workspaceId);
     await rm(root, { recursive: true, force: true });
   }
 }
@@ -107,6 +115,7 @@ export async function diagnosticCommand(mode: string) {
   const fixture = await serverFixture();
   const root = await mkdtemp(join(tmpdir(), "titan-doctor-source-"));
   const state = join(root, "state");
+  let workspaceId: string | undefined;
   try {
     if (mode === "denied")
       await fixture.database.unsafe(FixtureDatabase.revoke, [
@@ -120,6 +129,9 @@ export async function diagnosticCommand(mode: string) {
       TITAN_PORT: String(fixture.server.port),
     });
     if (setup.code) throw new Error("Setup failed.");
+    workspaceId = SavedInstallationSchema.parse(
+      await Bun.file(join(state, "settings.json")).json(),
+    ).workspaceId;
     if (mode === "locked") {
       await writeFile(join(state, ".setup-lock"), "", { mode: 0o600 });
       return await parentCommand(["entry", "bootstrap", state]);
@@ -139,15 +151,15 @@ export async function diagnosticCommand(mode: string) {
     }
     return await parentCommand(["entry", "doctor", state]);
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
+    if (workspaceId) await removeFixtureWorkspace(workspaceId);
     await rm(root, { recursive: true, force: true });
   }
 }
 
 export async function startupFailure(mode: string) {
   const fixture = await serverFixture();
+  const workspaceId = crypto.randomUUID();
   const shutdown = Telemetry.prototype.shutdown;
   const failure = spyOn(Telemetry.prototype, "shutdown").mockImplementation(async function (
     this: Telemetry,
@@ -161,15 +173,14 @@ export async function startupFailure(mode: string) {
         mode === "database"
           ? `postgres://titan_test@127.0.0.1:${freePort()}/missing`
           : FixtureDatabase.url,
-      TITAN_WORKSPACE_ID: crypto.randomUUID(),
+      TITAN_WORKSPACE_ID: workspaceId,
       TITAN_OWNER_ID: crypto.randomUUID(),
       TITAN_WORKSPACE_NAME: "Startup failure fixture",
       TITAN_PORT: mode === "occupied" ? String(fixture.server.port) : String(freePort()),
     });
   } finally {
     failure.mockRestore();
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
+    await removeFixtureWorkspace(workspaceId);
   }
 }

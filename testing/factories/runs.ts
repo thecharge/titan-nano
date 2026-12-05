@@ -12,6 +12,7 @@ import { serveLocal } from "@titan/server";
 import { type RunRecord, RunRecordSchema, RunResultSchema, type Transaction } from "@titan/types";
 import { workflowRunBrowser } from "./browser-process.ts";
 import { FixtureDatabase, skill } from "./catalog.ts";
+import { closeFixtureResources } from "./fixture-cleanup.ts";
 import { api, mcpClient, serverFixture } from "./server.ts";
 
 async function runFixture() {
@@ -89,10 +90,7 @@ async function usingRun<T>(
   try {
     return await work(fixture);
   } finally {
-    await fixture.client.close();
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await closeFixtureResources([() => fixture.client.close(), () => fixture.close()]);
   }
 }
 function claim(record: RunRecord, sessionId: string, step = "build") {

@@ -60,8 +60,6 @@ export async function transportFailure(mode: string) {
   } finally {
     handle.mockRestore();
     close.mockRestore();
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }

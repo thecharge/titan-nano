@@ -3,6 +3,7 @@ import { TitanClient, TitanClientError } from "@titan/sdk";
 import { serveLocal } from "@titan/server";
 import { EventResultSchema, ReadEventsSchema } from "@titan/types";
 import { FixtureDatabase, skill } from "./catalog.ts";
+import { closeFixtureResources } from "./fixture-cleanup.ts";
 import { api, serverFixture } from "./server.ts";
 
 export async function sdkContinuityFixture(mode: string) {
@@ -76,10 +77,7 @@ export async function sdkContinuityFixture(mode: string) {
     origins,
     requested: requested.promise,
     async close() {
-      await proxy.stop(true);
-      await fixture.server.stop(true);
-      await fixture.telemetry.shutdown();
-      await fixture.database.close();
+      await closeFixtureResources([() => proxy.stop(true), () => fixture.close()]);
     },
   };
 }

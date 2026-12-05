@@ -83,9 +83,7 @@ export async function itemPrivacy(content: CatalogContent) {
   } finally {
     await client.close();
     await server.stop(true);
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 
@@ -120,9 +118,7 @@ export async function duplicateItems(mode: string) {
       events: (await fixture.catalog.events(fixture.identity, {})).events.length,
     };
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 
@@ -169,9 +165,7 @@ export async function dependencyPrivacy(mode: string) {
       return { allowed: false, error: error.message };
     }
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 
@@ -213,9 +207,7 @@ export async function foreignDeduplication() {
       own: (await fixture.catalog.list(peer, {})).length,
     };
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 
@@ -231,8 +223,6 @@ export async function privacyAuthoring(mode: string) {
       records: await fixture.catalog.list(fixture.identity, {}),
     };
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }

@@ -101,9 +101,7 @@ export async function packageDocumentationJourney() {
     };
   } finally {
     await client.close();
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 
@@ -114,6 +112,12 @@ export async function writePackageGuide(slug: string, directory: string) {
     "- The SDK created a skill. MCP read the same saved revision.",
     "- Two bounded parallel SDK reads returned the same saved skill.",
     "- The test checked HTTP dashboard and OpenAPI responses and flushed operation telemetry.",
+    ...(slug === "testing"
+      ? [
+          "- Test data cleanup kept another workspace intact after normal shutdown and an injected stop failure.",
+          "- Local and container file startup cases removed their own workspaces after source and child process shutdown.",
+        ]
+      : []),
     "- This is a workspace integration check. Full release and installed-package checks remain separate.",
   ]);
   const generated = await readFile(
@@ -126,8 +130,6 @@ export async function writePackageGuide(slug: string, directory: string) {
     const response = await fetch(new URL(`/dashboard?view=docs&doc=${id}`, fixture.server.url));
     return { generated, status: response.status, page: await response.text() };
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }

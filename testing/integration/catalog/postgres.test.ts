@@ -1,20 +1,17 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { Catalog } from "@titan/catalog";
 import { AccessRole, CatalogState, ErrorCode } from "@titan/constants";
-import { SQL } from "bun";
 import { FixtureDatabase, newOwner, skill, validContents } from "../../factories/catalog.ts";
-import { catalogHelpers } from "../../factories/postgres.ts";
+import { isolatedCatalogFixture } from "../../factories/postgres.ts";
 
-const database = new SQL(FixtureDatabase.url, { max: 2, connectionTimeout: 5 });
-const catalog = new Catalog(database);
-const { member, prepare, rejectedMember } = catalogHelpers(database, catalog);
+const fixture = isolatedCatalogFixture();
+const { database, catalog, member, prepare, rejectedMember } = fixture;
 
 beforeAll(async () => {
-  await catalog.initialize();
+  await fixture.initialize();
 });
 
 afterAll(async () => {
-  await database.close();
+  await fixture.close();
 });
 
 test.each(validContents)("persists and retains catalog history: $kind", async (content) => {

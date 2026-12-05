@@ -17,8 +17,6 @@ export async function dashboardDatabaseFailure(path: string, closed: boolean) {
       internal: text.includes("INTERNAL_ERROR"),
     };
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }

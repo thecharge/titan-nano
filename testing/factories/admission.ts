@@ -59,9 +59,7 @@ export async function admissionJourney(transport: string) {
 }
 
 export async function closeAdmission(fixture: Awaited<ReturnType<typeof serverFixture>>) {
-  await fixture.server.stop(true);
-  await fixture.telemetry.shutdown();
-  await fixture.database.close();
+  await fixture.close();
 }
 
 export async function competingAdmission(limit: number) {
@@ -128,10 +126,10 @@ export async function changedAdmission(mode: string) {
 
 export async function isolatedAdmission(mode: string) {
   const fixture = await serverFixture();
-  const identity = {
-    workspaceId: mode === "person" ? fixture.identity.workspaceId : crypto.randomUUID(),
-    identityId: crypto.randomUUID(),
-  };
+  const identity =
+    mode === "person"
+      ? { workspaceId: fixture.identity.workspaceId, identityId: crypto.randomUUID() }
+      : await fixture.extraWorkspace("Isolated request window");
   try {
     await configureAdmission(fixture, 1);
     await admissionCall(fixture.server.url, "api");
@@ -140,7 +138,7 @@ export async function isolatedAdmission(mode: string) {
         "INSERT INTO titan_membership(workspace_id,identity_id,role) VALUES ($1,$2,'reader')",
         [identity.workspaceId, identity.identityId],
       );
-    else await fixture.catalog.initializeOwner(identity, "Isolated request window");
+
     const other = serveLocal(fixture.catalog, identity, fixture.telemetry);
     try {
       return {

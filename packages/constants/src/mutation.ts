@@ -62,7 +62,32 @@ export const MutationGroup = {
   parallel: "parallel-work",
   documentation: "documentation-package",
   writers: "item-writers",
+  telemetry: "telemetry-index",
 } as const;
+export const TelemetryIndexMutationTargets = [
+  {
+    source: "packages/constants/src/index.ts",
+    test: "testing/integration/catalog/telemetry-index.test.ts",
+    filter: /packages\/constants\/src\/index\.ts$/,
+    result: ".titan-delivery/documentation-stage/telemetry-index-mutation.json",
+    report: ".titan-delivery/documentation-stage/telemetry-index-mutation.md",
+    mutants: [
+      {
+        id: "omit-workspace-telemetry-index",
+        search:
+          "CREATE INDEX titan_telemetry_workspace_sequence ON titan_telemetry(workspace_id,sequence)",
+        replacement: "SELECT 1",
+      },
+      {
+        id: "put-telemetry-workspace-last",
+        search:
+          "CREATE INDEX titan_telemetry_workspace_sequence ON titan_telemetry(workspace_id,sequence)",
+        replacement:
+          "CREATE INDEX titan_telemetry_workspace_sequence ON titan_telemetry(sequence,workspace_id)",
+      },
+    ],
+  },
+] as const;
 export const WriterMutationTargets = [
   {
     source: "packages/catalog/src/index.ts",
@@ -581,6 +606,7 @@ export const MutationTargetsByGroup = {
   [MutationGroup.parallel]: ParallelMutationTargets,
   [MutationGroup.documentation]: DocumentationMutationTargets,
   [MutationGroup.writers]: WriterMutationTargets,
+  [MutationGroup.telemetry]: TelemetryIndexMutationTargets,
 } as const;
 export const AllMutationTargets = [
   ...MutationTargets,
@@ -588,4 +614,5 @@ export const AllMutationTargets = [
   ...ParallelMutationTargets,
   ...DocumentationMutationTargets,
   ...WriterMutationTargets,
+  ...TelemetryIndexMutationTargets,
 ] as const;

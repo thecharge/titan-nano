@@ -23,9 +23,7 @@ export async function pipelineAccess(
       pipelineResponse(fixture.server.url, operation, input, stream),
     );
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 
@@ -73,9 +71,7 @@ export async function pipelineDiscoveryAccess(role: string, query: string) {
       discoveryResponse(fixture.server.url, query),
     );
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 
@@ -92,8 +88,6 @@ export async function pipelineDiscoveryQuota(query: string) {
     const second = await discoveryResponse(fixture.server.url, "?limit=1");
     return { first, second };
   } finally {
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }

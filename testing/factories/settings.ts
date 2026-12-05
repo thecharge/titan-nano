@@ -145,8 +145,7 @@ export async function isolatedSettings(
   fixture: Awaited<ReturnType<typeof serverFixture>>,
   size: number,
 ) {
-  const identity = { workspaceId: crypto.randomUUID(), identityId: crypto.randomUUID() };
-  await fixture.catalog.initializeOwner(identity, "Other settings workspace");
+  const identity = await fixture.extraWorkspace("Other settings workspace");
   const previous = await fixture.catalog.settings.read(identity);
   await fixture.catalog.settings.update(identity, {
     expectedRevision: previous.revision,

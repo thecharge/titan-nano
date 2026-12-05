@@ -140,12 +140,11 @@ export async function hiddenEvents(
   scope: string,
 ) {
   const before = await eventsThrough(fixture, "api");
-  const other = {
-    workspaceId: scope === "workspace" ? crypto.randomUUID() : fixture.identity.workspaceId,
-    identityId: crypto.randomUUID(),
-  };
-  if (scope === "workspace") await fixture.catalog.initializeOwner(other, "Other workspace");
-  else
+  const other =
+    scope === "workspace"
+      ? await fixture.extraWorkspace("Other workspace")
+      : { workspaceId: fixture.identity.workspaceId, identityId: crypto.randomUUID() };
+  if (scope !== "workspace")
     await fixture.database.unsafe(FixtureDatabase.membership, [
       other.workspaceId,
       other.identityId,

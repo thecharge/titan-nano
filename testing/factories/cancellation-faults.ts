@@ -55,9 +55,7 @@ export async function blockedHealthRead(mode: string) {
   } finally {
     if (descriptor) Object.defineProperty(Bun, "SQL", descriptor);
     access.mockRestore();
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close({ timeout: 1 });
+    await fixture.close();
     await rm(root, { recursive: true, force: true });
   }
 }

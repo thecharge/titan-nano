@@ -5,6 +5,7 @@ import {
   invalidFileCommand,
   sourceFileCommand,
 } from "../../factories/file-configuration.ts";
+import { fixtureWorkspaceExists } from "../../factories/fixture-cleanup.ts";
 
 test.each(["local", "container"])(
   "reads checked %s configuration through the config package",
@@ -20,6 +21,8 @@ test.each(["local", "container"])("executes the %s file startup source path", as
   expect(result.code).toBe(0);
   expect(result.stdout).toContain("Titan is listening");
   expect(result.stderr).toBe("");
+  expect(result.workspaceId).not.toBeNull();
+  expect(await fixtureWorkspaceExists(String(result.workspaceId))).toBe(false);
 });
 
 test.each(["missing", "extra"])(
@@ -52,5 +55,6 @@ test.each(["local", "container"])(
       { id: "d58f6dc9-fb18-4112-8e55-8003ddf23fcb", title: "Work through Titan" },
     ]);
     expect(result.exit).toBe(0);
+    expect(await fixtureWorkspaceExists(result.workspaceId)).toBe(false);
   },
 );

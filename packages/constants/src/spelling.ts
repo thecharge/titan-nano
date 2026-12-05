@@ -49,6 +49,8 @@ export const SpellingConfiguration = {
     "openspec/changes/*/research/user-instructions-*.md",
   ],
   words: [
+    "indexdef",
+    "schemaname",
     "AKIA",
     "binaryextensions",
     "elkjs",

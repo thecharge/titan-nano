@@ -1,9 +1,10 @@
-import type { Catalog } from "@titan/catalog";
+import { Catalog } from "@titan/catalog";
 import { AccessRole } from "@titan/constants";
 import type { CatalogContent, Database, Identity } from "@titan/types";
+import { SQL } from "bun";
 import { FixtureDatabase, skill } from "./catalog.ts";
 
-export function catalogHelpers(database: Database, catalog: Catalog) {
+function catalogHelpers(database: Database, catalog: Catalog) {
   return {
     member: (identity: Identity, role: string = AccessRole.owner) =>
       member(database, identity, role),
@@ -43,4 +44,34 @@ async function rejectedMember(database: Database, identity: Identity, role: stri
   await member(database, identity, role === "revoked" ? AccessRole.owner : role);
   if (role === "revoked")
     await database.unsafe(FixtureDatabase.revoke, [identity.workspaceId, identity.identityId]);
+}
+
+export function isolatedCatalogFixture() {
+  const database = new SQL(FixtureDatabase.url, { max: 1, connectionTimeout: 5 });
+  const catalog = new Catalog(database);
+  const schema = `titan_catalog_${crypto.randomUUID().replaceAll("-", "")}`;
+  let closing: Promise<void> | undefined;
+  return {
+    database,
+    catalog,
+    schema,
+    ...catalogHelpers(database, catalog),
+    async initialize() {
+      await database.unsafe(`CREATE SCHEMA "${schema}"`);
+      await database.unsafe(`SET search_path TO "${schema}"`);
+      await catalog.initialize();
+    },
+    close() {
+      closing ??= closeCatalogFixture(database, schema);
+      return closing;
+    },
+  };
+}
+
+async function closeCatalogFixture(database: SQL, schema: string): Promise<void> {
+  try {
+    await database.unsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+  } finally {
+    await database.close();
+  }
 }

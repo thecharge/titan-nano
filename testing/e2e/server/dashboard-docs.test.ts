@@ -24,8 +24,7 @@ beforeAll(async () => {
 }, 10000);
 afterAll(async () => {
   await native.stop();
-  await fixture.telemetry.shutdown();
-  await fixture.database.close();
+  await fixture.close();
 });
 
 test.each([

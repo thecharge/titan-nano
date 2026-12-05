@@ -799,3 +799,35 @@ The privacy and writer run passed 83 tests and 136 assertions in 23.91 seconds. 
 Five deliberate writer defects each caused test failures after unchanged tests passed. Removing the item lock first survived the new-edit tests. The added repeated-request race exposed it when reading access remained. No build error or timeout counted as a kill. A fresh complete gate and container checks remain required for this candidate. No additional v2 task is accepted by these focused checks.
 
 The next complete run passed 1,604 tests and failed five tests in 581.69 seconds. Coverage checked 163 sources with no gaps. All five failures were stale harness contract hashes after the writer field was added. The reviewed snapshot changes replace only those hashes. All behavior and snapshot checks remain enabled. This failed run did not permit a commit or push. The corrected tree requires a fresh complete run.
+
+## Item writer checks passed and pushed
+
+The corrected complete gate passed 1,609 tests and 3,792 assertions in 582.09 seconds. It matched ten snapshots. Coverage checked 163 sources with no gaps. All 65 selected mutations caused assertion failures after unchanged tests passed. The checked tree was 63871c872a17fdfffbdbb70b5f0200c977e49304.
+
+Commit d4d93c0d reached the review branch with normal hooks. Actions was disabled before the push. Local and remote branch heads matched. The serial root guide run passed 565 tests and 1,917 assertions in 416.69 seconds. The package contained all 42 guides and 24 images.
+
+The replacement app matched the checked bundle and guide hashes. Official MCP calls passed writer checks for all seven catalog types. Original owner links and local access settings were restored. Cleanup reported no failures. HTTP checks matched all 42 guide pages and 24 image hashes. Titan saved the implementation report as awaiting review. This is not independent approval or full v2 delivery.
+
+## Test data cleanup and telemetry index checks
+
+Test fixtures now remove only workspaces they created. Shutdown follows the current server after a test replaces it. Cleanup tries every resource and reports failures. Repeated close calls share one result. Extra workspaces are bounded and tracked. Command fixtures remove their own data after child processes stop. Catalog database cases use separate schemas and remove them after testing. Neighboring records remain intact.
+
+The corrected focused run passed 73 tests and 287 assertions in 74.07 seconds. It covered normal cleanup, injected shutdown failures, an already closed database, and a replacement server. Package guide output requires passing cleanup checks. The first run failed six inspection assertions because its array parameter was encoded incorrectly. Separate finite parameters fixed those assertions. No assertion was removed.
+
+A measured workspace read took 988.354 milliseconds before the index. Its query plan used a parallel table scan. Deleting the same test workspace took 806.064 milliseconds. The telemetry table occupied 555,679,744 bytes. These measurements came from the private fixture-close profile on this Linux Podman host. They are not a complete performance report.
+
+A fresh backup was saved before database change eight. Its size was 107,416,683 bytes. Its hash was c432cf37adfcf3ea3dcc9db4a5a17f1eb7ef94b101dcee49c8d2a76107b115db. The copied hash matched. PostgreSQL listed 83 archive entries without error. A restore has not been tested for this backup.
+
+Database change eight adds a telemetry index on workspace and sequence. The first seven change records stay unchanged. Nineteen migration tests passed with 74 assertions in 16.50 seconds. Old telemetry text and timestamps stayed unchanged. Name conflicts and blocked tables refused the change without advancing its history. Retrying after the obstruction was removed succeeded. The fresh complete gate remains required.
+
+After migration eight, the same workspace query used an index-only scan and took 0.022 milliseconds. Deleting its test workspace took 11.42 milliseconds. The table and its indexes occupied 607,125,504 bytes. The index adds storage and write work. These are individual before-and-after measurements on the same host, not latency guarantees.
+
+The first complete check stopped at spelling. It found two PostgreSQL field names in the new index inspection. Those exact technical terms were added to the checked word list. No file was excluded. Type checks, ownership checks, and formatting had passed before this failure. A fresh complete run is required.
+
+The next complete run passed 1,621 tests and 3,837 assertions in 600.61 seconds. Coverage checked 163 sources with no gaps. Its tree was c8f788bf8d0c770d707864003eb446127b15abcb. This result excludes later file startup cleanup changes and cannot approve that expanded candidate.
+
+The broader review found that file-based startup tests also left new workspaces behind. Source and child-process cases now remove their exact workspace after shutdown. Their tests query the database afterward and require absence. Command cleanup tries all close and file-removal steps even after a failure. A new case also injects both server and telemetry shutdown failures.
+
+The expanded focused run passed 38 tests and 231 assertions in 7.61 seconds. Both local and container configuration paths passed. Package guide output now requires these startup cleanup checks. Types and formatting passed. The expanded candidate still requires a fresh complete gate.
+
+Two deliberate index defects caused assertion failures after unchanged tests passed. One removed the index. The other moved workspace behind sequence. The public mutation command returned success only after both defects were caught. These cases are now required before the mutation guide is generated. They do not prove complete performance qualification.

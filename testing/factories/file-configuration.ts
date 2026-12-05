@@ -4,6 +4,11 @@ import { join } from "node:path";
 import { fileConfiguration } from "@titan/config";
 import { AboutResultSchema, CatalogListResultSchema } from "@titan/types";
 import { commandFixture, workspaceRoot } from "./commands.ts";
+import {
+  closeFixtureResources,
+  removeFixtureWorkspace,
+  stopFixtureProcess,
+} from "./fixture-cleanup.ts";
 import { parentCommand } from "./local-command.ts";
 import { mcpClient } from "./server.ts";
 
@@ -47,8 +52,8 @@ export async function configurationFileCase(mode: string) {
 }
 
 export async function fileServerJourney(mode: string) {
-  const root = await mkdtemp(join(tmpdir(), "titan-file-start-"));
   const settings = await configurationFileCase(mode);
+  const root = await mkdtemp(join(tmpdir(), "titan-file-start-"));
   const path = join(root, "server.json");
   await writeFile(path, JSON.stringify(settings));
   const child = Bun.spawn({
@@ -72,6 +77,7 @@ export async function fileServerJourney(mode: string) {
       ).result;
       child.kill("SIGTERM");
       return {
+        workspaceId: settings.workspaceId,
         result: AboutResultSchema.parse(response.structuredContent).result,
         skills: skills.map((record) => ({ id: record.id, title: record.content.title })),
         exit: await child.exited,
@@ -80,9 +86,11 @@ export async function fileServerJourney(mode: string) {
       await client.close();
     }
   } finally {
-    child.kill("SIGTERM");
-    await child.exited;
-    await rm(root, { recursive: true, force: true });
+    await closeFixtureResources([
+      () => stopFixtureProcess(child),
+      () => removeFixtureWorkspace(settings.workspaceId),
+      () => rm(root, { recursive: true, force: true }),
+    ]);
   }
 }
 
@@ -105,14 +113,26 @@ export async function invalidFileCommand(mode: string) {
 }
 
 export async function sourceFileCommand(mode: string) {
-  if (mode === "missing") return parentCommand(["entry", "serve-config"]);
-  if (mode === "extra") return parentCommand(["entry", "serve-config", "/missing", "extra"]);
+  if (mode === "missing")
+    return { ...(await parentCommand(["entry", "serve-config"])), workspaceId: null };
+  if (mode === "extra")
+    return {
+      ...(await parentCommand(["entry", "serve-config", "/missing", "extra"])),
+      workspaceId: null,
+    };
+  const settings = await configurationFileCase(mode);
   const root = await mkdtemp(join(tmpdir(), "titan-source-file-start-"));
   try {
     const path = join(root, "server.json");
-    await writeFile(path, JSON.stringify(await configurationFileCase(mode)));
-    return await parentCommand(["entry", "serve-config", path]);
+    await writeFile(path, JSON.stringify(settings));
+    return {
+      ...(await parentCommand(["entry", "serve-config", path])),
+      workspaceId: settings.workspaceId,
+    };
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await closeFixtureResources([
+      () => removeFixtureWorkspace(settings.workspaceId),
+      () => rm(root, { recursive: true, force: true }),
+    ]);
   }
 }

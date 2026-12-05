@@ -508,6 +508,7 @@ export const DatabaseChanges = [
   PeopleSql.schema,
   AuthSql.schema,
   ItemAccessSql.schema,
+  "CREATE INDEX titan_telemetry_workspace_sequence ON titan_telemetry(workspace_id,sequence)",
 ] as const;
 
 export const TelemetrySettings = {

@@ -11,6 +11,7 @@ let accessChecked = false;
 let parallelChecked = false;
 let documentationChecked = false;
 let writersChecked = false;
+let telemetryChecked = false;
 let refusedChecked = 0;
 test.each(mutationFailureCases)(
   "refuses invalid mutation scoring: $mode",
@@ -35,6 +36,11 @@ test("checks writer grant mutations through the public command", async () => {
   expect(result.actual).toEqual(result.expected);
   writersChecked = true;
 }, 90000);
+test("checks telemetry index mutations through the public command", async () => {
+  const result = await selectedMutationCommand("telemetry-index");
+  expect(result.actual).toEqual(result.expected);
+  telemetryChecked = true;
+}, 90000);
 test("checks documentation package mutations through the public command", async () => {
   const result = await selectedMutationCommand("documentation-package");
   expect(result.actual).toEqual(result.expected);
@@ -51,6 +57,7 @@ test("runs dashboard mutations through the public command and generates its guid
   expect(parallelChecked).toBe(true);
   expect(documentationChecked).toBe(true);
   expect(writersChecked).toBe(true);
+  expect(telemetryChecked).toBe(true);
   expect(refusedChecked).toBe(mutationFailureCases.length);
   const result = await mutationCommand();
   expect(result.report.baseline).toBe("pass");

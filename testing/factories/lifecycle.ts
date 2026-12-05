@@ -12,6 +12,11 @@ import { accountIssuer } from "./auth.ts";
 import { aboutBrowser } from "./browser-process.ts";
 import { FixtureDatabase } from "./catalog.ts";
 import { nativeClientToolJourney } from "./client-model.ts";
+import {
+  closeFixtureResources,
+  removeFixtureWorkspace,
+  stopFixtureProcess,
+} from "./fixture-cleanup.ts";
 import { installedMigrationHistory } from "./migrations.ts";
 import { workspaceRoot } from "./paths.ts";
 import { newPerson } from "./people-input.ts";
@@ -49,10 +54,12 @@ export async function installedLifecycle(archive: string, scope: string) {
   const environment = { TITAN_DATABASE_URL: FixtureDatabase.url, TITAN_PORT: String(freePort()) };
   let child: ReturnType<typeof Bun.spawn> | undefined;
   let client: Awaited<ReturnType<typeof mcpClient>> | undefined;
+  let workspaceId: string | undefined;
   try {
     const setup = await captureLifecycle([entry, "bootstrap", state], environment);
     const settingsBytes = await readFile(join(state, "settings.json"));
     const settings = SavedInstallationSchema.parse(JSON.parse(settingsBytes.toString()));
+    workspaceId = settings.workspaceId;
     const repeated = await captureLifecycle([entry, "bootstrap", state], {
       ...environment,
       TITAN_PORT: String(freePort()),
@@ -109,10 +116,14 @@ export async function installedLifecycle(archive: string, scope: string) {
       plugin: await readFile(join(installation, "commands/start.md"), "utf8"),
     };
   } finally {
-    await client?.close();
-    child?.kill("SIGTERM");
-    await child?.exited;
-    await rm(root, { recursive: true, force: true });
+    await closeFixtureResources([
+      async () => client?.close(),
+      () => stopFixtureProcess(child),
+      async () => {
+        if (workspaceId) await removeFixtureWorkspace(workspaceId);
+      },
+      () => rm(root, { recursive: true, force: true }),
+    ]);
   }
 }
 export async function refusedSetup(mode: string) {
@@ -167,7 +178,7 @@ export async function databaseFailureAbout(mode: string) {
     }).result;
     return { diagnostic, status: response.status, body: await response.json() };
   } finally {
-    await fixture.server.stop(true);
+    await fixture.close();
   }
 }
 
@@ -204,9 +215,7 @@ export async function activityFailureAbout(failWork: boolean) {
     await telemetry.shutdown().catch((error: unknown) => {
       shutdownErrors.push(error);
     });
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 

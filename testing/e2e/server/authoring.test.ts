@@ -28,9 +28,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await mcp?.close();
-  await fixture?.server.stop(true);
-  await fixture?.telemetry.shutdown();
-  await fixture?.database.close();
+  await fixture?.close();
 });
 
 test.each(scriptLanguages)("authors native scripts without a toolchain: %s", async (language) => {

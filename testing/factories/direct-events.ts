@@ -35,8 +35,6 @@ export async function directlyCancelledEvents(mode: string) {
   } finally {
     controller.abort();
     await response?.body?.cancel().catch(() => undefined);
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }

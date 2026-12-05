@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { Catalog } from "@titan/catalog";
 import { CatalogSql, DatabaseChanges, DatabaseSchema } from "@titan/constants";
 import {
+  DatabaseIndexRowsSchema,
   DatabaseMigrationRowsSchema,
   DatabaseTableRowsSchema,
   DatabaseTimeoutRowsSchema,
@@ -190,4 +191,80 @@ export async function installedMigrationHistory() {
   } finally {
     await database.close();
   }
+}
+
+export async function telemetryIndexMigration(mode: string) {
+  const database = new SQL(FixtureDatabase.url, { max: 1, connectionTimeout: 5 });
+  const blocker = new SQL(FixtureDatabase.url, { max: 1, connectionTimeout: 5 });
+  const schema = `titan_migration_${crypto.randomUUID().replaceAll("-", "")}`;
+  try {
+    await database.unsafe(`CREATE SCHEMA "${schema}"`);
+    await database.unsafe(`SET search_path TO "${schema}"`);
+    await database.unsafe(CatalogSql.migrationSchema);
+    for (const [index, source] of DatabaseChanges.slice(0, 7).entries()) {
+      await database.unsafe(source);
+      await database.unsafe(CatalogSql.migrationSave, [
+        index + 1,
+        createHash("sha256").update(JSON.stringify(source)).digest("hex"),
+      ]);
+    }
+    const identity = newOwner();
+    await database.unsafe(FixtureDatabase.workspace, [identity.workspaceId]);
+    await database.unsafe(
+      "INSERT INTO titan_telemetry(workspace_id,signal,payload) VALUES ($1,'log','{\"message\":\"Keep this record.\"}')",
+      [identity.workspaceId],
+    );
+    const before = await telemetryMigrationState(database);
+    await obstructTelemetryIndex(database, blocker, schema, mode);
+    const failure = await new Catalog(database).initialize().then(
+      () => null,
+      (error: unknown) => error,
+    );
+    await blocker.close();
+    const attempted = await telemetryMigrationState(database);
+    if (mode === "collision")
+      await database.unsafe("DROP INDEX titan_telemetry_workspace_sequence");
+    await new Catalog(database).initialize();
+    await new Catalog(database).initialize();
+    const after = await telemetryMigrationState(database);
+    const indexes = DatabaseIndexRowsSchema.parse(
+      await database.unsafe(
+        "SELECT indexdef FROM pg_indexes WHERE schemaname=$1 AND indexname='titan_telemetry_workspace_sequence'",
+        [schema],
+      ),
+    );
+    return {
+      failure,
+      unchangedAfterFailure: isDeepStrictEqual(before, attempted),
+      preservedMigrations: isDeepStrictEqual(before.history, after.history.slice(0, 7)),
+      preservedRecords: isDeepStrictEqual(before.records, after.records),
+      versions: after.history.map((row) => row.version),
+      index: indexes.map((row) => row.indexdef),
+    };
+  } finally {
+    await blocker.close();
+    await database.unsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+    await database.close();
+  }
+}
+
+async function telemetryMigrationState(database: SQL) {
+  return {
+    history: DatabaseMigrationRowsSchema.parse(
+      await database.unsafe("SELECT version,digest FROM titan_schema_migration ORDER BY version"),
+    ),
+    records: await database.unsafe(
+      "SELECT sequence::text,workspace_id::text,signal,payload::text,created_at::text FROM titan_telemetry ORDER BY sequence",
+    ),
+  };
+}
+
+async function obstructTelemetryIndex(database: SQL, blocker: SQL, schema: string, mode: string) {
+  if (mode === "collision")
+    await database.unsafe(
+      "CREATE INDEX titan_telemetry_workspace_sequence ON titan_telemetry(signal)",
+    );
+  if (mode !== "blocked") return;
+  await blocker.unsafe("BEGIN");
+  await blocker.unsafe(`LOCK TABLE "${schema}".titan_telemetry IN ACCESS EXCLUSIVE MODE`);
 }

@@ -27,9 +27,7 @@ beforeAll(async () => {
   consumer = await sdkConsumerFixture();
 }, 60000);
 afterAll(async () => {
-  await server?.server.stop(true);
-  await server?.telemetry.shutdown();
-  await server?.database.close();
+  await server?.close();
   await removeSdkConsumer(consumer);
 });
 

@@ -33,9 +33,7 @@ export async function activeStreamSettings(transport: string, rejection?: string
   } finally {
     controller.abort();
     await reader?.cancel().catch(() => undefined);
-    await fixture.server.stop(true);
-    await fixture.telemetry.shutdown();
-    await fixture.database.close();
+    await fixture.close();
   }
 }
 

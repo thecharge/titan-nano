@@ -16,6 +16,7 @@ import { z } from "zod";
 import { type Identity, IdentitySchema } from "./catalog.ts";
 
 export const DatabaseTableRowsSchema = z.array(z.strictObject({ table_name: z.string() }));
+export const DatabaseIndexRowsSchema = z.array(z.strictObject({ indexdef: z.string() }));
 export const DatabaseActivityRowsSchema = z.array(
   z.strictObject({ wait_event_type: z.string().nullable() }),
 );
