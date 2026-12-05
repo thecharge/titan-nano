@@ -48,7 +48,17 @@ async function execute(file: string) {
       await readResponseBytes(new Response(child.stderr), MutationSettings.limit),
     );
     const code = await child.exited;
-    if (child.signalCode) throw new Error(MutationMessages.timeout);
+    if (child.signalCode || MutationSettings.incompletePattern.test(output))
+      throw new Error(MutationMessages.timeout);
+    if (
+      code === 1 &&
+      output.includes(MutationSettings.ran) &&
+      ((output.match(MutationSettings.assertionPattern)?.length ?? 0) === 0 ||
+        (output.match(MutationSettings.assertionPattern)?.length ?? 0) !==
+          Number(output.match(MutationSettings.resultPattern)?.[1] ?? 0) ||
+        MutationSettings.errorPattern.test(output))
+    )
+      throw new Error(MutationMessages.noAssertion);
     return { code, output };
   } finally {
     child.kill();

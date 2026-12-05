@@ -8,7 +8,7 @@ Run the public command from the repository root:
 bun run test:mutation
 ```
 
-Each source group first runs its unchanged tests. It then builds a separate temporary test bundle for each source change. It keeps the working source unchanged. A failed build or a timeout stops scoring. Each mutation must cause a test assertion to fail.
+Each source group first runs its unchanged tests. It then builds a separate temporary test bundle for each source change. It keeps the working source unchanged. A failed build, test timeout, or hook timeout stops scoring. A runtime error before an assertion also stops scoring. Each mutation must cause a test assertion to fail.
 
 At most two source groups run at once. Each group uses its own temporary folder and runs its mutations in order. A failure stops new groups from starting. The command waits for active groups to finish and remove their temporary files before it returns an error.
 
@@ -51,15 +51,19 @@ Six parallel work mutations check lazy starts, cleanup waits, and new work after
 
 Seven documentation mutations check source, output, and image hashes. They also check that no registered guide is skipped and the total size stays within its limit. Image checks must use the registered guide for that image.
 
-The complete command runs every registered mutation. You can run its four groups separately:
+Five item writer mutations check sharing, knowledge ownership, removed grants, repeated writes, and locks during access changes. Two telemetry index mutations remove the workspace index or move its workspace field behind its sequence.
+
+The complete command runs every registered mutation. You can run its six groups separately:
 
 ```bash
 bun run test:mutation base
 bun run test:mutation request-access
 bun run test:mutation parallel-work
 bun run test:mutation documentation-package
+bun run test:mutation item-writers
+bun run test:mutation telemetry-index
 ```
 
-The end-to-end producer checks all four groups. Each group retains its own command time limit. No build error or timeout counts as a killed mutation.
+The end-to-end producer checks all six groups. Each group retains its own command time limit. No build error or timeout counts as a killed mutation.
 
 {{results}}

@@ -37,6 +37,14 @@ export const mutationFailureCases = [
   { mode: "baseline", message: "The unchanged test bundle failed.", report: false },
   { mode: "survivor", message: "A mutation survived.", report: true },
   { mode: "build", message: "The mutation bundle could not be built.", report: false },
+  { mode: "test-timeout", message: "The mutation test did not complete.", report: false },
+  { mode: "hook-timeout", message: "The mutation test did not complete.", report: false },
+  {
+    mode: "runtime-error",
+    message: "The mutation test failed before an assertion.",
+    report: false,
+  },
+  { mode: "mixed-error", message: "The mutation test failed before an assertion.", report: false },
 ];
 
 export async function refusedMutationCommand(mode: string) {
@@ -54,7 +62,7 @@ export async function refusedMutationCommand(mode: string) {
       'import { mapCapped } from "../../../packages/streams/src/parallel.ts";',
       'test("Command refusal fixture", () => expect(typeof mapCapped).toBe("function"));',
     ].join("\n");
-    const content = mode === "baseline" ? valid.replace('"function"', '"not-a-function"') : valid;
+    const content = mutationFixtureSource(mode, valid);
     await writeFile(join(root, target.test), mode === "build" ? "export const = ;" : content);
     const running = Bun.spawn(
       [process.execPath, join(workspaceRoot, "tooling/scripts/test-mutation.ts"), "parallel-work"],
@@ -82,6 +90,28 @@ export async function refusedMutationCommand(mode: string) {
     if (child) await child.exited;
     await rm(root, { recursive: true, force: true });
   }
+}
+
+function mutationFixtureSource(mode: string, valid: string): string {
+  if (mode === "baseline") return valid.replace('"function"', '"not-a-function"');
+  if (mode === "test-timeout")
+    return valid.replace(
+      'test("Command refusal fixture", () => expect(typeof mapCapped).toBe("function"));',
+      'test("Command refusal fixture", async () => { if (!mapCapped.toString().includes("Math.min")) await Bun.sleep(200); expect(typeof mapCapped).toBe("function"); }, 50);',
+    );
+  if (mode === "hook-timeout")
+    return `import { beforeEach } from "bun:test";\nbeforeEach(async () => { if (!mapCapped.toString().includes("Math.min")) await Bun.sleep(200); }, 50);\n${valid}`;
+  if (mode === "mixed-error")
+    return (
+      mutationFixtureSource("runtime-error", valid) +
+      '\ntest("Assertion failure beside runtime error", () => expect(mapCapped.toString().includes("Math.min")).toBe(true));'
+    );
+  if (mode === "runtime-error")
+    return valid.replace(
+      'test("Command refusal fixture", () => expect(typeof mapCapped).toBe("function"));',
+      'test("Command refusal fixture", () => { if (!mapCapped.toString().includes("Math.min")) throw new TypeError("Mutation fixture stopped before an assertion."); expect(typeof mapCapped).toBe("function"); });',
+    );
+  return valid;
 }
 
 export async function mutationCommand() {
@@ -263,10 +293,10 @@ export async function stageMutationGuide(hash: string) {
     "An unchanged test bundle can reuse a passing baseline with the exact same SHA-256 during this command. Every changed mutant still runs its own tests.",
     "At most two source groups ran at once, with separate temporary test files. Each group retained its passing baseline and every registered mutation.",
     "Six broken parallel work rules caused assertion failures. They checked eager starts, skipped cleanup waits, replaced errors, lost empty errors, new work after failure, and changed input lists.",
-    "Five broken documentation rules caused assertion failures. They checked guide input, output and image hashes, the complete producer list, and the total size limit.",
+    "Seven broken documentation rules caused assertion failures. They checked guide input, output and image hashes, the complete producer list, the total size limit, and image guide mappings.",
     "Five broken item writer rules caused test failures after unchanged tests passed. They checked sharing, knowledge ownership, removed grants, repeated writes, and locking during revocation.",
     "Two broken telemetry index rules caused test failures after unchanged tests passed. They removed the index or moved the workspace behind the sequence.",
-    "Separate command fixtures refused a failed baseline, a surviving mutation, and a failed build. None reported a killed mutation or changed its source file.",
+    "Separate command fixtures refused a failed baseline, a surviving mutation, a failed build, test and hook timeouts, and a runtime error before an assertion. None reported a killed mutation or changed its source file.",
     "Mutation checks for the full product remain unfinished.",
   ]);
 }

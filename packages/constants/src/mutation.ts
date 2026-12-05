@@ -53,7 +53,11 @@ export const MutationSettings = {
   killed: "killed",
   survived: "survived",
   baseline: "baseline",
-  resultPattern: /\n\s+[1-9][0-9]* fail\n/,
+  resultPattern: /\n\s+([1-9][0-9]*) fail\n/,
+  incompletePattern: /\btimed out\b/i,
+  assertionPattern:
+    /^error: (?:expect\([^\n]*|\s*\n\s*Expected promise that (?:rejects|resolves))/gm,
+  errorPattern: /Unhandled error between tests|\n\s+[1-9][0-9]* errors?\n/,
   ran: "Ran ",
 } as const;
 export const MutationGroup = {
@@ -133,7 +137,7 @@ export const WriterMutationTargets = [
         id: "ignore-current-writer-revocation",
         search:
           "first_version.author_id=$3::uuid\n      OR COALESCE(current_version.content#>'{access,writers}','[]'::jsonb) ? $3::text",
-        replacement: "true",
+        replacement: "$3::uuid IS NOT NULL",
       },
     ],
   },

@@ -3,6 +3,7 @@ export const MutationMessages = {
   missing: "A mutation no longer matches exactly once. Update the operator and its tests.",
   buildFailed: "The mutation bundle could not be built. No killed result is claimed.",
   timeout: "The mutation test did not complete. No killed result is claimed.",
+  noAssertion: "The mutation test failed before an assertion. No killed result is claimed.",
   survived: "A mutation survived. Further source groups will not start.",
 };
 export function dashboardMutationReport(

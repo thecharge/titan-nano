@@ -167,7 +167,7 @@ export async function exhaustedAdmission(operation: string) {
       headers: { "content-type": "application/json", accept: "text/event-stream" },
       body: "{}",
     });
-    await response.arrayBuffer();
+    await response.body?.cancel();
     const health = await api(fixture.server.url, "about", {});
     await health.arrayBuffer();
     return { refused: response.status, health: health.status };

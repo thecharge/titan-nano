@@ -831,3 +831,25 @@ The broader review found that file-based startup tests also left new workspaces 
 The expanded focused run passed 38 tests and 231 assertions in 7.61 seconds. Both local and container configuration paths passed. Package guide output now requires these startup cleanup checks. Types and formatting passed. The expanded candidate still requires a fresh complete gate.
 
 Two deliberate index defects caused assertion failures after unchanged tests passed. One removed the index. The other moved workspace behind sequence. The public mutation command returned success only after both defects were caught. These cases are now required before the mutation guide is generated. They do not prove complete performance qualification.
+
+## Cleanup review push and failed guide run
+
+The expanded complete gate passed 1,625 tests and 3,867 assertions in 616.64 seconds. It matched ten snapshots. Coverage checked 163 sources with no gaps. The checked tree was cd1feb95468459c1ee10e978e56ebc2190c80eac. An earlier unchanged run failed one lifecycle hook after five seconds. Its exact source was lost from truncated output. That failure remains unexplained.
+
+Commit c945a972 reached the review branch with normal hooks. Actions was disabled before the push. Local and remote branch heads matched. This result did not complete v2.
+
+The next serial guide run passed 569 tests and failed one. It stopped mutation scoring after a child process timed out. Fixture workspace counts grew from 42,255 to 42,257. Their exact ownership records were not retained, so no broad deletion was attempted. The failed run blocked package installation. The installed container still uses the earlier writer build.
+
+## Correct mutation scoring before installation
+
+A request-limit test waited for an open event stream before checking its response status. When a mutation removed the request limit, the stream stayed open. The test now cancels the response body before checking status.
+
+The earlier scorer rejected process signals but could count test timeouts or runtime errors as kills. Earlier mutation totals therefore did not establish that every kill came from an assertion. The corrected scorer rejects test and hook timeouts. It requires each failed test to match an assertion failure and refuses unhandled errors.
+
+Bun prints rejected-promise assertions differently from other assertions. It also prints nested errors within assertion values. Initial stricter checks rejected these valid assertion reports. Those failed checks did not generate a guide or qualify a package. The correction uses the observed assertion forms and failed-test count.
+
+One writer mutation removed the only type information for a database parameter. PostgreSQL then rejected the query before testing access. The corrected mutation retains the parameter type while bypassing the writer check. All five writer mutations then caused assertion failures. This replaces the earlier false kill.
+
+Seven refusal cases passed with 35 assertions in 1.96 seconds. They cover a failed baseline, a surviving mutation, a failed build, test and hook timeouts, a runtime error, and mixed assertion and runtime failures. The complete candidate and installed container still require fresh checks.
+
+The corrected mutation guide scenario passed 13 tests and 88 assertions in 109.26 seconds. All six registered groups passed. Fixture workspace counts stayed at 42,257 before and after the run. Types, lint, source checks, and strict OpenSpec checks passed. This focused result does not qualify the installed container or full v2.
