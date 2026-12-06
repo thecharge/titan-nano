@@ -26,15 +26,15 @@
 ## 3. Formal verification foundation
 
 - [x] 3.1 Run the executable-proof compatibility checks under the TypeScript runtime on both container architectures; retain proved output, exact arithmetic checks, and runtime dependencies.
-- [ ] 3.2 Define TLA+ coordination models and finite TLC configurations; check ownership, cancellation, revocation, budgets, specification invalidation, backlog readiness, blackboard conflicts, streams, and release authorization.
-- [ ] 3.3 Add deliberately broken model variants; prove each affected safety property yields a retained counterexample.
+- [x] 3.2 Define TLA+ coordination models and finite TLC configurations; check ownership, cancellation, revocation, budgets, specification invalidation, backlog readiness, blackboard conflicts, streams, and release authorization.
+- [x] 3.3 Add deliberately broken model variants; prove each affected safety property yields a retained counterexample.
 - [x] 3.4 Implement and prove executable grant intersection, lease-result acceptance, and budget arithmetic; generate or verify the executable modules used by the selected service runtime.
 - [x] 3.5 Bind proof manifests to source, generated code, tool images, properties, and service builds; reject edited output, skipped verification, and forged reports.
 - [ ] 3.6 Add exact-value wrappers and transaction trace checks; reject invalid numeric input and compare real database transitions with the model.
 - [x] 3.7 Expose approved verification requests, property discovery, reports, and counterexamples through HTTP and MCP; reject arbitrary commands and foreign proof paths.
 - [x] 3.8 Add containerized proof and release gates; prove missing, stale, timed-out, and incomplete checks block publication and release.
 
-- [ ] 3.9 Model steering, configuration revision guards, upgrade ownership, admission, drain, and recovery; retain counterexamples and compare implementation traces.
+- [x] 3.9 Model steering, configuration revision guards, upgrade ownership, admission, drain, and recovery; retain counterexamples and compare implementation traces.
 
 ## 4. Catalog and MCP authoring
 
@@ -130,22 +130,22 @@
 - [ ] 12.2 Implement the HTTP/1.1, HTTP/2, HTTP/3, and declared MCP transport matrix; fail on fallback, certificate errors, and missing required consumers.
 - [ ] 12.3 Define the complete delivered-document producer manifest and scenario contracts; reject uncovered pages and unsupported behavior claims.
 - [ ] 12.4 Implement the recorder and staged page generation from asserted results and checked source inputs; prove a failed transport prevents version promotion.
-- [ ] 12.5 Add credential exclusion, output scrubbing, screenshot privacy checks, and fixture labels; prove a seeded secret blocks delivery without leaking it in diagnostics.
+- [x] 12.5 Add credential exclusion, output scrubbing, screenshot privacy checks, and fixture labels; prove a seeded secret blocks delivery without leaking it in diagnostics.
 - [ ] 12.6 Add independent repeat-generation and stale-output checks; reject manual edits and normalization that hides failures or proof status.
 - [ ] 12.7 Build the generated documentation site and run browser, link, diagram, spelling, and language checks; prove broken evidence links prevent promotion.
 - [ ] 12.8 Integrate generation and documentation browser acceptance into the full Docker gate; retain phase results and run every required phase without paid inference.
 
-- [ ] 12.9 Pin ISO and STE writing rules, approved technical terms, and reader review; check all authored inputs and generated documentation, including MCP instructions.
-- [ ] 12.10 Add negative language fixtures and retained rule reports; prove missing checks, forbidden word use, and unclear templates block promotion without altering exact commands.
+- [x] 12.9 Pin ISO and STE writing rules, approved technical terms, and reader review; check all authored inputs and generated documentation, including MCP instructions.
+- [x] 12.10 Add negative language fixtures and retained rule reports; prove missing checks, forbidden word use, and unclear templates block promotion without altering exact commands.
 - [ ] 12.11 Generate the three-person job tutorial from passing results; show setup, prompts, calls, code changes, challenge rounds, diagrams, and screenshots in dashboard documentation.
-- [ ] 12.12 Replace stiff product wording with common words; check labels, messages, code names, guide inputs, and output without weakening checks or changing exact public identifiers.
+- [x] 12.12 Replace stiff product wording with common words; check labels, messages, code names, guide inputs, and output without weakening checks or changing exact public identifiers.
 
 - [x] 12.13 Generate product and package READMEs before staged checks; test quick start guides, guide links, hook order, rollback, and protection of unstaged edits.
 - [ ] 12.14 Add documentation authoring through MCP, API, SDK, streams, and dashboard; test permissions, versions, previews, check results, and blocked publication.
 
 ## 13. Dashboard design and browser evidence
 
-- [ ] 13.1 Record the public blog token and typography reference; add local light and dark tokens, licensed font assets, notices, and measured contrast checks.
+- [x] 13.1 Record the public blog token and typography reference; add local light and dark tokens, licensed font assets, notices, and measured contrast checks.
 - [x] 13.2 Build shared navigation, workspace, filter, table, badge, timeline, and detail components; verify loading, empty, failed, stale, and denied states.
 - [x] 13.3 Connect scoped run, campaign, queue, message, catalog, and verification views to shared reads; reject foreign links without adding mutation authority.
 - [x] 13.4 Implement filter persistence, pagination, evidence navigation, and reconnect indicators; prove missing reports and disconnected streams cannot display success.
@@ -321,8 +321,8 @@
 - [x] 30.4 Implement serial and parallel scheduling, joins, deadlines, retries, backoff, errors, and recovery; test restart and uncertain external effects.
 - [x] 30.5 Implement controlled script and workflow emulation; check repeatable results and refuse effects outside the declared test boundary.
 - [x] 30.6 Record people, agent sessions, task and turn assignments, current grants, and scoped knowledge outputs; reject expired ownership and private context leaks.
-- [ ] 30.7 Add the script editor and live run dashboard; test syntax colors, missing tools, assignment inspection, errors, reconnection, and revoked access.
-- [ ] 30.8 Add required formal reports and matching runtime checks for scheduling, ownership, permissions, retries, and result acceptance; reject stale or missing proof.
+- [x] 30.7 Add the script editor and live run dashboard; test syntax colors, missing tools, assignment inspection, errors, reconnection, and revoked access.
+- [x] 30.8 Add required formal reports and matching runtime checks for scheduling, ownership, permissions, retries, and result acceptance; reject stale or missing proof.
 - [ ] 30.9 Generate complete script and workflow guides from passing installed-client and browser tests; distinguish mocked execution from actual language execution.
 
 ## 31. Usable authoring and complete starter journeys
@@ -367,7 +367,7 @@
 - [x] 33.12 Register all automation operations through HTTP, OpenAPI, MCP, skill guidance, installed SDK, and replay streams; test parity and hot feature switches.
 - [x] 33.13 Build accessible automation and schedule forms with filters, action pickers, preview, tests, and live run inspection; test narrow screens and keyboard use.
 - [x] 33.14 Add scoped audit and OpenTelemetry records and backup migrations; test redaction, checked restore, disabled restored copies, and failed upgrades.
-- [ ] 33.15 Model and verify duplicate admission, ownership fences, disable, restart, and uncertain effects; bind selected executable guard proofs and reject stale reports.
+- [x] 33.15 Model and verify duplicate admission, ownership fences, disable, restart, and uncertain effects; bind selected executable guard proofs and reject stale reports.
 - [ ] 33.16 Generate complete automation guides from passing script, cadence, mocked mail, summary, harness, installed-client, and browser journeys; block failed outputs.
 
 ## 34. Capability discovery and recorded harness checks
@@ -383,7 +383,7 @@
 - [x] 35.4 Store failed jobs, attempts, safe replay, and stable effect keys in PostgreSQL; test exhausted retries, restarts, grants, and visible dashboard recovery.
 - [x] 35.5 Enforce saved cause chains and depth, step, time, attempt, and repeat limits across workflows, automations, knowledge, ingestion, and federation; test loops and emulation.
 - [x] 35.6 Add measured size, decision, and duplicate code checks to existing format, spelling, dead code, formal, and mutation gates; test allowed code and blocked regressions. Enforce the same rules for tests and scripts. Bind every required QA layer to checked jobs and fixtures. Test missing layers and safe commit preparation.
-- [ ] 35.7 Reuse scoped successful hook results with runtime checks, expiry, bounded private storage, and fresh push secret scans; test corruption, failure, and linked worktrees.
+- [x] 35.7 Reuse scoped successful hook results with runtime checks, expiry, bounded private storage, and fresh push secret scans; test corruption, failure, and linked worktrees.
 - [ ] 35.8 Generate private-space, sharing, merge, failed-job, loop, and hook guides from passing client and browser journeys; include screenshots and explicit proof limits.
 
 ## 36. Safe reports and dependency licenses

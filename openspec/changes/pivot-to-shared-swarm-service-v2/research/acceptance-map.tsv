@@ -188,14 +188,14 @@ scenario-generated-documentation	Complete end-to-end delivery flow	Failed requir
 scenario-generated-documentation	Complete end-to-end delivery flow	Packaged consumers through ingress	12.1	release	end-to-end	pending
 scenario-generated-documentation	Checked protocols and screenshots	Browser results changed	13.6	release	end-to-end	pending
 scenario-generated-documentation	Checked protocols and screenshots	Protocol fallback	12.2	release	end-to-end	pending
-scenario-generated-documentation	Plain language and Simplified Technical English	Checked generated skill instructions	12.9	release	end-to-end	pending
-scenario-generated-documentation	Plain language and Simplified Technical English	Unclear authored template	12.9	release	end-to-end	pending
+scenario-generated-documentation	Plain language and Simplified Technical English	Checked generated skill instructions	12.9	release	end-to-end	implemented
+scenario-generated-documentation	Plain language and Simplified Technical English	Unclear authored template	12.9	release	end-to-end	implemented
 scenario-generated-documentation	Repeatable generation and stale-output refusal	Independent repeat generation	12.6	release	end-to-end	pending
 scenario-generated-documentation	Repeatable generation and stale-output refusal	Normalization hides a failure	12.6	release	end-to-end	pending
-scenario-generated-documentation	Saved language review results	Exact command with plain explanation	12.10	release	end-to-end	pending
-scenario-generated-documentation	Saved language review results	Missing technical language checks	12.10	release	end-to-end	pending
-scenario-generated-documentation	Safe and honest saved results	Secret in a recording	12.5	release	end-to-end	pending
-scenario-generated-documentation	Safe and honest saved results	Stubbed campaign guide	12.5	release	end-to-end	pending
+scenario-generated-documentation	Saved language review results	Exact command with plain explanation	12.10	release	end-to-end	implemented
+scenario-generated-documentation	Saved language review results	Missing technical language checks	12.10	release	end-to-end	implemented
+scenario-generated-documentation	Safe and honest saved results	Secret in a recording	12.5	release	end-to-end	implemented
+scenario-generated-documentation	Safe and honest saved results	Stubbed campaign guide	12.5	release	end-to-end	implemented
 scoped-swarm-cooperation	Delegated executor limits	Grant revoked during work	5.4	local	integration	implemented
 scoped-swarm-cooperation	Delegated executor limits	Scoped assignment	5.4	local	integration	implemented
 scoped-swarm-cooperation	Dex or checked JWT authentication	Distributed authenticated team	5.7	release	end-to-end	implemented
@@ -255,8 +255,8 @@ swarm-calibration	Separate evaluation data	Data contamination	10.1	local	integra
 swarm-calibration	Separate evaluation data	Evaluation provenance	10.1	local	integration	implemented
 swarm-dashboard-experience	Accessible responsive interaction	Keyboard inspection on a narrow view	13.5	release	end-to-end	implemented
 swarm-dashboard-experience	Accessible responsive interaction	Motion preference and long identifiers	13.5	release	end-to-end	implemented
-swarm-dashboard-experience	Blog-derived design tokens	Matching visual language	13.1	release	end-to-end	pending
-swarm-dashboard-experience	Blog-derived design tokens	Unsafe accent pairing	13.1	release	end-to-end	pending
+swarm-dashboard-experience	Blog-derived design tokens	Matching visual language	13.1	release	end-to-end	implemented
+swarm-dashboard-experience	Blog-derived design tokens	Unsafe accent pairing	13.1	release	end-to-end	implemented
 swarm-dashboard-experience	Browser-verified visual documentation	Recorded component guide	13.6	release	end-to-end	pending
 swarm-dashboard-experience	Browser-verified visual documentation	Screenshot passes but interaction fails	13.6	release	end-to-end	pending
 swarm-dashboard-experience	Complete human lifecycle controls	Person participates end to end	13.7	release	end-to-end	implemented
@@ -309,8 +309,8 @@ verified-service-core	Explicit proof scope and tool compatibility	Supported gene
 verified-service-core	Explicit proof scope and tool compatibility	Unsupported compiler target	3.1	foundation	integration	implemented
 verified-service-core	Implementation trace checks	Revocation races with result	3.6	foundation	integration	pending
 verified-service-core	Implementation trace checks	Unsafe boundary conversion	3.6	foundation	integration	pending
-verified-service-core	Repository-owned coordination models	Broken fencing rule	3.3	foundation	integration	pending
-verified-service-core	Repository-owned coordination models	Completed coordination check	3.2	foundation	integration	pending
+verified-service-core	Repository-owned coordination models	Broken fencing rule	3.3	foundation	integration	implemented
+verified-service-core	Repository-owned coordination models	Completed coordination check	3.2	foundation	integration	implemented
 verified-service-core	Scoped verification through MCP	Arbitrary checker command	3.7	foundation	integration	implemented
 verified-service-core	Scoped verification through MCP	Request workflow verification	3.7	foundation	integration	implemented
 verified-service-core	Verified executable decisions	Detached or edited implementation	3.4	foundation	integration	implemented
@@ -343,8 +343,8 @@ multiplayer-problem-spaces	Three people complete one real job	Build shared knowl
 multiplayer-problem-spaces	Three people complete one real job	Reject a catalog-only multiplayer result	18.14	release	end-to-end	implemented
 scenario-generated-documentation	Tutorial from a completed three-person job	Read and repeat the shared job	12.11	release	end-to-end	pending
 scenario-generated-documentation	Tutorial from a completed three-person job	Challenge fails or tutorial becomes stale	12.11	release	end-to-end	pending
-scenario-generated-documentation	Everyday words in product text	Read a shared work decision	12.12	release	end-to-end	pending
-scenario-generated-documentation	Everyday words in product text	Explain an existing technical identifier	12.12	release	end-to-end	pending
+scenario-generated-documentation	Everyday words in product text	Read a shared work decision	12.12	release	end-to-end	implemented
+scenario-generated-documentation	Everyday words in product text	Explain an existing technical identifier	12.12	release	end-to-end	implemented
 shared-operation-service	Find the running Titan installation	Harness finds the dashboard	29.1	local	end-to-end	implemented
 shared-operation-service	Find the running Titan installation	Basic check fails	29.1	local	end-to-end	implemented
 shared-operation-service	Find the running Titan installation	Access is removed	29.1	local	end-to-end	implemented
@@ -361,14 +361,14 @@ mcp-skill-workflow-authoring	Serial and parallel workflow scheduling	Run indepen
 mcp-skill-workflow-authoring	Serial and parallel workflow scheduling	Stop retries without hiding failure	30.4	local	end-to-end	implemented
 mcp-skill-workflow-authoring	Workflow and script emulation	Repeat an emulated run	30.5	local	end-to-end	implemented
 mcp-skill-workflow-authoring	Workflow and script emulation	Refuse an emulation escape	30.5	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Formal checks bind workflow decisions	Publish a checked workflow revision	30.8	local	end-to-end	pending
-mcp-skill-workflow-authoring	Formal checks bind workflow decisions	Block a stale or failed formal result	30.8	local	end-to-end	pending
+mcp-skill-workflow-authoring	Formal checks bind workflow decisions	Publish a checked workflow revision	30.8	local	end-to-end	implemented
+mcp-skill-workflow-authoring	Formal checks bind workflow decisions	Block a stale or failed formal result	30.8	local	end-to-end	implemented
 swarm-executor-delivery	Visible task and turn ownership	Inspect multiplayer assignments	30.6	local	end-to-end	implemented
 swarm-executor-delivery	Visible task and turn ownership	Reject an expired owner result	30.6	local	end-to-end	implemented
 versioned-swarm-catalog	Knowledge within workflow and script runs	Build knowledge during a shared run	30.6	local	end-to-end	implemented
 versioned-swarm-catalog	Knowledge within workflow and script runs	Keep private knowledge out of another assignment	30.6	local	end-to-end	implemented
-swarm-dashboard-experience	Script editor and live workflow inspection	Author a script and inspect its run	30.7	local	end-to-end	pending
-swarm-dashboard-experience	Script editor and live workflow inspection	Lose the live connection or permission	30.7	local	end-to-end	pending
+swarm-dashboard-experience	Script editor and live workflow inspection	Author a script and inspect its run	30.7	local	end-to-end	implemented
+swarm-dashboard-experience	Script editor and live workflow inspection	Lose the live connection or permission	30.7	local	end-to-end	implemented
 scenario-generated-documentation	Generated script and workflow tutorials	Repeat a complete script workflow example	30.9	local	end-to-end	pending
 scenario-generated-documentation	Generated script and workflow tutorials	Refuse an unsupported execution claim	30.9	local	end-to-end	pending
 multiplayer-problem-spaces	Recorded end-to-end harness tutorials	Complete the three cooperation layouts	31.10	local	end-to-end	pending
@@ -486,10 +486,10 @@ native-automations	Automation telemetry backup and restore	Inspect the complete 
 native-automations	Automation telemetry backup and restore	Restore an automation backup	33.14	local	integration	implemented
 native-automations	Automation telemetry backup and restore	Reject an incomplete restore	33.14	local	integration	implemented
 native-automations	Automation telemetry backup and restore	Preserve state during a failed upgrade	33.14	local	integration	implemented
-native-automations	Formal checks for automation coordination	Check duplicate admission rules	33.15	local	integration	pending
-native-automations	Formal checks for automation coordination	Bind a guard to executable code	33.15	local	integration	pending
-native-automations	Formal checks for automation coordination	Reject stale formal reports	33.15	local	integration	pending
-native-automations	Formal checks for automation coordination	Retain a failing coordination variant	33.15	local	integration	pending
+native-automations	Formal checks for automation coordination	Check duplicate admission rules	33.15	local	integration	implemented
+native-automations	Formal checks for automation coordination	Bind a guard to executable code	33.15	local	integration	implemented
+native-automations	Formal checks for automation coordination	Reject stale formal reports	33.15	local	integration	implemented
+native-automations	Formal checks for automation coordination	Retain a failing coordination variant	33.15	local	integration	implemented
 native-automations	End to end automation guides	Generate script and cadence tutorials	33.16	local	end-to-end	pending
 native-automations	End to end automation guides	Generate mail and harness tutorials	33.16	local	end-to-end	pending
 native-automations	End to end automation guides	Block guide promotion after a failed journey	33.16	local	end-to-end	pending
@@ -516,8 +516,8 @@ async-swarm-scaling	Bounded retries and failed-job recovery	Replay a failed job	
 async-swarm-scaling	Stop recursive work and trigger loops	Knowledge update triggers itself	35.5	release	end-to-end	implemented
 async-swarm-scaling	Stop recursive work and trigger loops	Loop crosses servers	35.5	release	end-to-end	implemented
 async-swarm-scaling	Stop recursive work and trigger loops	Emulate a recursive workflow	35.5	release	end-to-end	implemented
-full-reference-delivery	Measured code quality and shared hook results	Reuse a passing staged check	35.7	release	end-to-end	pending
-full-reference-delivery	Measured code quality and shared hook results	Reject an old or mismatched result	35.7	release	end-to-end	pending
+full-reference-delivery	Measured code quality and shared hook results	Reuse a passing staged check	35.7	release	end-to-end	implemented
+full-reference-delivery	Measured code quality and shared hook results	Reject an old or mismatched result	35.7	release	end-to-end	implemented
 full-reference-delivery	Measured code quality and shared hook results	Block code quality regression	35.6	release	end-to-end	implemented
 full-reference-delivery	Measured code quality and shared hook results	Reject a missing test layer	35.6	release	end-to-end	implemented
 full-reference-delivery	Measured code quality and shared hook results	Apply code rules to tests and scripts	35.6	release	end-to-end	implemented
