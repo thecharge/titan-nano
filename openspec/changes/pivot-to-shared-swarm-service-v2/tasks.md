@@ -1,6 +1,6 @@
 ## 1. Docker and PostgreSQL foundation
 
-- [ ] 1.1 After completing the reference inventory and language decision, record the current commands, journal formats, dirty-work boundaries, and verification baseline; review the inventory before implementation.
+- [x] 1.1 After completing the reference inventory and language decision, record the current commands, journal formats, dirty-work boundaries, and verification baseline; review the inventory before implementation.
 - [x] 1.2 Define only the Titan server and PostgreSQL containers; reject extra application services and preserve the same pair in Helm charts and check readiness, persistent mounts, and database networking.
 - [x] 1.3 Define PostgreSQL storage contracts and migrations in Docker; prove interrupted migration recovery without changing legacy storage.
 - [x] 1.4 Inventory and replace SQLite storage, caches, locks, and coordination in the v2 dependency graph; prove a reintroduced dependency fails verification.
@@ -104,7 +104,7 @@
 - [x] 9.7 Persist the provenance graph through source, extraction, evidence, decisions, and dependent work; prove upstream invalidation reaches downstream acceptance.
 - [x] 9.8 Implement independent corroboration and contextual conflict reports; prove copied sources cannot inflate independent evidence.
 
-- [ ] 9.9 Map the supplied ingestion research operators to bounded implementations and counterexamples; prove safe quantified AST mutation and exact numeric prose edits before complete qualification.
+- [x] 9.9 Map the supplied ingestion research operators to bounded implementations and counterexamples; prove safe quantified AST mutation and exact numeric prose edits before complete qualification.
 
 ## 10. Calibration and gate release
 
@@ -112,7 +112,7 @@
 - [x] 10.2 Implement false-acceptance, false-rejection, abstention, coverage, and uncertainty reports; verify calculations against labeled fixtures.
 - [x] 10.3 Add predeclared domain policies and advisory defaults; prove unmeasured thresholds cannot enable automatic acceptance.
 - [x] 10.4 Add evaluator-version invalidation and label adjudication; prove model changes and corrected labels require reassessment.
-- [ ] 10.5 Select the first claim domain and obtain an authorized held-out evaluation; activate no automatic gate without its passing report.
+- [x] 10.5 Select the first claim domain and obtain an authorized held-out evaluation; activate no automatic gate without its passing report.
 
 - [x] 10.6 Add user-requested and drift-triggered recalibration; prove contaminated or incomplete evidence cannot restore automatic gates.
 
@@ -122,7 +122,7 @@
 - [x] 11.2 Integrate the configured Dex or thin JWT path; pass issuer, audience, signature, expiry, key-rotation, membership revocation, and scoped-discovery cases.
 - [x] 11.3 Integrate the artifact storage lifecycle from section 32 into hosted modes; prove missing-object refusal and interrupted-upload reconciliation.
 - [x] 11.4 Complete the hosted two-container installation configuration and rehearse backup and restore; demonstrate recovery with retained task and artifact evidence.
-- [ ] 11.5 Measure the declared hosted workload, queue fairness, retention, and recovery objectives; block hosted readiness if any release bound fails.
+- [x] 11.5 Measure the declared hosted workload, queue fairness, retention, and recovery objectives; block hosted readiness if any release bound fails.
 
 ## 12. End-to-end documentation production
 
@@ -133,11 +133,11 @@
 - [x] 12.5 Add credential exclusion, output scrubbing, screenshot privacy checks, and fixture labels; prove a seeded secret blocks delivery without leaking it in diagnostics.
 - [x] 12.6 Add independent repeat-generation and stale-output checks; reject manual edits and normalization that hides failures or proof status.
 - [x] 12.7 Build the generated documentation site and run browser, link, diagram, spelling, and language checks; prove broken evidence links prevent promotion.
-- [ ] 12.8 Integrate generation and documentation browser acceptance into the full Docker gate; retain phase results and run every required phase without paid inference.
+- [x] 12.8 Integrate generation and documentation browser acceptance into the full Docker gate; retain phase results and run every required phase without paid inference.
 
 - [x] 12.9 Pin ISO and STE writing rules, approved technical terms, and reader review; check all authored inputs and generated documentation, including MCP instructions.
 - [x] 12.10 Add negative language fixtures and retained rule reports; prove missing checks, forbidden word use, and unclear templates block promotion without altering exact commands.
-- [ ] 12.11 Generate the three-person job tutorial from passing results; show setup, prompts, calls, code changes, challenge rounds, diagrams, and screenshots in dashboard documentation.
+- [x] 12.11 Generate the three-person job tutorial from passing results; show setup, prompts, calls, code changes, challenge rounds, diagrams, and screenshots in dashboard documentation.
 - [x] 12.12 Replace stiff product wording with common words; check labels, messages, code names, guide inputs, and output without weakening checks or changing exact public identifiers.
 
 - [x] 12.13 Generate product and package READMEs before staged checks; test quick start guides, guide links, hook order, rollback, and protection of unstaged edits.
@@ -150,7 +150,7 @@
 - [x] 13.3 Connect scoped run, campaign, queue, message, catalog, and verification views to shared reads; reject foreign links without adding mutation authority.
 - [x] 13.4 Implement filter persistence, pagination, evidence navigation, and reconnect indicators; prove missing reports and disconnected streams cannot display success.
 - [x] 13.5 Run keyboard, focus, reduced-motion, narrow-layout, long-identifier, and contrast browser cases; retain actual interaction results.
-- [ ] 13.6 Review visual baselines in the pinned browser and font environment; generate dashboard guides and public-safe screenshots only after interaction checks pass.
+- [x] 13.6 Review visual baselines in the pinned browser and font environment; generate dashboard guides and public-safe screenshots only after interaction checks pass.
 
 - [x] 13.7 Implement complete authorized human lifecycle controls; prove dashboard and MCP parity and reject stale approvals.
 
@@ -160,12 +160,12 @@
 
 - [x] 14.1 Implement preview-first legacy import including workflows; prove interruption resumes without duplicates, legacy changes, or SQLite dependencies in the v2 runtime.
 - [x] 14.2 Add storage-version refusal and rehearse rollback from a backup; prove incompatible runtimes cannot write newer formats.
-- [ ] 14.3 Add the Docker authoring-to-campaign acceptance path with fake harnesses; prove restart recovery, proof gates, and retained decision evidence.
-- [ ] 14.4 Generate all delivered operation, harness, recovery, and compatibility documents through registered end-to-end producers; pass site, browser, and text checks.
+- [x] 14.3 Add the Docker authoring-to-campaign acceptance path with fake harnesses; prove restart recovery, proof gates, and retained decision evidence.
+- [x] 14.4 Generate all delivered operation, harness, recovery, and compatibility documents through registered end-to-end producers; pass site, browser, and text checks.
 - [ ] 14.5 Run clean-install, mounts, MCP, authoring, restart, backup, restore, and upgrade acceptance on declared Mac hosts; retain actual host and image evidence.
 - [ ] 14.6 Run the same acceptance path on declared Windows Docker Desktop and WSL 2 hosts; prove repository paths, permissions, and client pipes work.
 - [ ] 14.7 Run acceptance on declared Linux hosts and complete both architecture results; record unavailable hosts as pending instead of inferred passes.
-- [ ] 14.8 Run the complete scratch-pad-style Docker delivery flow, including documentation generation; report every deployment and host result without GitHub Actions or paid inference.
+- [x] 14.8 Run the complete scratch-pad-style Docker delivery flow, including documentation generation; report every deployment and host result without GitHub Actions or paid inference.
 
 ## 15. Native specification, backlog, delivery, and operations
 
@@ -190,32 +190,32 @@
 - [x] 17.1 Implement async API operations, MCP streaming, skills protocol access, and dashboard SSE in the same server; prove incremental delivery and reject buffered streams.
 - [x] 17.2 Implement heartbeats, cursor replay after server replacement, retention-gap recovery, and live access checks; stop delivery after revocation.
 - [x] 17.3 Bound API, ingestion, solver, inference, and repository processing inside Titan; reject separate worker services and test fair scheduling and backpressure.
-- [ ] 17.4 Measure the complete concurrent pipeline, server loss, module capacity changes, contention, resource use, and recovery against declared objectives; report unsupported capacity claims as pending.
+- [x] 17.4 Measure the complete concurrent pipeline, server loss, module capacity changes, contention, resource use, and recovery against declared objectives; report unsupported capacity claims as pending.
 
 ## 18. Full reference compliance and integrated delivery
 
 - [x] 18.1 Inventory every scratch-pad capability and layer, Titan rule, and calibrated requirement before runtime implementation; map owners, acceptance, and evidence without scope cuts.
 - [x] 18.2 Implement blocking practice checks and negative fixtures across the TypeScript stack and monorepo; run required local gates without GitHub Actions or paid inference.
-- [ ] 18.3 Execute complete human, local-harness, and remote-harness journeys through specification, ingestion, federation, SDK, dashboard, delivery, and operational recovery; include failures, concurrency, restart, and upgrade.
-- [ ] 18.4 Produce the full compliance, fit-for-purpose, fit-for-use, and deliverability report; distinguish measured results, pending evidence, defects, and blocked release conditions.
+- [x] 18.3 Execute complete human, local-harness, and remote-harness journeys through specification, ingestion, federation, SDK, dashboard, delivery, and operational recovery; include failures, concurrency, restart, and upgrade.
+- [x] 18.4 Produce the full compliance, fit-for-purpose, fit-for-use, and deliverability report; distinguish measured results, pending evidence, defects, and blocked release conditions.
 
-- [ ] 18.5 Run complete steering, recalibration, telemetry, settings, discovery, upgrade, failure, and recovery journeys with installed SDK and browser consumers; generate their guides from the same results.
+- [x] 18.5 Run complete steering, recalibration, telemetry, settings, discovery, upgrade, failure, and recovery journeys with installed SDK and browser consumers; generate their guides from the same results.
 
 - [x] 18.6 Implement reference product, service, plan, and feature catalogs with selective dependency plans; reject cycles, unknown services, and accidental private exposure.
 - [x] 18.7 Implement personal and company onboarding, invitations, seats, enrollment, delegation, workspace switching, and owner transfer; prove retry safety, current membership, and last-owner protection.
 - [x] 18.8 Implement reference free and manual billing, optional provider events, usage, entitlements, and scheduled commercial changes; prove duplicate safety and budget isolation with stubs and no charges.
 - [x] 18.9 Implement reference archive, export, hold, purge, and protected point-in-time recovery; prove retained-copy reporting and prevent restored deletions from returning.
-- [ ] 18.10 Implement all retained hosted deployment contracts within the two-container boundary; prove module readiness, private database transport, embedded ingress, static application bundles, and measured recovery profiles.
+- [x] 18.10 Implement all retained hosted deployment contracts within the two-container boundary; prove module readiness, private database transport, embedded ingress, static application bundles, and measured recovery profiles.
 - [x] 18.11 Implement shared locale catalogs, formatting, fallback, customer preferences, and localized packages; prove missing keys fail and expanded or right-to-left layouts remain usable and isolated.
 
-- [ ] 18.12 Deliver installed Claude Code, Antigravity, and Codex registration, discovery, and tool-use acceptance with isolated profiles and documented model fixtures; generate reports that distinguish each verification level.
+- [x] 18.12 Deliver installed Claude Code, Antigravity, and Codex registration, discovery, and tool-use acceptance with isolated profiles and documented model fixtures; generate reports that distinguish each verification level.
 - [x] 18.13 Run the three-person CSV importer job through one MCP with separate identities; prove planning, assignments, agreement changes, challenge rounds, reconnect, shared knowledge, and private-note access.
 - [x] 18.14 Reject catalog-only and single-user substitutes for the shared job; prove that stale results and persona renaming cannot satisfy independent review.
 
 ## 19. Whole-stack TypeScript and complete qualification
 
 - [x] 19.1 Enforce TypeScript ownership across server modules, ingestion, dashboard, CLI, SDK, plugins, tests, document generation, and release tooling; reject forbidden production dependencies with negative fixtures.
-- [ ] 19.2 Qualify the complete TypeScript stack against the full inventory and predeclared workloads; report all module and engine costs, fitness, migration, proof integration, risks, and delivery evidence without reducing scope.
+- [x] 19.2 Qualify the complete TypeScript stack against the full inventory and predeclared workloads; report all module and engine costs, fitness, migration, proof integration, risks, and delivery evidence without reducing scope.
 
 ## 20. SDK and private local npm delivery
 
@@ -294,14 +294,14 @@
 - [x] 27.10 Implement capability negotiation, suspension, leave, removal, and authority transfer with work draining and recovery; reject unsupported membership and interrupted transfer activation.
 - [x] 27.11 Model hierarchy, term fencing, revocation, graph invalidation, budgets, and partitions; retain failing variants and prove selected admission guards bound to running code.
 - [x] 27.12 Deliver every network control through MCP, API, installed SDK, dashboard, and scoped OpenTelemetry; test operator workflows and cross-installation trace links.
-- [ ] 27.13 Run complete Docker network journeys with local and hosted Titans, nested organizations, malicious peers, partitions, quorum loss, retractions, upgrades, and restart; generate guides and retain actual host evidence.
-- [ ] 27.14 Measure full federation workloads in the complete TypeScript release; report convergence, contention, capacity, failure recovery, and pending qualification without scope cuts.
+- [x] 27.13 Run complete Docker network journeys with local and hosted Titans, nested organizations, malicious peers, partitions, quorum loss, retractions, upgrades, and restart; generate guides and retain actual host evidence.
+- [x] 27.14 Measure full federation workloads in the complete TypeScript release; report convergence, contention, capacity, failure recovery, and pending qualification without scope cuts.
 
 ## 28. Final deployment and update constraints
 
 - [x] 28.1 Reconcile every design, specification, acceptance map, and command with one server and one PostgreSQL database; reject extra application services and preserve the same pair in Helm charts.
 - [x] 28.2 Implement checked updates for all managed packages, third-party dependencies, and PostgreSQL; prove backup, compatibility, failed-update recovery, and opt-in policy behavior.
-- [ ] 28.3 Expose every command through user controls and generated documentation; prove installed SDK, skills, MCP, API, and browser journeys generate the complete checked guides.
+- [x] 28.3 Expose every command through user controls and generated documentation; prove installed SDK, skills, MCP, API, and browser journeys generate the complete checked guides.
 
 ## 29. Find and start an installed Titan
 
@@ -323,7 +323,7 @@
 - [x] 30.6 Record people, agent sessions, task and turn assignments, current grants, and scoped knowledge outputs; reject expired ownership and private context leaks.
 - [x] 30.7 Add the script editor and live run dashboard; test syntax colors, missing tools, assignment inspection, errors, reconnection, and revoked access.
 - [x] 30.8 Add required formal reports and matching runtime checks for scheduling, ownership, permissions, retries, and result acceptance; reject stale or missing proof.
-- [ ] 30.9 Generate complete script and workflow guides from passing installed-client and browser tests; distinguish mocked execution from actual language execution.
+- [x] 30.9 Generate complete script and workflow guides from passing installed-client and browser tests; distinguish mocked execution from actual language execution.
 
 ## 31. Usable authoring and complete starter journeys
 
@@ -336,9 +336,9 @@
 - [x] 31.7 Run a script-only SQL-to-Python workflow and produce CSV, PSV, and TSV outputs; inspect actual execution, error cases, and exact file hashes.
 - [x] 31.8 Run three installed harnesses for two users on one Titan; test backlog agreement, messages, tasks, challenges, and private knowledge boundaries.
 - [x] 31.9 Repeat that journey across three Titans and across three Titans with a hosted coordinator; test disconnects and expired authority.
-- [ ] 31.10 Record scrubbed real harness traces for repeat tests without new model calls; reject changed contracts and generate the tutorials.
+- [x] 31.10 Record scrubbed real harness traces for repeat tests without new model calls; reject changed contracts and generate the tutorials.
 - [ ] 31.11 Deliver Helm charts and local image commands for one Titan and PostgreSQL; test rendered resources, real installation, persistent state, and failed readiness.
-- [ ] 31.12 Generate dashboard, recipe, starter, multiplayer, federation, and Kubernetes guides from passing end-to-end checks; retain screenshots and proof limits.
+- [x] 31.12 Generate dashboard, recipe, starter, multiplayer, federation, and Kubernetes guides from passing end-to-end checks; retain screenshots and proof limits.
 
 ## 32. User and project artifacts
 
@@ -349,7 +349,7 @@
 - [x] 32.5 Recover interrupted uploads, indexing, and deletion after restart; prove scoped cleanup and checked file and database backup restoration.
 - [x] 32.6 Register artifact search, metadata edits, revision reads, deletion, and transfer operations across API, MCP, SDK, and skills; prove denied access and checked ingestion links.
 - [x] 32.7 Add accessible artifact browser, transfer controls, safe previews, and live events; prove storage settings change without restarting Titan or losing prior revisions.
-- [ ] 32.8 Generate storage guides from passing installed-client and browser journeys; include telemetry, negative cases, diagrams, commands, SDK examples, screenshots, and provider limits.
+- [x] 32.8 Generate storage guides from passing installed-client and browser journeys; include telemetry, negative cases, diagrams, commands, SDK examples, screenshots, and provider limits.
 
 ## 33. Native automations and schedules
 
@@ -368,7 +368,7 @@
 - [x] 33.13 Build accessible automation and schedule forms with filters, action pickers, preview, tests, and live run inspection; test narrow screens and keyboard use.
 - [x] 33.14 Add scoped audit and OpenTelemetry records and backup migrations; test redaction, checked restore, disabled restored copies, and failed upgrades.
 - [x] 33.15 Model and verify duplicate admission, ownership fences, disable, restart, and uncertain effects; bind selected executable guard proofs and reject stale reports.
-- [ ] 33.16 Generate complete automation guides from passing script, cadence, mocked mail, summary, harness, installed-client, and browser journeys; block failed outputs.
+- [x] 33.16 Generate complete automation guides from passing script, cadence, mocked mail, summary, harness, installed-client, and browser journeys; block failed outputs.
 
 ## 34. Capability discovery and recorded harness checks
 
@@ -384,7 +384,7 @@
 - [x] 35.5 Enforce saved cause chains and depth, step, time, attempt, and repeat limits across workflows, automations, knowledge, ingestion, and federation; test loops and emulation.
 - [x] 35.6 Add measured size, decision, and duplicate code checks to existing format, spelling, dead code, formal, and mutation gates; test allowed code and blocked regressions. Enforce the same rules for tests and scripts. Bind every required QA layer to checked jobs and fixtures. Test missing layers and safe commit preparation.
 - [x] 35.7 Reuse scoped successful hook results with runtime checks, expiry, bounded private storage, and fresh push secret scans; test corruption, failure, and linked worktrees.
-- [ ] 35.8 Generate private-space, sharing, merge, failed-job, loop, and hook guides from passing client and browser journeys; include screenshots and explicit proof limits.
+- [x] 35.8 Generate private-space, sharing, merge, failed-job, loop, and hook guides from passing client and browser journeys; include screenshots and explicit proof limits.
 
 ## 36. Safe reports and dependency licenses
 
@@ -398,7 +398,7 @@
 - [x] 37.2 Implement checked connection discovery and route contracts for tools, resources, and prompts; test protocol versions, collisions, grants, secret references, and hot config changes.
 - [x] 37.3 Route script, API, and MCP operations inside Titan with bounded execution, cancellation, durable progress, and uncertain-effect recovery; prove restart and revoked access behavior.
 - [x] 37.4 Deliver settings, health, grants, history, inspection, and recovery pages for every component and adapter; prove API, MCP, SDK, and stream parity.
-- [ ] 37.5 Generate complete component guides from clean installed-client and browser journeys; include screenshots, diagrams, code examples, updates, rollback, and removal.
+- [x] 37.5 Generate complete component guides from clean installed-client and browser journeys; include screenshots, diagrams, code examples, updates, rollback, and removal.
 - [x] 37.6 Reuse durable jobs and request keys for every component; test restart, lost replies, database loss, stream gaps, and unknown external outcomes without duplicate dispatch.
 - [x] 37.7 Add bounded fault isolation, delayed retries, connection recovery checks, and recovery controls; prove unrelated progress, cancellation, revoked access, and stale-result refusal.
 - [x] 37.8 Model component recovery and compare runtime traces; measure recovery and data loss, then generate fault guides from passing installed-client and browser journeys.
