@@ -141,7 +141,9 @@ Use Documentation in the dashboard for categorized, test-produced guides. Each g
 
 ## Find the full guides
 
-Start Titan before opening these local URLs. Replace the host and port if you changed them.
+Browse all 45 E2E-generated guides and 47 screenshots directly on this branch in the [review gallery](docs/review/README.md).
+
+Start Titan before opening the live dashboard URLs below. Replace the host and port if you changed them.
 
 | Guide                              | Local URL                                                                                      |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------- |
