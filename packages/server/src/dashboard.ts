@@ -11,10 +11,12 @@ import {
   CatalogKind,
   CatalogKinds,
   CatalogState,
+  DashboardNavGroups,
   DashboardSettings,
   Discovery,
   ErrorCode,
   ExecutorLimits,
+  HookCheckCommands,
   IngestionLimits,
   Lifecycle,
   OperationName,
@@ -23,6 +25,7 @@ import {
   PeopleSettings,
   ProjectOperations,
   ProjectSettings,
+  QaChecks,
   ReliabilityLimits,
   RunLimits,
   RunOperations,
@@ -53,8 +56,11 @@ import {
   dashboardForm,
   dashboardKind,
   dashboardLink,
+  dashboardNavGroup,
   dashboardPage,
   dashboardPreview,
+  dashboardQualityAssurance,
+  dashboardQualityCard,
   dashboardRow,
   dashboardSignal,
   dashboardTelemetry,
@@ -369,60 +375,86 @@ function navigation(query: DashboardQuery): string {
       query.view === DashboardSettings.catalog && query.kind === kind,
     ),
   );
-  return (
+  const authoring = dashboardNavGroup(
+    DashboardNavGroups.authoring,
     catalogs.join(TextSymbol.Empty) +
-    dashboardLink(
-      ArtifactDashboardMessages.title,
-      ArtifactDashboard.href,
-      query.view === ArtifactDashboard.view,
-    ) +
-    dashboardLink(
-      ProjectMessages.title,
-      ProjectSettings.href,
-      query.view === ProjectSettings.view,
-    ) +
-    dashboardLink(PeopleMessages.title, PeopleSettings.href, query.view === PeopleSettings.view) +
-    dashboardLink(AuthMessages.title, AuthSettings.href, query.view === AuthSettings.view) +
+      dashboardLink(
+        ArtifactDashboardMessages.title,
+        ArtifactDashboard.href,
+        query.view === ArtifactDashboard.view,
+      ),
+  );
+  const work = dashboardNavGroup(
+    DashboardNavGroups.work,
     dashboardLink(RunMessages.title, RunLimits.href, query.view === RunLimits.view) +
-    dashboardLink(CampaignMessages.title, CampaignLimits.href, query.view === CampaignLimits.view) +
-    dashboardLink(SpecMessages.title, SpecLimits.href, query.view === SpecLimits.view) +
-    dashboardLink(SpaceMessages.title, SpaceLimits.href, query.view === SpaceLimits.view) +
-    dashboardLink(
-      IngestionMessages.title,
-      IngestionLimits.href,
-      query.view === IngestionLimits.view,
-    ) +
-    dashboardLink(SteeringMessages.title, SteeringLimits.href, query.view === SteeringLimits.view) +
+      dashboardLink(
+        CampaignMessages.title,
+        CampaignLimits.href,
+        query.view === CampaignLimits.view,
+      ) +
+      dashboardLink(SpecMessages.title, SpecLimits.href, query.view === SpecLimits.view) +
+      dashboardLink(SpaceMessages.title, SpaceLimits.href, query.view === SpaceLimits.view) +
+      dashboardLink(
+        SteeringMessages.title,
+        SteeringLimits.href,
+        query.view === SteeringLimits.view,
+      ),
+  );
+  const automation = dashboardNavGroup(
+    DashboardNavGroups.automation,
     dashboardLink(
       AutomationMessages.title,
       AutomationLimits.href,
       query.view === AutomationLimits.view,
     ) +
-    dashboardLink(ExecutorMessages.title, ExecutorLimits.href, query.view === ExecutorLimits.view) +
+      dashboardLink(
+        ExecutorMessages.title,
+        ExecutorLimits.href,
+        query.view === ExecutorLimits.view,
+      ) +
+      dashboardLink(
+        IngestionMessages.title,
+        IngestionLimits.href,
+        query.view === IngestionLimits.view,
+      ) +
+      dashboardLink(
+        ReliabilityMessages.title,
+        ReliabilityLimits.href,
+        query.view === ReliabilityLimits.view,
+      ),
+  );
+  const organization = dashboardNavGroup(
+    DashboardNavGroups.organization,
     dashboardLink(
-      ReliabilityMessages.title,
-      ReliabilityLimits.href,
-      query.view === ReliabilityLimits.view,
+      ProjectMessages.title,
+      ProjectSettings.href,
+      query.view === ProjectSettings.view,
     ) +
-    dashboardLink(AdapterMessages.title, AdapterLimits.href, query.view === AdapterLimits.view) +
-    dashboardLink(OrgMessages.title, OrgLimits.href, query.view === OrgLimits.view) +
+      dashboardLink(PeopleMessages.title, PeopleSettings.href, query.view === PeopleSettings.view) +
+      dashboardLink(AuthMessages.title, AuthSettings.href, query.view === AuthSettings.view) +
+      dashboardLink(AdapterMessages.title, AdapterLimits.href, query.view === AdapterLimits.view) +
+      dashboardLink(OrgMessages.title, OrgLimits.href, query.view === OrgLimits.view),
+  );
+  const system = dashboardNavGroup(
+    DashboardNavGroups.system,
     dashboardLink(
       SettingsMessages.title,
       SettingsControl.href,
       query.view === SettingsControl.view,
     ) +
-    dashboardLink(aboutTitle, Lifecycle.aboutView, query.view === Lifecycle.about) +
-    dashboardLink(
-      DashboardMessages.docs,
-      DashboardSettings.docsHref,
-      query.view === DashboardSettings.docs,
-    ) +
-    dashboardLink(
-      DashboardMessages.telemetry,
-      DashboardSettings.telemetryHref,
-      query.view === DashboardSettings.telemetry,
-    )
+      dashboardLink(aboutTitle, Lifecycle.aboutView, query.view === Lifecycle.about) +
+      dashboardLink(
+        DashboardMessages.docs,
+        DashboardSettings.docsHref,
+        query.view === DashboardSettings.docs,
+      ) +
+      dashboardLink(
+        DashboardMessages.telemetry,
+        DashboardSettings.telemetryHref,
+        query.view === DashboardSettings.telemetry,
+      ),
   );
+  return authoring + work + automation + organization + system;
 }
 
 function link(query: DashboardQuery): string {
@@ -585,6 +617,9 @@ async function aboutPage(
   const result = AboutResultSchema.parse(
     await invoke(operation(registry, OperationName.about), identity, {}, telemetry),
   ).result;
+  const qaCards = QaChecks.map((layer) =>
+    dashboardQualityCard(layer.id, layer.commands, layer.tests, layer.limits),
+  ).join(TextSymbol.Empty);
   return (
     dashboardAbout(
       escapeDashboard(result.version),
@@ -593,6 +628,7 @@ async function aboutPage(
       escapeDashboard(result.checks.database.message),
       escapeDashboard(result.checks.activity.message),
     ) +
+    dashboardQualityAssurance(QaChecks.length, HookCheckCommands.length, qaCards) +
     dashboardCapabilities(await capabilityRows(registry, identity, telemetry)) +
     supportForm()
   );

@@ -232,7 +232,13 @@ async function boardsPage(
         selected.revision,
         selected.entries
           .map((entry) =>
-            boardEntryRow(entry.kind, entry.authorId, entry.authorRole, entry.content),
+            boardEntryRow(
+              entry.kind,
+              entry.authorId,
+              entry.authorRole,
+              entry.content,
+              entry.personaLabel,
+            ),
           )
           .join(TextSymbol.Empty),
         TextSymbol.Empty,

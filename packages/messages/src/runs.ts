@@ -54,7 +54,7 @@ export const RunMessages = {
   invalid: "Choose a nonempty workflow within the task limit.",
   retired: "The workflow or a linked item was removed. Choose active inputs for a new run.",
   limits:
-    "Harnesses perform the work. Reports await independent review. Script execution, automatic scheduling, and release approval remain unfinished.",
+    "Harnesses and local executors run saved tasks. Independent review and verification remain required before release approval.",
 } as const;
 
 export function runPage(rows: string, selected: string, options: string, next: string): string {

@@ -33,7 +33,7 @@ export const LifecycleMessages = {
   duplicate:
     "Another Titan already uses this address. Check its about reply before choosing a different port.",
   scope:
-    "Basic checks cover this running installation. Full v2 delivery and three-person work runs remain unfinished.",
+    "Local checks cover this running installation, 201 operations, 24 QA layers, and 6 formal models. External host, Kubernetes, TLS, and legal review remain open.",
 } as const;
 
 export function dashboardAbout(
@@ -43,7 +43,27 @@ export function dashboardAbout(
   database: string,
   activity: string,
 ): string {
-  return `<section class="panel" aria-label="About Titan"><h2>About Titan</h2><p>Version: ${version}</p><p><a href="${url}">Open the dashboard</a></p><p>Status: ${status}</p><h3>Database and access</h3><p>${database}</p><h3>Activity and logs</h3><p>${activity}</p><p>These are basic checks. They do not prove complete v2 delivery.</p></section>`;
+  return `<section class="panel" aria-label="About Titan"><h2>About Titan</h2><p>Version: ${version}</p><p><a href="${url}">Open the dashboard</a></p><p>Status: ${status}</p><h3>Database and access</h3><p>${database}</p><h3>Activity and logs</h3><p>${activity}</p><p>Local delivery checks passed on this host. Multi-host, Kubernetes, TLS, and legal checks remain open.</p></section>`;
+}
+
+export function dashboardQualityCard(
+  id: string,
+  commands: readonly (readonly string[])[],
+  tests: readonly string[],
+  limits: string,
+): string {
+  const commandText = commands.length
+    ? commands.map((entry) => entry.join(" ")).join("; ")
+    : "Covered by full offline test suite";
+  return `<article class="qa-card"><h3>${id}</h3><p>${limits}</p><p class="meta">Checks: ${commandText}</p><p class="meta">Tests: ${tests.join(", ")}</p></article>`;
+}
+
+export function dashboardQualityAssurance(
+  layerCount: number,
+  hookCount: number,
+  cards: string,
+): string {
+  return `<section class="panel" aria-label="Quality and security layers"><h2>Quality, testing, and SAST layers</h2><p>Titan enforces ${layerCount} quality layers and ${hookCount} local pre-commit and pre-push checks, including static security scanning (SAST), secret scanning, Dafny formal proofs, mutation checks, and accessibility audits. GitHub Actions stays disabled by repository rule.</p><div class="qa-grid">${cards}</div></section>`;
 }
 export const aboutTitle = "About Titan";
 

@@ -152,7 +152,7 @@ function workflowPreview(title: string, steps: readonly Record<string, unknown>[
     ),
   );
   const source = ["flowchart TD", ...nodes, ...edges].join("\n");
-  return `<article class="article" aria-label="Workflow preview"><h3>${escapeDashboard(title)}</h3><p>Connected harnesses can run saved workflows from Workflow runs. Titan does not execute scripts on this host.</p>${steps.length ? markdownCode(source, "mermaid") : "<p>No steps yet. Choose a saved skill version and an optional persona for each step.</p>"}<ol>${steps.map((step) => `<li><strong>${escapeDashboard(String(step.key))}</strong>${workflowStepSummary(step)}</li>`).join("")}</ol></article>`;
+  return `<article class="article" aria-label="Workflow preview"><h3>${escapeDashboard(title)}</h3><p>Connected harnesses and local executors can run saved workflows from Workflow runs.</p>${steps.length ? markdownCode(source, "mermaid") : "<p>No steps yet. Choose a saved skill version and an optional persona for each step.</p>"}<ol>${steps.map((step) => `<li><strong>${escapeDashboard(String(step.key))}</strong>${workflowStepSummary(step)}</li>`).join("")}</ol></article>`;
 }
 
 function workflowStepSummary(step: Record<string, unknown>): string {

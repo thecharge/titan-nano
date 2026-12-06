@@ -134,6 +134,7 @@ export const HookCheckCommands = [
   ["bun", "run", "typecheck"],
   ["bun", "run", "check:typescript-policy"],
   ["bun", "run", "check:lint-policy"],
+  ["bun", "run", "check:sast"],
   ["bun", "run", "check:schemas"],
   ["bun", "run", "check:flat-tests"],
   ["bun", "run", "check:source-comments"],

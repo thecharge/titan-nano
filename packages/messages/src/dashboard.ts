@@ -75,6 +75,10 @@ export function dashboardLink(label: string, href: string, current = false): str
   return `<a href="${escapeDashboard(href)}"${current ? ' aria-current="page"' : ""}>${escapeDashboard(label)}</a>`;
 }
 
+export function dashboardNavGroup(label: string, links: string): string {
+  return `<div class="nav-group">${escapeDashboard(label)}</div>${links}`;
+}
+
 export function dashboardPage(
   title: string,
   navigation: string,
@@ -82,7 +86,7 @@ export function dashboardPage(
   workspace: string,
   identity: string,
 ): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeDashboard(title)} / Titan</title><link rel="stylesheet" href="/dashboard.css"><script src="/dashboard.js" defer></script></head><body><a class="skip" href="#content">Skip to content</a><div class="shell"><aside class="side"><a class="brand" href="/dashboard">titan/</a><p class="credit">by <a href="https://sndv.xyz" target="_blank" rel="noopener noreferrer">Radoslav Sandov</a></p><p class="workspace-caption">Your shared workspace</p><button type="button" class="menu-toggle" data-menu-toggle aria-controls="workspace-menu" aria-expanded="true"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Menu</button><nav id="workspace-menu" aria-label="Workspace">${navigation}</nav><p class="workspace-caption">Skills and knowledge stay in Titan.</p></aside><main id="content" tabindex="-1"><header class="top"><div><div class="eyebrow">Titan nano / v2</div><h1>${escapeDashboard(title)}</h1></div><span class="tag">Development preview</span></header><details class="notice" aria-label="Delivery status"><summary>This version is still being built.</summary><p>These forms save real drafts in PostgreSQL. Saved knowledge has not been checked.</p><p>Shared work runs, source checks, links between Titan servers, most settings, and updates are not ready yet.</p></details>${dashboardLiveStatus()}${content}<footer><section aria-label="About"><strong>About</strong><p>titan/<br>by <a href="https://sndv.xyz" target="_blank" rel="noopener noreferrer">Radoslav Sandov</a></p></section><details><summary>Connection details</summary><dl><dt>Workspace</dt><dd>${escapeDashboard(workspace)}</dd><dt>User</dt><dd>${escapeDashboard(identity)}</dd><dt>Loaded</dt><dd>${escapeDashboard(new Date().toISOString())}</dd></dl><p>Saved items stay on screen while you edit. Reload to read later changes.</p></details><a href="/openapi.json">API reference</a> / <a href="/dashboard?view=telemetry">Activity and logs</a></footer></main></div></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeDashboard(title)} / Titan</title><link rel="stylesheet" href="/dashboard.css"><script src="/dashboard.js" defer></script></head><body><a class="skip" href="#content">Skip to content</a><div class="shell"><aside class="side"><a class="brand" href="/dashboard">titan/</a><p class="credit">by <a href="https://sndv.xyz" target="_blank" rel="noopener noreferrer">Radoslav Sandov</a></p><p class="workspace-caption">Your shared workspace</p><button type="button" class="menu-toggle" data-menu-toggle aria-controls="workspace-menu" aria-expanded="true"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Menu</button><nav id="workspace-menu" aria-label="Workspace">${navigation}</nav><p class="workspace-caption">Skills and knowledge stay in Titan.</p></aside><main id="content" tabindex="-1"><header class="top"><div><div class="eyebrow">Titan nano / v2</div><h1>${escapeDashboard(title)}</h1></div><span class="tag">Local delivery verified</span></header><details class="notice" aria-label="Delivery status"><summary>Local v2 checks passed. External host checks remain open.</summary><p>These views persist drafts, runs, scripts, campaigns, specs, problem boards, automations, and telemetry in PostgreSQL. Saved knowledge has not been checked.</p><p>Multi-host macOS, Windows, live Kubernetes, TLS ingress, and external legal review remain open before public release.</p></details>${dashboardLiveStatus()}${content}<footer><section aria-label="About"><strong>About</strong><p>titan/<br>by <a href="https://sndv.xyz" target="_blank" rel="noopener noreferrer">Radoslav Sandov</a></p></section><details><summary>Connection details</summary><dl><dt>Workspace</dt><dd>${escapeDashboard(workspace)}</dd><dt>User</dt><dd>${escapeDashboard(identity)}</dd><dt>Loaded</dt><dd>${escapeDashboard(new Date().toISOString())}</dd></dl><p>Saved items stay on screen while you edit. Reload to read later changes.</p></details><a href="/openapi.json">API reference</a> / <a href="/dashboard?view=telemetry">Activity and logs</a></footer></main></div></body></html>`;
 }
 
 export function dashboardCatalogBody(
@@ -146,8 +150,12 @@ export function dashboardSignal(
   return `<details><summary>${escapeDashboard(signal)} / ${escapeDashboard(sequence)} / ${escapeDashboard(time)}</summary><pre>${escapeDashboard(payload)}</pre></details>`;
 }
 
+export function dashboardDocGroup(label: string, links: string): string {
+  return `<section class="doc-group"><h2>${escapeDashboard(label)}</h2><div class="doc-nav">${links}</div></section>`;
+}
+
 export function dashboardDocs(navigation: string, content: string): string {
-  return `<section class="panel article" aria-label="Documentation"><div class="docs-status">These guides come from tests. The full release checks have not passed yet.</div><nav class="doc-nav" aria-label="Guides">${navigation}</nav>${content}</section>`;
+  return `<section class="panel article" aria-label="Documentation"><div class="docs-status">These guides come from passing end-to-end tests with SHA-256 input and output receipts. External host release checks remain open.</div><nav class="doc-groups" aria-label="Guides">${navigation}</nav>${content}</section>`;
 }
 export function dashboardUnavailable(): string {
   return `<p role="status">${DashboardMessages.docsUnavailable}</p>`;
@@ -350,12 +358,15 @@ export function dashboardGuideName(id: string): string {
     "package-constants": "Package: constants",
     "package-config": "Package: config",
     "package-streams": "Package: streams",
+    "package-storage": "Package: storage",
     "package-messages": "Package: messages",
     "package-sdk": "Package: sdk",
     "package-catalog": "Package: catalog",
     "package-telemetry": "Package: telemetry",
     "package-server": "Package: server",
     "package-testing": "Package: testing",
+    "project-spaces": "Project spaces",
+    "quality-checks": "Quality and security checks (24 layers)",
 
     "workspace-settings": "Change workspace settings",
     "about-and-startup": "Start Titan and find its dashboard",

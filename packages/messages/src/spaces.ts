@@ -37,6 +37,8 @@ export function boardEntryRow(
   authorId: string,
   role: string,
   content: string,
+  personaLabel?: string | null,
 ): string {
-  return `<article class="row"><div class="row-heading"><span class="tag tag-${escapeDashboard(kind)}">${escapeDashboard(kind)}</span><span class="meta">${escapeDashboard(authorId)} (${escapeDashboard(role)})</span></div><p>${escapeDashboard(content)}</p></article>`;
+  const author = personaLabel ? `${personaLabel} (${role})` : `${authorId.slice(0, 8)} (${role})`;
+  return `<article class="row"><div class="row-heading"><span class="tag tag-${escapeDashboard(kind)}">${escapeDashboard(kind)}</span><span class="meta" title="${escapeDashboard(authorId)}">${escapeDashboard(author)}</span></div><p>${escapeDashboard(content)}</p></article>`;
 }

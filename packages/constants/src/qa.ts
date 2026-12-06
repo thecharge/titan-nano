@@ -80,11 +80,16 @@ export const QaChecks = [
     id: "security",
     commands: [
       ["bun", "run", "check:lint-policy"],
+      ["bun", "run", "check:sast"],
       ["bun", "run", "check:boundaries"],
     ],
-    tests: ["testing/e2e/server/auth.test.ts", "testing/e2e/server/item-privacy.test.ts"],
+    tests: [
+      "testing/unit/policy/sast.test.ts",
+      "testing/e2e/server/auth.test.ts",
+      "testing/e2e/server/item-privacy.test.ts",
+    ],
     limits:
-      "Static rules, fresh secret scans and scoped access tests; no claim of complete threat coverage.",
+      "AST SAST rules (CWE-78/79/89/95/295/327), fresh secret scans, strict boundaries, and scoped access tests.",
   },
   {
     id: "knowledge",
@@ -193,3 +198,22 @@ export const QaChecks = [
 ] as const;
 
 export const QaSettings = { maximumLayers: 64, maximumChecks: 64, maximumText: 4096 } as const;
+
+export const SastRule = {
+  Eval: "eval",
+  Function: "Function",
+  RejectUnauthorized: "rejectUnauthorized",
+  CreateHash: "createHash",
+  WeakHashes: ["md5", "sha1"],
+  Document: "document",
+  DocumentWrites: ["write", "writeln"],
+  ShellExecs: ["exec", "execSync"],
+  UnsafeSql: "unsafe",
+  CodeEval: "CWE-95-eval",
+  CodeTls: "CWE-295-tls-bypass",
+  CodeHash: "CWE-327-weak-hash",
+  CodeDom: "CWE-79-document-write",
+  CodeShell: "CWE-78-shell-exec",
+  CodeSql: "CWE-89-sql-interpolation",
+  TestFactoriesPrefix: "testing/factories/",
+} as const;

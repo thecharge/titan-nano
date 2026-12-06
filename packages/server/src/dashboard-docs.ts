@@ -3,6 +3,7 @@ import { realpath } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { documentationPaths } from "@titan/config";
 import {
+  DashboardDocCategories,
   DashboardDocsText,
   DashboardImageGuides,
   DashboardImages,
@@ -13,6 +14,7 @@ import {
   TextSymbol,
 } from "@titan/constants";
 import {
+  dashboardDocGroup,
   dashboardDocs,
   dashboardGuideName,
   dashboardLink,
@@ -98,18 +100,32 @@ async function checkedGuide(current: DocumentationProducer) {
     throw new Error(ErrorCode.invalid);
   return { output, receipt };
 }
+function docLink(entry: DocumentationProducer, currentId?: string): string {
+  return dashboardLink(
+    dashboardGuideName(entry.id),
+    DashboardSettings.docsHref + DashboardDocsText.query + entry.id,
+    entry.id === currentId,
+  );
+}
+function groupedDocsNav(entries: readonly DocumentationProducer[], currentId?: string): string {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const sections = DashboardDocCategories.map((category) => {
+    const matched = category.ids
+      .map((entryId) => byId.get(entryId))
+      .filter((entry): entry is DocumentationProducer => entry !== undefined);
+    return matched.length
+      ? dashboardDocGroup(
+          category.label,
+          matched.map((entry) => docLink(entry, currentId)).join(TextSymbol.Empty),
+        )
+      : TextSymbol.Empty;
+  });
+  return sections.join(TextSymbol.Empty);
+}
 export async function documentationPage(id?: string): Promise<string> {
   const entries = (await manifest()).producers;
   const current = entries.find((entry) => entry.id === (id ?? entries[0]?.id));
-  const navigation = entries
-    .map((entry) =>
-      dashboardLink(
-        dashboardGuideName(entry.id),
-        DashboardSettings.docsHref + DashboardDocsText.query + entry.id,
-        entry.id === current?.id,
-      ),
-    )
-    .join(TextSymbol.Empty);
+  const navigation = groupedDocsNav(entries, current?.id);
   if (!current) return dashboardDocs(navigation, dashboardUnavailable());
   try {
     const { output } = await checkedGuide(current);
