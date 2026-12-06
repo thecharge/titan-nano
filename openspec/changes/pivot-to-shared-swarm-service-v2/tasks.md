@@ -121,18 +121,18 @@
 - [x] 11.1 Implement concurrent claims and transaction-scoped row policies; prove stale fencing, pooled-connection isolation, and workspace denial under concurrency.
 - [x] 11.2 Integrate the configured Dex or thin JWT path; pass issuer, audience, signature, expiry, key-rotation, membership revocation, and scoped-discovery cases.
 - [x] 11.3 Integrate the artifact storage lifecycle from section 32 into hosted modes; prove missing-object refusal and interrupted-upload reconciliation.
-- [ ] 11.4 Complete the hosted two-container installation configuration and rehearse backup and restore; demonstrate recovery with retained task and artifact evidence.
+- [x] 11.4 Complete the hosted two-container installation configuration and rehearse backup and restore; demonstrate recovery with retained task and artifact evidence.
 - [ ] 11.5 Measure the declared hosted workload, queue fairness, retention, and recovery objectives; block hosted readiness if any release bound fails.
 
 ## 12. End-to-end documentation production
 
 - [ ] 12.1 Add containerized ingress and packaged CLI, SDK, and MCP consumers; prove requests traverse the declared public routes and identity boundary.
 - [ ] 12.2 Implement the HTTP/1.1, HTTP/2, HTTP/3, and declared MCP transport matrix; fail on fallback, certificate errors, and missing required consumers.
-- [ ] 12.3 Define the complete delivered-document producer manifest and scenario contracts; reject uncovered pages and unsupported behavior claims.
-- [ ] 12.4 Implement the recorder and staged page generation from asserted results and checked source inputs; prove a failed transport prevents version promotion.
+- [x] 12.3 Define the complete delivered-document producer manifest and scenario contracts; reject uncovered pages and unsupported behavior claims.
+- [x] 12.4 Implement the recorder and staged page generation from asserted results and checked source inputs; prove a failed transport prevents version promotion.
 - [x] 12.5 Add credential exclusion, output scrubbing, screenshot privacy checks, and fixture labels; prove a seeded secret blocks delivery without leaking it in diagnostics.
-- [ ] 12.6 Add independent repeat-generation and stale-output checks; reject manual edits and normalization that hides failures or proof status.
-- [ ] 12.7 Build the generated documentation site and run browser, link, diagram, spelling, and language checks; prove broken evidence links prevent promotion.
+- [x] 12.6 Add independent repeat-generation and stale-output checks; reject manual edits and normalization that hides failures or proof status.
+- [x] 12.7 Build the generated documentation site and run browser, link, diagram, spelling, and language checks; prove broken evidence links prevent promotion.
 - [ ] 12.8 Integrate generation and documentation browser acceptance into the full Docker gate; retain phase results and run every required phase without paid inference.
 
 - [x] 12.9 Pin ISO and STE writing rules, approved technical terms, and reader review; check all authored inputs and generated documentation, including MCP instructions.
@@ -220,8 +220,8 @@
 ## 20. SDK and private local npm delivery
 
 - [x] 20.1 Generate the complete SDK from shared contracts; prove installed consumer parity for every lifecycle family, auth mode, async operation, error, and stream.
-- [ ] 20.2 Build, pack, scan, upload, install, and test the SDK through a private local npm-compatible registry; retain integrity and block secret-bearing packages.
-- [ ] 20.3 Implement separately authorized npm promotion of the exact verified tarball; prove private acceptance alone cannot cause an external upload.
+- [x] 20.2 Build, pack, scan, upload, install, and test the SDK through a private local npm-compatible registry; retain integrity and block secret-bearing packages.
+- [x] 20.3 Implement separately authorized npm promotion of the exact verified tarball; prove private acceptance alone cannot cause an external upload.
 
 ## 21. Multiplayer recalibration and live steering
 
@@ -278,7 +278,7 @@
 - [x] 26.9 Deliver the Jira Cloud OAuth adapter with issue links, comments, priorities, transitions, renewal, and conflicts; test revoked consent, expired subscriptions, and forbidden transitions.
 - [x] 26.10 Deliver the Slack adapter with local Socket Mode, hosted HTTP delivery, linked threads, and scoped request responses; test actor mapping, replay, reconnect, and rate limits.
 - [x] 26.11 Deliver declarative and isolated-plugin starters, package manifests, fixtures, and generated authoring guides; prove clean-consumer install, update, rollback, and removal without core edits.
-- [ ] 26.12 Run complete provider and multiplayer journeys through documented mock servers and installed SDK clients. Reject contract drift and external connections; generate reports without live accounts or external publication.
+- [x] 26.12 Run complete provider and multiplayer journeys through documented mock servers and installed SDK clients. Reject contract drift and external connections; generate reports without live accounts or external publication.
 
 ## 27. Federated Titan networks and organization authority
 
@@ -300,7 +300,7 @@
 ## 28. Final deployment and update constraints
 
 - [x] 28.1 Reconcile every design, specification, acceptance map, and command with one server and one PostgreSQL database; reject extra application services and preserve the same pair in Helm charts.
-- [ ] 28.2 Implement checked updates for all managed packages, third-party dependencies, and PostgreSQL; prove backup, compatibility, failed-update recovery, and opt-in policy behavior.
+- [x] 28.2 Implement checked updates for all managed packages, third-party dependencies, and PostgreSQL; prove backup, compatibility, failed-update recovery, and opt-in policy behavior.
 - [ ] 28.3 Expose every command through user controls and generated documentation; prove installed SDK, skills, MCP, API, and browser journeys generate the complete checked guides.
 
 ## 29. Find and start an installed Titan
@@ -401,4 +401,4 @@
 - [ ] 37.5 Generate complete component guides from clean installed-client and browser journeys; include screenshots, diagrams, code examples, updates, rollback, and removal.
 - [x] 37.6 Reuse durable jobs and request keys for every component; test restart, lost replies, database loss, stream gaps, and unknown external outcomes without duplicate dispatch.
 - [x] 37.7 Add bounded fault isolation, delayed retries, connection recovery checks, and recovery controls; prove unrelated progress, cancellation, revoked access, and stale-result refusal.
-- [ ] 37.8 Model component recovery and compare runtime traces; measure recovery and data loss, then generate fault guides from passing installed-client and browser journeys.
+- [x] 37.8 Model component recovery and compare runtime traces; measure recovery and data loss, then generate fault guides from passing installed-client and browser journeys.

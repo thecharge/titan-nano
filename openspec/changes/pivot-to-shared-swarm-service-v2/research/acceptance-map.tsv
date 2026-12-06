@@ -94,9 +94,9 @@ independent-titan-extensions	Complete extension controls and client discovery	Re
 independent-titan-extensions	Durable provider events and external effects	Duplicate delivery after restart	26.5	local	integration	implemented
 independent-titan-extensions	Durable provider events and external effects	Forged callback or unmapped user	26.5	local	integration	implemented
 independent-titan-extensions	Executable extension authoring examples	Create and update a private extension	26.11	release	end-to-end	implemented
-independent-titan-extensions	Executable extension authoring examples	Provider mock disagrees with pinned contract	26.12	release	end-to-end	pending
-independent-titan-extensions	Executable extension authoring examples	Provider test attempts an external connection	26.12	release	end-to-end	pending
-independent-titan-extensions	Executable extension authoring examples	Simulation mistaken for live delivery	26.12	release	end-to-end	pending
+independent-titan-extensions	Executable extension authoring examples	Provider mock disagrees with pinned contract	26.12	release	end-to-end	implemented
+independent-titan-extensions	Executable extension authoring examples	Provider test attempts an external connection	26.12	release	end-to-end	implemented
+independent-titan-extensions	Executable extension authoring examples	Simulation mistaken for live delivery	26.12	release	end-to-end	implemented
 independent-titan-extensions	Independent extension lifecycle and updates	Compatible plugin update during work	26.4	local	integration	implemented
 independent-titan-extensions	Independent extension lifecycle and updates	Failed activation or new privilege	26.4	local	integration	implemented
 independent-titan-extensions	Initial code hosting integrations	GitHub demand to reviewed candidate	26.7	release	end-to-end	implemented
@@ -157,12 +157,12 @@ otel-swarm-observability	Mandatory OpenTelemetry across the lifecycle	Missing re
 otel-swarm-observability	Mandatory OpenTelemetry across the lifecycle	Observe a complete distributed journey	22.1	release	end-to-end	implemented
 otel-swarm-observability	Telemetry within the Titan dashboard	Foreign telemetry query	22.4	release	end-to-end	implemented
 otel-swarm-observability	Telemetry within the Titan dashboard	Inspect slow workflow in dashboard	22.4	release	end-to-end	implemented
-private-sdk-delivery	Private local npm pipeline	Clean private registry consumer	20.2	release	end-to-end	pending
-private-sdk-delivery	Private local npm pipeline	Secret inside SDK package	20.2	release	end-to-end	pending
+private-sdk-delivery	Private local npm pipeline	Clean private registry consumer	20.2	release	end-to-end	implemented
+private-sdk-delivery	Private local npm pipeline	Secret inside SDK package	20.2	release	end-to-end	implemented
 private-sdk-delivery	SDK from complete service contracts	Installed SDK drives native lifecycle	20.1	release	end-to-end	implemented
 private-sdk-delivery	SDK from complete service contracts	SDK misses a capability	20.1	release	end-to-end	implemented
-private-sdk-delivery	Verified package promotion	Promote a qualified package	20.3	release	end-to-end	pending
-private-sdk-delivery	Verified package promotion	Unapproved external publication	20.3	release	end-to-end	pending
+private-sdk-delivery	Verified package promotion	Promote a qualified package	20.3	release	end-to-end	implemented
+private-sdk-delivery	Verified package promotion	Unapproved external publication	20.3	release	end-to-end	implemented
 rolling-release-upgrades	Automatic rolling release discovery	New rolling release available	24.1	release	end-to-end	implemented
 rolling-release-upgrades	Automatic rolling release discovery	Update source unavailable	24.1	release	end-to-end	implemented
 rolling-release-upgrades	Built-in upgrade execution and visible history	Arbitrary updater command	24.5	release	end-to-end	implemented
@@ -171,8 +171,8 @@ rolling-release-upgrades	Opt in self upgrade and manual dashboard upgrade	Automa
 rolling-release-upgrades	Opt in self upgrade and manual dashboard upgrade	Enabled automatic upgrade	24.2	release	end-to-end	implemented
 rolling-release-upgrades	Recoverable upgrade under active work	Crash during schema migration	24.4	release	end-to-end	implemented
 rolling-release-upgrades	Recoverable upgrade under active work	Upgrade with active harnesses	24.4	release	end-to-end	implemented
-rolling-release-upgrades	Updates for every managed package and database	Third-party or database update	28.2	release	end-to-end	pending
-rolling-release-upgrades	Updates for every managed package and database	Unsafe database upgrade	28.2	release	end-to-end	pending
+rolling-release-upgrades	Updates for every managed package and database	Third-party or database update	28.2	release	end-to-end	implemented
+rolling-release-upgrades	Updates for every managed package and database	Unsafe database upgrade	28.2	release	end-to-end	implemented
 rolling-release-upgrades	Verified release admission	Admit a compatible update	24.3	release	end-to-end	implemented
 rolling-release-upgrades	Verified release admission	Tampered update artifact	24.3	release	end-to-end	implemented
 runtime-language-assessment	Complete stack qualification	Comparable complete workloads	19.2	release	end-to-end	pending
@@ -180,18 +180,18 @@ runtime-language-assessment	Complete stack qualification	Language decision witho
 runtime-language-assessment	Complete stack qualification	Scope reduced for candidate	19.2	release	end-to-end	pending
 runtime-language-assessment	Whole stack TypeScript ownership	Complete ownership inventory	19.1	release	end-to-end	implemented
 runtime-language-assessment	Whole stack TypeScript ownership	Hidden second application language	19.1	release	end-to-end	implemented
-scenario-generated-documentation	Atomic checked documentation output	Generated page fails in browser	12.7	release	end-to-end	pending
-scenario-generated-documentation	Atomic checked documentation output	One transport fails	12.4	release	end-to-end	pending
-scenario-generated-documentation	Complete documentation producer manifest	Generated operator guide	12.3	release	end-to-end	pending
-scenario-generated-documentation	Complete documentation producer manifest	Uncovered documentation output	12.3	release	end-to-end	pending
+scenario-generated-documentation	Atomic checked documentation output	Generated page fails in browser	12.7	release	end-to-end	implemented
+scenario-generated-documentation	Atomic checked documentation output	One transport fails	12.4	release	end-to-end	implemented
+scenario-generated-documentation	Complete documentation producer manifest	Generated operator guide	12.3	release	end-to-end	implemented
+scenario-generated-documentation	Complete documentation producer manifest	Uncovered documentation output	12.3	release	end-to-end	implemented
 scenario-generated-documentation	Complete end-to-end delivery flow	Failed required consumer	12.1	release	end-to-end	pending
 scenario-generated-documentation	Complete end-to-end delivery flow	Packaged consumers through ingress	12.1	release	end-to-end	pending
 scenario-generated-documentation	Checked protocols and screenshots	Browser results changed	13.6	release	end-to-end	pending
 scenario-generated-documentation	Checked protocols and screenshots	Protocol fallback	12.2	release	end-to-end	pending
 scenario-generated-documentation	Plain language and Simplified Technical English	Checked generated skill instructions	12.9	release	end-to-end	implemented
 scenario-generated-documentation	Plain language and Simplified Technical English	Unclear authored template	12.9	release	end-to-end	implemented
-scenario-generated-documentation	Repeatable generation and stale-output refusal	Independent repeat generation	12.6	release	end-to-end	pending
-scenario-generated-documentation	Repeatable generation and stale-output refusal	Normalization hides a failure	12.6	release	end-to-end	pending
+scenario-generated-documentation	Repeatable generation and stale-output refusal	Independent repeat generation	12.6	release	end-to-end	implemented
+scenario-generated-documentation	Repeatable generation and stale-output refusal	Normalization hides a failure	12.6	release	end-to-end	implemented
 scenario-generated-documentation	Saved language review results	Exact command with plain explanation	12.10	release	end-to-end	implemented
 scenario-generated-documentation	Saved language review results	Missing technical language checks	12.10	release	end-to-end	implemented
 scenario-generated-documentation	Safe and honest saved results	Secret in a recording	12.5	release	end-to-end	implemented
@@ -334,8 +334,8 @@ versioned-swarm-catalog	User and project knowledge spaces	Foreign project query	
 versioned-swarm-catalog	User and project knowledge spaces	User knowledge across projects	4.15	foundation	integration	implemented
 swarm-dashboard-experience	Readable catalog authoring and previews	Author and inspect a workflow	13.2	release	end-to-end	implemented
 swarm-dashboard-experience	Readable catalog authoring and previews	Unsafe authored content	13.5	release	end-to-end	implemented
-swarm-dashboard-experience	Documentation within the dashboard	Read a generated guide	12.7	release	end-to-end	pending
-swarm-dashboard-experience	Documentation within the dashboard	Changed or missing guide	12.6	release	end-to-end	pending
+swarm-dashboard-experience	Documentation within the dashboard	Read a generated guide	12.7	release	end-to-end	implemented
+swarm-dashboard-experience	Documentation within the dashboard	Changed or missing guide	12.6	release	end-to-end	implemented
 multiplayer-problem-spaces	Three people complete one real job	Plan build challenge and deliver together	18.13	release	end-to-end	implemented
 multiplayer-problem-spaces	Three people complete one real job	Change the goal during shared work	18.13	release	end-to-end	implemented
 multiplayer-problem-spaces	Three people complete one real job	Reconnect and reject an old result	18.13	release	end-to-end	implemented
@@ -541,4 +541,4 @@ independent-titan-extensions	Component work continuity	Recover a disconnected st
 independent-titan-extensions	Component work continuity	Lose database access before acceptance	37.6	release	end-to-end	implemented
 independent-titan-extensions	Bounded component fault recovery	Keep unrelated work moving	37.7	release	end-to-end	implemented
 independent-titan-extensions	Bounded component fault recovery	Stop retries and stale results	37.7	release	end-to-end	implemented
-independent-titan-extensions	Bounded component fault recovery	Inspect and verify recovery	37.8	release	end-to-end	pending
+independent-titan-extensions	Bounded component fault recovery	Inspect and verify recovery	37.8	release	end-to-end	implemented

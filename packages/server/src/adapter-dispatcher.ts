@@ -1,5 +1,5 @@
 import { CatalogError } from "@titan/catalog";
-import { AdapterLimits, ErrorCode, Limits } from "@titan/constants";
+import { AdapterLimits, ErrorCode, Limits, ServerSettings } from "@titan/constants";
 import { AdapterMessages } from "@titan/messages";
 import {
   type AdapterConnectionRecord,
@@ -12,6 +12,8 @@ export async function dispatchAdapterHttp(
   connection: AdapterConnectionRecord,
   request: AdapterDispatchInput,
 ): Promise<AdapterDispatchOutcome> {
+  if (!ServerSettings.localHosts.has(new URL(connection.instanceUrl).hostname))
+    throw new CatalogError(ErrorCode.denied, AdapterMessages.missingScope);
   const response = await fetch(connection.instanceUrl, {
     method: AdapterLimits.post,
     headers: {
