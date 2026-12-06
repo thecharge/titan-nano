@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { realpath } from "node:fs/promises";
+import { lstat, realpath } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import {
   DashboardImages,
@@ -15,6 +15,8 @@ import {
   type PortableDocumentation,
   PortableDocumentationSchema,
   type PortableGuide,
+  type VerifiedStage,
+  VerifiedStageSchema,
 } from "@titan/types";
 import { documentImageTargets } from "./document-links.ts";
 
@@ -28,21 +30,47 @@ async function bytes(root: string, name: string, limit: number) {
     throw new Error(ErrorCode.invalid);
   return readFileBytes(path, limit);
 }
+async function stageExists(root: string): Promise<boolean> {
+  try {
+    return (await lstat(resolve(root, DashboardSettings.documentRoot))).isDirectory();
+  } catch {
+    return false;
+  }
+}
+async function loadFallbackStage(root: string): Promise<VerifiedStage | null> {
+  if (await stageExists(root)) return null;
+  const raw = await bytes(
+    root,
+    DashboardSettings.verifiedStage,
+    PortableDocumentationSettings.maximumBytes,
+  );
+  return VerifiedStageSchema.parse(JSON.parse(raw.toString()));
+}
 async function guide(
   root: string,
   id: string,
   input: string,
   stage: string,
+  fallback: VerifiedStage | null,
 ): Promise<PortableGuide> {
   const source = await bytes(root, input, DashboardSettings.documentLimit);
-  const output = await bytes(root, stage, DashboardSettings.documentLimit);
-  const receipt = DocumentationReceiptSchema.parse(
-    JSON.parse(
-      (
-        await bytes(root, stage + DashboardSettings.receiptSuffix, DashboardSettings.documentLimit)
-      ).toString(),
-    ),
-  );
+  const entry = fallback?.guides[id];
+  const output = entry
+    ? Buffer.from(entry.output)
+    : await bytes(root, stage, DashboardSettings.documentLimit);
+  const receipt = entry
+    ? entry.receipt
+    : DocumentationReceiptSchema.parse(
+        JSON.parse(
+          (
+            await bytes(
+              root,
+              stage + DashboardSettings.receiptSuffix,
+              DashboardSettings.documentLimit,
+            )
+          ).toString(),
+        ),
+      );
   if (
     receipt.id !== id ||
     hash(source) !== receipt.inputSha256 ||
@@ -56,6 +84,7 @@ async function appendImages(
   checked: PortableGuide,
   result: PortableDocumentation,
   remaining: number,
+  imageRoot: string,
 ) {
   for (const target of documentImageTargets(checked.output)) {
     const name = target.startsWith(DashboardSettings.imagePrefix)
@@ -66,7 +95,7 @@ async function appendImages(
     const saved = result.images[key];
     const image =
       saved === undefined
-        ? await bytes(root, join(DashboardSettings.documentRoot, key), DashboardSettings.imageLimit)
+        ? await bytes(root, join(imageRoot, key), DashboardSettings.imageLimit)
         : Buffer.from(saved, PortableDocumentationSettings.encoding);
     if (checked.receipt.images[key] !== hash(image))
       throw new Error(ReleaseMessages.documentation, {
@@ -90,6 +119,8 @@ function reserve(remaining: number, amount: number): number {
   return remaining - amount;
 }
 async function collectDocumentation(root: string): Promise<Buffer> {
+  const fallback = await loadFallbackStage(root);
+  const imageRoot = fallback ? DashboardSettings.committedImages : DashboardSettings.documentRoot;
   const manifest = DocumentationManifestSchema.parse(
     JSON.parse(
       (
@@ -108,13 +139,13 @@ async function collectDocumentation(root: string): Promise<Buffer> {
     Buffer.byteLength(JSON.stringify(result)),
   );
   for (const entry of manifest.producers) {
-    const checked = await guide(root, entry.id, entry.input, entry.stage);
+    const checked = await guide(root, entry.id, entry.input, entry.stage, fallback);
     remaining = reserve(
       remaining,
       Buffer.byteLength(JSON.stringify(checked)) + Number(result.guides.length > 0),
     );
     result.guides.push(checked);
-    remaining = await appendImages(root, checked, result, remaining);
+    remaining = await appendImages(root, checked, result, remaining, imageRoot);
   }
   return Buffer.from(JSON.stringify(PortableDocumentationSchema.parse(result)));
 }

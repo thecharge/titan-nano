@@ -20,5 +20,9 @@ bun install --frozen-lockfile --ignore-scripts
 bun run build
 bun run pack:preview
 bun tooling/scripts/bootstrap-install.ts "$here/dist/preview/titan-server-0.2.0-alpha.1.tgz" "$target"
-printf '%s\n' 'Installed Titan. Prepare and start it with:'
-printf 'bun "%s/main.ts" bootstrap\nbun "%s/main.ts" start\n' "$target" "$target"
+printf '%s\n' 'Installed Titan plugin and server. Prepare and start it with:'
+printf '  bun "%s/main.ts" bootstrap\n  bun "%s/main.ts" start\n' "$target" "$target"
+printf '%s\n' 'Connect a harness (claude, codex, antigravity, opencode, or t3code) with:'
+printf '  bun "%s/main.ts" client-install <client> http://127.0.0.1:7733 <project-dir> <profile-dir>\n' "$target"
+printf '%s\n' 'Load directly as a Claude Code plugin with:'
+printf '  claude --plugin-dir "%s"\n' "$target"

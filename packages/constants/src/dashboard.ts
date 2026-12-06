@@ -24,6 +24,8 @@ export const DashboardSettings = {
   javascript: "text/javascript; charset=utf-8",
   imagePrefix: "/dashboard-images/",
   documentRoot: ".titan-delivery/documentation-stage",
+  verifiedStage: "documentation/verified-stage.json",
+  committedImages: "docs/review/images",
   documentManifest: "documentation/producers.json",
   documentLimit: 262144,
   sha256: "sha256",

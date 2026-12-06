@@ -28,3 +28,13 @@ export const PortableDocumentationSchema = z.strictObject({
 export type PortableDocumentation = z.infer<typeof PortableDocumentationSchema>;
 export type PortableGuide = z.infer<typeof PortableGuideSchema>;
 export type PortableDocumentationCache = { stamp: string; result: Promise<PortableDocumentation> };
+export const VerifiedStageSchema = z.strictObject({
+  guides: z.record(
+    z.string(),
+    z.strictObject({
+      output: z.string().max(DashboardSettings.documentLimit),
+      receipt: DocumentationReceiptSchema,
+    }),
+  ),
+});
+export type VerifiedStage = z.infer<typeof VerifiedStageSchema>;
