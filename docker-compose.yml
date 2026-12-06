@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: titan
+      POSTGRES_PASSWORD: ${TITAN_POSTGRES_PASSWORD:-titan_local_db}
+      POSTGRES_DB: titan
+    volumes:
+      - titan_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U titan -d titan"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  titan:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${TITAN_PORT:-7733}:7733"
+    environment:
+      TITAN_DATABASE_URL: postgres://titan:${TITAN_POSTGRES_PASSWORD:-titan_local_db}@postgres:5432/titan
+      TITAN_ORIGIN: http://127.0.0.1:${TITAN_PORT:-7733}
+      TITAN_WORKSPACE_NAME: ${TITAN_WORKSPACE_NAME:-Titan v2 Workspace}
+      TITAN_PORT: ${TITAN_PORT:-7733}
+    volumes:
+      - titan_state:/state
+    entrypoint: ["bun", "/app/docker-start.mjs"]
+    healthcheck:
+      test: ["CMD", "bun", "/app/docker-start.mjs", "--health"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  titan_postgres_data:
+  titan_state:

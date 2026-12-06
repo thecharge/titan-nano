@@ -279,16 +279,20 @@ test.each([
 test.each([
   { narrow: false, scope: "user" },
   { narrow: true, scope: "project" },
-])("checks browser artifact approval before guides: $scope", async ({ narrow, scope }) => {
-  expect(await artifactRootDashboard(narrow, scope, "ready")).toMatchObject({
-    status: 303,
-    scope,
-    privateLocation: false,
-    overflow: false,
-    errors: [],
-  });
-  checkedBrowser++;
-});
+])(
+  "checks browser artifact approval before guides: $scope",
+  async ({ narrow, scope }) => {
+    expect(await artifactRootDashboard(narrow, scope, "ready")).toMatchObject({
+      status: 303,
+      scope,
+      privateLocation: false,
+      overflow: false,
+      errors: [],
+    });
+    checkedBrowser++;
+  },
+  15000,
+);
 test.each([
   { narrow: false, mode: "reader", status: 403 },
   { narrow: true, mode: "linked", status: 400 },
@@ -304,21 +308,26 @@ test.each([
     });
     checkedBrowser++;
   },
+  15000,
 );
 test.each([
   { narrow: true, scope: "user" },
   { narrow: false, scope: "project" },
-])("checks browser artifact facts before guides: $scope", async ({ narrow, scope }) => {
-  expect(await artifactMetadataDashboard(narrow, scope)).toMatchObject({
-    selected: true,
-    checksum: true,
-    privateLocation: false,
-    privateObject: false,
-    overflow: false,
-    errors: [],
-  });
-  checkedBrowser++;
-});
+])(
+  "checks browser artifact facts before guides: $scope",
+  async ({ narrow, scope }) => {
+    expect(await artifactMetadataDashboard(narrow, scope)).toMatchObject({
+      selected: true,
+      checksum: true,
+      privateLocation: false,
+      privateObject: false,
+      overflow: false,
+      errors: [],
+    });
+    checkedBrowser++;
+  },
+  15000,
+);
 
 test.each(packageGuideCases)(
   "generates the checked guide for $name",

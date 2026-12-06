@@ -8,20 +8,20 @@ Each installation runs one Titan server and one PostgreSQL database. The server 
 
 ## What you can do today
 
-| Need                        | Use Titan for                                                                                       |
-| --------------------------- | --------------------------------------------------------------------------------------------------- |
-| Keep instructions together  | Author and version skills, personas, components, scripts, and templates in one MCP server.          |
-| Record what you learned     | Save scoped draft knowledge with source links, verification states, and saved versions.             |
-| Coordinate team work        | Run workflows, campaigns, native specs, channels, problem boards, and live steering.                |
-| Run scripts and automations | Execute checked scripts, run cron and event automations, and recover dead-letter jobs.              |
-| Connect teams and tools     | Join federated Titan servers, connect provider adapters, and call 201 operations across 38 domains. |
-| Inspect every action        | Read audit events, OpenTelemetry traces, metrics, logs, health checks, and 24 QA layers.            |
+| Need                        | Use Titan for                                                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Keep instructions together  | Author and version skills, personas, components, scripts, and templates in one MCP server.                                 |
+| Record what you learned     | Save scoped draft knowledge with source links, verification states, and saved versions.                                    |
+| Coordinate team work        | Run workflows, campaigns, native specs, channels, problem boards, and live steering.                                       |
+| Run scripts and automations | Execute checked scripts, run cron and event automations, and recover dead-letter jobs.                                     |
+| Connect teams and tools     | Join federated Titan servers, connect GitHub, GitLab, Jira, and Slack adapters, and call 203 operations across 38 domains. |
+| Inspect every action        | Read audit events, OpenTelemetry traces, metrics, logs, health checks, and 24 QA layers.                                   |
 
 ## Current state
 
 V2 is under development. Local delivery verification passed 266 of 274 OpenSpec tasks (97.1%) and 531 of 543 acceptance scenarios (97.8%).
 
-The server exposes 201 operations across 38 domains, 24 PostgreSQL migrations, 20 WCAG AA dashboard views, 5 coding-agent harnesses, and 6 Dafny formal proofs. The About page shows server health, all 24 quality and security layers, and live capability discovery.
+The server exposes 203 operations across 38 domains, 24 PostgreSQL migrations, 21 WCAG AA dashboard views, 5 coding-agent harnesses, 5 adapter and extension packages, and 6 Dafny formal proofs. The About page shows server health, all 24 quality and security layers, and live capability discovery.
 
 Saved knowledge notes still require source checks before you trust them. Saved task reports still require independent review before release approval.
 
@@ -49,6 +49,42 @@ Titan uses TypeScript across its server, dashboard, CLI, SDK, tests, and tooling
 ## Start Titan locally
 
 These commands apply to the v2 review checkout.
+
+### Run with Docker on macOS and Linux (recommended)
+
+You do not need Bun or PostgreSQL installed on your host machine.
+
+On macOS (Apple Silicon or Intel), install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Colima. On Linux, install Docker with Compose or Podman Compose.
+
+Clone the branch and start both PostgreSQL 17 and Titan v2 with one command:
+
+```bash
+git clone -b review/titan-v2 https://github.com/thecharge/titan-nano.git
+cd titan-nano
+docker compose up -d --build
+```
+
+Docker builds the Titan server image from source, starts PostgreSQL 17, runs all 24 database migrations, and binds Titan to `127.0.0.1:7733`. Both containers persist state in named Docker volumes (`titan_postgres_data` and `titan_state`).
+
+Wait for both containers to report healthy, then check the running server:
+
+```bash
+docker compose ps
+curl --fail http://127.0.0.1:7733/about
+curl --fail http://127.0.0.1:7733/capabilities
+```
+
+Open the browser dashboard at `http://127.0.0.1:7733/dashboard?view=overview`. Connect MCP clients to `http://127.0.0.1:7733/mcp`.
+
+To use another local port, set `TITAN_PORT` before starting:
+
+```bash
+TITAN_PORT=7740 docker compose up -d
+```
+
+To stop Titan while keeping your PostgreSQL data, run `docker compose down`. To remove both containers and all saved local volumes, run `docker compose down -v`.
+
+### Run from source for development
 
 Use the Bun version in `package.json`. Start Docker or Podman before setup. Set `TITAN_CONTAINER_ENGINE=podman` if you use Podman.
 
@@ -100,21 +136,23 @@ curl -s -X POST http://127.0.0.1:7733/api/v1/events.read \
   -H 'Content-Type: application/json' -d '{"limit":20}'
 curl -s -X POST http://127.0.0.1:7733/api/v1/telemetry.read \
   -H 'Content-Type: application/json' -d '{"limit":20}'
-curl -s -X POST http://127.0.0.1:7733/api/v1/boards.list \
+curl -s -X POST http://127.0.0.1:7733/api/v1/spaces.board_list \
   -H 'Content-Type: application/json' -d '{}'
 ```
 
 ## Connect an agent
 
-Generate connection settings for your client:
+Generate connection settings directly from the Docker container (no local Bun required):
 
 ```bash
-bun run titan client-config codex http://127.0.0.1:7733
-bun run titan client-config claude http://127.0.0.1:7733
-bun run titan client-config antigravity http://127.0.0.1:7733
-bun run titan client-config opencode http://127.0.0.1:7733
-bun run titan client-config t3code http://127.0.0.1:7733
+docker compose exec titan bun /app/main.js client-config codex http://127.0.0.1:7733
+docker compose exec titan bun /app/main.js client-config claude http://127.0.0.1:7733
+docker compose exec titan bun /app/main.js client-config antigravity http://127.0.0.1:7733
+docker compose exec titan bun /app/main.js client-config opencode http://127.0.0.1:7733
+docker compose exec titan bun /app/main.js client-config t3code http://127.0.0.1:7733
 ```
+
+If you run Titan from source with Bun, use `bun run titan client-config <client> http://127.0.0.1:7733`.
 
 Use the returned settings in that client's configuration. Restart the client if it requires a restart. Ask it to call `about` and `capabilities_describe` to inspect available domains and exact schemas.
 
@@ -141,7 +179,7 @@ Use Documentation in the dashboard for categorized, test-produced guides. Each g
 
 ## Find the full guides
 
-Browse all 45 E2E-generated guides and 47 screenshots directly on this branch in the [review gallery](docs/review/README.md).
+Browse all 54 E2E-generated guides directly on this branch in the [review gallery](docs/review/README.md).
 
 Start Titan before opening the live dashboard URLs below. Replace the host and port if you changed them.
 

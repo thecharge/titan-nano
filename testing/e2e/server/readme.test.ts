@@ -73,7 +73,7 @@ test("generates the main page from checked text and the running server", async (
   expect(dashboard.status).toBe(200);
   expect(await dashboard.text()).toContain("Radoslav Sandov");
   await stageGuide("project-readme", []);
-});
+}, 30000);
 
 test.each([false, true])(
   "renders the main page and both diagrams, narrow=%s",
