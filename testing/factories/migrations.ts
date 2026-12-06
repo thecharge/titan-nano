@@ -10,6 +10,7 @@ import {
 } from "@titan/types";
 import { SQL } from "bun";
 import { FixtureDatabase, newOwner, skill } from "./catalog.ts";
+import { saveHistoricalItem } from "./historical-catalog.ts";
 
 export async function isolatedMigration(mode: string) {
   const database = new SQL(FixtureDatabase.url, { max: 1, connectionTimeout: 5 });
@@ -66,8 +67,7 @@ export async function blockedMigration(mode: string) {
     await database.unsafe(`CREATE SCHEMA "${schema}"`);
     await database.unsafe(`SET search_path TO "${schema}"`);
     if (mode === "table" || mode === "current") {
-      if (mode === "table") await database.unsafe(DatabaseSchema);
-      else await new Catalog(database).initialize();
+      await prepareBlockedTable(database, mode);
       await blocker.unsafe("BEGIN");
       await blocker.unsafe(`LOCK TABLE "${schema}".titan_catalog IN ACCESS EXCLUSIVE MODE`);
     } else {
@@ -151,7 +151,7 @@ export async function upgradeWriterMigration() {
       identity.identityId,
       "owner",
     ]);
-    const original = await catalog.create(identity, { requestKey: "old-skill", content: skill() });
+    const original = await saveHistoricalItem(database, identity, skill());
     const storedBefore = await database.unsafe(
       "SELECT digest,content::text FROM titan_catalog_revision WHERE workspace_id=$1 AND entry_id=$2 ORDER BY revision",
       [identity.workspaceId, original.id],
@@ -267,4 +267,9 @@ async function obstructTelemetryIndex(database: SQL, blocker: SQL, schema: strin
   if (mode !== "blocked") return;
   await blocker.unsafe("BEGIN");
   await blocker.unsafe(`LOCK TABLE "${schema}".titan_telemetry IN ACCESS EXCLUSIVE MODE`);
+}
+
+async function prepareBlockedTable(database: SQL, mode: string): Promise<void> {
+  if (mode === "table") await database.unsafe(DatabaseSchema);
+  else await new Catalog(database).initialize();
 }

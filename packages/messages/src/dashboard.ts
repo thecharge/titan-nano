@@ -24,7 +24,7 @@ export const DashboardMessages = {
   telemetryRead: "Read recent activity, measurements, and logs in your workspace.",
 } as const;
 
-export function dashboardDraft(kind: string, identityId: string) {
+export function dashboardDraft(kind: string, identityId: string, projectId: string | null = null) {
   if (kind === CatalogKind.script)
     return {
       kind,
@@ -63,9 +63,9 @@ export function dashboardDraft(kind: string, identityId: string) {
     kind,
     title: "New knowledge",
     claim: "Write what you learned and link its source.",
-    scope: "user",
+    scope: projectId === null ? "user" : "project",
     ownerId: identityId,
-    projectId: null,
+    projectId,
     sources: [],
     trust: "unassessed",
   };
@@ -185,7 +185,7 @@ function dashboardField(name: string, value: unknown): string {
     return `<fieldset data-array="${escapeDashboard(name)}"><legend>${escapeDashboard(label)}</legend><textarea hidden data-field="${escapeDashboard(name)}" data-value-type="json">${escapeDashboard(JSON.stringify(value))}</textarea><div data-array-rows>${dashboardArrayRows(name, JSON.stringify(value))}</div><button type="button" data-add-row>Add ${arrayItemName(name)}</button></fieldset>`;
   if (name === "access") {
     const access = JSON.parse(JSON.stringify(value));
-    return `<fieldset><legend>Privacy and project</legend><p>Private unless you list readers or writers. Writers can edit content. Only the first author can change sharing or move the item.</p><label>Project ID<input data-access-project value="${escapeDashboard(access.projectId ?? "")}"></label><label>Reader user IDs, one per line<textarea data-access-readers>${escapeDashboard(access.readers.join("\n"))}</textarea></label><label>Writer user IDs, one per line<textarea data-access-writers>${escapeDashboard((access.writers ?? []).join("\n"))}</textarea></label><textarea hidden data-field="access" data-value-type="json">${escapeDashboard(JSON.stringify(access))}</textarea></fieldset>`;
+    return `<fieldset><legend>Privacy and project</legend><p>Private unless you list readers or writers. Writers can edit content. Only the first author can change sharing or move the item.</p><label>Project ID<input data-access-project value="${escapeDashboard(access.projectId ?? "")}"></label><label>Reader user IDs, one per line<textarea data-access-readers>${escapeDashboard(access.readers.join("\n"))}</textarea></label><label>Writer user IDs, one per line<textarea data-access-writers>${escapeDashboard((access.writers ?? []).join("\n"))}</textarea></label><label>Reader project IDs, one per line<textarea data-access-reader-projects>${escapeDashboard((access.readerProjects ?? []).join("\n"))}</textarea></label><label>Writer project IDs, one per line<textarea data-access-writer-projects>${escapeDashboard((access.writerProjects ?? []).join("\n"))}</textarea></label><textarea hidden data-field="access" data-value-type="json">${escapeDashboard(JSON.stringify(access))}</textarea></fieldset>`;
   }
   if (name === "title")
     return `<label>Title<input data-field="title" data-value-type="text" aria-label="Title" maxlength="160" value="${escapeDashboard(String(value))}"></label>`;

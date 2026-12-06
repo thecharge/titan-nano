@@ -33,20 +33,27 @@ export function inspectSpecifications(specs: Readonly<Record<string, string>>): 
     const blocks = text.split(SpecificationCheck.Requirement).slice(1);
     const titles = new Set<string>();
     for (const block of blocks) {
-      const title = block.split(DocumentCheck.Line)[0] ?? DocumentCheck.Empty;
-      if (titles.has(title))
-        facts.errors.push(
-          specificationFinding(capability, SpecificationReason.DuplicateRequirement, title),
-        );
-      titles.add(title);
-      facts.requirements++;
-      const body = block.split(SpecificationCheck.Scenario)[0] ?? DocumentCheck.Empty;
-      if (!SpecificationCheck.Required.test(body))
-        facts.errors.push(
-          specificationFinding(capability, SpecificationReason.MissingRequired, title),
-        );
-      inspectScenarios(capability, title, block, facts);
+      inspectRequirement(capability, block, titles, facts);
     }
   }
   return facts;
+}
+
+function inspectRequirement(
+  capability: string,
+  block: string,
+  titles: Set<string>,
+  facts: SpecificationFacts,
+): void {
+  const title = block.split(DocumentCheck.Line)[0] ?? DocumentCheck.Empty;
+  if (titles.has(title))
+    facts.errors.push(
+      specificationFinding(capability, SpecificationReason.DuplicateRequirement, title),
+    );
+  titles.add(title);
+  facts.requirements++;
+  const body = block.split(SpecificationCheck.Scenario)[0] ?? DocumentCheck.Empty;
+  if (!SpecificationCheck.Required.test(body))
+    facts.errors.push(specificationFinding(capability, SpecificationReason.MissingRequired, title));
+  inspectScenarios(capability, title, block, facts);
 }

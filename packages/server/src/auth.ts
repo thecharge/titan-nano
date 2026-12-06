@@ -10,6 +10,7 @@ import {
   type VerifiedSubject,
 } from "@titan/types";
 import { createLocalJWKSet, jwtVerify } from "jose";
+import { projectContext } from "./project-context.ts";
 
 export class RequestAccess {
   constructor(
@@ -18,6 +19,15 @@ export class RequestAccess {
   ) {}
 
   async resolve(request: Request): Promise<Identity> {
+    const identity = await this.authenticate(request);
+    await this.catalog.checkAccess(identity);
+    return {
+      ...identity,
+      contextId: projectContext(request, identity),
+    };
+  }
+
+  private async authenticate(request: Request): Promise<Identity> {
     const state = await this.catalog.access.effective(this.local.workspaceId);
     if (state.policy.mode === AuthMode.local)
       return {

@@ -16,4 +16,5 @@ test.each([
   const result = await transportFailure(mode);
   expect(result.closed).toBe(1);
   expect(result.status).toBe(status);
+  expect(result.bodyFailure).toBe(mode === "read" ? "Synthetic reader failure" : "");
 });

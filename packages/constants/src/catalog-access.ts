@@ -24,5 +24,8 @@ $$;`,
     JOIN titan_catalog_revision current_version ON current_version.workspace_id=c.workspace_id
       AND current_version.entry_id=c.id AND current_version.revision=c.revision
     WHERE c.workspace_id=$1 AND c.id=$2 AND (first_version.author_id=$3::uuid
-      OR COALESCE(current_version.content#>'{access,writers}','[]'::jsonb) ? $3::text)`,
+      OR COALESCE(current_version.content#>'{access,writers}','[]'::jsonb) ? $3::text
+      OR COALESCE(current_version.content#>'{access,writerProjects}','[]'::jsonb)
+        ? titan_selected_project(c.workspace_id,$3::uuid,$4::uuid)::text)
+    AND titan_can_read_context(c.workspace_id,c.id,c.revision,$3::uuid,$4::uuid)`,
 } as const;

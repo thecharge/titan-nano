@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { accessibilityCases } from "../../factories/accessibility.ts";
 import { accessibilityAudit } from "../../factories/browser-process.ts";
+import { accessibilityCases } from "../../factories/dashboard-cases.ts";
 import { nativeDashboardProcess } from "../../factories/dashboard-process.ts";
 import { stageGuide } from "../../factories/documentation.ts";
 import { serverFixture } from "../../factories/server.ts";

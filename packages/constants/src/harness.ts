@@ -39,6 +39,9 @@ export const HarnessSettings = {
   postTool: "PostToolUse",
   toolPattern: /^(mcp__titan__|titan[_.])/,
   version: 1,
+  contextHash: "sha256",
+  contextEncoding: "hex",
+  contextSeparator: "-",
 } as const;
 export const HarnessFiles = {
   codex: [".codex/config.toml", ".codex/hooks.json"],

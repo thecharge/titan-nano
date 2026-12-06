@@ -1,3 +1,4 @@
+import { expect } from "bun:test";
 import { chmod, lstat, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -5,7 +6,12 @@ import { TitanClient, TitanClientError } from "@titan/sdk";
 import { operations, serveLocal } from "@titan/server";
 import { readResponseBytes } from "@titan/streams";
 import { Telemetry } from "@titan/telemetry";
-import { AboutResultSchema, DoctorSchema, SavedInstallationSchema } from "@titan/types";
+import {
+  AboutResultSchema,
+  DoctorSchema,
+  type Identity,
+  SavedInstallationSchema,
+} from "@titan/types";
 import { SQL } from "bun";
 import { installServerPreview } from "../../tooling/scripts/bootstrap-install.ts";
 import { accountIssuer } from "./auth.ts";
@@ -21,6 +27,7 @@ import { installedMigrationHistory } from "./migrations.ts";
 import { workspaceRoot } from "./paths.ts";
 import { newPerson } from "./people-input.ts";
 import { freePort } from "./ports.ts";
+import { readServerReady } from "./process-readiness.ts";
 import { changedGrants, mcpClient, serverFixture } from "./server.ts";
 
 export async function captureLifecycle(args: string[], env: NodeJS.ProcessEnv = {}) {
@@ -74,11 +81,7 @@ export async function installedLifecycle(archive: string, scope: string) {
       timeout: 45000,
     });
     if (!(child.stdout instanceof ReadableStream)) throw new Error("Missing server output.");
-    const reader = child.stdout.getReader();
-    const ready = await reader.read();
-    reader.releaseLock();
-    if (!new TextDecoder().decode(ready.value).includes("Titan is listening"))
-      throw new Error("Installed server did not start.");
+    await readServerReady(child.stdout);
     const base = new URL(`http://127.0.0.1:${settings.port}`);
     const about = AboutResultSchema.parse(
       await (await fetch(new URL("/about", base))).json(),
@@ -190,19 +193,7 @@ export async function activityFailureAbout(failWork: boolean) {
   const server = serveLocal(fixture.catalog, fixture.identity, telemetry);
   const shutdownErrors: unknown[] = [];
   try {
-    try {
-      await telemetry.run(fixture.identity, "fixture-export", async () => {
-        if (failWork) throw new Error("Synthetic work failure.");
-      });
-    } catch (error) {
-      if (!failWork) throw error;
-    }
-    let exportFailed = false;
-    try {
-      await telemetry.flush();
-    } catch {
-      exportFailed = true;
-    }
+    const exportFailed = await failTelemetryExport(telemetry, fixture.identity, failWork);
     return {
       exportFailed,
       shutdownErrors,
@@ -225,8 +216,12 @@ export async function revokedAbout(
   mode: string,
 ): Promise<boolean> {
   return changedGrants(fixture, "revoked", async () => {
-    if (mode === "mcp")
-      return (await client.callTool({ name: "about", arguments: {} })).isError === true;
+    if (mode === "mcp") {
+      await expect(client.callTool({ name: "about", arguments: {} })).rejects.toMatchObject({
+        code: 403,
+      });
+      return true;
+    }
     try {
       await new TitanClient({ origin: fixture.server.url.origin }).call("about", {});
       return false;
@@ -236,4 +231,25 @@ export async function revokedAbout(
       );
     }
   });
+}
+
+async function failTelemetryExport(
+  telemetry: Telemetry,
+  identity: Identity,
+  failWork: boolean,
+): Promise<boolean> {
+  try {
+    await telemetry.run(identity, "fixture-export", async () => {
+      if (failWork) throw new Error("Synthetic work failure.");
+    });
+  } catch (error) {
+    if (!failWork) throw error;
+  }
+  let exportFailed = false;
+  try {
+    await telemetry.flush();
+  } catch {
+    exportFailed = true;
+  }
+  return exportFailed;
 }

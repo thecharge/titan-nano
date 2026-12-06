@@ -49,14 +49,18 @@ async function checkPlainDocuments(inputs: readonly string[]): Promise<PlainResu
   const result: PlainResult = { files: 0, findings: [] };
   const read = documentReader();
   for (const input of inputs) {
-    for await (const file of documents(input)) {
-      if (result.files >= DocumentCheck.Files) throw new Error(documentCheckLimit);
-      const content = await read(file);
-      result.files++;
-      result.findings.push(...inspectPlainText(content, file, await taskIds(file, read)));
-    }
+    await checkInput(input, read, result);
   }
   return result;
+}
+
+async function checkInput(input: string, read: DocumentReader, result: PlainResult): Promise<void> {
+  for await (const file of documents(input)) {
+    if (result.files >= DocumentCheck.Files) throw new Error(documentCheckLimit);
+    const content = await read(file);
+    result.files++;
+    result.findings.push(...inspectPlainText(content, file, await taskIds(file, read)));
+  }
 }
 
 export async function runPlainCheck(

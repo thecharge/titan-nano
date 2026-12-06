@@ -10,6 +10,12 @@ Import `serveLocal` from `@titan/server`. Pass the catalog, current identity, an
 
 Build tools can call `buildDashboardAsset` to build the compressed browser code. It returns a Base64 string of gzip bytes. The function uses the pinned Bun build command and rejects a failed build.
 
+The shared registry exposes `artifacts.roots.register`, `artifacts.roots.read`, `artifacts.roots.list`, `artifacts.read`, `artifacts.list`, and `artifacts.revisions.read`. Root registration requires current owner rights and a checked local folder. Reads enforce current user and project scope. Public replies omit folder paths and object keys. Metadata reads do not transfer file bytes.
+
+The About page reads bounded discovery pages until it has shown every registered operation.
+
+Use the Artifacts dashboard page to register a folder in your current user or project space. Search the file list and select a revision to read its checked facts. Folder paths and private object keys stay out of public results. Upload, download, preview, and deletion controls remain open delivery work.
+
 ## Verification
 
 Run this command from the repository root with the local PostgreSQL test database running:

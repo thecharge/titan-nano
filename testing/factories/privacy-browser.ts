@@ -12,7 +12,15 @@ export async function privacyBrowser(base: URL, mode: string) {
   });
   try {
     const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
-    const projectId = "10000000-0000-4000-8000-000000000033";
+    await page.goto(new URL("/dashboard?view=projects", base).href);
+    const create = page.getByRole("region", { name: "Create project", exact: true });
+    await create.getByLabel("Name", { exact: true }).fill("Privacy test project");
+    await create.getByRole("button", { name: "Create project", exact: true }).click();
+    await page.waitForURL(/view=projects&id=/);
+    const projectId = new URL(page.url()).searchParams.get("id");
+    if (!projectId) throw new Error("Created project ID is missing.");
+    await page.getByRole("button", { name: "Use this project", exact: true }).click();
+    await page.waitForURL(/view=projects$/);
     const reader = "10000000-0000-4000-8000-000000000044";
     const writerMode = mode.includes("writer");
     await page.goto(new URL(`/dashboard?kind=skill&projectId=${projectId}`, base).href);
@@ -57,6 +65,8 @@ export async function privacyBrowser(base: URL, mode: string) {
     }
     return {
       status: response.status(),
+      contextId: (await page.context().cookies()).find((cookie) => cookie.name === "titan_context")
+        ?.value,
       payload,
       id: location.searchParams.get("id"),
       project: location.searchParams.get("projectId"),

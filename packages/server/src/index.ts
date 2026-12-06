@@ -22,12 +22,13 @@ import {
   Lifecycle,
   McpReadOnlyOperations,
   OperationName,
+  ProjectDashboardStyle,
   SdkSettings,
   ServerSettings,
   TextSymbol,
 } from "@titan/constants";
 import { ServerMessages } from "@titan/messages";
-import type { Telemetry } from "@titan/telemetry";
+import { parseTelemetryContext, type Telemetry } from "@titan/telemetry";
 import {
   DiscoveryQuerySchema,
   type Identity,
@@ -37,11 +38,13 @@ import {
 } from "@titan/types";
 import { ZodError } from "zod";
 import { RequestAccess } from "./auth.ts";
+import { ServerContracts } from "./contracts.ts";
 import { dashboard } from "./dashboard.ts";
 import { dashboardBrowserSource } from "./dashboard-assets.ts" with { type: "macro" };
 import { dashboardImage } from "./dashboard-docs.ts";
 import { EventStreams } from "./events.ts";
-import { invoke, openapi, operations } from "./registry.ts";
+import { saveProjectContext } from "./project-context.ts";
+import { invoke, operations } from "./registry.ts";
 import { sessionResponse } from "./session.ts";
 
 export { verifyAccountToken } from "./auth.ts";
@@ -62,20 +65,21 @@ export function serveLocal(
     (): string => settings.origin ?? server.url.origin,
     telemetry,
   );
+  const contracts = new ServerContracts(registry);
   const access = new RequestAccess(catalog, identity);
   const events = new EventStreams((caller) => catalog.settings.effective(caller));
   const server = Bun.serve({
     hostname: settings.host,
     port,
     maxRequestBodySize: ServerSettings.bodyLimit,
-    fetch: (request) => route(request, registry, access, telemetry, events, catalog),
+    fetch: (request) => route(request, contracts, access, telemetry, events, catalog),
   });
   return server;
 }
 
 async function route(
   request: Request,
-  registry: readonly OperationDefinition[],
+  contracts: ServerContracts,
   access: RequestAccess,
   telemetry: Telemetry,
   events: EventStreams,
@@ -103,7 +107,7 @@ async function route(
     const identity = await access.resolve(request);
     const response = await dispatch(
       request,
-      registry,
+      contracts,
       identity,
       telemetry,
       events,
@@ -111,6 +115,7 @@ async function route(
       access,
     );
     response.headers.set(ApiContract.header, ApiContract.version);
+    saveProjectContext(request, identity, response);
     return response;
   } catch (error) {
     const response = failure(error);
@@ -131,13 +136,14 @@ function checkOrigin(request: Request): void {
 
 async function dispatch(
   request: Request,
-  registry: readonly OperationDefinition[],
+  contracts: ServerContracts,
   identity: Identity,
   telemetry: Telemetry,
   events: EventStreams,
   catalog: Catalog,
   access: RequestAccess,
 ): Promise<Response> {
+  const registry = contracts.registry;
   const path = new URL(request.url).pathname;
   if (path === Discovery.path && request.method === ServerSettings.get) {
     const operation = registry.find((entry) => entry.name === OperationName.capabilities);
@@ -172,7 +178,9 @@ async function dispatch(
       (await catalog.settings.effective(identity)).dashboardPageSize,
     );
   if (path === ServerSettings.openapiPath && request.method === ServerSettings.get) {
-    return Response.json(openapi(registry));
+    return new Response(contracts.openapi(), {
+      headers: { [DashboardSettings.contentType]: ServerSettings.json },
+    });
   }
   if (path === ServerSettings.mcpPath)
     return mcp(request, registry, identity, telemetry, () => access.check(request, identity));
@@ -191,7 +199,9 @@ async function dispatch(
     return events.open(request, operation, identity, telemetry, input, () =>
       access.check(request, identity),
     );
-  return Response.json(await invoke(operation, identity, input, telemetry));
+  return Response.json(
+    await invoke(operation, identity, input, telemetry, parseTelemetryContext(request.headers)),
+  );
 }
 
 async function dashboardAsset(
@@ -222,7 +232,8 @@ async function publicAsset(request: Request): Promise<Response | null> {
         DashboardLayoutStyle +
         DashboardEditorStyle +
         DashboardInteractionStyle +
-        DashboardRunStyle,
+        DashboardRunStyle +
+        ProjectDashboardStyle,
       {
         headers: { [DashboardSettings.contentType]: DashboardSettings.css },
       },

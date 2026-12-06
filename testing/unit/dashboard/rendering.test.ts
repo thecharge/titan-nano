@@ -5,6 +5,8 @@ import {
   dashboardNewRow,
   dashboardPreview,
   highlightDashboard,
+  settingHelp,
+  settingLabel,
 } from "@titan/messages";
 
 test.each([
@@ -123,4 +125,9 @@ test.each(["first", "second"])("creates a blank step with no persona: %s", () =>
     persona: null,
     after: [],
   });
+});
+
+test.each(["futureControl", "pluginControl"])("keeps unknown setting names visible: %s", (key) => {
+  expect(settingLabel(key)).toBe(key);
+  expect(settingHelp(key)).toBe(key);
 });

@@ -80,7 +80,7 @@ async function propertiesAreData(
 
 async function bindsName(statement: ts.Statement, name: string): Promise<boolean> {
   if (ts.isImportDeclaration(statement))
-    return Boolean(await importedName(statement.importClause, name));
+    return (await importedName(statement.importClause, name)) !== undefined;
   if (
     ts.isClassDeclaration(statement) ||
     ts.isEnumDeclaration(statement) ||

@@ -100,9 +100,7 @@ async function plan(): Promise<TestCleanupTarget[]> {
     );
   }
   if (values.cache) {
-    for (const id of TestCleanup.Caches) {
-      if (await cacheTarget(id)) targets.push({ kind: TestCleanupKind.Cache, id });
-    }
+    targets.push(...(await cacheTargets()));
   }
   return TestCleanupTargetsSchema.parse([
     ...new Map(
@@ -133,10 +131,22 @@ try {
   const targets = await plan();
   console.log(JSON.stringify({ apply: values.apply, targets }));
   if (values.apply) {
-    for (const target of targets) await remove(target);
+    await removeTargets(targets);
   }
   console.log(values.apply ? TestCleanupMessage.Applied : TestCleanupMessage.Preview);
 } catch {
   console.error(TestCleanupMessage.Failed);
   process.exitCode = 1;
+}
+
+async function cacheTargets(): Promise<TestCleanupTarget[]> {
+  const targets: TestCleanupTarget[] = [];
+  for (const id of TestCleanup.Caches) {
+    if (await cacheTarget(id)) targets.push({ kind: TestCleanupKind.Cache, id });
+  }
+  return targets;
+}
+
+async function removeTargets(targets: readonly TestCleanupTarget[]): Promise<void> {
+  for (const target of targets) await remove(target);
 }

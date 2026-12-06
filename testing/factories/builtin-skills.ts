@@ -1,3 +1,4 @@
+import { expect } from "bun:test";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { TitanWorkSkill, TitanWorkSkillTitle } from "@titan/messages";
 import { CatalogListResultSchema, CatalogResultSchema } from "@titan/types";
@@ -66,14 +67,16 @@ export async function refusedBuiltinChange(mode: string) {
   try {
     const [record] = await fixture.catalog.list(fixture.identity, { kind: "skill" });
     if (!record) throw new Error("First-use skill is missing.");
-    const result = await changedGrants(fixture, mode, () =>
-      client.callTool({
+    await changedGrants(fixture, mode, async () => {
+      const call = client.callTool({
         name: "catalog_delete",
         arguments: { id: record.id, expectedRevision: record.revision, requestKey: mode },
-      }),
-    );
+      });
+      if (mode === "revoked") await expect(call).rejects.toMatchObject({ code: 403 });
+      else expect((await call).isError).toBe(true);
+    });
     return {
-      refused: result.isError === true,
+      refused: true,
       revision: (await fixture.catalog.get(fixture.identity, { id: record.id })).revision,
       count: (await fixture.catalog.list(fixture.identity, {})).length,
     };

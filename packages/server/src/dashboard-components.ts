@@ -48,19 +48,22 @@ function writeConnection(form: HTMLFormElement, changedType: boolean): void {
       ];
     }),
   );
-  if (changedType) {
-    for (const key of [
-      ...Component.httpFields,
-      ...Component.stdioFields,
-      ...Component.scriptFields,
-    ]) {
-      if (!fieldVisible(String(connection[Component.typeField]), key))
-        connection[key] = key === Component.argsField ? [] : Component.blank;
-    }
-  }
+  if (changedType) clearUnusedFields(connection);
+
   value.value = JSON.stringify(connection);
   refreshConnection(form);
   value.dispatchEvent(new Event(DashboardBrowser.inputEvent, { bubbles: true }));
+}
+
+function clearUnusedFields(connection: ReturnType<typeof Object.fromEntries>): void {
+  for (const key of [
+    ...Component.httpFields,
+    ...Component.stdioFields,
+    ...Component.scriptFields,
+  ]) {
+    if (!fieldVisible(String(connection[Component.typeField]), key))
+      connection[key] = key === Component.argsField ? [] : Component.blank;
+  }
 }
 
 function fieldVisible(type: string, key: string): boolean {

@@ -4,7 +4,13 @@ import { TitanClient } from "@titan/sdk";
 import { SupportInputSchema, SupportResultSchema } from "@titan/types";
 import { supportBrowser } from "../../factories/browser-process.ts";
 import { stageGuide } from "../../factories/documentation.ts";
-import { api, changedGrants, mcpClient, serverFixture } from "../../factories/server.ts";
+import {
+  api,
+  changedGrants,
+  deniedTool,
+  mcpClient,
+  serverFixture,
+} from "../../factories/server.ts";
 
 let fixture: Awaited<ReturnType<typeof serverFixture>>;
 let client: Awaited<ReturnType<typeof mcpClient>>;
@@ -103,7 +109,7 @@ test.each(["api", "mcp"])("denies revoked access through %s", async (mode) => {
   const denied = await changedGrants(fixture, "revoked", async () =>
     mode === "api"
       ? (await api(fixture.server.url, Support.operation, input)).status === 403
-      : (await client.callTool({ name: Support.tool, arguments: input })).isError === true,
+      : deniedTool(client, Support.tool, input),
   );
   expect(denied).toBe(true);
 });

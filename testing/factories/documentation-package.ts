@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { PortableDocumentationSettings } from "@titan/constants";
 import {
   DocumentationManifestSchema,
   DocumentationReceiptSchema,
@@ -58,7 +59,7 @@ async function changePackage(root: string, mode: string) {
 
 async function oversizedImages(root: string) {
   await rewriteOutput(root, "![One](dashboard-skill.png)\n\n![Two](dashboard-json.png)\n");
-  const image = Buffer.alloc(4194304);
+  const image = Buffer.alloc(Math.ceil(PortableDocumentationSettings.maximumBytes / 2));
   const hash = createHash("sha256").update(image).digest("hex");
   const receipt = DocumentationReceiptSchema.parse(
     JSON.parse(await readFile(join(root, `${stage}.receipt.json`), "utf8")),
@@ -83,7 +84,8 @@ async function oversizedGuides(root: string) {
   const hash = digest(content);
   await writeFile(join(root, input), content);
   const producers = [];
-  for (let index = 0; index < 22; index++) {
+  const count = Math.ceil(PortableDocumentationSettings.maximumBytes / 400000) + 2;
+  for (let index = 0; index < count; index++) {
     const entry = {
       ...first,
       id: `guide-${index}`,

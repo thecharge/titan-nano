@@ -163,6 +163,13 @@
       "promotion": "blocked-until-complete-documentation-gate"
     },
     {
+      "id": "package-storage",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-storage.md",
+      "stage": ".titan-delivery/documentation-stage/package-storage.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
       "id": "package-messages",
       "scenario": "testing/e2e/server/package-guides.test.ts",
       "input": "documentation/inputs/package-messages.md",
@@ -293,6 +300,20 @@
       "scenario": "testing/e2e/server/auth.test.ts",
       "input": "documentation/inputs/account-sign-in.md",
       "stage": ".titan-delivery/documentation-stage/account-sign-in.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "project-spaces",
+      "scenario": "testing/e2e/server/project-dashboard.test.ts",
+      "input": "documentation/inputs/project-spaces.md",
+      "stage": ".titan-delivery/documentation-stage/project-spaces.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "quality-checks",
+      "scenario": "testing/e2e/commands/quality.test.ts",
+      "input": "documentation/inputs/quality-checks.md",
+      "stage": ".titan-delivery/documentation-stage/quality-checks.md",
       "promotion": "blocked-until-complete-documentation-gate"
     }
   ]

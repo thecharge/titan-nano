@@ -16,6 +16,13 @@ test.each(refusedIdentityIssuers)("refuses an unsafe identity issuer: %s", (issu
   expect(IdentityIssuerSchema.safeParse(issuer).success).toBe(false);
 });
 
+test.each(["undefined", "not-a-url"])(
+  "reports malformed identity issuers as checked input: %s",
+  (issuer) => {
+    expect(IdentityIssuerSchema.safeParse(issuer).success).toBe(false);
+  },
+);
+
 test.each(peopleRoles)("accepts a bounded membership draft: %s", (role) => {
   expect(
     PersonUpdateSchema.safeParse({ ...newPerson(role), bindings: peopleBindings }).success,

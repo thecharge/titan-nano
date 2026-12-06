@@ -8,6 +8,8 @@ Call the Titan API and read its event stream from TypeScript or JavaScript.
 
 Import `TitanClient` from `@titan/sdk`. Create it with a checked server origin. Call `about` to inspect the connected server.
 
+Typed calls include artifact root registration, root reads and lists, artifact reads and lists, and revision metadata. Root registration requires current owner rights. Reads use the client's selected project context. Public replies omit private folder paths and object keys. These calls do not transfer file bytes.
+
 ## Start with the installed package
 
 Install the private SDK archive into your own project:

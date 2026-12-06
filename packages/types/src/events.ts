@@ -1,4 +1,10 @@
-import { CatalogAction, EventSettings, PeopleOperations, RunOperations } from "@titan/constants";
+import {
+  CatalogAction,
+  EventSettings,
+  PeopleOperations,
+  ProjectOperations,
+  RunOperations,
+} from "@titan/constants";
 import { z } from "zod";
 
 export const EventCursorSchema = z
@@ -21,6 +27,7 @@ export const CatalogEventSchema = z.strictObject({
     CatalogAction.update,
     CatalogAction.delete,
     PeopleOperations.update,
+    ...Object.values(ProjectOperations),
     ...Object.values(RunOperations),
   ]),
   entryId: z.uuid(),

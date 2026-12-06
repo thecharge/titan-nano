@@ -10,7 +10,10 @@ export const FeatureOperations = [
     operations: ["catalog.create", "catalog.update", "catalog.delete"],
   },
   { key: FeatureFields.skillDiscoveryEnabled, operations: ["skills.list", "skills.read"] },
-  { key: FeatureFields.eventsEnabled, operations: ["events.read", "runs.events", "people.events"] },
+  {
+    key: FeatureFields.eventsEnabled,
+    operations: ["events.read", "runs.events", "people.events", "projects.events"],
+  },
 ] as const;
 export const SettingsControl = {
   view: "settings",

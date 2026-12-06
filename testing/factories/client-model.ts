@@ -292,8 +292,8 @@ export async function nativeClientToolJourney(
         prompt,
       ],
     };
-    if (client === "opencode")
-      throw new Error("This model fixture does not test OpenCode work calls.");
+    if (client === "opencode" || client === "t3code")
+      throw new Error("This model fixture does not test OpenCode or T3 Code work calls.");
     const result = await isolatedClientCommand(
       commands[client],
       home,

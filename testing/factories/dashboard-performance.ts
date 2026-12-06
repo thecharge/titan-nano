@@ -4,13 +4,6 @@ import { chromium } from "playwright";
 import { closeBrowser } from "./browser.ts";
 import { workspaceRoot } from "./paths.ts";
 
-export const dashboardPerformanceCases = [
-  { kind: "skill", oversized: false, width: 1440 },
-  { kind: "workflow", oversized: false, width: 390 },
-  { kind: "skill", oversized: true, width: 390 },
-  { kind: "workflow", oversized: true, width: 1440 },
-];
-
 export async function dashboardPerformance(
   base: URL,
   kind: string,
@@ -36,16 +29,7 @@ export async function dashboardPerformance(
     await session.send("HeapProfiler.collectGarbage");
     const before = await session.send("Performance.getMetrics");
     const started = performance.now();
-    await editor.evaluate((node, large) => {
-      const field = node as HTMLTextAreaElement;
-      const input = JSON.parse(field.value);
-      for (let index = 0; index < 60; index++) {
-        if (input.content.kind === "skill") input.content.instructions = `Review **edit ${index}**`;
-        else input.content.steps[0].key = `step${index}`;
-        field.value = (large ? " ".repeat(25000) : "") + JSON.stringify(input);
-        field.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-    }, oversized);
+    await editor.evaluate(editBurst, oversized);
     const preview = form.locator("[data-content-preview]");
     if (oversized)
       await preview
@@ -88,5 +72,16 @@ export async function dashboardPerformance(
     return report;
   } finally {
     await closeBrowser(browser);
+  }
+}
+
+function editBurst(node: HTMLElement | SVGElement, large: boolean): void {
+  const field = node as HTMLTextAreaElement;
+  const input = JSON.parse(field.value);
+  for (let index = 0; index < 60; index++) {
+    if (input.content.kind === "skill") input.content.instructions = `Review **edit ${index}**`;
+    else input.content.steps[0].key = `step${index}`;
+    field.value = (large ? " ".repeat(25000) : "") + JSON.stringify(input);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
   }
 }

@@ -1,9 +1,0 @@
-{
-  "name": "titan",
-  "description": "Start Titan and connect to its MCP tools.",
-  "version": "0.2.0-alpha.1",
-  "author": {
-    "name": "Radoslav Sandov",
-    "url": "https://sndv.xyz"
-  }
-}

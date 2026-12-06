@@ -43,7 +43,10 @@ test.each(harnessCases)(
     expect(skills.listed).toBe(1);
     expect(skills.sameRecord).toBe(true);
     expect(skills.nativeGuidance).toBe(true);
+    expect(skills.completeDiscovery).toBe(true);
     expect(skills.operations).toContain("capabilities_list");
+    expect(skills.operations).toContain("skills_list");
+    expect(skills.operations).toContain("skills_read");
     expect(skills).toMatchSnapshot(`${client} skills protocol`);
     expect(
       harnessSnapshot({
@@ -102,7 +105,9 @@ test.each(["https://titan.example.com", "https://team.example.org"])(
   async (origin) => {
     const result = await remoteHarnessConfiguration(origin);
     expect(result.result.code).toBe(0);
-    expect(result.server.url).toBe(`${origin}/mcp`);
+    const url = new URL(result.server.url);
+    expect(url.origin + url.pathname).toBe(`${origin}/mcp`);
+    expect(url.searchParams.get("titan_context")).toMatch(/^[a-f0-9-]{36}$/);
     expect(result.server.oauth).toBeUndefined();
   },
 );

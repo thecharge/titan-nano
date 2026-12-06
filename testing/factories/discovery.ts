@@ -1,19 +1,26 @@
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
+import { Discovery } from "@titan/constants";
 import { TitanClient } from "@titan/sdk";
 import { type CapabilityDiscovery, DiscoveryResultSchema } from "@titan/types";
 import { api, mcpClient, type serverFixture } from "./server.ts";
 
 export async function discoveryResult(base: URL, transport: string) {
   if (transport === "sdk")
-    return new TitanClient({ origin: base.origin }).call("capabilities.list", {});
+    return new TitanClient({ origin: base.origin }).call("capabilities.list", {
+      limit: Discovery.maximum,
+    });
   if (transport === "get")
-    return DiscoveryResultSchema.parse(await (await fetch(new URL("/capabilities", base))).json());
+    return DiscoveryResultSchema.parse(
+      await (await fetch(new URL(`/capabilities?limit=${Discovery.maximum}`, base))).json(),
+    );
   if (transport === "api")
-    return DiscoveryResultSchema.parse(await (await api(base, "capabilities.list", {})).json());
+    return DiscoveryResultSchema.parse(
+      await (await api(base, "capabilities.list", { limit: Discovery.maximum })).json(),
+    );
   const client = await mcpClient(base);
   try {
     const result = CallToolResultSchema.parse(
-      await client.callTool({ name: "capabilities_list", arguments: {} }),
+      await client.callTool({ name: "capabilities_list", arguments: { limit: Discovery.maximum } }),
     );
     return DiscoveryResultSchema.parse(result.structuredContent);
   } finally {

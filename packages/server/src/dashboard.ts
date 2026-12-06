@@ -1,28 +1,47 @@
 import { CatalogError } from "@titan/catalog";
 import {
+  AdapterLimits,
+  ArtifactDashboard,
+  ArtifactOperations,
   AuthOperations,
   Authoring,
   AuthSettings,
+  AutomationLimits,
+  CampaignLimits,
   CatalogKind,
   CatalogKinds,
   CatalogState,
   DashboardSettings,
+  Discovery,
   ErrorCode,
+  ExecutorLimits,
+  IngestionLimits,
   Lifecycle,
   OperationName,
+  OrgLimits,
   PeopleOperations,
   PeopleSettings,
+  ProjectOperations,
+  ProjectSettings,
+  ReliabilityLimits,
   RunLimits,
   RunOperations,
   ServerSettings,
   SettingsControl,
+  SpaceLimits,
+  SpecLimits,
+  SteeringLimits,
   Support,
   TextSymbol,
 } from "@titan/constants";
 import {
+  AdapterMessages,
+  ArtifactDashboardMessages,
   AuthMessages,
   AuthoringMessages,
+  AutomationMessages,
   aboutTitle,
+  CampaignMessages,
   DashboardMessages,
   dashboardAbout,
   dashboardCapabilities,
@@ -40,10 +59,19 @@ import {
   dashboardSignal,
   dashboardTelemetry,
   dashboardTemplateForm,
+  ExecutorMessages,
   escapeDashboard,
+  IngestionMessages,
+  OrgMessages,
   PeopleMessages,
+  ProjectMessages,
+  projectSpaceBanner,
+  ReliabilityMessages,
   RunMessages,
   SettingsMessages,
+  SpaceMessages,
+  SpecMessages,
+  SteeringMessages,
   SupportMessages,
   supportForm,
   supportPreview,
@@ -59,17 +87,21 @@ import {
   DiscoveryResultSchema,
   type Identity,
   type OperationDefinition,
+  ProjectSelectionResultSchema,
   SupportResultSchema,
   TelemetryRowsSchema,
 } from "@titan/types";
 import { ZodError } from "zod";
 import { accessPage, accessSubmit } from "./dashboard-access.ts";
+import { artifactsPage, artifactsSubmit } from "./dashboard-artifacts.ts";
 import { documentationPage } from "./dashboard-docs.ts";
 import { peoplePage, peopleSubmit } from "./dashboard-people.ts";
+import { projectSpaceName, projectsPage, projectsSubmit } from "./dashboard-projects.ts";
 import { runsPage, runsSubmit } from "./dashboard-runs.ts";
 import { settingsPage, settingsSubmit } from "./dashboard-settings.ts";
 import { templateSubmit } from "./dashboard-templates.ts";
-import { invoke } from "./registry.ts";
+import { workspacePage, workspaceSubmit, workspaceTitle } from "./dashboard-workspace.ts";
+import { invoke, findOperation as operation } from "./registry.ts";
 
 export async function dashboard(
   request: Request,
@@ -88,7 +120,13 @@ export async function dashboard(
     const query = DashboardQuerySchema.parse(Object.fromEntries(entries));
     if (query.view === DashboardSettings.docs)
       await invoke(operation(registry, OperationName.list), identity, { limit: 1 }, telemetry);
-    const content = await pageContent(query, registry, identity, telemetry, pageSize);
+    const selection = ProjectSelectionResultSchema.parse(
+      await invoke(operation(registry, ProjectOperations.selection), identity, {}, telemetry),
+    ).result;
+    const content =
+      projectSpaceBanner(
+        await projectSpaceName(selection.projectId, registry, identity, telemetry),
+      ) + (await pageContent(query, registry, identity, telemetry, pageSize));
     return html(
       dashboardPage(
         pageTitle(query),
@@ -132,7 +170,13 @@ async function pageContent(
   telemetry: Telemetry,
   pageSize: number,
 ): Promise<string> {
+  const workspace = await workspacePage(query, registry, identity, telemetry);
+  if (workspace !== null) return workspace;
+  if (query.view === ArtifactDashboard.view)
+    return artifactsPage(query, registry, identity, telemetry);
   if (query.view === AuthSettings.view) return accessPage(registry, identity, telemetry);
+  if (query.view === ProjectSettings.view)
+    return projectsPage(query, registry, identity, telemetry);
   return query.view === PeopleSettings.view
     ? await peoplePage(registry, identity, telemetry, query.id, query.after)
     : query.view === RunLimits.view
@@ -149,7 +193,11 @@ async function pageContent(
 }
 
 function pageTitle(query: DashboardQuery): string {
+  const workspace = workspaceTitle(query.view);
+  if (workspace !== null) return workspace;
+  if (query.view === ArtifactDashboard.view) return ArtifactDashboardMessages.title;
   if (query.view === AuthSettings.view) return AuthMessages.title;
+  if (query.view === ProjectSettings.view) return ProjectMessages.title;
   return query.view === PeopleSettings.view
     ? PeopleMessages.title
     : query.view === RunLimits.view
@@ -187,12 +235,6 @@ function html(body: string, status: number = ServerSettings.success): Response {
   });
 }
 
-function operation(registry: readonly OperationDefinition[], name: string): OperationDefinition {
-  const found = registry.find((entry) => entry.name === name);
-  if (found === undefined) throw new Error(ErrorCode.missing);
-  return found;
-}
-
 async function submit(
   request: Request,
   registry: readonly OperationDefinition[],
@@ -208,6 +250,33 @@ async function submit(
     throw new CatalogError(ErrorCode.denied, DashboardMessages.denied);
   const form = await request.formData();
   const name = url.pathname.slice(DashboardSettings.operationPrefix.length);
+  const workspaceDestination = await workspaceSubmit(form, name, registry, identity, telemetry);
+  if (workspaceDestination !== null)
+    return new Response(null, {
+      status: DashboardSettings.redirect,
+      headers: { [DashboardSettings.location]: workspaceDestination },
+    });
+  if (name === ArtifactOperations.registerRoot) {
+    const destination = await artifactsSubmit(form, registry, identity, telemetry);
+    return new Response(null, {
+      status: DashboardSettings.redirect,
+      headers: { [DashboardSettings.location]: destination },
+    });
+  }
+  if (
+    [
+      ProjectOperations.create,
+      ProjectOperations.update,
+      ProjectOperations.select,
+      ProjectOperations.release,
+    ].some((operation) => operation === name)
+  ) {
+    const destination = await projectsSubmit(form, name, registry, identity, telemetry);
+    return new Response(null, {
+      status: DashboardSettings.redirect,
+      headers: { [DashboardSettings.location]: destination },
+    });
+  }
   if (name === AuthOperations.update) {
     const result = await accessSubmit(form, registry, identity, telemetry, url);
     return new Response(null, {
@@ -302,9 +371,41 @@ function navigation(query: DashboardQuery): string {
   );
   return (
     catalogs.join(TextSymbol.Empty) +
+    dashboardLink(
+      ArtifactDashboardMessages.title,
+      ArtifactDashboard.href,
+      query.view === ArtifactDashboard.view,
+    ) +
+    dashboardLink(
+      ProjectMessages.title,
+      ProjectSettings.href,
+      query.view === ProjectSettings.view,
+    ) +
     dashboardLink(PeopleMessages.title, PeopleSettings.href, query.view === PeopleSettings.view) +
     dashboardLink(AuthMessages.title, AuthSettings.href, query.view === AuthSettings.view) +
     dashboardLink(RunMessages.title, RunLimits.href, query.view === RunLimits.view) +
+    dashboardLink(CampaignMessages.title, CampaignLimits.href, query.view === CampaignLimits.view) +
+    dashboardLink(SpecMessages.title, SpecLimits.href, query.view === SpecLimits.view) +
+    dashboardLink(SpaceMessages.title, SpaceLimits.href, query.view === SpaceLimits.view) +
+    dashboardLink(
+      IngestionMessages.title,
+      IngestionLimits.href,
+      query.view === IngestionLimits.view,
+    ) +
+    dashboardLink(SteeringMessages.title, SteeringLimits.href, query.view === SteeringLimits.view) +
+    dashboardLink(
+      AutomationMessages.title,
+      AutomationLimits.href,
+      query.view === AutomationLimits.view,
+    ) +
+    dashboardLink(ExecutorMessages.title, ExecutorLimits.href, query.view === ExecutorLimits.view) +
+    dashboardLink(
+      ReliabilityMessages.title,
+      ReliabilityLimits.href,
+      query.view === ReliabilityLimits.view,
+    ) +
+    dashboardLink(AdapterMessages.title, AdapterLimits.href, query.view === AdapterLimits.view) +
+    dashboardLink(OrgMessages.title, OrgLimits.href, query.view === OrgLimits.view) +
     dashboardLink(
       SettingsMessages.title,
       SettingsControl.href,
@@ -339,6 +440,9 @@ async function catalogPage(
   telemetry: Telemetry,
   pageSize: number,
 ): Promise<string> {
+  const selection = ProjectSelectionResultSchema.parse(
+    await invoke(operation(registry, ProjectOperations.selection), identity, {}, telemetry),
+  ).result;
   const result = await invoke(
     operation(registry, OperationName.list),
     identity,
@@ -380,8 +484,8 @@ async function catalogPage(
         requestKey: crypto.randomUUID(),
         deduplicate: false,
         content: {
-          ...dashboardDraft(query.kind, identity.identityId),
-          access: { projectId: query.projectId ?? null, readers: [] },
+          ...dashboardDraft(query.kind, identity.identityId, selection.projectId),
+          access: { projectId: selection.projectId, readers: [] },
         },
       },
       null,
@@ -481,12 +585,36 @@ async function aboutPage(
   const result = AboutResultSchema.parse(
     await invoke(operation(registry, OperationName.about), identity, {}, telemetry),
   ).result;
-  const discovery = DiscoveryResultSchema.parse(
-    await invoke(operation(registry, OperationName.capabilities), identity, {}, telemetry),
-  ).result;
   return (
-    dashboardCapabilities(
-      discovery.capabilities
+    dashboardAbout(
+      escapeDashboard(result.version),
+      escapeDashboard(result.dashboardUrl),
+      escapeDashboard(result.status),
+      escapeDashboard(result.checks.database.message),
+      escapeDashboard(result.checks.activity.message),
+    ) +
+    dashboardCapabilities(await capabilityRows(registry, identity, telemetry)) +
+    supportForm()
+  );
+}
+
+async function capabilityRows(
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const rows: string[] = [];
+  for (let offset = 0; offset < registry.length; offset += Discovery.limit) {
+    const page = DiscoveryResultSchema.parse(
+      await invoke(
+        operation(registry, OperationName.capabilities),
+        identity,
+        { offset },
+        telemetry,
+      ),
+    ).result;
+    rows.push(
+      page.capabilities
         .map((entry) =>
           dashboardCapability(
             escapeDashboard(entry.tool),
@@ -495,14 +623,7 @@ async function aboutPage(
           ),
         )
         .join(TextSymbol.Empty),
-    ) +
-    supportForm() +
-    dashboardAbout(
-      escapeDashboard(result.version),
-      escapeDashboard(result.dashboardUrl),
-      escapeDashboard(result.status),
-      escapeDashboard(result.checks.database.message),
-      escapeDashboard(result.checks.activity.message),
-    )
-  );
+    );
+  }
+  return rows.join(TextSymbol.Empty);
 }

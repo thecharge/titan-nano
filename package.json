@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0-alpha.1",
   "license": "Apache-2.0",
-  "packageManager": "bun@1.3.10",
+  "packageManager": "bun@1.4.5",
   "workspaces": {
     "packages": [
       "apps/*",
@@ -22,7 +22,7 @@
     "check:commits": "bun tooling/scripts/check-commits.ts",
     "check:staged": "bun tooling/scripts/check-hook.ts commit",
     "titan": "bun apps/server/src/main.ts",
-    "build": "bun build apps/server/src/main.ts --target bun --env=disable --outdir dist/server",
+    "build": "bun tooling/scripts/build-server.ts",
     "build:sdk": "bun tooling/scripts/build-sdk.ts",
     "container": "bun tooling/scripts/container.ts",
     "test:local": "bun test testing/unit testing/e2e/commands/configuration.test.ts testing/e2e/commands/build.test.ts testing/e2e/commands/containers.test.ts",
@@ -34,6 +34,7 @@
     "check:release": "bun tooling/scripts/check-scenarios.ts --release",
     "check:links": "bun tooling/scripts/check-document-links.ts",
     "check:docs": "bun tooling/scripts/check-docs.ts",
+    "check:documentation-inputs": "bun tooling/scripts/check-documentation-inputs.ts",
     "check:documentation-package": "bun tooling/scripts/check-documentation-package.ts",
     "check:readmes": "bun tooling/scripts/check-readmes.ts",
     "test": "bun tooling/scripts/test-runner.ts",
@@ -63,7 +64,9 @@
     "docs:hydrate": "bun tooling/scripts/hydrate-readmes.ts",
     "check:quality": "bun tooling/scripts/check-quality.ts",
     "check:licenses": "bun tooling/scripts/check-licenses.ts",
-    "licenses:write": "bun tooling/scripts/check-licenses.ts --write"
+    "licenses:write": "bun tooling/scripts/check-licenses.ts --write",
+    "check:structure": "bun tooling/scripts/check-structure.ts",
+    "check:qa": "bun tooling/scripts/check-qa.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
@@ -78,7 +81,7 @@
     "@titan/messages": "workspace:*",
     "@titan/streams": "workspace:*",
     "@titan/types": "workspace:*",
-    "@types/bun": "1.3.10",
+    "@types/bun": "1.4.5",
     "@types/mdast": "4.0.4",
     "cspell": "10.5.2",
     "dprint": "0.65.0",
@@ -94,7 +97,6 @@
   },
   "patchedDependencies": {
     "@modelcontextprotocol/sdk@1.32.2": "patches/@modelcontextprotocol%2Fsdk@1.32.2.patch",
-    "@openai/codex-sdk@0.171.0": "patches/@openai%2Fcodex-sdk@0.171.0.patch",
     "khroma@2.1.0": "patches/khroma@2.1.0.patch",
     "@opencode-ai/sdk@1.15.13": "patches/@opencode-ai%2Fsdk@1.15.13.patch",
     "@opencode-ai/plugin@1.15.13": "patches/@opencode-ai%2Fplugin@1.15.13.patch",
@@ -122,7 +124,7 @@
     "@yuku-core/binding-linux-x64-musl@0.19.0": "patches/@yuku-core%2Fbinding-linux-x64-musl@0.19.0.patch",
     "dprint-plugin-yaml@0.6.0": "patches/dprint-plugin-yaml@0.6.0.patch",
     "@msgpackr-extract/msgpackr-extract-linux-x64@3.0.7": "patches/@msgpackr-extract%2Fmsgpackr-extract-linux-x64@3.0.7.patch",
-    "bun-types@1.3.10": "patches/bun-types@1.3.10.patch",
+    "bun-types@1.4.5": "patches/bun-types@1.4.5.patch",
     "kubernetes-types@1.30.0": "patches/kubernetes-types@1.30.0.patch"
   }
 }

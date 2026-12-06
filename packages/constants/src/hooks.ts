@@ -143,12 +143,15 @@ export const HookCheckCommands = [
   ["bun", "run", "check:async-fs"],
   ["bun", "run", "check:unused"],
   ["bun", "run", "check:quality"],
+  ["bun", "run", "check:structure"],
+  ["bun", "run", "check:qa"],
   ["bun", "run", "check:formal"],
   ["bun", "run", "check:boundaries"],
   ["bun", "run", "check:package-policy"],
   ["bun", "run", "check:licenses"],
   ["bun", "run", "check:specs"],
   ["bun", "run", "check:docs"],
+  ["bun", "run", "check:documentation-inputs"],
   ["bun", "run", "check:links"],
   ["bun", "run", "check:readmes"],
   ReadmeHydration.check,
@@ -190,17 +193,42 @@ export const HookInvocation = {
   Commit: "bun tooling/scripts/check-hook.ts commit",
   Push: "bun tooling/scripts/check-hook.ts push",
   Message: 'bun tooling/scripts/check-message.ts "{1}"',
-  FormatCode:
-    "bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}",
-  FormatDocs: "bun run format:docs",
-  HydrateReadmes: "bun run docs:hydrate",
+  FormatCode: "bun tooling/scripts/prepare-staged.ts code",
+  FormatDocs: "bun tooling/scripts/prepare-staged.ts documents",
+  HydrateReadmes: "bun tooling/scripts/prepare-staged.ts readmes",
   ReadmeFiles:
     "git ls-files -- README.md apps/server/README.md packages/*/README.md testing/README.md",
 } as const;
 
-export const HookGlob = {
-  Code: "*.{ts,tsx,js,json,jsonc}",
-  Documents: "*.{md,yaml,yml}",
+export const HookPreparation = {
+  modes: ["code", "documents", "readmes"],
+  inventory: ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z"],
+  clean: ["git", "diff", "--quiet", "--"],
+  stage: ["git", "add", "--"],
+  code: /\.(?:ts|tsx|js|json|jsonc)$/,
+  documents: /\.(?:md|yaml|yml|toml)$|(?:^|\/)(?:Dockerfile|Containerfile)$/,
+  formatCode: [
+    "bun",
+    "x",
+    "--no-install",
+    "biome",
+    "check",
+    "--write",
+    "--no-errors-on-unmatched",
+    "--files-ignore-unknown=true",
+  ],
+  formatDocuments: [
+    "bun",
+    "x",
+    "--no-install",
+    "dprint",
+    "fmt",
+    "--config",
+    "dprint.json",
+    "--config-discovery=false",
+    "--no-gitignore",
+  ],
+  batch: 128,
 } as const;
 
 export const HookJob = {

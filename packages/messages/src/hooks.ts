@@ -20,6 +20,8 @@ export const HookMessage = {
   FullScope: "Full scope: all checks run",
   DocumentationScope: "Documentation scope: policy checks and README end-to-end checks run",
   Incomplete: "Hook checks failed; no readiness claim or check receipt was created",
+  Unstaged: "A selected file has unstaged edits. Stage its intended contents before formatting.",
+  Preparation: "Use code, documents or readmes for staged preparation",
 } as const;
 
 export const OfflineMessage = {

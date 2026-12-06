@@ -93,6 +93,98 @@ async function usingRun<T>(
     await closeFixtureResources([() => fixture.client.close(), () => fixture.close()]);
   }
 }
+
+export async function refusedRunCancellation(contextual: boolean) {
+  return usingRun(async (fixture) => {
+    const peer = contextual ? { ...fixture.peer, contextId: crypto.randomUUID() } : fixture.peer;
+    const error = await fixture.catalog.runs
+      .cancel(peer, {
+        id: fixture.record.id,
+        requestKey: "peer-cancel",
+        expectedRevision: fixture.record.revision,
+      })
+      .then(
+        () => null,
+        (error: unknown) => {
+          if (!(error instanceof CatalogError)) throw error;
+          return error.code;
+        },
+      );
+    const retained = await fixture.catalog.runs.read(fixture.identity, { id: fixture.record.id });
+    return { error, state: retained.state, revision: retained.revision };
+  });
+}
+
+export async function expiredQueuedRun(offset: number) {
+  return usingRun(async (fixture) => {
+    const aged = RunRecordSchema.parse({
+      ...fixture.record,
+      history: fixture.record.history.map((event) => ({
+        ...event,
+        time: Date.now() - RunLimits.maximumRuntimeMs - offset,
+      })),
+    });
+    await fixture.database.unsafe(RunSql.update, [aged.workspaceId, aged.id, aged.revision, aged]);
+    const error = await fixture.catalog.runs
+      .claim(fixture.identity, claim(aged, fixture.sessionId))
+      .then(
+        () => null,
+        (error: unknown) => {
+          if (!(error instanceof CatalogError)) throw error;
+          return error.code;
+        },
+      );
+    const retained = await fixture.catalog.runs.read(fixture.identity, { id: aged.id });
+    return {
+      error,
+      state: retained.state,
+      revision: retained.revision,
+      attempts: retained.steps[0]?.attempts,
+    };
+  });
+}
+export async function stepClaimGuard(mode: string) {
+  return usingRun(async (fixture) => {
+    let record = fixture.record;
+    if (mode !== "queued" && mode !== "missing")
+      record = await fixture.catalog.runs.claim(fixture.identity, claim(record, fixture.sessionId));
+    if (mode === "reported")
+      record = await fixture.catalog.runs.finish(
+        fixture.identity,
+        finish(record, fixture.sessionId),
+      );
+    if (mode === "expired") {
+      record = RunRecordSchema.parse({
+        ...record,
+        steps: record.steps.map((step) =>
+          step.key === "build" ? { ...step, expiresAt: 0 } : step,
+        ),
+      });
+      await fixture.database.unsafe(RunSql.update, [
+        record.workspaceId,
+        record.id,
+        record.revision,
+        record,
+      ]);
+    }
+    const before = JSON.stringify(record);
+    const response = await api(
+      fixture.server.url,
+      RunOperations.claim,
+      claim(record, crypto.randomUUID(), mode === "missing" ? "missing" : "build"),
+    );
+    const status = response.status;
+    await response.body?.cancel();
+    const saved = await fixture.catalog.runs.read(fixture.identity, { id: record.id });
+    return {
+      status,
+      unchanged: before === JSON.stringify(saved),
+      state: saved.steps[0]?.state,
+      attempts: saved.steps[0]?.attempts,
+      revision: saved.revision,
+    };
+  });
+}
 function claim(record: RunRecord, sessionId: string, step = "build") {
   return {
     id: record.id,
@@ -790,5 +882,26 @@ export async function changedRunRead(mode: string) {
         error: error instanceof CatalogError ? error.code : "unknown",
       }),
     );
+  });
+}
+
+export async function stoppedRunForm(mode: string) {
+  return usingRun(async (fixture) => {
+    const response = await fetch(new URL("/dashboard/runs.stop", fixture.server.url), {
+      method: "POST",
+      headers: {
+        origin: mode === "origin" ? "https://outside.invalid" : fixture.server.url.origin,
+      },
+      body: new URLSearchParams({
+        id: mode === "missing" ? crypto.randomUUID() : fixture.record.id,
+        requestKey: crypto.randomUUID(),
+      }),
+      redirect: "manual",
+    });
+    await response.body?.cancel();
+    return {
+      status: response.status,
+      state: (await fixture.catalog.runs.read(fixture.identity, { id: fixture.record.id })).state,
+    };
   });
 }

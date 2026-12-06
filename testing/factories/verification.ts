@@ -1,3 +1,6 @@
+import { CoverageReadLimit } from "@titan/constants";
+import { parseCoverage } from "../../tooling/scripts/coverage.ts";
+
 export const schemaShapeCases = [
   {
     source:
@@ -27,3 +30,38 @@ export const coverageGapCases = [
   { expected: ["missing.ts"], hits: 1, functions: 1, gaps: 1 },
   { expected: ["apps/server/src/main.ts"], hits: 1, functions: 0, gaps: 1 },
 ];
+
+export const coverageLimitCases = [
+  { kind: "records", count: CoverageReadLimit.Records + 1, expected: "rejected" },
+  { kind: "lines", count: CoverageReadLimit.Lines + 1, expected: "rejected" },
+  { kind: "lineBytes", count: CoverageReadLimit.LineBytes + 1, expected: "rejected" },
+] as const;
+
+async function* streamedCoverageLines(kind: string, count: number) {
+  if (kind === "lineBytes") {
+    yield `SF:${"a".repeat(count)}`;
+    return;
+  }
+  if (kind === "lines") {
+    yield "SF:apps/server/src/main.ts";
+    for (let index = 1; index <= count; index++) yield `DA:${index},1`;
+    yield "end_of_record";
+    return;
+  }
+  for (let index = 0; index < count; index++) {
+    yield `SF:apps/server/src/file-${index}.ts`;
+    yield "DA:1,1";
+    yield "FNF:1";
+    yield "FNH:1";
+    yield "end_of_record";
+  }
+}
+
+export async function coverageLimitResult(kind: string, count: number): Promise<string> {
+  try {
+    await parseCoverage(streamedCoverageLines(kind, count));
+    return "accepted";
+  } catch {
+    return "rejected";
+  }
+}

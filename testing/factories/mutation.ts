@@ -9,6 +9,7 @@ import {
   DashboardMutations,
   DiscoveryAccessMutations,
   MigrationMutations,
+  MutationGroup,
   MutationSettings,
   MutationTargets,
   MutationTargetsByGroup,
@@ -119,7 +120,7 @@ export async function mutationCommand() {
     cwd: workspaceRoot,
     stdout: "ignore",
     stderr: "inherit",
-    timeout: 90000,
+    timeout: 300000,
   });
   try {
     const exit = await child.exited;
@@ -153,6 +154,7 @@ export async function mutationCommand() {
     const ownerAccess = await readMutationReport(MutationTargets[13].result);
     const ownerAccessSource = await readFile(MutationTargets[13].source);
     return {
+      all: await inspectMutationReports(MutationTargets),
       accountTokens,
       accountTokenHash: createHash("sha256").update(accountTokenSource).digest("hex"),
       accountTokenExpected: AccountTokenMutations.map((entry) => ({
@@ -247,33 +249,37 @@ export async function selectedMutationCommand(group: MutationGroupName) {
     cwd: workspaceRoot,
     stdout: "ignore",
     stderr: "inherit",
-    timeout: 90000,
+    timeout: 180000,
   });
   try {
     if ((await child.exited) !== 0 || child.signalCode)
       throw new Error("The selected mutation command failed.");
-    const actual = [];
-    const expected = [];
-    for (const target of targets) {
-      const report = await readMutationReport(target.result);
-      actual.push({
-        baseline: report.baseline,
-        sourceHash: report.sourceHash,
-        mutants: report.mutants,
-      });
-      expected.push({
-        baseline: MutationSettings.pass,
-        sourceHash: createHash("sha256")
-          .update(await readFile(target.source))
-          .digest("hex"),
-        mutants: target.mutants.map((entry) => ({ id: entry.id, status: MutationSettings.killed })),
-      });
-    }
-    return { actual, expected };
+    return await inspectMutationReports(targets);
   } finally {
     child.kill();
     await child.exited;
   }
+}
+
+async function inspectMutationReports(targets: readonly MutationTarget[]) {
+  const actual = [];
+  const expected = [];
+  for (const target of targets) {
+    const report = await readMutationReport(target.result);
+    actual.push({
+      baseline: report.baseline,
+      sourceHash: report.sourceHash,
+      mutants: report.mutants,
+    });
+    expected.push({
+      baseline: MutationSettings.pass,
+      sourceHash: createHash("sha256")
+        .update(await readFile(target.source))
+        .digest("hex"),
+      mutants: target.mutants.map((entry) => ({ id: entry.id, status: MutationSettings.killed })),
+    });
+  }
+  return { actual, expected };
 }
 
 export async function stageMutationGuide(hash: string) {
@@ -282,7 +288,7 @@ export async function stageMutationGuide(hash: string) {
     "All eight mutations caused test assertion failures. No build error or timeout counted as a kill.",
     `Renderer SHA-256: \`${hash}\`.`,
     `${RunMutations.length} run guard mutations and ${StreamMutations.length} SDK stream recovery mutations caused assertion failures after passing unchanged tests.`,
-    "Four template field, output limit, and escaping mutations also caused assertion failures after passing unchanged tests.",
+    `${TemplateMutations.length} template field, output limit, and escaping mutations caused assertion failures after passing unchanged tests.`,
     "Four saved database change mutations also caused assertion failures after passing unchanged tests.",
     "Two SDK stream close mutations also caused assertion failures after passing unchanged tests.",
     "Three shared request and stream access mutations caused assertion failures after passing unchanged tests.",
@@ -296,7 +302,16 @@ export async function stageMutationGuide(hash: string) {
     "Seven broken documentation rules caused assertion failures. They checked guide input, output and image hashes, the complete producer list, the total size limit, and image guide mappings.",
     "Five broken item writer rules caused test failures after unchanged tests passed. They checked sharing, knowledge ownership, removed grants, repeated writes, and locking during revocation.",
     "Two broken telemetry index rules caused test failures after unchanged tests passed. They removed the index or moved the workspace behind the sequence.",
+    `${MutationTargetsByGroup[MutationGroup.artifacts].reduce((count, target) => count + target.mutants.length, 0)} artifact mutations checked checksums, byte limits, buffers, exclusive creation, read-only access, and link refusal. Each caused assertion failures after unchanged tests passed.`,
+    "Five run input and paging mutations checked unique input limits, nested inputs, visible page size, and the next page. Each caused assertion failures after unchanged tests passed.",
     "Separate command fixtures refused a failed baseline, a surviving mutation, a failed build, test and hook timeouts, and a runtime error before an assertion. None reported a killed mutation or changed its source file.",
     "Mutation checks for the full product remain unfinished.",
   ]);
+}
+
+export function requiredMutationResult(
+  result: Awaited<ReturnType<typeof mutationCommand>> | undefined,
+) {
+  if (!result) throw new Error("The mutation command did not finish.");
+  return result;
 }

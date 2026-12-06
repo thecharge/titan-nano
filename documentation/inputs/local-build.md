@@ -1,8 +1,10 @@
 # Build Titan locally
 
-Use Bun 1.3.10 from the repository root. Run `bun install --ignore-scripts` before you build.
+Use Bun 1.4.5 from the repository root. Run `bun install --ignore-scripts` before you build.
 
 Run `bun run build` to create `dist/server/main.js`. The build does not need Docker or a running database.
+
+In a Git checkout, the build adds the first-parent commit count and full commit ID to the server version. It adds `dirty` when the checkout has local changes. The MCP About tool, capability discovery, and the dashboard About page report the built version. A source export without Git uses the base version.
 
 The build disables environment value substitution. Keep local credentials in your runtime environment.
 

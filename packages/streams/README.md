@@ -40,7 +40,7 @@ Producer: `package-streams`.
 - The test checked HTTP dashboard and OpenAPI responses and flushed operation telemetry.
 - This is a workspace integration check. Full release and installed-package checks remain separate.
 
-Runtime: Bun 1.3.10.
+Runtime: Bun 1.4.5.
 
 Input SHA-256: `47ea14f2204a25f0c15ffb0cff21fc3616973f66b948b7f75e3ddbc770a55d36`.
 

@@ -85,7 +85,7 @@ export async function dependencyLicenses(root: string, development = false) {
       const license = manifest.license ?? LicensePolicy.empty;
       const texts = await licenseTexts(directory);
       total += texts.reduce((size, entry) => size + Buffer.byteLength(entry.text), 0);
-      if (total > LicensePolicy.totalBytes) throw new Error(LicenseMessages.limit);
+      checkTotalBytes(total);
       entries.push({ name: manifest.name, version: manifest.version, license, texts });
     }
     const dev = development && own.has(directory) ? manifest.devDependencies : {};
@@ -95,14 +95,7 @@ export async function dependencyLicenses(root: string, development = false) {
       ...manifest.peerDependencies,
       ...dev,
     });
-    for (const name of requested) {
-      const optional =
-        name in manifest.optionalDependencies ||
-        manifest.peerDependenciesMeta[name]?.optional === true;
-      const path = await dependency(directory, name, optional);
-      if (path && !seen.has(path) && !pending.includes(path)) pending.push(path);
-      if (pending.length > LicensePolicy.packages) throw new Error(LicenseMessages.limit);
-    }
+    await queueDependencies(directory, manifest, requested, seen, pending);
   }
   return entries.sort((a, b) =>
     licenseKey(a.name, a.version).localeCompare(
@@ -110,6 +103,26 @@ export async function dependencyLicenses(root: string, development = false) {
       LicensePolicy.locale,
     ),
   );
+}
+function checkTotalBytes(total: number): void {
+  if (total > LicensePolicy.totalBytes) throw new Error(LicenseMessages.limit);
+}
+
+async function queueDependencies(
+  directory: string,
+  manifest: ReturnType<typeof LicenseManifestSchema.parse>,
+  requested: readonly string[],
+  seen: ReadonlySet<string>,
+  pending: string[],
+): Promise<void> {
+  for (const name of requested) {
+    const optional =
+      name in manifest.optionalDependencies ||
+      manifest.peerDependenciesMeta[name]?.optional === true;
+    const path = await dependency(directory, name, optional);
+    if (path && !seen.has(path) && !pending.includes(path)) pending.push(path);
+    if (pending.length > LicensePolicy.packages) throw new Error(LicenseMessages.limit);
+  }
 }
 export async function dependencyNotices(root: string): Promise<Buffer> {
   const entries = await dependencyLicenses(root);

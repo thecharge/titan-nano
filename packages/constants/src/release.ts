@@ -1,3 +1,24 @@
+declare const TITAN_BUILD_VERSION: string;
+const baseVersion = "0.2.0-alpha.1";
+
+export const ServerRelease = {
+  baseVersion,
+  version: typeof TITAN_BUILD_VERSION === "string" ? TITAN_BUILD_VERSION : baseVersion,
+  define: "TITAN_BUILD_VERSION",
+  source: "apps/server/src/main.ts",
+  output: "dist/server",
+  gitMarker: ".git",
+  revisionCount: ["rev-list", "--count", "--first-parent", "HEAD"],
+  workingChanges: ["status", "--porcelain", "--untracked-files=normal"],
+  countPattern: /^[1-9][0-9]*$/,
+  separator: ".",
+  revisionPrefix: "+git.",
+  dirtySuffix: ".dirty",
+  cleanSuffix: "",
+  target: "bun",
+  bundleEnvironment: "disable",
+} as const;
+
 export const ReleaseSettings = {
   artifact: "dist/server/main.js",
   output: "dist/preview",
@@ -13,8 +34,8 @@ export const ReleaseSettings = {
   newline: "\n",
   empty: "",
   archive: "titan-server-0.2.0-alpha.1.tgz",
-  maximumBytes: 8388608,
-  maximumUnpackedBytes: 16777216,
+  maximumBytes: 25165824,
+  maximumUnpackedBytes: 33554432,
   maximumListingBytes: 16384,
   tar: "tar",
   list: ["--list", "--ignore-zeros", "--gzip", "--file"],
@@ -23,11 +44,11 @@ export const ReleaseSettings = {
   pack: ["pm", "pack", "--ignore-scripts", "--quiet", "--filename"],
   manifestContent: {
     name: "@titan/server",
-    version: "0.2.0-alpha.1",
+    version: ServerRelease.baseVersion,
     private: true,
     type: "module",
     license: "Apache-2.0",
-    engines: { bun: "1.3.10" },
+    engines: { bun: "1.4.5" },
     exports: "./main.js",
     files: ["main.js", "LICENSE", "documentation.json", "NOTICE", "THIRD_PARTY_NOTICES"],
   },

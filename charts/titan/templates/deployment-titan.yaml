@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: "{{ .Release.Name }}-titan"
+  labels:
+    app.kubernetes.io/name: titan
+    app.kubernetes.io/component: server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: titan
+      app.kubernetes.io/component: server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: titan
+        app.kubernetes.io/component: server
+    spec:
+      securityContext:
+        runAsNonRoot: "{{ .Values.securityContext.runAsNonRoot }}"
+        runAsUser: "{{ .Values.securityContext.runAsUser }}"
+        fsGroup: "{{ .Values.securityContext.fsGroup }}"
+      containers:
+        - name: titan-server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: "{{ .Values.image.pullPolicy }}"
+          ports:
+            - name: http
+              containerPort: 7734
+          env:
+            - name: TITAN_HOST
+              value: "0.0.0.0"
+            - name: TITAN_PORT
+              value: "{{ .Values.service.port }}"
+            - name: TITAN_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: "{{ .Values.postgres.existingSecret }}"
+                  key: database-url
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          volumeMounts:
+            - name: titan-artifacts
+              mountPath: "{{ .Values.artifacts.mountPath }}"
+      volumes:
+        - name: titan-artifacts
+          persistentVolumeClaim:
+            claimName: "{{ .Release.Name }}-artifacts"

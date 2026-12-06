@@ -10,6 +10,7 @@ import {
   stopFixtureProcess,
 } from "./fixture-cleanup.ts";
 import { parentCommand } from "./local-command.ts";
+import { readServerReady } from "./process-readiness.ts";
 import { mcpClient } from "./server.ts";
 
 export async function configurationFileCase(mode: string) {
@@ -64,11 +65,7 @@ export async function fileServerJourney(mode: string) {
     timeout: 10000,
   });
   try {
-    const reader = child.stdout.getReader();
-    const ready = await reader.read();
-    reader.releaseLock();
-    if (!new TextDecoder().decode(ready.value).includes("Titan is listening"))
-      throw new Error(await new Response(child.stderr).text());
+    await readServerReady(child.stdout);
     const client = await mcpClient(new URL(`http://127.0.0.1:${settings.port}`));
     try {
       const response = await client.callTool({ name: "about", arguments: {} });

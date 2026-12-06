@@ -11,23 +11,39 @@ export async function sdkRequest(
   const attempts = repeatable ? configuration.maxAttempts : 1;
   for (let attempt = 1; ; attempt++) {
     signal.throwIfAborted();
-    let response: Response | undefined;
-    try {
-      response = await fetch(url, { ...init, signal });
-      const version = response.headers.get(ApiContract.header);
-      if (
-        (version !== null && version !== configuration.apiVersion) ||
-        attempt >= attempts ||
-        !SdkSettings.retryStatuses.has(response.status)
-      )
-        return response;
-    } catch (error) {
-      if (signal.aborted || attempt >= attempts || !retryableNetwork(error)) throw error;
-    }
+    const response = await requestAttempt(url, init, signal, attempt >= attempts);
+    if (response && completedAttempt(response, configuration, attempt >= attempts)) return response;
     const wait = retryWait(response, attempt, configuration.retryDelayMs);
     if (wait === null && response) return response;
     await response?.body?.cancel();
     await retryDelay(wait ?? configuration.retryDelayMs, signal);
+  }
+}
+
+function completedAttempt(
+  response: Response,
+  configuration: SdkConfiguration,
+  last: boolean,
+): boolean {
+  const version = response.headers.get(ApiContract.header);
+  return (
+    (version !== null && version !== configuration.apiVersion) ||
+    last ||
+    !SdkSettings.retryStatuses.has(response.status)
+  );
+}
+
+async function requestAttempt(
+  url: URL,
+  init: RequestInit,
+  signal: AbortSignal,
+  last: boolean,
+): Promise<Response | undefined> {
+  try {
+    return await fetch(url, { ...init, signal });
+  } catch (error) {
+    if (signal.aborted || last || !retryableNetwork(error)) throw error;
+    return undefined;
   }
 }
 

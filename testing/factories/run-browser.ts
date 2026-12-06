@@ -28,10 +28,13 @@ export async function runBrowser(base: URL, width: number) {
     await page.getByRole("button", { name: "Save result", exact: true }).click();
     await page.waitForSelector('html[data-dashboard-ready="true"]');
     const selected = page.getByRole("region", { name: "Selected workflow run" });
+    const audit = selected.getByRole("region", { name: "Run audit log" });
     const result = {
       reported: await selected.getByText("reported", { exact: true }).count(),
       ready: await selected.getByRole("button", { name: "Claim task", exact: true }).count(),
       blocked: await selected.getByRole("button", { name: "Save result", exact: true }).count(),
+      audit: await audit.locator("li strong").allTextContents(),
+      auditTimes: await audit.locator("li time[datetime]").count(),
       overflow: await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
       violations: (
         await new AxeBuilder({ page })

@@ -4,17 +4,16 @@ import { UnusedConfigurationSchema, UnusedToolBindingsSchema } from "@titan/type
 import { pendingScenarioCount } from "../../../tooling/scripts/check-scenarios.ts";
 import { pendingMapsFixture } from "../../factories/delivery-policy.ts";
 
-test.each([false, true])(
-  "counts current and archived acceptance maps: archived=%s",
-  async (archived) => {
-    expect(await pendingMapsFixture(null, archived)).toBe(archived ? 3 : 2);
-  },
-);
+test.each([false, true])("counts only active acceptance maps: archived=%s", async (archived) => {
+  expect(await pendingMapsFixture(null, archived)).toBe(1);
+});
 
-test.each([Development.AcceptanceMap, Development.V2AcceptanceMap])(
-  "rejects missing required acceptance maps: %s",
-  async (missing) => {
-    await expect(pendingMapsFixture(missing, false)).rejects.toBeInstanceOf(Error);
+test.each([false, true])(
+  "rejects a missing v2 map even with archived maps: %s",
+  async (archived) => {
+    await expect(pendingMapsFixture(Development.V2AcceptanceMap, archived)).rejects.toBeInstanceOf(
+      Error,
+    );
   },
 );
 

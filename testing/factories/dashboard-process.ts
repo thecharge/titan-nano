@@ -1,6 +1,7 @@
 import type { Identity } from "@titan/types";
 import { FixtureDatabase } from "./catalog.ts";
 import { workspaceRoot } from "./commands.ts";
+import { readServerReady } from "./process-readiness.ts";
 
 export async function nativeDashboardProcess(identity: Identity, documentationRoot?: string) {
   const listener = Bun.listen({ hostname: "127.0.0.1", port: 0, socket: { data() {} } });
@@ -20,11 +21,8 @@ export async function nativeDashboardProcess(identity: Identity, documentationRo
     stdout: "pipe",
     stderr: "inherit",
   });
-  const reader = child.stdout.getReader();
   try {
-    const first = await reader.read();
-    if (first.done || !new TextDecoder().decode(first.value).includes("Titan is listening"))
-      throw new Error("The native dashboard server did not start.");
+    await readServerReady(child.stdout);
     return {
       url: new URL(`http://127.0.0.1:${port}`),
       async stop() {
@@ -36,7 +34,5 @@ export async function nativeDashboardProcess(identity: Identity, documentationRo
     child.kill("SIGTERM");
     await child.exited;
     throw error;
-  } finally {
-    reader.releaseLock();
   }
 }

@@ -14,9 +14,14 @@ export async function mockedBootstrap(engine: string, mode: string, capture = ca
 const args = process.argv.slice(2);
 await Bun.write(Bun.env.TITAN_ENGINE_LOG, (await Bun.file(Bun.env.TITAN_ENGINE_LOG).text().catch(() => "")) + JSON.stringify(args) + "\\n");
 if (Bun.env.TITAN_ENGINE_MODE === "failure") process.exit(1);
-if (args[0] === "container" && Bun.env.TITAN_ENGINE_MODE === "foreign") console.log("another-container");
+if (args[0] === "container" && ["foreign", "owned"].includes(Bun.env.TITAN_ENGINE_MODE)) console.log("another-container");
 if (args[0] === "exec" && Bun.env.TITAN_ENGINE_MODE === "not-ready") process.exit(1);
-if (args[0] === "inspect") console.log(JSON.stringify({ "dev.titan.installation": "someone-else" }));
+if (args[0] === "inspect") {
+  const owner = Bun.env.TITAN_ENGINE_MODE === "owned"
+    ? (await Bun.file(Bun.env.TITAN_ENGINE_STATE + "/settings.json").json()).installationId
+    : "someone-else";
+  console.log(JSON.stringify({ "dev.titan.installation": owner }));
+}
 `;
     await writeFile(join(bin, engine), script);
     await chmod(join(bin, engine), 0o700);
@@ -26,6 +31,7 @@ if (args[0] === "inspect") console.log(JSON.stringify({ "dev.titan.installation"
       TITAN_CONTAINER_ENGINE: engine,
       TITAN_ENGINE_LOG: log,
       TITAN_ENGINE_MODE: mode,
+      TITAN_ENGINE_STATE: state,
     };
     if (mode === "mount-link" || mode === "env-link") {
       await capture(["apps/server/src/main.ts", "bootstrap", state], environment);

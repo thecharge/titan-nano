@@ -23,6 +23,7 @@ import {
   runJourney,
   runStream,
   runsInBrowser,
+  stoppedRunForm,
   visibleRunPage,
 } from "../../factories/runs.ts";
 
@@ -97,6 +98,8 @@ test.each([1100, 320])(
       reported: 1,
       ready: 1,
       blocked: 0,
+      audit: ["Workflow started", "Task claimed", "Claim extended", "Result saved"],
+      auditTimes: 4,
       overflow: false,
       violations: [],
     });
@@ -219,4 +222,13 @@ test.each(["owner", "participant"])("stops three abandoned claims from %s", asyn
     history: 5,
     refused: true,
   });
+});
+
+test.each([
+  { mode: "first", status: 303, state: "cancelled" },
+  { mode: "second", status: 303, state: "cancelled" },
+  { mode: "origin", status: 403, state: "queued" },
+  { mode: "missing", status: 404, state: "queued" },
+])("stops a run through its owner recovery form: $mode", async ({ mode, status, state }) => {
+  expect(await stoppedRunForm(mode)).toEqual({ status, state });
 });

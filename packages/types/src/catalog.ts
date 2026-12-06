@@ -18,6 +18,7 @@ export const IdentitySchema = z.strictObject({
 });
 export const RequestIdentitySchema = IdentitySchema.extend({
   requestAccess: RequestAccessSchema.optional(),
+  contextId: z.uuid().optional(),
 });
 
 export const MembershipSchema = z.strictObject({ role: z.enum(AccessRoles) });
@@ -42,6 +43,16 @@ export const ItemAccessSchema = z.strictObject({
     .max(Limits.references)
     .refine((ids) => new Set(ids).size === ids.length),
   writers: z
+    .array(z.uuid())
+    .max(Limits.references)
+    .refine((ids) => new Set(ids).size === ids.length)
+    .optional(),
+  readerProjects: z
+    .array(z.uuid())
+    .max(Limits.references)
+    .refine((ids) => new Set(ids).size === ids.length)
+    .optional(),
+  writerProjects: z
     .array(z.uuid())
     .max(Limits.references)
     .refine((ids) => new Set(ids).size === ids.length)
@@ -85,6 +96,8 @@ export const WorkflowStepSchema = z.strictObject({
   skill: PinnedReferenceSchema,
   persona: PinnedReferenceSchema.nullable(),
   after: z.array(z.string().regex(Text.keyPattern)).max(Limits.steps),
+  challengers: z.array(PinnedReferenceSchema).max(Limits.references).optional(),
+  requireChallenge: z.boolean().optional(),
 });
 
 export const WorkflowSchema = z.strictObject({

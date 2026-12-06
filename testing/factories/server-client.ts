@@ -1,5 +1,8 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import {
+  StreamableHTTPClientTransport,
+  StreamableHTTPError,
+} from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { ServerSettings } from "@titan/constants";
 
 export async function mcpClient(base: URL, name = "titan-e2e") {
@@ -19,4 +22,17 @@ export async function api(base: URL, name: string, input: unknown, origin?: stri
     headers,
     body: JSON.stringify(input),
   });
+}
+
+export async function deniedTool(
+  client: Awaited<ReturnType<typeof mcpClient>>,
+  name: string,
+  args: Record<string, unknown>,
+) {
+  try {
+    return (await client.callTool({ name, arguments: args })).isError === true;
+  } catch (error) {
+    if (error instanceof StreamableHTTPError && error.code === 403) return true;
+    throw error;
+  }
 }

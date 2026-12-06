@@ -31,6 +31,11 @@ function applyLine(record: CoverageRecord, line: string): void {
   }
 }
 
+function appendRecord(records: CoverageRecord[], current: CoverageRecord | undefined): void {
+  if (records.length >= CoverageReadLimit.Records) throw new Error(InvalidCoverageMessage);
+  records.push(CoverageRecordSchema.parse(current));
+}
+
 export async function parseCoverage(
   lines: Iterable<string> | AsyncIterable<string>,
 ): Promise<CoverageRecord[]> {
@@ -54,8 +59,7 @@ export async function parseCoverage(
         functionsHit: -1,
       };
     } else if (line === LcovTag.End) {
-      if (records.length >= CoverageReadLimit.Records) throw new Error(InvalidCoverageMessage);
-      records.push(CoverageRecordSchema.parse(current));
+      appendRecord(records, current);
       current = undefined;
     } else if (current) applyLine(current, line);
   }

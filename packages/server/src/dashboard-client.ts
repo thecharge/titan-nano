@@ -26,72 +26,112 @@ function readFields(form: HTMLFormElement): void {
   const editor = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.editorSelector);
   if (!editor) return;
   try {
-    const parsed = JSON.parse(editor.value);
-    for (const field of form.querySelectorAll<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >(DashboardBrowser.fieldSelector)) {
-      if (field.dataset.field)
-        parsed.content[field.dataset.field] =
-          field.dataset.valueType === DashboardBrowser.language
-            ? JSON.parse(field.value)
-            : field.dataset.valueType === DashboardBrowser.nullable
-              ? field.value || null
-              : field.value;
-    }
-    const project = form.querySelector<HTMLInputElement>(DashboardBrowser.accessProject);
-    const readers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessReaders);
-    const writers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessWriters);
-    if (project && readers && writers)
-      parsed.content.access = {
-        projectId: project.value || null,
-        readers: readers.value.split(DashboardBrowser.readerSeparator).filter(Boolean),
-        writers: writers.value.split(DashboardBrowser.readerSeparator).filter(Boolean),
-      };
-    const deduplicate = form.querySelector<HTMLInputElement>(DashboardBrowser.deduplicate);
-    if (deduplicate) parsed.deduplicate = deduplicate.checked;
-    editor.value = JSON.stringify(parsed, null, 2);
-    editor.setCustomValidity(DashboardBrowser.empty);
+    readFieldsContent(form, editor);
   } catch {
     editor.setCustomValidity(DashboardBrowser.invalidJson);
   }
+}
+function readFieldsContent(form: HTMLFormElement, editor: HTMLTextAreaElement): void {
+  const parsed = JSON.parse(editor.value);
+  for (const field of form.querySelectorAll<
+    HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+  >(DashboardBrowser.fieldSelector)) {
+    if (field.dataset.field)
+      parsed.content[field.dataset.field] =
+        field.dataset.valueType === DashboardBrowser.language
+          ? JSON.parse(field.value)
+          : field.dataset.valueType === DashboardBrowser.nullable
+            ? field.value || null
+            : field.value;
+  }
+  const project = form.querySelector<HTMLInputElement>(DashboardBrowser.accessProject);
+  const readers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessReaders);
+  const writers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessWriters);
+  const readerProjects = form.querySelector<HTMLTextAreaElement>(
+    DashboardBrowser.accessReaderProjects,
+  );
+  const writerProjects = form.querySelector<HTMLTextAreaElement>(
+    DashboardBrowser.accessWriterProjects,
+  );
+  if (project && readers && writers)
+    parsed.content.access = {
+      projectId: project.value || null,
+      readers: readers.value.split(DashboardBrowser.readerSeparator).filter(Boolean),
+      writers: writers.value.split(DashboardBrowser.readerSeparator).filter(Boolean),
+      ...(readerProjects?.value
+        ? {
+            readerProjects: readerProjects.value
+              .split(DashboardBrowser.readerSeparator)
+              .filter(Boolean),
+          }
+        : {}),
+      ...(writerProjects?.value
+        ? {
+            writerProjects: writerProjects.value
+              .split(DashboardBrowser.readerSeparator)
+              .filter(Boolean),
+          }
+        : {}),
+    };
+  const deduplicate = form.querySelector<HTMLInputElement>(DashboardBrowser.deduplicate);
+  if (deduplicate) parsed.deduplicate = deduplicate.checked;
+  editor.value = JSON.stringify(parsed, null, 2);
+  editor.setCustomValidity(DashboardBrowser.empty);
 }
 function readJson(form: HTMLFormElement): void {
   const editor = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.editorSelector);
   if (!editor) return;
   try {
-    const parsed = JSON.parse(editor.value);
-    for (const field of form.querySelectorAll<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >(DashboardBrowser.fieldSelector)) {
-      if (field.dataset.field)
-        field.value =
-          field.dataset.valueType === DashboardBrowser.language
-            ? JSON.stringify(parsed.content[field.dataset.field], null, 2)
-            : parsed.content[field.dataset.field];
-    }
-    refreshConnection(form);
-    for (const fieldset of form.querySelectorAll<HTMLElement>(DashboardBrowser.arraySelector)) {
-      const rows = fieldset.querySelector<HTMLElement>(DashboardBrowser.rowsSelector);
-      if (rows && fieldset.dataset.array)
-        rows.innerHTML = dashboardArrayRows(
-          fieldset.dataset.array,
-          JSON.stringify(parsed.content[fieldset.dataset.array]),
-        );
-    }
-    const project = form.querySelector<HTMLInputElement>(DashboardBrowser.accessProject);
-    const readers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessReaders);
-    const writers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessWriters);
-    if (project && readers && writers) {
-      project.value = parsed.content.access?.projectId ?? DashboardBrowser.empty;
-      readers.value = (parsed.content.access?.readers ?? []).join(DashboardBrowser.readerJoin);
-      writers.value = (parsed.content.access?.writers ?? []).join(DashboardBrowser.readerJoin);
-    }
-    const deduplicate = form.querySelector<HTMLInputElement>(DashboardBrowser.deduplicate);
-    if (deduplicate) deduplicate.checked = parsed.deduplicate === true;
-    editor.setCustomValidity(DashboardBrowser.empty);
+    readJsonContent(form, editor);
   } catch {
     editor.setCustomValidity(DashboardBrowser.invalidJson);
   }
+}
+function readJsonContent(form: HTMLFormElement, editor: HTMLTextAreaElement): void {
+  const parsed = JSON.parse(editor.value);
+  for (const field of form.querySelectorAll<
+    HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+  >(DashboardBrowser.fieldSelector)) {
+    if (field.dataset.field)
+      field.value =
+        field.dataset.valueType === DashboardBrowser.language
+          ? JSON.stringify(parsed.content[field.dataset.field], null, 2)
+          : parsed.content[field.dataset.field];
+  }
+  refreshConnection(form);
+  for (const fieldset of form.querySelectorAll<HTMLElement>(DashboardBrowser.arraySelector)) {
+    const rows = fieldset.querySelector<HTMLElement>(DashboardBrowser.rowsSelector);
+    if (rows && fieldset.dataset.array)
+      rows.innerHTML = dashboardArrayRows(
+        fieldset.dataset.array,
+        JSON.stringify(parsed.content[fieldset.dataset.array]),
+      );
+  }
+  const project = form.querySelector<HTMLInputElement>(DashboardBrowser.accessProject);
+  const readers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessReaders);
+  const writers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessWriters);
+  if (project && readers && writers) {
+    project.value = parsed.content.access?.projectId ?? DashboardBrowser.empty;
+    readers.value = (parsed.content.access?.readers ?? []).join(DashboardBrowser.readerJoin);
+    writers.value = (parsed.content.access?.writers ?? []).join(DashboardBrowser.readerJoin);
+  }
+  const readerProjects = form.querySelector<HTMLTextAreaElement>(
+    DashboardBrowser.accessReaderProjects,
+  );
+  const writerProjects = form.querySelector<HTMLTextAreaElement>(
+    DashboardBrowser.accessWriterProjects,
+  );
+  if (readerProjects)
+    readerProjects.value = (parsed.content.access?.readerProjects ?? []).join(
+      DashboardBrowser.readerJoin,
+    );
+  if (writerProjects)
+    writerProjects.value = (parsed.content.access?.writerProjects ?? []).join(
+      DashboardBrowser.readerJoin,
+    );
+  const deduplicate = form.querySelector<HTMLInputElement>(DashboardBrowser.deduplicate);
+  if (deduplicate) deduplicate.checked = parsed.deduplicate === true;
+  editor.setCustomValidity(DashboardBrowser.empty);
 }
 function authoring(): void {
   for (const form of document.querySelectorAll<HTMLFormElement>(DashboardBrowser.formSelector)) {
@@ -189,13 +229,16 @@ async function renderDiagram(node: HTMLElement): Promise<void> {
   if (diagramRunning) return;
   diagramRunning = true;
   try {
-    while (queuedDiagram) {
-      const current = queuedDiagram;
-      queuedDiagram = undefined;
-      if (current.isConnected) await drawDiagram(current);
-    }
+    await drawQueuedDiagrams();
   } finally {
     diagramRunning = false;
+  }
+}
+async function drawQueuedDiagrams(): Promise<void> {
+  while (queuedDiagram) {
+    const current = queuedDiagram;
+    queuedDiagram = undefined;
+    if (current.isConnected) await drawDiagram(current);
   }
 }
 async function drawDiagram(node: HTMLElement): Promise<void> {

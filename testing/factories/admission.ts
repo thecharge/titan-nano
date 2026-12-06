@@ -30,13 +30,7 @@ async function admissionCall(base: URL, transport: string) {
     }
   }
   if (transport === "sdk") {
-    try {
-      await new TitanClient({ origin: base.origin, maxAttempts: 1 }).call("catalog.list", {});
-      return "ok";
-    } catch (error) {
-      if (error instanceof TitanClientError) return error.code;
-      throw error;
-    }
+    return sdkAdmission(base);
   }
   const response = await api(base, "catalog.list", {});
   const body = await response.json();
@@ -220,5 +214,15 @@ export async function refusedAdmissionWrite(title: string) {
     return { status: refused.status, before: before.length, created, replay };
   } finally {
     await closeAdmission(fixture);
+  }
+}
+
+async function sdkAdmission(base: URL): Promise<string> {
+  try {
+    await new TitanClient({ origin: base.origin, maxAttempts: 1 }).call("catalog.list", {});
+    return "ok";
+  } catch (error) {
+    if (error instanceof TitanClientError) return error.code;
+    throw error;
   }
 }

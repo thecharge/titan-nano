@@ -124,7 +124,7 @@ function metadata(
   };
 }
 
-async function execute(cmd: string[], cwd: string, env: NodeJS.ProcessEnv) {
+export async function execute(cmd: string[], cwd: string, env: NodeJS.ProcessEnv) {
   const child = Bun.spawn({ cmd, cwd, env, stdout: "pipe", stderr: "pipe", timeout: 30000 });
   const outputRead = readResponseBytes(new Response(child.stdout), 65536);
   const errorRead = readResponseBytes(new Response(child.stderr), 65536);
@@ -342,6 +342,34 @@ if (process.argv[3] === 'writers' || process.argv[3] === 'writer-replay') {
   const replay = await client.call('runs.renew',input);
   const result = await client.call('runs.finish',{id:input.id,step:input.step,sessionId,token:input.token,expectedRevision:renewed.result.revision,requestKey:crypto.randomUUID(),success:true,output:'The installed SDK renewed its active claim.'});
   console.log(JSON.stringify({extended:renewed.result.steps[0].expiresAt>claimed.result.steps[0].expiresAt,replay:replay.result.revision===renewed.result.revision,attempts:renewed.result.steps[0].attempts,state:result.result.state}));
+ } else if (process.argv[3] === 'projects') {
+  const other = new TitanClient({origin:process.argv[2],timeoutMs:5000});
+  const before = await client.call('projects.events',{topic:'projects'});
+  const input = {name:'Installed project',description:'Check project spaces.',requestKey:crypto.randomUUID()};
+  const created = await client.call('projects.create',input);
+  const replay = await client.call('projects.create',input);
+  const project = created.result;
+  const updated = await client.call('projects.update',{id:project.id,expectedRevision:1,requestKey:crypto.randomUUID(),name:project.name,description:project.description,members:project.members,active:true});
+  const read = await client.call('projects.read',{id:project.id});
+  const people = await client.call('projects.people',{id:project.id,limit:1});
+  const history = await client.call('projects.history',{id:project.id});
+  const page = await client.call('projects.list',{search:project.name,limit:1});
+  await client.call('projects.select',{expectedRevision:0,requestKey:crypto.randomUUID(),projectId:project.id});
+  const selection = await client.call('projects.selection',{});
+  const isolated = await other.call('projects.selection',{});
+  const item = await client.call('catalog.create',{requestKey:crypto.randomUUID(),content:{kind:'skill',title:'Installed project skill',instructions:'Keep this skill in its selected project.',dependencies:[],access:{projectId:project.id,readers:[]}}});
+  let hidden = 'missing';
+  try {await other.call('catalog.get',{id:item.result.id});} catch(error) {hidden=error.code;}
+  const contexts = await client.call('projects.contexts',{});
+  const released = await client.call('projects.release',{requestKey:crypto.randomUUID(),expectedRevision:1});
+  const contextHistory = await client.call('projects.contextHistory',{contextId:client.contextId});
+  let cleared = 'missing';
+  try {await client.call('catalog.get',{id:item.result.id});} catch(error) {cleared=error.code;}
+  let stale = 'missing';
+  try {await client.call('projects.select',{expectedRevision:1,requestKey:crypto.randomUUID(),projectId:project.id});} catch(error) {stale=error.code;}
+  const stream=client.events({topic:'projects',after:before.result.cursor});
+  try {const event=await stream.next();console.log(JSON.stringify({version:read.result.revision,updated:updated.result.revision,history:history.result.map(record=>record.revision),page:page.result.length,people:people.result.length===1&&Object.keys(people.result[0]).length===4&&people.result[0].name.length>0,replay:replay.result.id===project.id,selected:selection.result.projectId===project.id,isolated:isolated.result.projectId===null&&client.contextId!==other.contextId,listed:contexts.result.some(record=>record.contextId===client.contextId),contextHistory:contextHistory.result.map(record=>record.revision),released:!released.result.active&&released.result.projectId===null,hidden,cleared,stale,event:event.value.entryId===project.id}));}
+  finally {await stream.return();}
 } else if (process.argv[3] === 'people') {
   const before = await client.call('people.events',{topic:'people'});
   const input = {identityId:crypto.randomUUID(),expectedRevision:0,requestKey:crypto.randomUUID(),name:'Installed member',role:'editor',active:true,bindings:[]};
@@ -428,6 +456,12 @@ const report: OperationOutput<'support.prepare'> = await client.call('support.pr
 void report;
 const components: OperationOutput<'catalog.list'> = await client.call('catalog.list',{kind:'component'});
 void components;
+const roots: OperationOutput<'artifacts.roots.list'> = await client.call('artifacts.roots.list',{limit:2});
+void roots;
+const rootInput: OperationInput<'artifacts.roots.register'> = {requestKey:'typed-root',scope:'user',ownerId:'10000000-0000-4000-8000-000000000001',projectId:null,location:'/tmp/checked-root'};
+void rootInput;
+const artifacts: OperationOutput<'artifacts.list'> = await client.call('artifacts.list',{search:'Review',mediaType:'text/markdown'});
+void artifacts;
 const watched = client.watchEvents({after:'0'},new AbortController().signal);
 await watched.return();
 const nativeScript: OperationInput<'catalog.create'> = {requestKey:'typed-script',content:{kind:'script',schemaVersion:1,title:'Script',instructions:'Read first.',language:'python',code:'print(1)'}};
@@ -499,6 +533,20 @@ export async function installedSdkPeople(
   return JSON.parse(
     await execute(
       [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "people"],
+      fixture.root,
+      fixture.env,
+    ),
+  );
+}
+
+export async function installedSdkProjects(
+  fixture: Awaited<ReturnType<typeof sdkConsumerFixture>>,
+  runtime: string,
+  origin: string,
+) {
+  return JSON.parse(
+    await execute(
+      [runtime === "bun" ? process.execPath : "node", "consumer.mjs", origin, "projects"],
       fixture.root,
       fixture.env,
     ),

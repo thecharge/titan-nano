@@ -58,7 +58,10 @@ export type ExportCallback = (result: ExportResult) => void;
 export const LocalConfigurationSchema = IdentitySchema.extend({
   databaseUrl: z
     .url()
-    .refine((value) => ServerSettings.postgresProtocols.has(new URL(value).protocol)),
+    .refine(
+      (value) =>
+        URL.canParse(value) && ServerSettings.postgresProtocols.has(new URL(value).protocol),
+    ),
   workspaceName: z.string().trim().min(1).max(Limits.title),
   host: z.literal(ServerSettings.host),
   port: z.coerce.number().int().positive().max(65535),
@@ -69,6 +72,7 @@ export type LocalConfiguration = z.infer<typeof LocalConfigurationSchema>;
 export const ContainerConfigurationSchema = LocalConfigurationSchema.omit({ host: true }).extend({
   host: z.literal(ServerSettings.containerHost),
   origin: z.url().refine((value) => {
+    if (!URL.canParse(value)) return false;
     const url = new URL(value);
     return (
       url.protocol === SdkSettings.localProtocol &&
@@ -215,21 +219,35 @@ export const LintPolicySchema = z.object({
   ]),
 });
 
+export * from "./adapters.ts";
 export * from "./admission.ts";
+export * from "./artifact-index.ts";
+export * from "./artifact-operations.ts";
+export * from "./artifact-storage.ts";
+export * from "./artifact-transfers.ts";
 export * from "./auth.ts";
 export * from "./authoring.ts";
+export * from "./automations.ts";
 export * from "./boundaries.ts";
+export * from "./calibration.ts";
+export * from "./campaigns.ts";
 export * from "./catalog.ts";
 export * from "./catalog-decisions.ts";
+export * from "./component-runtime.ts";
 export * from "./components.ts";
 export * from "./contracts/document-links.ts";
 export * from "./dashboard.ts";
 export * from "./delivery.ts";
+export * from "./demands.ts";
 export * from "./discovery.ts";
 export * from "./document-checks.ts";
 export * from "./document-links.ts";
 export * from "./events.ts";
+export * from "./executors.ts";
+export * from "./extensions.ts";
+export * from "./federation.ts";
 export * from "./harness.ts";
+export * from "./ingestion.ts";
 export * from "./lease.ts";
 export * from "./licenses.ts";
 export * from "./lifecycle.ts";
@@ -238,14 +256,24 @@ export * from "./mcp-clients.ts";
 export * from "./mutation.ts";
 export * from "./offline-selection.ts";
 export * from "./operations.ts";
+export * from "./organizations.ts";
 export * from "./package-output.ts";
 export * from "./people.ts";
+export * from "./platform.ts";
 export * from "./portable-documentation.ts";
+export * from "./projects.ts";
 export * from "./quality.ts";
 export * from "./release.ts";
+export * from "./reliability.ts";
 export * from "./runs.ts";
+export * from "./scripts.ts";
 export * from "./sdk.ts";
 export * from "./settings.ts";
+export * from "./spaces.ts";
+export * from "./specs.ts";
 export * from "./spelling.ts";
+export * from "./steering.ts";
 export * from "./support.ts";
 export * from "./unused.ts";
+export * from "./upgrades.ts";
+export * from "./verification.ts";

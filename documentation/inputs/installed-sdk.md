@@ -9,7 +9,7 @@ bun run build:sdk
 
 The build writes the SDK package to `dist/sdk`. It includes JavaScript, TypeScript declarations, a private package manifest, and the license. The package requires the saved Zod version. It does not require repository packages, Bun types, or server telemetry packages.
 
-The SDK uses the same operation schemas as the HTTP API and Model Context Protocol (MCP). The current operations cover saved drafts, skill discovery and reads, and library events. The event stream uses server-sent events (SSE), which send records over an open HTTP connection. The SDK checks inputs and outputs, limits response bytes, and cancels open requests when iteration ends.
+The SDK uses the same operation schemas as the HTTP API and Model Context Protocol (MCP). The current operations include saved drafts, skill discovery, artifact root registration, metadata reads, and library events. The event stream uses server-sent events (SSE), which send records over an open HTTP connection. The SDK checks inputs and outputs, limits response bytes, and cancels open requests when iteration ends.
 
 Use HTTPS for a remote origin. Unencrypted HTTP is accepted only for loopback hosts. An origin cannot include credentials, a path, a query, or a fragment. Set the request timeout through `timeoutMs`. Pass an abort signal to stop a call or event stream. The local server does not yet implement distributed authentication.
 

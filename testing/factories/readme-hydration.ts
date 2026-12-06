@@ -12,6 +12,8 @@ export const readmeHookCases = [
   { mutation: "missing", accepted: false },
   { mutation: "unstaged", accepted: false },
   { mutation: "reordered", accepted: false },
+  { mutation: "continue-after-failure", accepted: false },
+  { mutation: "missing-failure-stop", accepted: false },
 ];
 
 export async function readmeHookAccepted(mutation: string): Promise<boolean> {
@@ -23,6 +25,8 @@ export async function readmeHookAccepted(mutation: string): Promise<boolean> {
   if (mutation === "missing") jobs.splice(2, 1);
   if (mutation === "unstaged") Object.assign(jobs[2] ?? {}, { stage_fixed: false });
   if (mutation === "reordered") jobs.reverse();
+  if (mutation === "continue-after-failure") Object.assign(policy["pre-commit"], { piped: false });
+  if (mutation === "missing-failure-stop") Reflect.deleteProperty(policy["pre-commit"], "piped");
   return HookPolicySchema.safeParse(policy).success;
 }
 
@@ -46,8 +50,7 @@ export async function readmeHydrationFixture(outcome: string, repeated: boolean)
     };
     let code = 1;
     try {
-      code = await hydrateReadmes(root, run);
-      if (repeated) code = await hydrateReadmes(root, run);
+      code = await hydrateRepeated(root, run, repeated);
     } catch {}
     return {
       code,
@@ -58,4 +61,13 @@ export async function readmeHydrationFixture(outcome: string, repeated: boolean)
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+}
+
+async function hydrateRepeated(
+  root: string,
+  run: (command: readonly string[]) => Promise<number>,
+  repeated: boolean,
+): Promise<number> {
+  const code = await hydrateReadmes(root, run);
+  return repeated ? hydrateReadmes(root, run) : code;
 }

@@ -6,6 +6,8 @@ import {
   OperationName,
   PeopleOperations,
   PeopleSettings,
+  ProjectOperations,
+  ProjectSettings,
   RunField,
   RunOperations,
   SdkSettings,
@@ -45,6 +47,10 @@ export class TitanClient {
 
   constructor(configuration: SdkConfigurationInput) {
     this.#configuration = SdkConfigurationSchema.parse(configuration);
+  }
+
+  get contextId(): string {
+    return this.#configuration.contextId;
   }
 
   watchEvents(
@@ -123,6 +129,7 @@ export class TitanClient {
     });
     headers.set(EventSettings.contentType, ServerSettings.json);
     headers.set(ApiContract.header, this.#configuration.apiVersion);
+    headers.set(ProjectSettings.contextHeader, this.#configuration.contextId);
     if (this.#configuration.token !== undefined)
       headers.set(SdkSettings.authorization, SdkSettings.bearer + this.#configuration.token);
     return headers;
@@ -162,6 +169,9 @@ export class TitanClient {
 }
 
 function eventOperation(input: EventStreamInput) {
-  if (PeopleSettings.topicField in input) return PeopleOperations.events;
+  if (PeopleSettings.topicField in input)
+    return input.topic === ProjectSettings.topic
+      ? ProjectOperations.events
+      : PeopleOperations.events;
   return RunField.id in input ? RunOperations.events : OperationName.eventsRead;
 }

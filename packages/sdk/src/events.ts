@@ -8,33 +8,39 @@ export async function* readEventStream(
 ): AsyncGenerator<CatalogEvent, void> {
   const reader = response.body?.getReader();
   if (reader === undefined) throw new TitanClientError(ErrorCode.invalidResponse, response.status);
-  const decoder = new TextDecoder(undefined, { fatal: true });
-  let buffer: string = Text.empty;
-  let carriageReturn = false;
   try {
-    let next = await reader.read();
-    while (!next.done) {
-      if (next.value.byteLength > SdkSettings.maximumResponseBytes)
-        throw new TitanClientError(ErrorCode.invalidResponse, response.status);
-      const text = decoder.decode(next.value, { stream: true });
-      const decoded =
-        carriageReturn && text.startsWith(SdkSettings.lineSeparator) ? text.slice(1) : text;
-      if (text.length) carriageReturn = text.endsWith(SdkSettings.carriageReturn);
-      buffer += decoded.replace(SdkSettings.lineEndings, SdkSettings.lineSeparator);
-      const frames = buffer.split(SdkSettings.frameSeparator);
-      buffer = frames.pop() ?? Text.empty;
-      yield* checkedFrames(frames, response.status);
-      if (buffer.length > SdkSettings.maximumResponseBytes)
-        throw new TitanClientError(ErrorCode.invalidResponse, response.status);
-      next = await reader.read();
-    }
-    buffer += decoder.decode();
-    if (buffer !== Text.empty)
-      throw new TitanClientError(ErrorCode.invalidResponse, response.status);
+    yield* streamEvents(reader, response.status);
   } finally {
     controller.abort();
     reader.releaseLock();
   }
+}
+
+async function* streamEvents(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  status: number,
+): AsyncGenerator<CatalogEvent, void> {
+  const decoder = new TextDecoder(undefined, { fatal: true });
+  let buffer: string = Text.empty;
+  let carriageReturn = false;
+  let next = await reader.read();
+  while (!next.done) {
+    if (next.value.byteLength > SdkSettings.maximumResponseBytes)
+      throw new TitanClientError(ErrorCode.invalidResponse, status);
+    const text = decoder.decode(next.value, { stream: true });
+    const decoded =
+      carriageReturn && text.startsWith(SdkSettings.lineSeparator) ? text.slice(1) : text;
+    if (text.length) carriageReturn = text.endsWith(SdkSettings.carriageReturn);
+    buffer += decoded.replace(SdkSettings.lineEndings, SdkSettings.lineSeparator);
+    const frames = buffer.split(SdkSettings.frameSeparator);
+    buffer = frames.pop() ?? Text.empty;
+    yield* checkedFrames(frames, status);
+    if (buffer.length > SdkSettings.maximumResponseBytes)
+      throw new TitanClientError(ErrorCode.invalidResponse, status);
+    next = await reader.read();
+  }
+  buffer += decoder.decode();
+  if (buffer !== Text.empty) throw new TitanClientError(ErrorCode.invalidResponse, status);
 }
 
 function* checkedFrames(frames: readonly string[], status: number): Generator<CatalogEvent> {

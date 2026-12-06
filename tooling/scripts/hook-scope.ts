@@ -54,7 +54,7 @@ export function hookScope(
       )
     )
       return false;
-    if (change.path === Development.AcceptanceMap) return true;
+    if (change.path === Development.V2AcceptanceMap) return true;
     if (HookDocumentation.Passive.some((directory) => change.path.startsWith(directory)))
       return HookDocumentation.PathPattern.test(change.path);
     if (!change.path.endsWith(HookDocumentation.Extension)) return false;

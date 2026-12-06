@@ -4,6 +4,8 @@ import { coverageGaps, parseCoverage } from "../../../tooling/scripts/coverage.t
 import { inspectDataSchemas } from "../../../tooling/scripts/schema-shapes.ts";
 import {
   coverageGapCases,
+  coverageLimitCases,
+  coverageLimitResult,
   invalidCoverageCases,
   schemaShapeCases,
   validCoverageCases,
@@ -37,5 +39,12 @@ test.each(coverageGapCases)(
       functionsHit: functions,
     });
     expect(coverageGaps(expected, [record]).length).toBe(gaps);
+  },
+);
+
+test.each(coverageLimitCases)(
+  "enforces streamed coverage read limits: $kind $count",
+  async ({ kind, count, expected }) => {
+    await expect(coverageLimitResult(kind, count)).resolves.toBe(expected);
   },
 );

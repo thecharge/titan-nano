@@ -10,6 +10,7 @@ import {
   EventSql,
   ItemAccessSql,
   PeopleSql,
+  ProjectSettings,
   Text,
 } from "@titan/constants";
 import { CatalogMessages, TitanWorkSkill, TitanWorkSkillTitle } from "@titan/messages";
@@ -42,14 +43,41 @@ import {
   UpdateCatalogSchema,
 } from "@titan/types";
 import { authorize, currentMember, read } from "./access.ts";
+import { AdapterStore } from "./adapters.ts";
 import { RequestAdmission } from "./admission.ts";
+import { ArtifactTransferStore } from "./artifact-transfers.ts";
+import { ArtifactIndex } from "./artifacts.ts";
 import { AccessStore, initializeAccess } from "./auth.ts";
+import { AutomationStore } from "./automations.ts";
+import { CalibrationStore } from "./calibration.ts";
+import { CampaignStore } from "./campaigns.ts";
+import { ComponentRuntimeStore } from "./component-runtime.ts";
 import { queryBeforeDeadline } from "./deadline.ts";
+import { DemandStore } from "./demands.ts";
+import { ExecutorStore } from "./executors.ts";
+import { ExtensionStore } from "./extensions.ts";
+import { FederationStore } from "./federation.ts";
+import { IngestionStore } from "./ingestion.ts";
 import { initializeCatalog } from "./migrations.ts";
+import { OrganizationStore } from "./organizations.ts";
 import { PeopleStore } from "./people.ts";
+import { PlatformStore } from "./platform.ts";
+import {
+  checkItemProjectWrite,
+  checkNewItemProject,
+  checkSharedProjects,
+} from "./project-access.ts";
+import { ProjectContexts } from "./project-contexts.ts";
+import { ProjectStore } from "./projects.ts";
+import { ReliabilityStore } from "./reliability.ts";
 import { WorkflowRuns } from "./runs.ts";
+import { ScriptExecutionStore } from "./scripts.ts";
 import { SettingsStore } from "./settings.ts";
+import { SpaceStore } from "./spaces.ts";
+import { SpecStore } from "./specs.ts";
+import { SteeringStore } from "./steering.ts";
 import { renderTemplate } from "./templates.ts";
+import { UpgradeStore } from "./upgrades.ts";
 import {
   CatalogError,
   checkItemSharing,
@@ -58,23 +86,80 @@ import {
   digest,
   failDependencies,
 } from "./validation.ts";
+import { VerificationStore } from "./verification.ts";
 
+export { admitChallenger, admitStepAcceptance } from "./arbitration.ts";
+export { scoreCalibrationReport } from "./calibration.ts";
 export { queryBeforeDeadline } from "./deadline.ts";
+export {
+  checkEvaluatorBatch,
+  checkFormalFormula,
+  checkSourceCoverage,
+  computeCorroboration,
+  evaluateCandidate,
+} from "./ingestion-checks.ts";
 export { acceptLease } from "./lease.ts";
+export { previewSchedule, validateScheduleSpec } from "./schedule-clock.ts";
 export { CatalogError, checkWorkflow } from "./validation.ts";
 
 export class Catalog {
   readonly access: AccessStore;
+  readonly artifacts: ArtifactIndex;
   readonly people: PeopleStore;
   readonly settings: SettingsStore;
   readonly runs: WorkflowRuns;
   readonly admission: RequestAdmission;
+  readonly projects: ProjectStore;
+  readonly projectContexts: ProjectContexts;
+  readonly campaigns: CampaignStore;
+  readonly specs: SpecStore;
+  readonly spaces: SpaceStore;
+  readonly ingestion: IngestionStore;
+  readonly calibration: CalibrationStore;
+  readonly steering: SteeringStore;
+  readonly automations: AutomationStore;
+  readonly artifactTransfers: ArtifactTransferStore;
+  readonly demands: DemandStore;
+  readonly extensions: ExtensionStore;
+  readonly federation: FederationStore;
+  readonly upgrades: UpgradeStore;
+  readonly scripts: ScriptExecutionStore;
+  readonly componentRuntime: ComponentRuntimeStore;
+  readonly executors: ExecutorStore;
+  readonly reliability: ReliabilityStore;
+  readonly organizations: OrganizationStore;
+  readonly adapters: AdapterStore;
+  readonly platform: PlatformStore;
+  readonly verification: VerificationStore;
   constructor(private readonly database: Database) {
     this.access = new AccessStore(database);
+    this.artifacts = new ArtifactIndex(database);
     this.people = new PeopleStore(database);
     this.settings = new SettingsStore(database);
     this.admission = new RequestAdmission(database, this.settings);
     this.runs = new WorkflowRuns(database);
+    this.projects = new ProjectStore(database);
+    this.projectContexts = new ProjectContexts(database);
+    this.campaigns = new CampaignStore(database);
+    this.specs = new SpecStore(database);
+    this.spaces = new SpaceStore(database);
+    this.ingestion = new IngestionStore(database);
+    this.calibration = new CalibrationStore(database);
+    this.steering = new SteeringStore(database);
+    this.automations = new AutomationStore(database);
+    this.artifactTransfers = new ArtifactTransferStore(database);
+    this.demands = new DemandStore(database);
+    this.extensions = new ExtensionStore(database);
+    this.federation = new FederationStore(database);
+    this.upgrades = new UpgradeStore(database);
+    this.scripts = new ScriptExecutionStore(database);
+    this.componentRuntime = new ComponentRuntimeStore(database);
+    this.executors = new ExecutorStore(database);
+    this.reliability = new ReliabilityStore(database);
+    this.organizations = new OrganizationStore(database);
+    this.adapters = new AdapterStore(database);
+    this.platform = new PlatformStore(database);
+    this.verification = new VerificationStore(database);
   }
 
   async checkAccess(caller: Identity) {
@@ -119,6 +204,7 @@ export class Catalog {
       const previous = await replay(transaction, identity, request.requestKey, digest(request));
       if (previous !== null) return previous;
       checkKnowledgeOwner(request.content, identity);
+      await checkNewItemProject(transaction, identity, request.content);
       await checkDependencies(transaction, identity, request.content);
       if (request.deduplicate) {
         const existing = await findDuplicate(transaction, identity, request.content);
@@ -153,6 +239,8 @@ export class Catalog {
       if (current.kind !== request.content.kind) failConflict();
       checkKnowledgeOwner(request.content, identity, current.ownerId);
       checkItemSharing(request.content, current.content, identity, current.ownerId);
+      await checkSharedProjects(transaction, identity, request.content, current.content);
+      await checkItemProjectWrite(transaction, identity, request.content);
       await checkReadable(transaction, identity, request.id);
       await checkDependencies(transaction, identity, request.content);
       const record = makeRecord(identity, request.id, current.revision + 1, request.content, false);
@@ -210,6 +298,7 @@ export class Catalog {
         request.after,
         identity.identityId,
         request.limit,
+        identity.contextId ?? ProjectSettings.defaultContext,
       ]);
       const [row] = EventRowsSchema.parse(rows);
       if (row === undefined) throw new RangeError(CatalogMessages.missing);
@@ -228,6 +317,7 @@ export class Catalog {
         request.before,
         request.limit,
         identity.identityId,
+        identity.contextId ?? ProjectSettings.defaultContext,
       ]);
       return TelemetryRowsSchema.parse(rows);
     });
@@ -247,6 +337,7 @@ export class Catalog {
         request.limit,
         request.scope,
         request.projectId,
+        identity.contextId ?? ProjectSettings.defaultContext,
       ]);
       return CatalogRowsSchema.parse(rows).map((row) => row.record);
     });
@@ -300,9 +391,15 @@ async function lockWritable(transaction: Transaction, identity: Identity, id: st
   const current = CurrentRowsSchema.parse(rows)[0];
   if (current === undefined) failMissing();
   const access = ItemWriteRowsSchema.parse(
-    await transaction.unsafe(ItemAccessSql.write, [identity.workspaceId, id, identity.identityId]),
+    await transaction.unsafe(ItemAccessSql.write, [
+      identity.workspaceId,
+      id,
+      identity.identityId,
+      identity.contextId ?? ProjectSettings.defaultContext,
+    ]),
   )[0];
   if (access === undefined) failMissing();
+  await checkItemProjectWrite(transaction, identity, access.content);
   return { ...current, ...access };
 }
 
@@ -329,6 +426,7 @@ async function checkDependencies(
       reference.id,
       reference.revision,
       identity.identityId,
+      identity.contextId ?? ProjectSettings.defaultContext,
     ]);
     if (DependencyRowsSchema.parse(rows)[0]?.kind !== reference.kind) failDependencies();
   }
@@ -403,6 +501,7 @@ async function findDuplicate(
       identity.workspaceId,
       identity.identityId,
       fingerprint,
+      identity.contextId ?? ProjectSettings.defaultContext,
     ]),
   );
   const existing = rows[0];

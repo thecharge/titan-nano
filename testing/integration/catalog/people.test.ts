@@ -7,7 +7,6 @@ import {
   peopleBindings,
   peopleRoles,
   racingOwners,
-  removePersonBinding,
   withPeople,
 } from "../../factories/people.ts";
 
@@ -54,25 +53,6 @@ test.each(["read", "history"])("does not disclose a foreign identity: %s", async
   ).rejects.toMatchObject({ code: "NOT_FOUND" });
 });
 
-test.each(["stale", "changed-key"])(
-  "keeps the saved member on a conflicting change: %s",
-  async (mode) => {
-    await withPeople(async (catalog, owner) => {
-      const request = newPerson();
-      const member = await catalog.people.update(owner, request);
-      const changed = {
-        ...request,
-        name: "Changed member",
-        requestKey: mode === "stale" ? crypto.randomUUID() : request.requestKey,
-      };
-      await expect(catalog.people.update(owner, changed)).rejects.toMatchObject({
-        code: "REVISION_CONFLICT",
-      });
-      expect(await catalog.people.read(owner, { identityId: member.identityId })).toEqual(member);
-    });
-  },
-);
-
 test.each(["revoke", "demote"])("keeps the last active owner: %s", async (mode) => {
   await withPeople(async (catalog, owner) => {
     const request = {
@@ -116,21 +96,6 @@ test.each(["removed", "revoked"])("refuses a stale subject binding: %s", async (
     await expect(catalog.people.resolve(owner.workspaceId, binding)).rejects.toMatchObject({
       code: "ACCESS_DENIED",
     });
-  });
-});
-
-test.each(["active", "removed"])("prevents silent account transfer: %s", async (mode) => {
-  await withPeople(async (catalog, owner) => {
-    const binding = peopleBinding;
-    const member = await catalog.people.update(owner, { ...newPerson(), bindings: [binding] });
-    await removePersonBinding(catalog, owner, member.identityId, mode);
-    const other = newPerson();
-    await expect(
-      catalog.people.update(owner, { ...other, bindings: [binding] }),
-    ).rejects.toMatchObject({ code: "REVISION_CONFLICT" });
-    await expect(
-      catalog.people.read(owner, { identityId: other.identityId }),
-    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
 

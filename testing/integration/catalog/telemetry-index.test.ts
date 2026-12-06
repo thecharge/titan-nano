@@ -8,7 +8,9 @@ test.each(["upgrade", "repeat"])(
     expect(result.failure).toBeNull();
     expect(result.preservedMigrations).toBe(true);
     expect(result.preservedRecords).toBe(true);
-    expect(result.versions).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(result.versions).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    ]);
     expect(result.index).toHaveLength(1);
     expect(result.index[0]).toContain("(workspace_id, sequence)");
   },
@@ -25,7 +27,9 @@ test.each([
     expect(result.unchangedAfterFailure).toBe(true);
     expect(result.preservedMigrations).toBe(true);
     expect(result.preservedRecords).toBe(true);
-    expect(result.versions).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(result.versions).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    ]);
     expect(result.index).toHaveLength(1);
     expect(result.index[0]).toContain("(workspace_id, sequence)");
   },

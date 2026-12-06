@@ -19,6 +19,7 @@
     "@titan/types": "workspace:*",
     "playwright": "1.65.2",
     "happy-dom": "21.0.4",
-    "@titan/server-app": "workspace:*"
+    "@titan/server-app": "workspace:*",
+    "@titan/storage": "workspace:*"
   }
 }

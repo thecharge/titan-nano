@@ -8,6 +8,8 @@ Call the Titan API and read its event stream from TypeScript or JavaScript.
 
 Import `TitanClient` from `@titan/sdk`. Create it with a checked server origin. Call `about` to inspect the connected server.
 
+Typed calls include artifact root registration, root reads and lists, artifact reads and lists, and revision metadata. Root registration requires current owner rights. Reads use the client's selected project context. Public replies omit private folder paths and object keys. These calls do not transfer file bytes.
+
 ## Start with the installed package
 
 Install the private SDK archive into your own project:
@@ -64,10 +66,13 @@ Producer: `package-sdk`.
 - The SDK created a skill. MCP read the same saved revision.
 - Two bounded parallel SDK reads returned the same saved skill.
 - The test checked HTTP dashboard and OpenAPI responses and flushed operation telemetry.
+- HTTP, MCP, and SDK calls registered user and project roots and read seeded artifact metadata. Replies hid folder paths and object keys.
+- Service calls refused reader approval, symbolic links, private user reads, and removed project members. These checks did not transfer file bytes.
+- Wide and narrow browser pages registered user and project folders, searched seeded metadata, and selected revision facts. Reader and symbolic link approvals were refused.
 - This is a workspace integration check. Full release and installed-package checks remain separate.
 
-Runtime: Bun 1.3.10.
+Runtime: Bun 1.4.5.
 
-Input SHA-256: `d183996f8471318c94bd6aee4f35d15fd11c613486b471f441b928f04fb67f70`.
+Input SHA-256: `dedb4a141a0c865bdccc56fef4916acfc2f38248f0befc2c5e473e075367d194`.
 
 This output remains staged. The complete documentation gate has not passed.

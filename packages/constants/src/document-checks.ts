@@ -47,7 +47,6 @@ export const SpecificationCheck = {
   Specs: "specs",
   Glob: "*/spec.md",
   Acceptance: "research/acceptance-map.tsv",
-  Legacy: "resilient-agent-blackboard-bun",
   Capability: /^- `([a-z-]+)`: /gm,
   Requirement: /^### Requirement: /m,
   Scenario: /^#### Scenario: /m,
@@ -63,10 +62,6 @@ export const SpecificationCheck = {
   Done: "x",
   Pending: "pending",
   FieldSeparator: "\t",
-  CommandBlock: /^- \[[ x]\] 2\.2 .*?(?=^- \[[ x]\] 2\.3 )/ms,
-  Command: /^ {2}- `([a-z-]+)`$/gm,
-  CommandUse: /`titan ([a-z][a-z-]*)(?=[ `])/g,
-  CommandCount: /its (\d+) subcommands/,
   Reference: /\bspec ([a-z]+(?:-[a-z]+)+)/g,
   RowFields: ["capability", "requirement", "scenario", "task", "stage", "test_level", "status"],
 } as const;

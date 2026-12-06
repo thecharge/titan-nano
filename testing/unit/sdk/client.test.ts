@@ -7,6 +7,7 @@ import {
   sdkRequest,
   sdkResponse,
   sdkStreamFrame,
+  sdkStreamMedia,
 } from "../../factories/sdk.ts";
 
 test.each(["id: 1\ndata: {}\n\n", "event: error\ndata: {}\n\n"])(
@@ -60,6 +61,20 @@ test.each([
 ])("SDK rejects unsafe origin: %s", (origin) => {
   expect(() => new TitanClient({ origin })).toThrow();
 });
+
+test.each(["undefined", "not-a-url"])(
+  "SDK reports malformed origins as checked input: %s",
+  (origin) => {
+    expect(SdkConfigurationSchema.safeParse({ origin }).success).toBe(false);
+  },
+);
+
+test.each(["text/plain", "application/json"])(
+  "SDK refuses an unexpected stream type: %s",
+  async (media) => {
+    await expect(sdkStreamMedia(media)).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
+  },
+);
 
 test.each([false, true])("SDK completes bounded reads, stream=%s", async (stream) => {
   expect(await sdkDeadline(stream, false)).toEqual(

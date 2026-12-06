@@ -77,6 +77,21 @@ export async function sdkMalformed(body: string) {
   }
 }
 
+export async function sdkStreamMedia(media: string) {
+  const server = Bun.serve({
+    hostname: ServerSettings.host,
+    port: 0,
+    fetch: () => new Response("not an event stream", { headers: { "content-type": media } }),
+  });
+  const stream = new TitanClient({ origin: server.url.origin }).events();
+  try {
+    return await stream.next();
+  } finally {
+    await stream.return();
+    await server.stop(true);
+  }
+}
+
 export async function sdkRequest(originSuffix: string) {
   const server = Bun.serve({
     hostname: ServerSettings.host,

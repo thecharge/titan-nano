@@ -10,6 +10,7 @@ import {
 } from "./fixture-cleanup.ts";
 import { workspaceRoot } from "./paths.ts";
 import { freePort } from "./ports.ts";
+import { readServerReady } from "./process-readiness.ts";
 import { api, mcpClient } from "./server.ts";
 
 export { workspaceRoot } from "./paths.ts";
@@ -44,11 +45,7 @@ export async function commandJourney() {
   const child = command("serve", fixture.environment);
   let client: Awaited<ReturnType<typeof mcpClient>> | undefined;
   try {
-    const reader = child.stdout.getReader();
-    const ready = await reader.read();
-    reader.releaseLock();
-    if (!new TextDecoder().decode(ready.value).includes("Titan is listening"))
-      throw new Error("The command server did not start.");
+    const ready = await readServerReady(child.stdout);
     const base = new URL(`http://127.0.0.1:${fixture.environment.TITAN_PORT}`);
     client = await mcpClient(base);
     const response = await api(base, OperationName.create, {
@@ -64,7 +61,7 @@ export async function commandJourney() {
     client = undefined;
     child.kill("SIGTERM");
     return {
-      ready: new TextDecoder().decode(ready.value),
+      ready,
       status: response.status,
       record,
       result,

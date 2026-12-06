@@ -9,6 +9,7 @@ export const WorkspaceManifestSchema = z.object({
   exports: z.record(z.string(), z.string()).optional(),
   bin: z.record(z.string(), z.string()).optional(),
 });
+export type WorkspaceManifest = z.infer<typeof WorkspaceManifestSchema>;
 export const WorkspaceSourceSchema = z.strictObject({
   directory: z.string(),
   manifest: WorkspaceManifestSchema,

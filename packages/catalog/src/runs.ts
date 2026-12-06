@@ -1,9 +1,11 @@
 import {
   ActiveRunStates,
+  ArbitrableRunStates,
   CatalogKind,
   CatalogSql,
   CatalogState,
   ErrorCode,
+  ProjectSettings,
   RunField,
   RunLimits,
   RunOperations,
@@ -14,12 +16,16 @@ import {
 } from "@titan/constants";
 import { RunMessages } from "@titan/messages";
 import {
+  type CatalogDependency,
   type CatalogRecord,
   type Database,
   EventPageSchema,
   type Identity,
   RequestIdentitySchema,
+  RunAnswerSchema,
+  RunArbitrateSchema,
   RunCapacitySchema,
+  RunChallengeSchema,
   type RunChange,
   RunChangeSchema,
   RunClaimSchema,
@@ -32,13 +38,24 @@ import {
   RunRecordSchema,
   RunRenewSchema,
   RunReplayRowsSchema,
+  RunRequestSchema,
   RunRowsSchema,
   RunStartSchema,
   type RunStep,
+  RunStoppedSchema,
+  RunStopSchema,
   type Transaction,
+  type Workflow,
 } from "@titan/types";
 import { authorize, read } from "./access.ts";
+import {
+  applyArbitration,
+  applyChallenge,
+  applyHelperAnswer,
+  applyHelperRequest,
+} from "./arbitration.ts";
 import { acceptLease } from "./lease.ts";
+import { checkItemProjectWrite, selectedProject } from "./project-access.ts";
 import { CatalogError, checkWorkflow, dependencies, digest } from "./validation.ts";
 
 export class WorkflowRuns {
@@ -69,35 +86,25 @@ export class WorkflowRuns {
       )
         throw new CatalogError(ErrorCode.dependencies, RunMessages.invalid);
       checkWorkflow(workflow.content);
+      await checkItemProjectWrite(transaction, identity, workflow.content);
       const inputs = await pinnedInputs(transaction, identity, workflow);
-      const steps: RunStep[] = [];
-      for (const step of workflow.content.steps) {
-        steps.push({
-          key: step.key,
-          after: step.after,
-          skill: await read(transaction, identity, step.skill.id, step.skill.revision),
-          persona: step.persona
-            ? await read(transaction, identity, step.persona.id, step.persona.revision)
-            : null,
-          state: StepState.queued,
-          attempts: 0,
-          actorId: null,
-          sessionId: null,
-          harness: null,
-          token: null,
-          expiresAt: null,
-          output: null,
-        });
-      }
+      const steps = await buildRunSteps(
+        transaction,
+        identity,
+        workflow.content,
+        Boolean(request.requireChallenge),
+      );
       const record = RunRecordSchema.parse({
         id: crypto.randomUUID(),
         workspaceId: identity.workspaceId,
         ownerId: identity.identityId,
+        projectId: await selectedProject(transaction, identity),
         revision: 1,
         workflow,
         inputs,
         participants: [...new Set(request.participants)],
         brief: request.brief,
+        ...(request.requireChallenge ? { requireChallenge: true } : {}),
         state: RunState.queued,
         steps,
         history: [
@@ -165,6 +172,7 @@ export class WorkflowRuns {
           request.after,
           request.state,
           request.limit,
+          identity.contextId ?? ProjectSettings.defaultContext,
         ]),
       );
       const result: RunRecord[] = [];
@@ -208,15 +216,60 @@ export class WorkflowRuns {
     const request = RunFinishSchema.parse(input);
     return this.change(caller, request, RunOperations.finish, async (record, identity) => {
       const step = ownedStep(record, identity, request);
-      step.state = request.success
-        ? StepState.reported
-        : step.attempts >= RunLimits.attempts
-          ? StepState.failed
-          : StepState.queued;
+      if (request.success) {
+        const builders = step.builders ?? [];
+        if (!builders.includes(identity.identityId)) builders.push(identity.identityId);
+        step.builders = builders;
+        step.candidateDigest = candidateHash(record, step, identity, request.output);
+        step.state = step.requireChallenge ? StepState.submitted : StepState.reported;
+      } else {
+        step.state = step.attempts >= RunLimits.attempts ? StepState.failed : StepState.queued;
+      }
       step.output = request.output;
       step.token = null;
       step.expiresAt = null;
       record.state = runState(record);
+    });
+  }
+
+  async challenge(caller: Identity, input: unknown): Promise<RunRecord> {
+    const request = RunChallengeSchema.parse(input);
+    return this.change(
+      caller,
+      request,
+      RunOperations.challenge,
+      async (record, identity) => {
+        applyChallenge(record, identity, request);
+      },
+      ArbitrableRunStates,
+    );
+  }
+
+  async arbitrate(caller: Identity, input: unknown): Promise<RunRecord> {
+    const request = RunArbitrateSchema.parse(input);
+    return this.change(
+      caller,
+      request,
+      RunOperations.arbitrate,
+      async (record, identity) => {
+        applyArbitration(record, identity, request);
+      },
+      ArbitrableRunStates,
+    );
+  }
+
+  async request(caller: Identity, input: unknown): Promise<RunRecord> {
+    const request = RunRequestSchema.parse(input);
+    return this.change(caller, request, RunOperations.request, async (record, identity) => {
+      const step = ownedStep(record, identity, request);
+      applyHelperRequest(record, step, identity, request);
+    });
+  }
+
+  async answer(caller: Identity, input: unknown): Promise<RunRecord> {
+    const request = RunAnswerSchema.parse(input);
+    return this.change(caller, request, RunOperations.answer, async (record, identity) => {
+      applyHelperAnswer(record, identity, request);
     });
   }
 
@@ -233,6 +286,47 @@ export class WorkflowRuns {
     });
   }
 
+  async stop(caller: Identity, input: unknown) {
+    const identity = RequestIdentitySchema.parse(caller);
+    const request = RunStopSchema.parse(input);
+    const keyed = { action: RunOperations.stop, request };
+    return this.database.begin(async (transaction) => {
+      await authorize(transaction, identity, true);
+      const previous = await replay(transaction, identity, request.requestKey, keyed);
+      if (previous) return stopped(previous);
+      const record = RunRowsSchema.parse(
+        await transaction.unsafe(RunSql.owned, [
+          identity.workspaceId,
+          request.id,
+          identity.identityId,
+        ]),
+      )[0]?.record;
+      if (!record) throw new CatalogError(ErrorCode.missing, RunMessages.missing);
+      if (!ActiveRunStates.some((state) => state === record.state)) conflict();
+      cancelSteps(record);
+      record.revision++;
+      record.history.push({
+        revision: record.revision,
+        actorId: identity.identityId,
+        action: RunOperations.stop,
+        step: null,
+        time: Date.now(),
+        output: null,
+        sessionId: null,
+        attempt: 0,
+      });
+      checkedSize(record);
+      await transaction.unsafe(RunSql.update, [
+        identity.workspaceId,
+        record.id,
+        record.revision,
+        record,
+      ]);
+      await receipt(transaction, identity, request.requestKey, keyed, record);
+      return stopped(record);
+    });
+  }
+
   async cancel(caller: Identity, input: unknown): Promise<RunRecord> {
     return this.change(
       caller,
@@ -241,12 +335,7 @@ export class WorkflowRuns {
       async (record, identity) => {
         if (record.ownerId !== identity.identityId)
           throw new CatalogError(ErrorCode.denied, RunMessages.conflict);
-        record.state = RunState.cancelled;
-        for (const step of record.steps) {
-          if (step.state !== StepState.reported) step.state = StepState.cancelled;
-          step.token = null;
-          step.expiresAt = null;
-        }
+        cancelSteps(record);
       },
     );
   }
@@ -256,6 +345,7 @@ export class WorkflowRuns {
     input: RunChange,
     action: string,
     mutate: (record: RunRecord, identity: Identity) => Promise<void>,
+    allowedStates: readonly string[] = ActiveRunStates,
   ): Promise<RunRecord> {
     const identity = RequestIdentitySchema.parse(caller);
     const request = input;
@@ -264,9 +354,10 @@ export class WorkflowRuns {
       const previous = await replay(transaction, identity, request.requestKey, input);
       if (previous) return checked(transaction, identity, previous);
       const record = await load(transaction, identity, request.id);
+      await checkItemProjectWrite(transaction, identity, record.workflow.content);
       if (
         record.revision !== request.expectedRevision ||
-        !ActiveRunStates.some((state) => state === record.state)
+        !allowedStates.some((state) => state === record.state)
       )
         conflict();
       await mutate(record, identity);
@@ -301,6 +392,18 @@ export class WorkflowRuns {
   }
 }
 
+function stopped(record: RunRecord) {
+  return RunStoppedSchema.parse({ id: record.id, revision: record.revision, state: record.state });
+}
+function cancelSteps(record: RunRecord): void {
+  record.state = RunState.cancelled;
+  for (const step of record.steps) {
+    if (step.state !== StepState.reported && step.state !== StepState.accepted)
+      step.state = StepState.cancelled;
+    step.token = null;
+    step.expiresAt = null;
+  }
+}
 function conflict(): never {
   throw new CatalogError(ErrorCode.conflict, RunMessages.conflict);
 }
@@ -331,7 +434,12 @@ function hidden(error: unknown): null {
 }
 async function load(transaction: Transaction, identity: Identity, id: string): Promise<RunRecord> {
   const record = RunRowsSchema.parse(
-    await transaction.unsafe(RunSql.read, [identity.workspaceId, id, identity.identityId]),
+    await transaction.unsafe(RunSql.read, [
+      identity.workspaceId,
+      id,
+      identity.identityId,
+      identity.contextId ?? ProjectSettings.defaultContext,
+    ]),
   )[0]?.record;
   if (!record) throw new CatalogError(ErrorCode.missing, RunMessages.missing);
   return checked(transaction, identity, record);
@@ -341,6 +449,11 @@ async function checked(
   identity: Identity,
   record: RunRecord,
 ): Promise<RunRecord> {
+  if (
+    (record.projectId ?? record.workflow.content.access?.projectId ?? null) !==
+    (await selectedProject(transaction, identity))
+  )
+    throw new CatalogError(ErrorCode.missing, RunMessages.missing);
   for (const input of [record.workflow, ...record.inputs])
     await read(transaction, identity, input.id, input.revision);
   return record;
@@ -351,20 +464,26 @@ async function pinnedInputs(
   workflow: CatalogRecord,
 ): Promise<CatalogRecord[]> {
   const records = new Map<string, CatalogRecord>();
-  const pending = dependencies(workflow.content);
-  while (pending.length) {
-    const reference = pending.shift();
-    if (!reference) break;
-    const key = JSON.stringify(reference);
-    if (records.has(key)) continue;
+  const pending = new Map<string, CatalogDependency>();
+  enqueueInputs(pending, dependencies(workflow.content));
+  for (const [key, reference] of pending) {
     const record = admitted(await read(transaction, identity, reference.id, reference.revision));
     records.set(key, record);
-    const children = dependencies(record.content);
-    if (records.size + pending.length + children.length > RunLimits.inputs)
-      throw new CatalogError(ErrorCode.dependencies, RunMessages.invalid);
-    pending.push(...children);
+    enqueueInputs(pending, dependencies(record.content));
   }
   return [...records.values()];
+}
+function enqueueInputs(
+  pending: Map<string, CatalogDependency>,
+  references: readonly CatalogDependency[],
+): void {
+  for (const reference of references) {
+    const key = JSON.stringify(reference);
+    if (pending.has(key)) continue;
+    if (pending.size >= RunLimits.inputs)
+      throw new CatalogError(ErrorCode.dependencies, RunMessages.invalid);
+    pending.set(key, reference);
+  }
 }
 function admitted(record: CatalogRecord): CatalogRecord {
   if (record.state === CatalogState.retired)
@@ -376,12 +495,18 @@ function readyStep(record: RunRecord, key: string): RunStep {
   if (
     !step ||
     (step.state !== StepState.queued &&
+      step.state !== StepState.revising &&
       !(step.state === StepState.running && (step.expiresAt ?? 0) <= Date.now()))
   )
     conflict();
   if (
     !step.after.every((dependency) =>
-      record.steps.some((entry) => entry.key === dependency && entry.state === StepState.reported),
+      record.steps.some(
+        (entry) =>
+          entry.key === dependency &&
+          (entry.state === StepState.accepted ||
+            (!entry.requireChallenge && entry.state === StepState.reported)),
+      ),
     )
   )
     conflict();
@@ -391,8 +516,60 @@ function readyStep(record: RunRecord, key: string): RunStep {
 function runState(record: RunRecord) {
   if (record.steps.some((step) => step.state === StepState.failed)) return RunState.failed;
   if (record.steps.every((step) => step.state === StepState.reported)) return RunState.reported;
-  if (record.steps.some((step) => step.state === StepState.running)) return RunState.running;
+  if (record.steps.some((step) => step.state !== StepState.queued)) return RunState.running;
   return RunState.queued;
+}
+async function buildRunSteps(
+  transaction: Transaction,
+  identity: Identity,
+  workflow: Workflow,
+  requireChallenge: boolean,
+): Promise<RunStep[]> {
+  const steps: RunStep[] = [];
+  for (const step of workflow.steps) {
+    const challengers: CatalogRecord[] = [];
+    for (const ref of step.challengers ?? [])
+      challengers.push(await read(transaction, identity, ref.id, ref.revision));
+    const challenged = requireChallenge || Boolean(step.requireChallenge) || challengers.length > 0;
+    steps.push({
+      key: step.key,
+      after: step.after,
+      skill: await read(transaction, identity, step.skill.id, step.skill.revision),
+      persona: step.persona
+        ? await read(transaction, identity, step.persona.id, step.persona.revision)
+        : null,
+      state: StepState.queued,
+      attempts: 0,
+      actorId: null,
+      sessionId: null,
+      harness: null,
+      token: null,
+      expiresAt: null,
+      output: null,
+      ...(challenged ? { requireChallenge: true } : {}),
+      ...(challengers.length > 0 ? { challengers } : {}),
+    });
+  }
+  return steps;
+}
+function candidateHash(
+  record: RunRecord,
+  step: RunStep,
+  identity: Identity,
+  output: string,
+): string {
+  return digest({
+    step: step.key,
+    attempt: step.attempts,
+    actorId: identity.identityId,
+    output,
+    workflow: { id: record.workflow.id, revision: record.workflow.revision },
+    inputs: record.inputs.map((entry) => ({
+      id: entry.id,
+      revision: entry.revision,
+      digest: entry.digest,
+    })),
+  });
 }
 async function replay(
   transaction: Transaction,

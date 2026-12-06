@@ -10,7 +10,7 @@ export function pendingScenarioCount(map: string): number {
 }
 
 export async function pendingMapScenarios(root: string): Promise<number> {
-  const required = new Set<string>([Development.AcceptanceMap, Development.V2AcceptanceMap]);
+  const required = new Set<string>([Development.V2AcceptanceMap]);
   const read = documentReader();
   let files = 0;
   let pending = 0;

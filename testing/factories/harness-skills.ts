@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
+import { Discovery } from "@titan/constants";
 import { TitanWorkSkill, TitanWorkSkillTitle } from "@titan/messages";
 import {
   CatalogListResultSchema,
@@ -15,7 +16,10 @@ export async function harnessSkills(base: URL, name: string) {
   try {
     const discovery = DiscoveryResultSchema.parse(
       CallToolResultSchema.parse(
-        await client.callTool({ name: "capabilities_list", arguments: {} }),
+        await client.callTool({
+          name: "capabilities_list",
+          arguments: { limit: Discovery.maximum },
+        }),
       ).structuredContent,
     ).result;
     const starters = CatalogListResultSchema.parse(
@@ -72,6 +76,7 @@ export async function harnessSkills(base: URL, name: string) {
         )
         .digest("hex"),
       operations: discovery.capabilities.map((entry) => entry.tool).sort(),
+      completeDiscovery: discovery.nextOffset === null,
       listed: listed.length,
       revision: read.revision,
       content: read.content,

@@ -73,11 +73,13 @@ export async function sourceDocumentation(mode: string) {
     images: { "dashboard-skill.png": image.toString("base64") },
   };
   const pictureName = imageOwnerFixture(payload, mode);
+  if (mode.startsWith("no-manifest")) payload.manifest = null;
+  if (mode === "no-manifest-empty") payload.guides = [];
   const guide = payload.guides[0];
-  if (!guide) throw new Error("Missing fixture guide.");
+  if (!guide && mode !== "no-manifest-empty") throw new Error("Missing fixture guide.");
   try {
-    if (mode === "input") guide.input += "Changed";
-    if (mode === "output") guide.output += "Changed";
+    if (mode === "input" && guide) guide.input += "Changed";
+    if (mode === "output" && guide) guide.output += "Changed";
     if (mode === "missing") payload.guides = [];
     if (mode === "image")
       payload.images["dashboard-skill.png"] = Buffer.from("changed").toString("base64");

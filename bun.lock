@@ -17,7 +17,7 @@
         "@titan/messages": "workspace:*",
         "@titan/streams": "workspace:*",
         "@titan/types": "workspace:*",
-        "@types/bun": "1.3.10",
+        "@types/bun": "1.4.5",
         "@types/mdast": "4.0.4",
         "cspell": "10.5.2",
         "dprint": "0.65.0",
@@ -99,12 +99,23 @@
         "@titan/config": "workspace:*",
         "@titan/constants": "workspace:*",
         "@titan/messages": "workspace:*",
+        "@titan/storage": "workspace:*",
         "@titan/streams": "workspace:*",
         "@titan/telemetry": "workspace:*",
         "@titan/types": "workspace:*",
         "jose": "6.2.19",
         "mermaid": "12.4.1",
         "zod": "catalog:",
+      },
+    },
+    "packages/storage": {
+      "name": "@titan/storage",
+      "version": "0.2.0-alpha.1",
+      "dependencies": {
+        "@titan/constants": "workspace:*",
+        "@titan/messages": "workspace:*",
+        "@titan/streams": "workspace:*",
+        "@titan/types": "workspace:*",
       },
     },
     "packages/streams": {
@@ -156,6 +167,7 @@
         "@titan/sdk": "workspace:*",
         "@titan/server": "workspace:*",
         "@titan/server-app": "workspace:*",
+        "@titan/storage": "workspace:*",
         "@titan/streams": "workspace:*",
         "@titan/telemetry": "workspace:*",
         "@titan/types": "workspace:*",
@@ -167,7 +179,6 @@
   },
   "patchedDependencies": {
     "@oxc-resolver/binding-linux-x64-musl@11.24.2": "patches/@oxc-resolver%2Fbinding-linux-x64-musl@11.24.2.patch",
-    "kubernetes-types@1.30.0": "patches/kubernetes-types@1.30.0.patch",
     "@biomejs/cli-linux-x64-musl@2.6.8": "patches/@biomejs%2Fcli-linux-x64-musl@2.6.8.patch",
     "@dprint/linux-x64-glibc@0.65.0": "patches/@dprint%2Flinux-x64-glibc@0.65.0.patch",
     "yuku-codegen@0.19.0": "patches/yuku-codegen@0.19.0.patch",
@@ -194,7 +205,8 @@
     "@yuku-core/binding-linux-x64-musl@0.19.0": "patches/@yuku-core%2Fbinding-linux-x64-musl@0.19.0.patch",
     "@msgpackr-extract/msgpackr-extract-linux-x64@3.0.7": "patches/@msgpackr-extract%2Fmsgpackr-extract-linux-x64@3.0.7.patch",
     "@dprint/markdown@0.29.0": "patches/@dprint%2Fmarkdown@0.29.0.patch",
-    "bun-types@1.3.10": "patches/bun-types@1.3.10.patch",
+    "bun-types@1.4.5": "patches/bun-types@1.4.5.patch",
+    "kubernetes-types@1.30.0": "patches/kubernetes-types@1.30.0.patch",
     "yuku-parser@0.19.0": "patches/yuku-parser@0.19.0.patch",
   },
   "catalog": {
@@ -678,6 +690,8 @@
 
     "@titan/server-app": ["@titan/server-app@workspace:apps/server"],
 
+    "@titan/storage": ["@titan/storage@workspace:packages/storage"],
+
     "@titan/streams": ["@titan/streams@workspace:packages/streams"],
 
     "@titan/telemetry": ["@titan/telemetry@workspace:packages/telemetry"],
@@ -688,7 +702,7 @@
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.4", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A=="],
 
-    "@types/bun": ["@types/bun@1.3.10", "", { "dependencies": { "bun-types": "1.3.10" } }, "sha512-0+rlrUrOrTSskibryHbvQkDOWRJwJZqZlxrUs1u4oOoTln8+WIXBPmAuCF35SWB2z4Zl3E84Nl/D0P7803nigQ=="],
+    "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
     "@types/d3": ["@types/d3@7.4.3", "", { "dependencies": { "@types/d3-array": "*", "@types/d3-axis": "*", "@types/d3-brush": "*", "@types/d3-chord": "*", "@types/d3-color": "*", "@types/d3-contour": "*", "@types/d3-delaunay": "*", "@types/d3-dispatch": "*", "@types/d3-drag": "*", "@types/d3-dsv": "*", "@types/d3-ease": "*", "@types/d3-fetch": "*", "@types/d3-force": "*", "@types/d3-format": "*", "@types/d3-geo": "*", "@types/d3-hierarchy": "*", "@types/d3-interpolate": "*", "@types/d3-path": "*", "@types/d3-polygon": "*", "@types/d3-quadtree": "*", "@types/d3-random": "*", "@types/d3-scale": "*", "@types/d3-scale-chromatic": "*", "@types/d3-selection": "*", "@types/d3-shape": "*", "@types/d3-time": "*", "@types/d3-time-format": "*", "@types/d3-timer": "*", "@types/d3-transition": "*", "@types/d3-zoom": "*" } }, "sha512-lZXZ9ckh5R8uiFVt8ogUNf+pIrK4EsWrx2Np75WvF/eTpJ0FMHNhjXk8CKEx/+gpHbNQyJWehbFaTvqmHWB3ww=="],
 
@@ -834,7 +848,7 @@
 
     "buffer-image-size": ["buffer-image-size@0.6.4", "", { "dependencies": { "@types/node": "*" } }, "sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ=="],
 
-    "bun-types": ["bun-types@1.3.10", "", { "dependencies": { "@types/node": "*" } }, "sha512-tcpfCCl6XWo6nCVnpcVrxQ+9AYN1iqMIzgrSKYMB/fjLtV2eyAVEg7AxQJuCq/26R6HpKWykQXuSOq/21RYcbg=="],
+    "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
     "bytes": ["bytes@3.1.2", "", {}, "sha512-/Nf7TyzTx6S3yRJObOAV7956r8cr2+Oj8AC5dt8wSP3BQAoeX58NoHyCU8P8zGkNXStjTSi6fzO6F0pBdcYbEg=="],
 

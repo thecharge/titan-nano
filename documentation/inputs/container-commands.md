@@ -1,6 +1,6 @@
 # Local container commands
 
-Use the repository root and Bun 1.3.10. Docker is the default command name. To select Podman, set `TITAN_CONTAINER_ENGINE` to `podman` in your shell. A Docker CLI connected to Podman can use the default setting. CLI means command-line interface.
+Use the repository root and Bun 1.4.5. Docker is the default command name. To select Podman, set `TITAN_CONTAINER_ENGINE` to `podman` in your shell. A Docker CLI connected to Podman can use the default setting. CLI means command-line interface.
 
 Run `bun run test` before packaging. The suite needs the local test PostgreSQL database and browser tools. It generates every registered guide and checks the complete guide package.
 

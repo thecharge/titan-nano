@@ -1,4 +1,5 @@
 import { accessibilityAudit } from "../factories/accessibility.ts";
+import { artifactMetadataBrowser, artifactRootBrowser } from "../factories/artifact-browser.ts";
 import { accountBrowser } from "../factories/auth-browser.ts";
 import { authoringBrowser } from "../factories/authoring-browser.ts";
 import { componentBrowser } from "../factories/component-browser.ts";
@@ -23,10 +24,29 @@ import {
 import { rejectedSettingsForm, settingsBrowser } from "../factories/dashboard-settings.ts";
 import { peopleBrowser } from "../factories/people-browser.ts";
 import { privacyBrowser, writerBrowser } from "../factories/privacy-browser.ts";
+import { projectsBrowser } from "../factories/project-browser.ts";
 import { runBrowser } from "../factories/run-browser.ts";
 import { supportBrowser } from "../factories/support-browser.ts";
 
 const actions = {
+  "artifact-root": (base: URL, args: unknown[]) =>
+    artifactRootBrowser(
+      base,
+      Boolean(args[0]),
+      String(args[1]),
+      args[2] === null ? null : String(args[2]),
+      Boolean(args[3]),
+    ),
+  "artifact-metadata": (base: URL, args: unknown[]) =>
+    artifactMetadataBrowser(
+      base,
+      Boolean(args[0]),
+      String(args[1]),
+      String(args[2]),
+      args[3] === null ? null : String(args[3]),
+    ),
+  projects: (base: URL, args: unknown[]) =>
+    projectsBrowser(base, Boolean(args[0]), String(args[1])),
   accounts: (base: URL, args: unknown[]) =>
     accountBrowser(base, Number(args[0]), String(args[1]), String(args[2])),
   people: (base: URL, args: unknown[]) => peopleBrowser(base, Boolean(args[0])),

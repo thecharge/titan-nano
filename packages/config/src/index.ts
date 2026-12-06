@@ -1,17 +1,19 @@
 import { constants as FileAccess } from "node:fs";
-import { lstat, open } from "node:fs/promises";
+import { type FileHandle, lstat, open } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ContainerSettings,
   DashboardSettings,
+  DeliveryDatabase,
+  DeliverySettings,
   HarnessSettings,
   LeaseProof,
   McpClientSettings,
   PortableDocumentationSettings,
   ServerSettings,
 } from "@titan/constants";
-import { LeaseProofMessages, ServerMessages } from "@titan/messages";
+import { DeliveryMessages, LeaseProofMessages, ServerMessages } from "@titan/messages";
 import {
   ContainerEngineSchema,
   LeaseProofArgumentsSchema,
@@ -20,7 +22,20 @@ import {
   RuntimeConfigurationSchema,
 } from "@titan/types";
 
-export { mcpClientSetup } from "./mcp-clients.ts";
+export { harnessMcpUrl, mcpClientSetup } from "./mcp-clients.ts";
+
+export function verificationDatabaseSchema() {
+  return Bun.env.TITAN_VERIFICATION_SCHEMA;
+}
+
+export function verificationDatabaseUrl(schema = verificationDatabaseSchema()): string {
+  if (schema === undefined) return DeliverySettings.database;
+  if (!DeliveryDatabase.schemaPattern.test(schema))
+    throw new Error(DeliveryMessages.verificationSchema);
+  const url = new URL(DeliverySettings.database);
+  url.searchParams.set(DeliveryDatabase.schemaOption, DeliveryDatabase.searchPath + schema);
+  return url.href;
+}
 
 export function leaseProofConfiguration(
   args: readonly string[],
@@ -97,20 +112,24 @@ export function configuration(): LocalConfiguration {
 export async function fileConfiguration(path: string) {
   if (!(await lstat(resolve(path))).isFile()) throw new Error(ServerMessages.startupFailed);
   const file = await open(resolve(path), FileAccess.O_RDONLY | FileAccess.O_NOFOLLOW);
-  const buffer = Buffer.alloc(ServerSettings.configurationBytes + 1);
-  let length = 0;
   try {
     if (!(await file.stat()).isFile()) throw new Error(ServerMessages.startupFailed);
-    while (length < buffer.length) {
-      const read = await file.read(buffer, length, buffer.length - length);
-      if (read.bytesRead === 0) break;
-      length += read.bytesRead;
-    }
-    if (length > ServerSettings.configurationBytes) throw new Error(ServerMessages.startupFailed);
-    return RuntimeConfigurationSchema.parse(JSON.parse(buffer.subarray(0, length).toString()));
+    return await readConfiguration(file);
   } finally {
     await file.close();
   }
+}
+
+async function readConfiguration(file: FileHandle) {
+  const buffer = Buffer.alloc(ServerSettings.configurationBytes + 1);
+  let length = 0;
+  while (length < buffer.length) {
+    const read = await file.read(buffer, length, buffer.length - length);
+    if (read.bytesRead === 0) break;
+    length += read.bytesRead;
+  }
+  if (length > ServerSettings.configurationBytes) throw new Error(ServerMessages.startupFailed);
+  return RuntimeConfigurationSchema.parse(JSON.parse(buffer.subarray(0, length).toString()));
 }
 
 export function verificationEnvironment(

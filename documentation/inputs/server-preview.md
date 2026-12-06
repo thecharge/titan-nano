@@ -1,6 +1,6 @@
 # Create a server preview
 
-Use Bun 1.3.10 from the repository root. Run `bun install --ignore-scripts` first. The host must have `tar` on its command path.
+Use Bun 1.4.5 from the repository root. Run `bun install --ignore-scripts` first. The host must have `tar` on its command path.
 
 Run the complete test suite with `bun run test` before packaging. The suite needs the local test PostgreSQL database and browser tools. It generates every registered guide and checks the complete documentation package after coverage passes.
 

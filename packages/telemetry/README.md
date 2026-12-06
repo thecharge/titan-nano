@@ -34,7 +34,7 @@ Producer: `package-telemetry`.
 - The test checked HTTP dashboard and OpenAPI responses and flushed operation telemetry.
 - This is a workspace integration check. Full release and installed-package checks remain separate.
 
-Runtime: Bun 1.3.10.
+Runtime: Bun 1.4.5.
 
 Input SHA-256: `41ef331bdc37703230acc19cb8d0717980478f38b96a869d63521e155153e942`.
 

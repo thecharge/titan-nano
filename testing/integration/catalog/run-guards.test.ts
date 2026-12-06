@@ -2,12 +2,59 @@ import { expect, test } from "bun:test";
 import {
   changedRunRead,
   exhaustedRun,
+  expiredQueuedRun,
   fullRunBytes,
   fullRunHistory,
   refusedRun,
+  refusedRunCancellation,
   retiredRunInput,
   revokedRun,
+  stepClaimGuard,
 } from "../../factories/runs.ts";
+
+test.each([
+  { mode: "queued", attempts: 1, revision: 2 },
+  { mode: "expired", attempts: 2, revision: 3 },
+])(
+  "admits a claimable step at its current revision: $mode",
+  async ({ mode, attempts, revision }) => {
+    expect(await stepClaimGuard(mode)).toEqual({
+      status: 200,
+      unchanged: false,
+      state: "running",
+      attempts,
+      revision,
+    });
+  },
+);
+
+test.each([
+  { mode: "running", state: "running", attempts: 1, revision: 2 },
+  { mode: "reported", state: "reported", attempts: 1, revision: 3 },
+  { mode: "missing", state: "queued", attempts: 0, revision: 1 },
+])("refuses an unavailable step without changing the run: $mode", async ({ mode, ...retained }) => {
+  expect(await stepClaimGuard(mode)).toEqual({ status: 409, unchanged: true, ...retained });
+});
+
+test.each([false, true])(
+  "refuses participant cancellation in another context: %s",
+  async (contextual) => {
+    expect(await refusedRunCancellation(contextual)).toEqual({
+      error: "ACCESS_DENIED",
+      state: "queued",
+      revision: 1,
+    });
+  },
+);
+
+test.each([1, 1000])("refuses a first claim after the run deadline by %s ms", async (offset) => {
+  expect(await expiredQueuedRun(offset)).toEqual({
+    error: "REVISION_CONFLICT",
+    state: "queued",
+    revision: 1,
+    attempts: 0,
+  });
+});
 
 test.each(["token", "session", "revision", "dependency"])(
   "enforces the saved task claim guard: %s",

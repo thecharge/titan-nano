@@ -1,0 +1,25 @@
+image:
+  repository: titan-v2/server
+  tag: "0.2.0-alpha.1"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 7734
+
+postgres:
+  image: postgres:17-alpine
+  port: 5432
+  database: titan
+  user: titan
+  existingSecret: titan-postgres-credentials
+  storageSize: 10Gi
+
+artifacts:
+  storageSize: 20Gi
+  mountPath: /var/lib/titan/artifacts
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001

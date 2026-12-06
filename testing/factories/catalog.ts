@@ -1,3 +1,4 @@
+import { verificationDatabaseUrl } from "@titan/config";
 import { CatalogKind, KnowledgeScope, TrustState } from "@titan/constants";
 import type { CatalogContent, Identity, Workflow } from "@titan/types";
 
@@ -57,7 +58,7 @@ export const validWorkflows = [workflow(), { ...workflow(), steps: [] }];
 export const invalidWorkflows = [workflow(["review"]), workflow(["missing"])];
 
 export const FixtureDatabase = {
-  url: "postgres://titan_test@127.0.0.1:65439/titan_test",
+  url: verificationDatabaseUrl(),
   workspace: "INSERT INTO titan_workspace(id,name) VALUES ($1,'Test workspace')",
   membership: "INSERT INTO titan_membership(workspace_id,identity_id,role) VALUES ($1,$2,$3)",
   revoke: "UPDATE titan_membership SET active=false WHERE workspace_id=$1 AND identity_id=$2",

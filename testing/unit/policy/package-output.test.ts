@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { PackageOutputSettings } from "@titan/constants";
 import { inheritedOutputFixture, outputFixture } from "../../factories/package-output.ts";
 
 test.each(["First output", "Second output"])(
@@ -41,7 +42,7 @@ test.each([1048577, 2097152])(
   },
 );
 
-test.each([8388609, Number.POSITIVE_INFINITY])(
+test.each([PackageOutputSettings.maximumAllowedBytes + 1, Number.POSITIVE_INFINITY])(
   "rejects output limits above the absolute cap: %s",
   async (limit) => {
     await expect(outputFixture("process.exit(0)", { maximum_bytes: limit })).rejects.toThrow();

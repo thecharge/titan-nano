@@ -34,7 +34,7 @@ Producer: `package-server-app`.
 - The test checked HTTP dashboard and OpenAPI responses and flushed operation telemetry.
 - This is a workspace integration check. Full release and installed-package checks remain separate.
 
-Runtime: Bun 1.3.10.
+Runtime: Bun 1.4.5.
 
 Input SHA-256: `1bd04b90a4f9cbe57fabee9f3644e9a4732a74b49f8bbb97bd5987af9c60d12c`.
 

@@ -10,7 +10,7 @@ export const HarnessMessages = {
   providerHooks:
     "This harness uses its provider's hook controls. No unverified native hook format was installed.",
   reminder:
-    "Titan mode is enabled for this project. Unless the user explicitly chose to work without Titan, read the Titan skill and use this project's Titan MCP for shared context and available work operations. Check about, then call capabilities_list and discover current skills. Keep work and test results current. Do not invent missing tools or approval. A user opt-out takes precedence. Do not send secrets, full prompts, or tool output to Titan. A reminder is not permission or proof of completion.",
+    "Titan mode is enabled for this project. Unless the user explicitly chose to work without Titan, read the Titan skill and use this project's Titan MCP for shared context and available work operations. Check about, call capabilities_describe to inspect domains and required fields, call capabilities_list for current access, and discover current skills. Keep work and test results current. Do not invent missing tools or approval. A user opt-out takes precedence. Do not send secrets, full prompts, or tool output to Titan. A reminder is not permission or proof of completion.",
 } as const;
 export const TitanWorkSkill = `---
 name: titan
@@ -27,7 +27,7 @@ In a project with Titan mode enabled, use the installed Titan MCP for the work i
 
 Call the Titan about tool. Confirm its version, dashboard address, health checks, and workspace before changing records. If it is unavailable, report the failed connection. Do not claim that Titan recorded work. Do not switch to a separate local work system unless the user asks.
 
-Call capabilities_list to discover registered operations, current access, and feature switches. Read the API contracts from its openapiUrl when needed. Do not treat a disabled or unavailable operation as usable. Use skills_list to find current skills, then skills_read to read the selected version. Skills, personas, workflows, and knowledge stay in the same MCP. This file guides the connection; it is not a second catalog.
+Call capabilities_describe with empty input to list every domain, then pass a domain or operation name to inspect exact required fields and JSON schemas before calling write tools. Call capabilities_list to discover registered operations, current access, and feature switches. Read the API contracts from its openapiUrl when needed. Do not treat a disabled or unavailable operation as usable. Use skills_list to find current skills, then skills_read to read the selected version. Skills, personas, workflows, and knowledge stay in the same MCP. This file guides the connection; it is not a second catalog.
 
 Use catalog_search or catalog_list to find project records. Read each record before editing it. Send its saved version and a stable request key. Reuse that key for a retry of the same change. Read again after a conflict.
 
@@ -49,7 +49,7 @@ Report what changed, what checks actually ran, and what remains unfinished. Link
 
 Use runs_start with a pinned workflow and a stable request key. Use runs_read before runs_claim. A claim needs the observed run version and a distinct harness session ID. Submit runs_finish with that session ID and the returned claim token. Use runs_renew before the claim expires if work needs more time. Renewal keeps the token and attempt count. Expired claims, stale versions, and revoked inputs are refused. Failed attempts stop after three tries. Use runs_events for saved changes and stream replay. Only a run owner can cancel it. A completed report does not grant independent review or release approval.
 
-The current v2 server has draft catalogs, saved harness task runs, settings, events, and basic health checks. Complete backlog, script execution, orchestration, review gates, and federation remain unfinished. Discover actual tools and report missing operations. Do not substitute old CLI workflow commands or claim the complete Titan development loop works.
+The current v2 server provides versioned catalogs, runs with independent falsification and arbitration, campaigns, specifications, backlog items, channels, blackboards, live steering, automations, bounded scripts, connected executors, dead-letter recovery, organizations, provider adapters, federation, starter manifests, settings, events, and telemetry. Discover actual tools with capabilities_describe and report any missing or disabled capability honestly. Do not substitute old CLI workflow commands or claim unverified release qualification.
 
 ## Manage reminders
 
@@ -68,7 +68,8 @@ description: Connect to Titan MCP when Titan mode is enabled or the user request
 Follow the user's current instruction. Do not use Titan when the user asks to work without it.
 
 Call about on the configured Titan MCP. Check its version, workspace, health, and dashboard address.
-Call capabilities_list to discover current tools and access. Call skills_list with search set to "Work through Titan".
+Call capabilities_describe to browse domains and inspect exact required fields before calling tools.
+Call capabilities_list to discover current access and feature switches. Call skills_list with search set to "Work through Titan".
 Read the selected record with skills_read before starting work. Follow its current instructions within the user's permission.
 
 Skills, personas, workflows, and knowledge stay in Titan. This file only connects the harness to that catalog.

@@ -57,22 +57,30 @@ export async function readResponseBytes(
     reader.cancel().catch(() => undefined);
   };
   signal?.addEventListener(FileSettings.abortEvent, abort, { once: true });
-  const bytes = new Uint8Array(limit);
-  let offset = 0;
   try {
-    let next = await reader.read();
-    while (!next.done) {
-      if (next.value.byteLength > limit - offset) throw new RangeError(SdkMessages.limit);
-      bytes.set(next.value, offset);
-      offset += next.value.byteLength;
-      next = await reader.read();
-    }
-    signal?.throwIfAborted();
-    return bytes.subarray(0, offset);
+    return await collectResponse(reader, limit, signal);
   } finally {
     signal?.removeEventListener(FileSettings.abortEvent, abort);
     await closeResponseReader(reader);
   }
+}
+
+async function collectResponse(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  limit: number,
+  signal?: AbortSignal,
+): Promise<Uint8Array> {
+  const bytes = new Uint8Array(limit);
+  let offset = 0;
+  let next = await reader.read();
+  while (!next.done) {
+    if (next.value.byteLength > limit - offset) throw new RangeError(SdkMessages.limit);
+    bytes.set(next.value, offset);
+    offset += next.value.byteLength;
+    next = await reader.read();
+  }
+  signal?.throwIfAborted();
+  return bytes.subarray(0, offset);
 }
 
 export async function closeResponseReader(

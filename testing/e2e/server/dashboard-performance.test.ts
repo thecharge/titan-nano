@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { dashboardPerformance, performanceGuideBrowser } from "../../factories/browser-process.ts";
-import { dashboardPerformanceCases } from "../../factories/dashboard-performance.ts";
+import { dashboardPerformanceCases } from "../../factories/dashboard-cases.ts";
 import { nativeDashboardProcess } from "../../factories/dashboard-process.ts";
 import { stageGuide } from "../../factories/documentation.ts";
 import { serverFixture } from "../../factories/server.ts";

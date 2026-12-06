@@ -65,10 +65,12 @@ export const PackageArchitecture = {
     "@titan/types": ["@titan/constants"],
     "@titan/config": ["@titan/constants", "@titan/messages", "@titan/types"],
     "@titan/streams": ["@titan/constants", "@titan/messages"],
+    "@titan/storage": ["@titan/constants", "@titan/messages", "@titan/types", "@titan/streams"],
     "@titan/sdk": ["@titan/constants", "@titan/messages", "@titan/types", "@titan/streams"],
     "@titan/catalog": ["@titan/constants", "@titan/messages", "@titan/types"],
     "@titan/telemetry": ["@titan/constants", "@titan/messages", "@titan/types"],
     "@titan/server": [
+      "@titan/storage",
       "@titan/constants",
       "@titan/messages",
       "@titan/types",

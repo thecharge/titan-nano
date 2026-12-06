@@ -6,6 +6,7 @@ import { scriptContent, templateContent } from "./authoring.ts";
 import { privacyBrowser } from "./browser-process.ts";
 import { FixtureDatabase, skill, validContents } from "./catalog.ts";
 import { componentContent } from "./components.ts";
+import { projectRequest } from "./projects.ts";
 import { api, mcpClient, serverFixture } from "./server.ts";
 
 export const privateContents = [
@@ -90,23 +91,44 @@ export async function itemPrivacy(content: CatalogContent) {
 export async function duplicateItems(mode: string) {
   const fixture = await serverFixture();
   try {
-    const projectId = crypto.randomUUID();
+    const projectId = (await fixture.catalog.projects.create(fixture.identity, projectRequest()))
+      .id;
+    const firstIdentity = { ...fixture.identity, contextId: crypto.randomUUID() };
+    await fixture.catalog.projectContexts.select(firstIdentity, {
+      requestKey: crypto.randomUUID(),
+      expectedRevision: 0,
+      projectId,
+    });
+    const secondIdentity =
+      mode === "other-project"
+        ? { ...fixture.identity, contextId: crypto.randomUUID() }
+        : firstIdentity;
+    const secondProjectId =
+      mode === "other-project"
+        ? (await fixture.catalog.projects.create(fixture.identity, projectRequest())).id
+        : projectId;
+    if (mode === "other-project")
+      await fixture.catalog.projectContexts.select(secondIdentity, {
+        requestKey: crypto.randomUUID(),
+        expectedRevision: 0,
+        projectId: secondProjectId,
+      });
     const content = { ...skill(), access: { projectId, readers: [] } };
-    const first = await fixture.catalog.create(fixture.identity, {
+    const first = await fixture.catalog.create(firstIdentity, {
       requestKey: "first",
       deduplicate: true,
       content,
     });
     const secondContent =
       mode === "other-project"
-        ? { ...content, access: { projectId: crypto.randomUUID(), readers: [] } }
+        ? { ...content, access: { projectId: secondProjectId, readers: [] } }
         : content;
-    const second = await fixture.catalog.create(fixture.identity, {
+    const second = await fixture.catalog.create(secondIdentity, {
       requestKey: "second",
       deduplicate: mode !== "disabled",
       content: secondContent,
     });
-    const replay = await fixture.catalog.create(fixture.identity, {
+    const replay = await fixture.catalog.create(secondIdentity, {
       requestKey: "second",
       deduplicate: mode !== "disabled",
       content: secondContent,
@@ -114,8 +136,12 @@ export async function duplicateItems(mode: string) {
     return {
       equal: first.id === second.id,
       replay: replay.id === second.id,
-      count: (await fixture.catalog.list(fixture.identity, { projectId })).length,
-      events: (await fixture.catalog.events(fixture.identity, {})).events.length,
+      count: (await fixture.catalog.list(firstIdentity, { projectId })).length,
+      events:
+        (await fixture.catalog.events(firstIdentity, {})).events.length +
+        (mode === "other-project"
+          ? (await fixture.catalog.events(secondIdentity, {})).events.length
+          : 0),
     };
   } finally {
     await fixture.close();
@@ -149,21 +175,7 @@ export async function dependencyPrivacy(mode: string) {
         content: { ...record.content, access: { projectId: null, readers: [] } },
       });
     const author = mode === "owner" ? fixture.identity : peer;
-    try {
-      await fixture.catalog.create(author, {
-        requestKey: "persona",
-        content: {
-          kind: "persona",
-          title: "Review",
-          objective: "Check the result.",
-          skills: [{ id: record.id, revision: 1 }],
-        },
-      });
-      return { allowed: true, error: null };
-    } catch (error) {
-      if (!(error instanceof Error)) throw error;
-      return { allowed: false, error: error.message };
-    }
+    return await createPrivateDependency(fixture, author, record.id);
   } finally {
     await fixture.close();
   }
@@ -216,7 +228,12 @@ export async function privacyAuthoring(mode: string) {
   try {
     const result = await privacyBrowser(fixture.server.url, mode);
     const saved =
-      result.id === null ? null : await fixture.catalog.get(fixture.identity, { id: result.id });
+      result.id === null
+        ? null
+        : await fixture.catalog.get(
+            { ...fixture.identity, contextId: result.contextId },
+            { id: result.id },
+          );
     return {
       result,
       access: saved?.content.access,
@@ -224,5 +241,27 @@ export async function privacyAuthoring(mode: string) {
     };
   } finally {
     await fixture.close();
+  }
+}
+
+async function createPrivateDependency(
+  fixture: Awaited<ReturnType<typeof serverFixture>>,
+  author: typeof fixture.identity,
+  id: string,
+) {
+  try {
+    await fixture.catalog.create(author, {
+      requestKey: "persona",
+      content: {
+        kind: "persona",
+        title: "Review",
+        objective: "Check the result.",
+        skills: [{ id, revision: 1 }],
+      },
+    });
+    return { allowed: true, error: null };
+  } catch (error) {
+    if (!(error instanceof Error)) throw error;
+    return { allowed: false, error: error.message };
   }
 }

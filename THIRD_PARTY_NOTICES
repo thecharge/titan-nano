@@ -6,7 +6,7 @@ Each component keeps its own terms. Absence of a policy finding does not prove
 full legal compliance. External harnesses, runtimes, database images, operating
 system packages, fonts, and model services require separate checks.
 
-Lock SHA256: 88822c1f250d27582aaff521532ef893b7702aba57d0ba6f183537b8a2faf668
+Lock SHA256: 449135e3ed5236d0443984f3b0c474675514623f3fd7c71230d81c22fed16267
 
 
 ========================================================================
@@ -1125,7 +1125,7 @@ LICENSE.txt
 
 
 ========================================================================
-@hono/node-server 2.1.6
+@hono/node-server 2.1.11
 Declared license: MIT
 
 LICENSE
@@ -4955,7 +4955,7 @@ SOFTWARE.
 
 
 ========================================================================
-cross-spawn 7.0.6
+cross-spawn 7.1.2
 Declared license: MIT
 
 LICENSE
@@ -7146,7 +7146,7 @@ in the Eclipse Public License, v. 2.0 are satisfied: GNU General Public License 
 
 
 ========================================================================
-encodeurl 2.0.1
+encodeurl 2.0.3
 Declared license: MIT
 
 LICENSE
@@ -7527,7 +7527,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ========================================================================
-express-rate-limit 8.7.3
+express-rate-limit 8.7.5
 Declared license: MIT
 
 license
@@ -7999,7 +7999,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ========================================================================
-hono 4.13.16
+hono 4.13.23
 Declared license: MIT
 
 LICENSE
@@ -8251,7 +8251,7 @@ THIS SOFTWARE.
 
 
 ========================================================================
-ip-address 10.7.6
+ip-address 10.7.7
 Declared license: MIT
 
 LICENSE
@@ -8478,36 +8478,6 @@ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-
-
-
-========================================================================
-jose 6.2.15
-Declared license: MIT
-
-LICENSE.md
-
-The MIT License (MIT)
-
-Copyright (c) 2018 Filip Skokan
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 
 
@@ -10314,7 +10284,7 @@ THE SOFTWARE.
 
 
 ========================================================================
-object-inspect 1.13.4
+object-inspect 1.14.0
 Declared license: MIT
 
 LICENSE
@@ -10572,7 +10542,7 @@ THE SOFTWARE.
 
 
 ========================================================================
-pkce-challenge 5.0.1
+pkce-challenge 5.0.2
 Declared license: MIT
 
 LICENSE
@@ -10887,7 +10857,7 @@ SOFTWARE.
 
 
 ========================================================================
-router 2.2.0
+router 2.3.0
 Declared license: MIT
 
 LICENSE

@@ -84,11 +84,10 @@ export function qualityFindings(functions: readonly FunctionQuality[]): string[]
       findings.push(qualityFinding(location, QualityMessages.large));
     if (item.branches > QualityLimits.branches)
       findings.push(qualityFinding(location, QualityMessages.branches));
-    if (item.tokens >= QualityLimits.duplicateTokens) {
-      const previous = bodies.get(item.digest);
-      if (previous) findings.push(qualityFinding(location, QualityMessages.duplicate, previous));
-      bodies.set(item.digest, location);
-    }
+    if (item.tokens < QualityLimits.duplicateTokens) continue;
+    const previous = bodies.get(item.digest);
+    if (previous) findings.push(qualityFinding(location, QualityMessages.duplicate, previous));
+    bodies.set(item.digest, location);
   }
   return findings;
 }
@@ -99,7 +98,6 @@ export async function checkQuality(
   const functions: FunctionQuality[] = [];
   let files = 0;
   for await (const [file, text] of ownedSources(root)) {
-    if (!QualityLimits.productPrefixes.some((prefix) => file.startsWith(prefix))) continue;
     if (++files > QualityLimits.files) throw new RangeError(QualityMessages.limit);
     functions.push(...functionQuality(text, file));
     if (functions.length > QualityLimits.functions) throw new RangeError(QualityMessages.limit);

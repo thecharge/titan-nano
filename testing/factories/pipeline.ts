@@ -17,6 +17,15 @@ export async function pipelineAccess(
 ) {
   const fixture = await serverFixture();
   try {
+    if (role === "disabled") {
+      const settings = await fixture.catalog.settings.read(fixture.identity);
+      await fixture.catalog.settings.update(fixture.identity, {
+        expectedRevision: settings.revision,
+        requestKey: crypto.randomUUID(),
+        values: { ...settings.values, eventsEnabled: false },
+      });
+      return await pipelineResponse(fixture.server.url, operation, input, stream);
+    }
     if (role === "owner")
       return await pipelineResponse(fixture.server.url, operation, input, stream);
     return await changedGrants(fixture, role, async () =>
@@ -41,6 +50,8 @@ async function pipelineResponse(base: URL, operation: string, input: unknown, st
 }
 
 export const pipelineStreamCases = [
+  { role: "disabled", operation: "events.read", input: { after: "bad" }, status: 503 },
+  { role: "disabled", operation: "runs.events", input: { id: "bad" }, status: 503 },
   { role: "owner", operation: "events.read", input: { after: "bad" }, status: 400 },
   { role: "owner", operation: "runs.events", input: { id: "bad" }, status: 400 },
   { role: "revoked", operation: "events.read", input: { after: "bad" }, status: 403 },

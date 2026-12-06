@@ -3,7 +3,7 @@ import { ExportResultCode } from "@opentelemetry/core";
 import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
-import { TelemetrySettings } from "@titan/constants";
+import { ProjectSettings, TelemetrySettings } from "@titan/constants";
 import { TelemetryMessages } from "@titan/messages";
 import {
   type Attributes,
@@ -17,8 +17,11 @@ import {
   type ReadableSpan,
   type ResourceMetrics,
   type SpanExporter,
+  type TelemetryContext,
   TelemetryWorkspaceSchema,
 } from "@titan/types";
+
+export { parseTelemetryContext } from "./context.ts";
 
 export class Telemetry {
   private readonly traces: TracerProvider;
@@ -65,11 +68,22 @@ export class Telemetry {
     });
   }
 
-  async run<T>(identity: Identity, operation: string, work: () => Promise<T>): Promise<T> {
+  async run<T>(
+    identity: Identity,
+    operation: string,
+    work: () => Promise<T>,
+    traceContext?: TelemetryContext,
+  ): Promise<T> {
     const attributes = {
       workspaceId: identity.workspaceId,
       identityId: identity.identityId,
+      contextId: identity.contextId ?? ProjectSettings.defaultContext,
       operation,
+      ...(traceContext?.traceId ? { traceId: traceContext.traceId } : {}),
+      ...(traceContext?.correlationId ? { correlationId: traceContext.correlationId } : {}),
+      ...(traceContext?.rejectedSensitiveKeys
+        ? { rejectedSensitiveKeys: traceContext.rejectedSensitiveKeys }
+        : {}),
     };
     const span = this.traces
       .getTracer(TelemetrySettings.scope)

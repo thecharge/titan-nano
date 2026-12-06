@@ -34,8 +34,6 @@ export const SpellingConfiguration = {
     "docs/**/*.{md,json,toml,yaml,yml}",
     "documentation/**/*.{md,json}",
     ".titan-delivery/documentation-stage/*.md",
-    "examples/**/*.{md,json,toml,yaml,yml}",
-    "tests/*.answers.yaml",
     ".github/**/*.{md,yaml,yml}",
     "**/Containerfile",
     "**/Dockerfile",
@@ -49,8 +47,26 @@ export const SpellingConfiguration = {
     "openspec/changes/*/research/user-instructions-*.md",
   ],
   words: [
+    "mountinfo",
+    "fdinfo",
+    "ACMRT",
     "indexdef",
     "schemaname",
+    "rolname",
+    "NOSUPERUSER",
+    "NOCREATEDB",
+    "NOCREATEROLE",
+    "NOINHERIT",
+    "NOREPLICATION",
+    "rolsuper",
+    "rolcreatedb",
+    "rolcreaterole",
+    "rolinherit",
+    "rolreplication",
+    "shobj",
+    "authid",
+    "nspname",
+    "nspowner",
     "AKIA",
     "binaryextensions",
     "elkjs",
@@ -262,6 +278,14 @@ export const SpellingConfiguration = {
   overrides: [
     {
       filename: [
+        "testing/factories/artifact-registration.ts",
+        "cspell.json",
+        "packages/constants/src/spelling.ts",
+      ],
+      words: ["locktype", "objsubid", "classid", "objid"],
+    },
+    {
+      filename: [
         "packages/constants/src/auth.ts",
         "cspell.json",
         "packages/constants/src/spelling.ts",
@@ -275,30 +299,6 @@ export const SpellingConfiguration = {
         "packages/constants/src/spelling.ts",
       ],
       words: ["mjsx"],
-    },
-    {
-      filename: [
-        "openspec/changes/resilient-agent-blackboard-bun/research/review.md",
-        "cspell.json",
-        "packages/constants/src/spelling.ts",
-      ],
-      words: ["sollutions", "takss", "whay", "naother", "poroject"],
-    },
-    {
-      filename: [
-        "openspec/changes/resilient-agent-blackboard-bun/research/research.md",
-        "cspell.json",
-        "packages/constants/src/spelling.ts",
-      ],
-      words: ["generat", "unsta", "erated"],
-    },
-    {
-      filename: [
-        "openspec/changes/resilient-agent-blackboard-bun/specs/workflow-file/spec.md",
-        "cspell.json",
-        "packages/constants/src/spelling.ts",
-      ],
-      words: ["atempts"],
     },
   ],
 } as const;

@@ -4,9 +4,10 @@ import {
   invalidWorkflowBrowser,
   richDashboardJourney,
 } from "../../factories/browser-process.ts";
-import { stageDashboardGuide } from "../../factories/dashboard.ts";
+import { stageDashboardGuide } from "../../factories/dashboard-guide.ts";
 import { nativeDashboardProcess } from "../../factories/dashboard-process.ts";
 import { tamperedDocumentation } from "../../factories/dashboard-tamper.ts";
+import { closeFixtureResources } from "../../factories/fixture-cleanup.ts";
 import { leaseProofCommand, stageLeaseProofGuide } from "../../factories/lease-proof.ts";
 import { changedGrants, serverFixture } from "../../factories/server.ts";
 
@@ -23,8 +24,7 @@ beforeAll(async () => {
   native = await nativeDashboardProcess(fixture.identity);
 }, 10000);
 afterAll(async () => {
-  await native.stop();
-  await fixture.close();
+  await closeFixtureResources([() => native?.stop(), () => fixture?.close()]);
 });
 
 test.each([

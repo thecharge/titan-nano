@@ -34,7 +34,7 @@ Producer: `package-constants`.
 - The test checked HTTP dashboard and OpenAPI responses and flushed operation telemetry.
 - This is a workspace integration check. Full release and installed-package checks remain separate.
 
-Runtime: Bun 1.3.10.
+Runtime: Bun 1.4.5.
 
 Input SHA-256: `8ae85bce3bfff4389ac205fcdaa958c052e51419ca6742612e5649ff8c41ec44`.
 

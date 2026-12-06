@@ -1,6 +1,8 @@
 import { spyOn } from "bun:test";
+import { ArtifactRootSql } from "@titan/constants";
 import { serveLocal } from "@titan/server";
 import { SQL } from "bun";
+import { seedArtifactIndex } from "./artifact-index.ts";
 import { FixtureDatabase, skill } from "./catalog.ts";
 import { serverFixture } from "./server.ts";
 
@@ -13,6 +15,8 @@ export async function fixtureCleanupJourney(mode: string) {
     requestKey: "keep-neighbor",
     content: skill(),
   });
+  const keptArtifact = await seedCleanupArtifacts(neighbor);
+  if (mode !== "empty") await seedCleanupArtifacts(fixture);
   const stop = fixture.server.stop.bind(fixture.server);
   const shutdown = fixture.telemetry.shutdown.bind(fixture.telemetry);
   const stopped =
@@ -51,9 +55,19 @@ export async function fixtureCleanupJourney(mode: string) {
       [fixture.identity.workspaceId, extra.workspaceId],
     );
     const preserved = await neighbor.catalog.get(neighbor.identity, { id: kept.id });
+    const artifact = await neighbor.catalog.artifacts.read(neighbor.identity, {
+      id: keptArtifact.id,
+    });
+    const requests = await observer.unsafe(
+      "SELECT count(*)::integer AS count FROM titan_artifact_root_request WHERE workspace_id=$1",
+      [neighbor.identity.workspaceId],
+    );
     return {
       removed: rows[0]?.count === 0 && remaining[0]?.count === 0,
-      preserved: preserved.digest === kept.digest,
+      preserved:
+        preserved.digest === kept.digest &&
+        artifact.id === keptArtifact.id &&
+        requests[0]?.count === 1,
       sameClose: first === repeated,
       failures: failure instanceof AggregateError ? failure.errors.length : 0,
       unexpected: failure !== null && !(failure instanceof AggregateError),
@@ -65,4 +79,18 @@ export async function fixtureCleanupJourney(mode: string) {
     await observer.close();
     await neighbor.close();
   }
+}
+
+async function seedCleanupArtifacts(fixture: Awaited<ReturnType<typeof serverFixture>>) {
+  const seeded = await seedArtifactIndex(fixture.database, fixture.identity);
+  const root = await fixture.catalog.artifacts.root(fixture.identity, { id: seeded.rootId });
+  await fixture.database.unsafe(ArtifactRootSql.remember, [
+    fixture.identity.workspaceId,
+    fixture.identity.identityId,
+    "cleanup-root",
+    "cleanup-fixture",
+    seeded.rootId,
+    JSON.stringify(root),
+  ]);
+  return seeded;
 }

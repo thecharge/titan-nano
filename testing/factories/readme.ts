@@ -23,10 +23,7 @@ export async function readmeInput(): Promise<string> {
 export async function nonAsciiCopy(): Promise<string[]> {
   const findings: string[] = [];
   for (const pattern of ["packages/messages/src/*.ts", "documentation/inputs/*.md"]) {
-    for await (const name of new Bun.Glob(pattern).scan({ cwd: workspaceRoot })) {
-      const text = (await readFileBytes(`${workspaceRoot}/${name}`, 131072)).toString();
-      if (/[^\t\n\r -~]/u.test(text)) findings.push(name);
-    }
+    findings.push(...(await scanCopy(pattern)));
   }
   return findings;
 }
@@ -52,4 +49,13 @@ export async function unknownReadmeGuides(text: string): Promise<string[]> {
   return [...text.matchAll(/[?&]doc=([a-z0-9-]+)/g)]
     .map((match) => match[1] ?? "")
     .filter((id) => !known.has(id));
+}
+
+async function scanCopy(pattern: string): Promise<string[]> {
+  const findings: string[] = [];
+  for await (const name of new Bun.Glob(pattern).scan({ cwd: workspaceRoot })) {
+    const text = (await readFileBytes(`${workspaceRoot}/${name}`, 131072)).toString();
+    if (/[^\t\n\r -~]/u.test(text)) findings.push(name);
+  }
+  return findings;
 }

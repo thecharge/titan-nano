@@ -4,7 +4,6 @@ import { McpToolName, OperationName } from "@titan/constants";
 import { CatalogResultSchema } from "@titan/types";
 import { chromium } from "playwright";
 import { closeBrowser } from "./browser.ts";
-import { stageGuide } from "./documentation.ts";
 import { workspaceRoot } from "./paths.ts";
 import { api, mcpClient } from "./server-client.ts";
 
@@ -134,16 +133,6 @@ export async function staleDashboardFixture(base: URL, title: string) {
   } finally {
     await closeBrowser(browser);
   }
-}
-
-export async function stageDashboardGuide(version: string) {
-  await stageGuide("dashboard-catalog", [
-    `Browser: ${version} on the current Linux host. The installed browser is not a pinned cross-host visual baseline.`,
-    "The browser created, inspected, edited, and retired real PostgreSQL catalog records through the same server.",
-    "MCP and API reads observed the same committed records. Wide and narrow views had no horizontal page overflow.",
-    "The light and dark screenshots are current captures. They do not prove complete v2 dashboard coverage.",
-    "Selected item cards show the current title and version. Record identifiers stay inside keyboard-accessible details until opened.",
-  ]);
 }
 
 export async function dashboardPagingFixture(base: URL, prefix: string) {

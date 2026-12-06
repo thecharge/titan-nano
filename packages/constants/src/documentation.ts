@@ -15,6 +15,11 @@ export enum ReadmeFinding {
 export const PortableDocumentationSettings = {
   file: "documentation.json",
   encoding: "base64",
-  maximumBytes: 8388608,
+  maximumBytes: 25165824,
   version: 1,
+} as const;
+
+export const GuideInputSettings = {
+  manifest: "documentation/producers.json",
+  maximumBytes: 1048576,
 } as const;

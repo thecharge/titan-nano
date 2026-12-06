@@ -82,9 +82,9 @@ async function featureAttempt(
   if (transport === "sdk") {
     const client = new TitanClient({ origin: fixture.server.url.origin, maxAttempts: 1 });
     try {
-      if (operation === "catalog.create")
-        await client.call(operation, { requestKey: crypto.randomUUID(), content: skill() });
-      else await client.call(operation, {});
+      await (operation === "catalog.create"
+        ? client.call(operation, { requestKey: crypto.randomUUID(), content: skill() })
+        : client.call(operation, {}));
       return "ok";
     } catch (error) {
       return error instanceof TitanClientError ? error.code : "unknown";
@@ -260,13 +260,7 @@ export async function mismatchedVersion(stream: boolean) {
   });
   try {
     const client = new TitanClient({ origin: server.url.origin });
-    try {
-      if (stream) await client.events().next();
-      else await client.call("catalog.list", {});
-      return { requests, error: "none" };
-    } catch (error) {
-      return { requests, error: error instanceof TitanClientError ? error.code : "unknown" };
-    }
+    return await mismatchAttempt(client, stream, () => requests);
   } finally {
     await server.stop(true);
   }
@@ -336,5 +330,15 @@ export async function networkRetry(failures: number) {
     }
   } finally {
     listener.stop(true);
+  }
+}
+
+async function mismatchAttempt(client: TitanClient, stream: boolean, count: () => number) {
+  try {
+    if (stream) await client.events().next();
+    else await client.call("catalog.list", {});
+    return { requests: count(), error: "none" };
+  } catch (error) {
+    return { requests: count(), error: error instanceof TitanClientError ? error.code : "unknown" };
   }
 }

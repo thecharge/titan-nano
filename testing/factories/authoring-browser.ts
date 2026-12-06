@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
-import { chromium } from "playwright";
+import { chromium, type Locator, type Page } from "playwright";
 import { closeBrowser } from "./browser.ts";
 import { workspaceRoot } from "./paths.ts";
 
@@ -42,8 +42,7 @@ export async function authoringBrowser(base: URL, kind: string, width: number) {
       await form.getByLabel("Field name", { exact: true }).nth(2).fill("ready");
       await form.getByLabel("Field type", { exact: true }).nth(2).selectOption("boolean");
     }
-    await form.getByRole("button", { name: "Create a draft", exact: true }).click();
-    await page.getByRole("heading", { name: "View and edit", exact: true }).waitFor();
+    await submitAuthoring(page, form, "Create a draft");
     let text = await page
       .locator(`[aria-label="${kind === "script" ? "Script" : "Template"} preview"]`)
       .first()
@@ -55,8 +54,7 @@ export async function authoringBrowser(base: URL, kind: string, width: number) {
     await page.getByText("Edit this draft", { exact: true }).click();
     const edit = page.locator('[aria-label="Selected item"] form[data-authoring]').first();
     await edit.getByLabel("Title", { exact: true }).fill(`Edited ${kind} ${width}`);
-    await edit.getByRole("button", { name: "Save a new version", exact: true }).click();
-    await page.getByRole("heading", { name: "View and edit", exact: true }).waitFor();
+    await submitAuthoring(page, edit, "Save a new version");
     const version = (await page.locator('[aria-label="Selected item"]').textContent())?.includes(
       '"revision": 2',
     );
@@ -94,4 +92,21 @@ export async function authoringBrowser(base: URL, kind: string, width: number) {
   } finally {
     await closeBrowser(browser);
   }
+}
+
+async function submitAuthoring(page: Page, form: Locator, label: string): Promise<void> {
+  if (!(await form.evaluate((element: HTMLFormElement) => element.checkValidity())))
+    throw new Error("The authoring form has invalid fields.");
+  const response = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname.startsWith("/dashboard/catalog."),
+    { timeout: 5000 },
+  );
+  await form.getByRole("button", { name: label, exact: true }).click();
+  const saved = await response;
+  if (saved.status() !== 303)
+    throw new Error(`The authoring save returned HTTP ${saved.status()}.`);
+  await page.waitForLoadState();
+  await page.getByRole("heading", { name: "View and edit", exact: true }).waitFor();
 }

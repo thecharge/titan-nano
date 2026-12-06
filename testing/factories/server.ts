@@ -55,7 +55,7 @@ async function closeFixture(
   ]);
 }
 
-export { api, mcpClient } from "./server-client.ts";
+export { api, deniedTool, mcpClient } from "./server-client.ts";
 
 export async function changedGrants<T>(
   fixture: Awaited<ReturnType<typeof serverFixture>>,

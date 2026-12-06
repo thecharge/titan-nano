@@ -51,7 +51,8 @@ test.each(clientSetupCases)(
     const result = await changedGrants(fixture, "revoked", () =>
       nativeClientToolJourney(input.client, fixture.server.url),
     );
-    expect(result.tools).toEqual([McpToolName[OperationName.skillsList]]);
+    expect(result.methods).toContain("initialize");
+    expect(result.tools).toEqual([]);
     expect(result.receivedEvidence).toBe(false);
   },
   60000,

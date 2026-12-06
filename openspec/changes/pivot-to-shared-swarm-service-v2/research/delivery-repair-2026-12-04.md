@@ -853,3 +853,364 @@ One writer mutation removed the only type information for a database parameter. 
 Seven refusal cases passed with 35 assertions in 1.96 seconds. They cover a failed baseline, a surviving mutation, a failed build, test and hook timeouts, a runtime error, and mixed assertion and runtime failures. The complete candidate and installed container still require fresh checks.
 
 The corrected mutation guide scenario passed 13 tests and 88 assertions in 109.26 seconds. All six registered groups passed. Fixture workspace counts stayed at 42,257 before and after the run. Types, lint, source checks, and strict OpenSpec checks passed. This focused result does not qualify the installed container or full v2.
+
+## Project spaces and connection checks in progress
+
+Full v2 is incomplete. Two of 274 tasks remain accepted. This batch does not accept another task.
+
+The candidate adds project authoring, members, saved versions, connection selection, and explicit item grants to projects. The same registry serves API, MCP, SDK, and dashboard paths. Each harness installation gets a stable connection ID. Two harnesses can select different spaces under one user. Selecting a project does not share its private items.
+
+Database change nine imports existing project tags without rewriting saved catalog or run records. Separate schema tests check interrupted changes, refused imports, and retries. The installed application and public database still use change eight. Change nine has not been installed there.
+
+Tests now use a restricted role and schema inside the same PostgreSQL database. The role cannot write public tables. The setup command checks its ownership mark before reuse. No extra database, server, or container was added.
+
+The first full diagnostic run passed 1,674 tests and failed 31 tests. It also reported one error. It took 680.02 seconds. Coverage reported 11 gaps across 173 source files. This failed run did not permit a commit or release.
+
+Repairs address old project fixtures, revoked MCP requests, migration expectations, and a checked-source size limit in the formal test. The formal command then passed, including all five weakened rules. The isolated npm SDK journey passed in Bun and Node. Both clients checked project selection, separate connections, events, removed access, and stale requests.
+
+Five project mutations caused assertion failures. One first survived because history lacked a removed-share test. The added test caught that defect. All base mutations also caused assertion failures after adding a disabled-stream case. Build failures, runtime errors, and timeouts do not count as kills.
+
+The next run passed all 1,737 tests with 4,074 assertions in 723.55 seconds. Its command still failed coverage. A project dashboard error path lacked a check. Two new failure cases check its status and prevent internal error text from reaching the page.
+
+A same-server test uses signed accounts through API, MCP, and SDK. It checks private connection selection, explicit project sharing, removed members, and recovery. The focused run passed 31 tests with 90 assertions in 12.07 seconds. This includes both dashboard error cases. Types, flat test structure, and code size checks passed.
+
+The documentation package check passed with 43 guides and 5,389,677 bytes. The earlier stale mutation guide receipt blocked packaging until its scenario passed. No receipt check was removed.
+
+The complete staged checks remain required before the review push. Project connection controls, full project activity views, and the remaining product scope still need work. These results do not prove federation, automatic upgrades, other host systems, or full product acceptance.
+
+## Project connection recheck on 5 December
+
+The focused command passed 125 tests and 347 assertions across seven files. It checked browser authoring, signed accounts, separate harness contexts, project controls, and competing writes. The command exited one because the selected files do not meet whole-product coverage. Types, lint, hook configuration, and specification checks passed.
+
+The complete staged gate then refused a spelling term in the browser fixture before running tests. The fixture now uses Playwright's default page-load wait after a successful save response. The page must still show its saved item. The existing time limits remain unchanged. Types and spelling passed after this correction. A fresh complete gate remains required.
+
+## Query result ordering and runtime update
+
+The next normal commit checks failed. The complete staged run passed 1,749 tests and failed two tests in 742.63 seconds. Coverage found no gaps across 173 sources. README cleanup exceeded five seconds. A script authoring browser case also failed. No project commit or push followed.
+
+A diagnostic run then caught a PostgreSQL result decoding error and stalled queries. It passed 1,746 tests and failed 12 tests in 808.01 seconds. It reported two errors. This run used a private error probe and does not qualify the product.
+
+[Bun issue 33665](https://github.com/oven-sh/bun/issues/33665) records the same decoding error. [The merged fix](https://github.com/oven-sh/bun/pull/33627) corrects query result ordering. Its reproduction also stalls later queries.
+
+The local regression sends three concurrent queries through one connection. It checks each result against its caller. It also checks two SQL errors and later recovery. Bun 1.3.10 timed out in all four cases. Bun 1.4.5 passed all four cases with eight assertions in 79 milliseconds. These checks use read-only queries in the existing test database.
+
+The candidate pins Bun 1.4.5 for package tooling, installation and the container image. Its type declarations and retained license texts were updated. The downloaded Linux archive matched the release checksum. No system runtime was replaced. The installed Titan container still runs its earlier build.
+
+OpenAPI generation now builds each operation contract once for both route versions. Each server keeps one lazy copy of its schema document. Access checks still run for each request. Package guide tests consume response bodies before closing their server.
+
+The expanded focused run passed 108 tests and 316 assertions in 23.70 seconds. It covered discovery, script and template authoring, connection controls, hook ordering and SQL result ordering. Full commit checks and installed container checks remain required. These results do not accept full v2.
+
+## Readiness and runtime checks on 5 December
+
+Startup fixtures no longer assume that the first output chunk contains the full readiness message. A shared reader waits for that message. It retains at most 65,536 bytes and releases its stream lock on success or failure. Existing process and test time limits remain unchanged.
+
+Six regression cases passed. They check split messages, early end of output, and output above the byte limit. The command, file startup, installed lifecycle, dashboard process, and portable documentation fixtures use the same reader. Types and lint passed. Selected file startup, command, portable documentation, and package guide cases also passed. Their command still failed because selected tests cannot establish whole-product coverage.
+
+A separate existing commit hook finished without accepting a commit. Its full run passed 1,765 tests and failed eight tests in 726.15 seconds. It also reported one unhandled error. Failures covered local origin settings, transport cancellation, and event stream capacity. Coverage reported gaps across 22 source files. The readiness changes were not part of that snapshot. These failures require repairs and another complete gate before a push.
+
+## Installed client checks on 5 December
+
+The installed `titan doctor` command still describes the legacy harness. It lists Codex and Claude SDK backends as experimental. The tools connected to this session also use the legacy interface. Neither result checks the new v2 candidate.
+
+The separate v2 server and PostgreSQL containers are running under Podman. The server exposes its loopback endpoint on port 7734. Its about and capability routes replied successfully. The about reply reports version `0.2.0-alpha.1`, a reachable database, and no recorded activity export failures.
+
+A separate check used the official MCP SDK to connect to that endpoint, list tools, and call about. It found 35 tools, including run creation. Project tools were absent. This checks the earlier installed server only. It does not qualify the current project candidate, migration nine, harness profile installation, or full product delivery. No harness profile, application container, or saved installation setting was changed by these checks.
+
+## Published URL contracts on 5 December
+
+The malformed URL repair introduced a contract defect. Its schema pipeline kept runtime checks but removed the URI format and issuer length from published JSON Schema. A serializer check confirmed this loss in the review candidate. Refreshing harness snapshots would accept the defect.
+
+The isolated repair checks that a URL can be parsed before reading its fields. It keeps the original URL schema and length limit. It covers identity issuers, SDK origins, saved and bootstrap database addresses, local database settings, and container origins.
+
+There are 22 new regression cases. They check published metadata, membership input and output contracts, and checked refusal of malformed values. All passed within a selected run of 76 tests and 201 assertions in 51.01 seconds. All ten harness snapshots passed without changes. The command still failed whole-product coverage, which selected files cannot establish.
+
+Four project creation cases check matching project and private spaces and refuse foreign or missing project fields. They passed with existing item cases: 25 tests and 25 assertions in 3.82 seconds. A new mutation removes the selected-project guard. The tests caught it through assertion failures. All eight project mutations were killed by the existing mutation command. These repairs do not accept a task or qualify full v2.
+
+## Code rules and test layers on 5 December
+
+The quality checker excluded tests and delivery scripts from its product file filter. That exclusion has been removed. The same size and decision limits now apply across apps, packages, testing, and tooling/scripts. A new structure checker also enforces checked file and declaration names and two nested control levels. Repairs reduced the largest checked function to 46 statements and 19 decision points. The observed scan covered 526 files and 3,225 functions. No limit was raised.
+
+The QA plan names every layer requested by the owner. Its strict schema and hook check reject missing layers, commands, and test files. The plan binds each layer to current fixtures and states its limits. Seeded request tests check retries, changed input forms, malformed requests, and mixed operation sequences. These checks do not prove complete ingestion, distributed faults, or whole-server performance.
+
+The generated quality guide explains commands, hook checks, cached results, and autonomous work records. Its producer and registry tests passed 13 tests. A focused mutation, harness, and structure run passed 39 tests and 225 assertions in 210.04 seconds. All ten existing contract snapshots passed. The cursor mutation now matches the extracted stream helper. Timeouts and runtime errors still cannot count as killed mutations.
+
+The hook order also needed repair. Lefthook deferred its automatic staging until after the snapshot check. The new preparation script stages only its selected checked outputs before that check starts. It refuses selected unstaged edits and links. README generation stages only its declared outputs after passing scenarios. Temporary Git repositories and README guard cases passed 26 tests. These fixtures do not replace the complete normal hook run.
+
+Moving the v1 records introduced a documentation error. Dashboard image and page URLs became local relative paths. Those URLs are restored. A new early hook check rejects changed guide image paths. Its positive and negative cases passed nine tests. The affected end-to-end guide producers still require another run.
+
+The current full run is diagnostic and has failures. Boundary changes arrived after its test inventory loaded, so it does not check one frozen candidate. No commit, push, installation, task acceptance, or full v2 delivery follows from it. The final normal hook must check the complete staged snapshot. The remaining product requirements stay mandatory.
+
+## Storage byte checks on 5 December
+
+The qualification checkout added an uncommitted `@titan/storage` package. That foundation is now in the review checkout. It contains byte writes, stored-byte checks, and checked Linux directory access. Constants, messages, and Zod contracts remain in their owning packages. The package is not connected to the running Titan service.
+
+Writes use one bounded buffer and await partial file writes. Incoming transport chunks can exceed that buffer size. The writer splits them into bounded writes. An earlier implementation refused those valid chunks; this review found and fixed that error. Bytes beyond the declared size are refused before file writes. Checksums and final byte counts must match. Filesystem failures use central errors without private paths.
+
+Stored-byte inspection reads the saved file through a bounded buffer. It refuses changed bytes, truncation, and closed files. Stream cancellation releases the reader lock, including when source cancellation rejects or never settles. Deadlines use a monotonic clock and clear their timers. A pending filesystem call must settle before file cleanup can finish; these checks do not prove a hard interruption of kernel I/O.
+
+Directory access walks from an open parent descriptor and refuses symbolic links at each component. The checks include replacing the selected folder after it opens. Access remains on the original folder, and the outside file stays unchanged. Root syntax refuses traversal, relative paths, duplicate separators, and control characters. Missing directory safety flags fail validation. This implementation uses Linux descriptor paths and does not establish other platform behavior.
+
+The [Node filesystem reference](https://nodejs.org/api/fs.html) defines the file flags and partial-write result. The [Linux open reference](https://man7.org/linux/man-pages/man2/open.2.html) explains why directory descriptors protect against pathname changes. The implementation and local tests apply those contracts; they are not a claim of whole-system security.
+
+The latest serial run passed 51 tests and 122 assertions across three files in 115 milliseconds. The artifact mutation command killed all seven mutations through assertions after passing unchanged baselines. It checked checksums during receipt and stored-byte inspection, final size, bounded writes, excess-byte refusal, source buffer copies, and symbolic link refusal. No timeout or build failure counted as a kill.
+
+Typecheck, formatting, unused-code checks, flat tests, schema ownership, asynchronous file access, and bounded promise checks passed their observed runs. The review quality check scanned 549 owned files and 3,333 functions. Naming, depth, and complexity gates passed with unchanged limits. These are static gate results, not a complete frozen-tree gate.
+
+The review checkout then passed 75 tests and 364 assertions in 3.47 seconds. These included package guide generation, storage behavior, SDK, MCP, HTTP, and telemetry checks. The generated package README separates its storage foundation checks from the service journey. The service journey does not execute artifact operations.
+
+The registered mutation guide producer passed all 16 tests and 92 assertions in 149.04 seconds. Its eight command groups include the new artifact group. The public command checks fresh source hashes and assertion failures before generating its guide. Group time limits stayed unchanged.
+
+The README check first refused a missing required heading. The source heading was corrected, and the producer generated the page again. That run passed 24 tests and 242 assertions in 3.47 seconds. The README gate then reported zero failures across 12 packages. Spelling checked 948 files with zero issues. Four source and output documents passed plain checks with zero findings. Document formatting and strict OpenSpec validation also passed their observed runs.
+
+Storage tasks remain open. Registered roots, overlap checks, database records, durable upload sessions, quotas, range downloads, S3, restart recovery, and client controls still need delivery. Full storage guides remain required. No storage operation is installed, committed, pushed, or accepted by this foundation work.
+
+## Opaque file access and full-suite check
+
+The local adapter now creates files under UUID keys with exclusive creation and private permissions. Revision reads open files for reading only. Both paths refuse symbolic links, hard links, directories, and path input. They use the open root descriptor even after its original path changes. These private helpers do not grant access or mark a transfer ready.
+
+The package guide producer now checks object writes, stored bytes, read-only access, and link refusal before output. The combined guide and mutation producer passed 44 tests and 358 assertions in 155.29 seconds. All 11 storage mutations caused assertion failures after passing baselines. These include removed exclusive creation, link refusal, and read-only access. No build error or timeout counted as a kill.
+
+The complete offline run passed 2,033 tests and ten snapshots across 142 files in 704.60 seconds. Installed Codex, Claude Code, and Antigravity clients used local model fixtures. This evidence does not establish live provider use or complete self-development. No paid inference was required.
+
+That command failed its coverage gate. It reported 12 findings across 11 source files. A first attempt also lacked the required proof toolchain setting. That attempt was stopped and did not complete verification. The complete run used the existing pinned Dafny toolchain. Its log is `.titan-delivery/artifact-objects-full-tests.log`.
+
+New fault cases then checked invalid read progress, cancellation rejection, and cleanup failures using real files and controlled fault injection. The storage report covered all 254 executable lines and 29 functions across seven source files. Its focused coverage command still exited with failure because other loaded packages were not fully covered. This is scoped storage evidence, not a passed full-product gate.
+
+The final storage test run passed 85 tests and 219 assertions in 158 milliseconds. Seven other source files still had coverage gaps in the full run. They cover workflow input and claim guards, dashboard selection and document checks, run paging, event cancellation, and secure project cookies. The complete gate must run again after those repairs.
+
+No new commit, push, installed candidate, storage task acceptance, or production readiness follows from these checks. Registered roots and durable upload records are the next storage implementation work. The complete remaining change stays mandatory.
+
+## Workflow inputs and dashboard checks
+
+The next review found two defects in existing behavior. Repeated references could exhaust the workflow input limit with only three unique inputs. Run pages could show more than twenty rows and omit the next page link. Both defects were reproduced before repair.
+
+The workflow now counts each pinned input once. It accepts 127 and 128 unique inputs and refuses 129 and 130. The limit remains 128. Run pages request one extra row, show at most twenty rows, and link from the last visible row. Tests check empty pages, full pages, and two pages without missing or repeated runs.
+
+New cases check expired queued claims, participant cancellation, and project changes before a repeated start request. Browser cases check Enter, repeated search clicks, and unrelated input. Documentation cases refuse changed source, output, receipts, redirected roots, unregistered images, and missing manifests. Stream cases stop at a settled timer boundary and prove that another stream can use the released capacity.
+
+The affected coverage run passed 124 tests and 187 assertions in 31.01 seconds. Its command exited with failure because other loaded product modules lacked complete coverage. This is focused evidence, not a passed full gate. The original complete coverage gaps still require a fresh complete run.
+
+Five new mutations check unique input limits, nested inputs, visible page size, and the next page. Two producer attempts failed at the unchanged ninety-second base group limit. Those timeouts did not count as killed mutations or passing guide evidence. Run boundaries and durable run guards now have separate registered groups. Every original mutation remains required. No time limit increased.
+
+The complete producer then passed eighteen tests and 97 assertions in 189.67 seconds. The base group finished in 51.73 seconds. Every group must pass before the guide is generated. The report checks also compare every base target with its current source hash. The authored mutation guide passed its plain language check with zero findings.
+
+Type checking, Biome, package boundaries, schema ownership, flat tests, structure, bounded promises, asynchronous file access, and unused code checks passed. Spelling checked 964 files with zero issues after identifier repairs. OpenSpec strict validation passed. These checks do not establish complete specification compliance.
+
+At this checkpoint, the candidate had not passed the frozen-index hook, been committed, or been pushed. The installed v2 server remains an older build. This batch used repository tools rather than Titan MCP. Installed self-development and rolling release acceptance remain open. No task was marked complete.
+
+The first commit attempt passed README generation with 42 tests and 297 assertions. Snapshot checks then passed through package policy, including the lease proof. The license gate blocked the commit because the notices held the previous lockfile hash. Regeneration changed only that hash. No license text or policy was removed. The full runtime and coverage gate had not started when this hook stopped.
+
+## Current claim checks and commit gate
+
+The second normal commit hook finished its complete offline test run. It passed 2,092 tests and ten snapshots across 147 files. The run made 4,839 assertions in 756.63 seconds. Installed client cases used local vendor fixtures. Live provider use remains untested.
+
+The command failed because one claim guard line lacked coverage. All other source coverage findings from the earlier run were closed. The hook blocked the commit. No new commit or push followed that run. Its log is `.titan-delivery/v2-integrated-commit-retry.log`.
+
+New HTTP cases claim queued and expired steps at the current revision. Three refusal cases use running, reported, and missing steps at that same revision. Refused claims must retain the saved run unchanged. The focused run passed 32 tests and 34 assertions in 4.48 seconds. Its coverage file records three visits to the missing guard line. That focused command still failed coverage for other loaded packages. It is not a full gate pass.
+
+A new mutation removes the active step expiry check. The claim cases detected that broken rule. The public run guard mutation command then passed all ten mutations. Each kill required an assertion failure after a passing baseline. Type checking and the three changed code files passed their checks. No check or time limit was weakened.
+
+The candidate remains on `review/titan-v2`. Full frozen commit checks must pass before this increment can be committed and pushed. OpenSpec remains at two accepted tasks out of 274. These repairs close no whole task. Installed self-development, rolling release, and the remaining product journeys still require delivery and acceptance.
+
+## Full source pass and remaining coverage decision
+
+The third normal commit hook passed 2,097 tests and ten snapshots across 147 files. It made 4,844 assertions in 779.54 seconds. The product coverage checker reported zero gaps across all 187 product sources. All preceding static checks, formal checks, notices, README checks, and specification checks passed. The hook still failed because its test command returned exit code one. No commit was created. Its log is `.titan-delivery/v2-integrated-commit-final.log`.
+
+The written coverage rule names product sources. Bun also applies its configured 100 percent threshold to loaded test factories and tooling. Its threshold applies with the LCOV reporter, which saves source coverage records. The product checker did not report these other gaps. The snapshot cleanup then removed that run's coverage file. This mismatch needs a scope decision before any gate changes.
+
+A small coverage probe passed all 15 tests but returned exit code one. Its text report exposed uncovered test helpers and tooling alongside loaded product files. This is diagnostic evidence, not a complete source pass. The coverage checker now also prints gaps outside product sources. Its product failure rule remains unchanged. Formatting and type checking passed. Checking an older local coverage file still failed; that file is not evidence for the latest candidate.
+
+The owner was asked to choose the enforced scope. The choices were all loaded product, tooling, and test factory code, or the written product-source rule. No threshold, exclusion, or failure rule changed while that question remains open. Do not retry the full hook until the scope and remaining failures are resolved. No push or main promotion is ready. OpenSpec remains at two accepted tasks out of 274.
+
+## Streamed coverage checks and root boundaries
+
+The existing strict coverage policy stayed unchanged while the scope question remained pending. New reader cases reject duplicate records, invalid counts, missing fields, and excess input. Lazy generators check the record, line, and line-size boundaries. They do not build a million-line array. The focused run passed 41 tests and 47 assertions in 1.04 seconds. Its report covered all 154 lines and 13 functions across the reader and its factory. The command still failed coverage for other loaded code.
+
+The local storage package now reads directory identities through open handles. Device and inode values remain exact decimal strings, including values above JavaScript number precision. An inode is the file system's number for a file or directory. The [Node file-stat contract](https://nodejs.org/api/fs.html) describes its big integer option. Tests inject large identities into real directory handles to check exact conversion. They do not establish that this host created those large inode values.
+
+A bounded parent walk now checks whether two opened roots are identical or nested. It checks both directions and keeps the caller's handles open. Cases cover sibling folders, shared name prefixes, deeper siblings, moved folders, replaced paths, invalid descriptors, and excess ancestor visits. The checks use current open directory identities rather than a saved path comparison.
+
+The updated storage run passed 104 tests and 265 assertions in 181 milliseconds. Its report covered all 303 executable lines and 37 functions across eight storage sources. That focused command still failed coverage for other loaded code. All 17 registered storage mutations caused assertion failures after passing baselines. Six new mutations remove root guards or round identity values. The first command used an invalid group name and did not run mutations. The corrected public command was `bun run test:mutation artifact-storage`.
+
+The registered package guide producer passed 32 tests and 286 assertions in 3.43 seconds. It checked separate roots and refused nested roots before generating the storage README. The page lists the helpers and their remaining limits. README checks found zero failures across 12 packages. Spelling checked 968 files with zero findings. Type, unused-code, schema, package boundary, structure, quality, flat-test, bounded-promise, and asynchronous file checks passed their observed runs.
+
+These helpers do not reserve roots or prevent another process from moving them. Complete mount alias checks, registration locking, approved root settings, database records, uploads, recovery, container persistence, and client journeys remain open. No storage task is accepted by these checks. The full commit hook has not run after these edits. No new commit, push, main promotion, installed candidate, or self-development acceptance follows from this batch. The full goal remains active.
+
+## Artifact index and migration checks
+
+This batch adds artifact metadata reads and database change ten. It does not complete artifact delivery. OpenSpec task 32.1 stays open. Root registration, file retention after container replacement, and installed transfer journeys still need implementation and checks.
+
+The index stores user or project ownership, roots, file details, revisions, checked sizes, and checksums. Composite foreign keys bind each revision to an artifact and root in the same scope. A foreign key checks that a referenced record exists. Deferred checks let one transaction insert the artifact and its revision together. A ready artifact must point to a ready revision when that transaction ends. The [PostgreSQL constraint guide](https://www.postgresql.org/docs/18/ddl-constraints.html) describes these database rules.
+
+`Catalog.artifacts` provides bounded root and metadata pages, individual reads, and ready revision reads. Each query checks current workspace membership and the selected project. Private folder paths and object keys stay out of public result schemas. These methods are not yet registered as HTTP, MCP, or SDK operations. The tests seed metadata directly. They do not prove that the matching file exists or that an upload completed.
+
+| Work               | Evidence                                                                                                                | Remaining work                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Scoped index reads | User and project reads; cross-user and cross-workspace refusal; revoked membership; removed and archived projects       | Complete filters, linked work, public operations, and dashboard controls |
+| Index consistency  | Missing revisions, mismatched roots, invalid checksums, excess size, invalid metadata, and deletion conflicts roll back | Upload sessions, file checks, quotas, deletion recovery, and events      |
+| Database upgrade   | First nine change hashes stay unchanged; conflicts roll back; retry applies change ten once                             | Container replacement and file plus database backup restoration          |
+| Checked guides     | Package scenarios generate the catalog and storage pages after accepted and denied index reads                          | Installed file transfer, browser controls, and complete storage guides   |
+
+The focused index run passed 82 tests with 102 assertions across three files in 12.11 seconds. Its coverage report records all 149 executable lines and 20 functions across the three new product sources. Both new factories also have complete coverage: 327 lines and 33 functions. The command still returned exit code one because other loaded sources lacked complete coverage. This is not a full gate pass.
+
+The affected migration run passed 35 tests with 107 assertions across six files in 20.52 seconds. Two new conflict cases leave the first nine history records and existing catalog records unchanged. Removing each conflict permits a checked retry. Existing interruption cases also passed.
+
+All 20 registered artifact mutations caused assertion failures after passing baselines. Three new mutations remove metadata scope, revision scope, or ready revision checks. The first publication mutation failed outside an assertion. That result was rejected. The test now asserts the complete expected result, and the public mutation command passed on the final source. No timeout or runtime error counted as a killed mutation.
+
+The package guide producer passed 36 tests with 302 assertions in 4.35 seconds. It regenerated the catalog and storage README pages. Installed lifecycle checks then exposed a missed migration-count expectation. After that expectation was updated, all ten lifecycle tests passed with 84 assertions in 18 seconds. These client checks use local fixtures. They do not establish live provider use or installed self-development.
+
+At this checkpoint, type checking and lint passed. Structure, complexity, flat tests, schema ownership, unused code, package boundaries, bounded promises, and asynchronous file checks passed their observed runs. The quality limits remained unchanged. No coverage threshold, exclusion, hook, or failure policy changed.
+
+The branch remains `review/titan-v2` at `bfaf1d89`. Remote `main` remains at `61ad7621`. Repository Actions permissions returned false. No new commit or push was made. The complete strict coverage gate remains unresolved. The current source candidate is not installed, and rolling release acceptance remains open. OpenSpec remains at two accepted tasks out of 274. The full delivery goal remains active.
+
+## Complete local run after the index changes
+
+The complete local run passed 2,232 tests across 151 files. It checked ten snapshots and made 5,060 assertions in 862.71 seconds. Product coverage checked all 191 sources and found zero gaps. The new artifact index sources and both new factories also had no uncovered lines or functions.
+
+The command still failed. Bun's strict coverage threshold also checks loaded test helpers, tooling, and generated plugin files. The retained report lists 129 findings across 84 files outside product sources. Some browser helpers execute through another process and remain uncovered in the parent report. This result is not a full gate pass. No coverage rule was changed to accept it.
+
+The primary checkout retains the complete log and coverage records under `.titan-delivery/artifact-index-full-gate.log` and `coverage/lcov.info`. This avoids the earlier loss of coverage records when a temporary hook snapshot was removed. The run did not create a commit or push. The source and index stayed fixed during the run. OpenSpec acceptance remains unchanged.
+
+## Root registration and mount checks
+
+Root registration now checks current owner rights, user or project scope, and every saved local root before saving a record. A database lock serializes approvals across connections and workspaces. Repeating a request checks its saved digest and directory identity again. Changing ownership with the same request key fails. Public records omit private folder paths.
+
+The local checker compares exact directory identities and backing folders from Linux mount records. A bind mount exposes the same folder at another path. Comparing displayed paths alone can miss that overlap. The [Linux process filesystem guide](https://www.kernel.org/doc/html/next/filesystems/proc.html) describes descriptor mount identifiers and mount table fields. Checks bound table bytes, line bytes, record counts, and descriptor reads. Tests use private user and mount namespaces. They do not change host mounts.
+
+The new mount check replaces the older parent walk. Existing same-folder, nested-folder, reverse, moved-path, and separate-folder tests remain. New cases check actual bind mounts in both directions. Three obsolete parent-walk mutations were removed with the deleted implementation. The replacement guard has its own mutation against the namespace journey.
+
+Mutation tests previously launched an unchanged repository fixture from a compiled test bundle. That could hide a changed child implementation. The command now bundles a declared child fixture with the same changed source. It checks the unchanged bundle first. Assertion failures alone count as killed mutations. A timeout or runtime error still fails scoring.
+
+The first guide run exposed a migration error. The local test database already held change ten, but registration had changed that SQL. Registration now uses change eleven. Change ten stays unchanged. All first nine saved hashes also match the earlier inventory. Upgrade tests start from change ten and check retained records and history. Table and view conflicts roll back change eleven. Removing the conflict permits a checked retry. No database reset was used.
+
+### Verification results
+
+These runs overlap. Their counts must not be added as distinct coverage.
+
+| Check                                     | Observed result                                                         | Boundary                                                    |
+| ----------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Initial focused storage and catalog run   | 277 tests passed; 479 assertions; 18.70 seconds                         | Local files and real PostgreSQL                             |
+| Append-only migrations and package guides | 114 tests passed; 490 assertions; 31.58 seconds                         | Includes the nested-root approval race                      |
+| All mutation command groups               | 18 tests passed; 97 assertions; 244.10 seconds                          | Each group checks its registered mutations and baselines    |
+| Final migration, mount, and README cases  | 35 tests passed; 42 assertions; 1.64 seconds                            | Includes two migration conflicts and oversized README reads |
+| Focused coverage run                      | 230 tests passed; 412 assertions; 8.49 seconds; command failed coverage | Other loaded sources remain incompletely covered            |
+| Installed lifecycle and package guides    | 54 tests passed; 418 assertions; 23.36 seconds                          | Local client fixtures; no live provider inference           |
+| Final artifact mutation command           | All 24 registered mutations killed; command passed                      | Includes the compiled namespace fixture                     |
+
+The selected registration and mount product files cover all 271 executable lines and 25 functions. The README policy helper covers all 26 lines and two functions. Its shared factory covers all 24 lines and three functions. These scoped results do not replace the complete coverage gate. Child fixture functions and other loaded helpers still have uncovered code. No threshold, exclusion, or failure policy changed.
+
+Type checking, lint, structure, quality, package boundaries, schema ownership, flat tests, promise checks, asynchronous filesystem checks, unused-code checks, and source-comment checks passed. Quality checked 584 files and 3,668 functions. The largest function had 46 statements and 20 decision points. Limits remain 50 and 20. Spelling checked 991 files with zero issues. README checks covered 12 packages with zero failures. License checks passed after updating the lockfile hash. Documentation and OpenSpec checks are recorded after this report is checked.
+
+The catalog and storage guide producer now requires successful and denied registration cases and separate and overlapping bind mounts. It generates both package pages only after those checks pass. The service journey still does not transfer artifact bytes through HTTP, MCP, or the SDK.
+
+### Delivery state
+
+No task checkbox changed. OpenSpec still records two accepted tasks out of 274. Task 32.1 remains open because container replacement and installed artifact journeys are incomplete. Root controls, startup checks, upload sessions, quotas, recovery, remote storage, API, MCP, SDK, dashboard controls, and complete guides remain required. This batch does not establish production readiness or installed self-development.
+
+The work is local on `review/titan-v2`. No new commit or push exists. Local HEAD and remote review remain `bfaf1d89`; remote main remains `61ad7621`. The complete gate still fails coverage outside product sources. Repository rules keep unfinished work off main and require intact hooks. GitHub Actions was checked and remains disabled. No Actions run, paid inference, Titan assignment, or installed-service replacement was performed.
+
+Logs remain under `.titan-delivery`: `artifact-root-registration-mutations.log`, `artifact-root-guides-migrations.log`, `artifact-root-all-mutation-groups.log`, `artifact-root-final-focused.log`, `artifact-root-coverage.log`, `artifact-root-installed-guides.log`, and `artifact-root-final-mutations.log`. Scoped coverage remains in `artifact-root-coverage/lcov.info`. The earlier complete-run diagnosis remains in `artifact-index-full-gate.log` and `coverage/lcov.info`.
+
+Final document checks passed: four edited inputs and reports had zero plain-language findings. Strict OpenSpec validation, document formatting, and README checks passed. Spelling checked 991 files with zero issues. All 18 spelling-policy cases passed with 32 assertions in 130 milliseconds. Index and working-tree whitespace checks passed. No full coverage pass, commit, or push is claimed.
+
+### Package boundary coverage repair
+
+Direct package-graph tests now check public imports, type imports, command entries, and declared dependency edges. Negative cases cover duplicate names, absent workspaces, private exports, relative escapes, undeclared imports, wrong package identities, missing entry files, empty contracts, and cycles. These checks exercise the rule implementation in the test process. They complement the existing command checks.
+
+All 40 boundary cases passed with 40 assertions in the focused coverage run. The graph checker covers all 149 lines and 15 functions. The dependency-direction helper covers all 54 lines and 13 functions. Their shared factory covers all 115 lines and four functions. The command still fails its global coverage threshold because other loaded sources are incomplete. No whole-gate pass is claimed.
+
+The manifest data type now comes from its existing Zod schema in `@titan/types`. Test factories use that owned type. Type checking, lint, quality, schema ownership, and flat-test checks passed. Quality now checks 3,675 functions across 584 files. Statement and decision limits remain unchanged. This repair changes no accepted OpenSpec task or Git revision.
+
+## Artifact service and installed client delivery
+
+Root registration and metadata reads now use the running service registry. The same six operations have HTTP, MCP, SDK, discovery, and OpenAPI contracts. Registration calls the trusted local folder checker. Storage errors become typed invalid-input replies. Other catalog errors keep their existing codes. Public results omit folder paths and object keys.
+
+The Artifacts dashboard registers a folder in the current user or project space. It lists roots, searches metadata, reads root facts, and selects revision facts. The form derives ownership and project scope from the current identity and selection. Extra and repeated form fields fail. Wide and narrow browser cases check approval, refused approval, metadata, revision selection, and layout. The page states that file transfers, previews, and deletion are unavailable.
+
+These are metadata journeys. The tests seed file records directly after checking actual root registration. They do not prove that the matching file exists. They do not upload, download, or complete an artifact transfer. Task 32.6 and task 32.7 remain open.
+
+### Failures found and repaired
+
+Adding operations exposed an old assumption that discovery fit on one page. The About page now reads bounded pages through the complete registered list. Contract tests request an explicit page size. Browser checks require operations near the end of the registry. The default discovery limit remains unchanged.
+
+The first installed SDK run failed because the fixture seeded an unavailable root before testing registration. The checker correctly refused that root. The fixture now registers and repeats the real folder request first. It seeds metadata only before the separate read checks. No product folder check was removed.
+
+Test cleanup now removes artifact approval receipts, revisions, metadata, and roots in dependency order. The cleanup journey seeds those records and keeps a separate workspace's artifact and receipt. Normal, repeated, replaced-server, closed-connection, and injected shutdown failures keep that workspace intact.
+
+Direct inventory cases also check source roots, Unicode and empty files, excluded folders, duplicate workspace patterns, malformed manifests, and read budgets. They exercise the inventory implementation in the test process.
+
+### Verified evidence
+
+These runs overlap. Their counts must not be added as distinct coverage.
+
+| Check                                      | Observed result                                       | Boundary                                                                  |
+| ------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------- |
+| Initial public service and discovery cases | 66 passed; 135 assertions; 15.14 seconds              | The coverage command failed its global threshold                          |
+| Installed SDK and service guide cases      | 162 passed; 538 assertions; 40.42 seconds             | Packed SDK installed from an isolated npm fixture; Bun and Node consumers |
+| First browser and cleanup cases            | 19 passed; 31 assertions; 23.06 seconds               | Real Chromium, local files, and PostgreSQL                                |
+| Combined public client and dashboard run   | 229 passed; 703 assertions; 95.44 seconds             | Eight files; the coverage command still exited one                        |
+| Artifact mutations                         | All 26 killed after passing baselines; command passed | Assertion failures alone counted; includes two new service mutations      |
+| Quality guide producer                     | Four passed; four assertions; 1.409 seconds           | Regenerated one stale guide through its registered producer               |
+| Documentation package                      | 45 guides; 5,615,546 bytes; passed                    | Full release approval remains separate                                    |
+
+The new artifact handlers, contracts, dashboard code, and rendering helpers cover all 223 executable lines and 18 functions. The dashboard factory covers all 97 lines and eight functions. The three inventory helpers cover all 64 lines and eight functions. The inventory factory covers all 78 lines and five functions. These scoped results do not replace the complete gate. Other loaded files still lack complete coverage. The complete run from the earlier candidate does not qualify this changed source.
+
+The package guide producer requires eight service checks and six browser checks before generating its twelve README pages. The installed SDK guide requires four accepted and four refused artifact journeys. Installed declarations check artifact operation inputs and outputs without repository or Bun types. The complete documentation package initially failed on a stale quality guide. Running its registered producer repaired the receipt. No receipt was edited by hand.
+
+### Task and Git visibility
+
+| Area        | Implemented and checked in this batch                                                    | Acceptance still required                                                               |
+| ----------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Task 32.1   | Public registration and scoped metadata access; cleanup isolation                        | Container replacement with retained actual files; startup and configuration checks      |
+| Task 32.6   | Six registry operations through HTTP, MCP, source SDK, and installed SDK                 | Metadata edits, deletion, transfers, complete search, skills, and ingestion links       |
+| Task 32.7   | Root approval, lists, search, root facts, and revision facts in wide and narrow browsers | Transfers, previews, deletion, artifact events, and storage changes without restart     |
+| Task 32.8   | Generated package pages and installed SDK guide from passing cases                       | Complete transfer guides, checked examples, screenshots, telemetry, and provider limits |
+| Complete v2 | No scope removed; no additional task accepted                                            | All remaining OpenSpec requirements and complete qualification                          |
+
+OpenSpec remains at two accepted tasks out of 274. No checkbox changed. Live providers, installed self-development, rolling release, and production readiness are not established. No Titan assignment, subagent, paid inference, or installed-service replacement was performed.
+
+The branch remains `review/titan-v2` at `bfaf1d89`. The remote review branch matches that revision. Remote main remains `61ad7621`. Those remote values were read again during this batch. Repository Actions permissions returned false. No new commit or push exists. Existing coverage thresholds, exclusions, hook checks, and failure policy remain intact.
+
+The full coverage failure prevents a verified commit. Repository rules require unfinished work to stay on the review branch until required gates pass. This is a gate failure, not a Git permission failure. Local source, staged work, accepted tasks, committed revisions, remote review, and remote main remain separate states.
+
+Retained logs are `.titan-delivery/artifact-installed-guides.log`, `artifact-dashboard.log`, `artifact-public-coverage.log`, `artifact-public-mutations.log`, and `artifact-quality-guide.log`. Scoped coverage is in `.titan-delivery/artifact-public-coverage/lcov.info`. The earlier complete-run diagnosis remains in `artifact-index-full-gate.log` and `coverage/lcov.info`.
+
+Continue the full delivery goal. Repair strict coverage without weakening it. Finish artifact transfers, recovery, configuration, file persistence, and their complete client journeys. Continue every other open v2 requirement. Run the required candidate checks before committing and pushing. Do not treat this metadata batch as complete artifact delivery.
+
+Final static checks passed on this batch. Lint checked 635 files. Quality checked 598 files and 3,772 functions. Its largest function had 46 statements and 20 decision points. Type, structure, flat tests, schema ownership, unused code, package boundaries, bounded promises, asynchronous files, source comments, QA inventory, licenses, and document formatting passed. README checks found zero failures across twelve packages. Six edited inputs and reports had zero plain-language findings. Document checks found zero findings across 106 files. Spelling checked 1,006 files with zero issues. Strict OpenSpec validation and both whitespace checks passed. These checks do not replace the failed coverage gate or establish a commit or push.
+
+## Verification repair and current delivery visibility
+
+The OpenSpec checker now has direct cases for broken ownership maps, repeated entries, absent references, invalid acceptance states, and false task closure. Cases also check the archived command inventory. The three checker modules cover all 180 executable lines and 22 functions in the focused run.
+
+The schema checker now has direct cases for executable contracts, data shapes, imported declarations, shadowed built-in names, invalid source, and declaration limits. One new case first failed. A namespace import named `Promise` was treated as the built-in executable type. The binding check now distinguishes a missing import from an empty namespace member. Cases also check a namespace named `Function`. The schema checker covers all 163 executable lines and 23 functions after the repair.
+
+Browser case tables and guide staging now live apart from browser execution. Parent tests no longer load browser functions merely to read those tables. Browser journeys still run through the same Node process fixture. No journey or assertion was removed. The browser case module covers all 84 executable lines. The guide helper covers all nine lines and its one function.
+
+| Check                                                                                             | Observed result                                       | Boundary                                             |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------- |
+| Browser and specification cases                                                                   | 99 passed; zero failed; 330 assertions; 93.41 seconds | Six files; coverage command exited one               |
+| Final policy cases                                                                                | 218 passed; zero failed; 232 assertions; 2.21 seconds | Seven files; coverage command exited one             |
+| Type, lint, schema, structure, promises, asynchronous files, comments, unused code, and QA checks | Passed                                                | Local checks; complete delivery remains open         |
+| Flat-test check                                                                                   | Passed after removing test control flow               | The first check rejected a conditional inside a test |
+
+The policy run also checks the existing package graph, dependency direction, README, and source inventory cases. These scoped results do not replace the full gate. Other loaded files still lack complete coverage. Thresholds, exclusions, hooks, and failure policy remain unchanged. The earlier complete run does not qualify this changed candidate.
+
+### Commit, push, and task state
+
+| State                            | Current value                       |
+| -------------------------------- | ----------------------------------- |
+| Working branch                   | `review/titan-v2`                   |
+| Local commit                     | `bfaf1d89`                          |
+| Remote review commit             | `bfaf1d89`                          |
+| Remote main commit               | `61ad7621`                          |
+| New commit or push in this batch | None                                |
+| Accepted OpenSpec tasks          | Two of 274; no checkbox changed     |
+| Complete current-candidate gate  | Not passed                          |
+| GitHub Actions                   | Disabled; permissions checked again |
+
+The remote values were read during this batch. Code changes remain local until the required gate passes. Repository rules keep unfinished work on the review branch. Installed self-development, rolling release, and full v2 acceptance remain open. No Titan assignment, subagent, paid inference, or installed-service replacement occurred.
+
+Retained evidence is `.titan-delivery/browser-boundaries-coverage.log` and `.titan-delivery/schema-policy-coverage.log`. Their sibling coverage folders hold the LCOV reports. Continue the complete product delivery and remaining verification repairs. Do not count this repair as completed product acceptance or a pushed increment.
+
+Final checks passed: lint checked 641 files. Quality checked 604 files and 3,791 functions, with maxima of 46 statements and 20 decisions. Type, unused code, package boundaries, schema ownership, flat tests, structure, promises, asynchronous files, comments, and QA checks passed. The report had zero plain-language findings. Strict OpenSpec validation passed. Scenario checks found zero errors and still reported 538 pending acceptance scenarios. Document checks found zero findings across 106 files. Document formatting passed. The quality guide producer passed four tests and four assertions in 1.63 seconds. The documentation package check passed for 45 guides and 5,614,370 bytes. Both whitespace checks passed. None of these checks establishes a complete coverage pass, commit, or push.

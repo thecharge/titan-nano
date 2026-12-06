@@ -89,16 +89,7 @@ export async function harnessInstallation(client: HarnessClientName, origin: str
     );
     const files: Record<string, string | null> = {};
     for (const file of HarnessFiles[client]) {
-      try {
-        files[file] = (await readFile(join(profile, file), "utf8"))
-          .replaceAll(root, "<fixture-root>")
-          .replaceAll(workspaceRoot, "<titan-package>")
-          .replaceAll(process.execPath, "<bun-executable>")
-          .replaceAll(origin, "<titan-origin>");
-      } catch (error) {
-        if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
-        files[file] = null;
-      }
+      files[file] = await harnessFile(profile, file, root, origin);
     }
     const native = await inspectNativeHarness(client, profile, project);
     const plugin = await checkPlugin(client, profile, project);
@@ -300,4 +291,23 @@ export function harnessSnapshot(value: unknown): unknown {
       Object.entries(value).map(([key, entry]) => [key, harnessSnapshot(entry)]),
     );
   return value;
+}
+
+async function harnessFile(
+  profile: string,
+  file: string,
+  root: string,
+  origin: string,
+): Promise<string | null> {
+  try {
+    return (await readFile(join(profile, file), "utf8"))
+      .replaceAll(root, "<fixture-root>")
+      .replaceAll(workspaceRoot, "<titan-package>")
+      .replaceAll(process.execPath, "<bun-executable>")
+      .replaceAll(origin, "<titan-origin>")
+      .replace(/titan_context=[a-f0-9-]{36}/g, "titan_context=<fixture-context>");
+  } catch (error) {
+    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
+    return null;
+  }
 }

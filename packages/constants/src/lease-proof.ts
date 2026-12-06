@@ -6,7 +6,7 @@ export const LeaseProof = {
   inputType: "LeaseCheck",
   typePackage: "@titan/types",
   marker: "TITAN_LEASE_BODY",
-  maximumBytes: 16384,
+  maximumBytes: 65536,
   maximumDepth: 32,
   executable: "dafny",
   processors: "2",

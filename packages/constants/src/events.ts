@@ -29,7 +29,7 @@ export const EventSql = {
     FROM event_window e
     JOIN titan_catalog c ON c.workspace_id=e.workspace_id AND c.id=e.entry_id
     JOIN titan_catalog_revision r ON r.workspace_id=e.workspace_id AND r.entry_id=e.entry_id AND r.revision=e.revision
-    WHERE titan_can_read(c.workspace_id,c.id,r.revision,$3::uuid)
+    WHERE titan_can_read_context(c.workspace_id,c.id,r.revision,$3::uuid,$5::uuid)
   ) SELECT jsonb_build_object(
     'events',COALESCE((SELECT jsonb_agg(event ORDER BY sequence) FROM visible),'[]'::jsonb),
     'cursor',COALESCE((SELECT max(sequence)::text FROM event_window),$2::text)

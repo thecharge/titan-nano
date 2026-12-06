@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { PeopleOperations } from "@titan/constants";
+import { Discovery, PeopleOperations } from "@titan/constants";
 import { TitanClient } from "@titan/sdk";
 import { newPerson } from "../../factories/people.ts";
 import {
@@ -60,11 +60,12 @@ test.each([true, false])(
         values: { ...settings.values, eventsEnabled: enabled },
       });
       const client = new TitanClient({ origin: base.origin });
-      const discovery = await client.call("capabilities.list", {});
+      const discovery = await client.call("capabilities.list", { limit: Discovery.maximum });
       const streams = discovery.result.capabilities.filter((entry) => entry.streams);
       expect(streams.map((entry) => entry.operation).sort()).toEqual([
         "events.read",
         "people.events",
+        "projects.events",
         "runs.events",
       ]);
       expect(streams.every((entry) => entry.available === enabled)).toBe(true);

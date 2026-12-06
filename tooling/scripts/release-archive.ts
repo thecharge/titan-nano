@@ -57,18 +57,7 @@ export async function readServerArchive(
       .trimEnd()
       .split(ReleaseSettings.newline);
     const files = releaseArchiveFiles(names, types);
-    let remaining = ReleaseSettings.maximumUnpackedBytes;
-    const paths = [];
-    const contents = new Map<string, Buffer>();
-    for (const file of files) {
-      const bytes = await tarOutput(snapshot, ReleaseSettings.read, file);
-      remaining -= bytes.byteLength;
-      if (remaining < 0) throw new Error(ReleaseMessages.invalid);
-      const target = join(stage, basename(file));
-      await writeFile(target, bytes, { mode: HookFile.PrivateMode });
-      paths.push(target);
-      contents.set(basename(file), bytes);
-    }
+    const { paths, contents } = await extractArchive(snapshot, stage, files);
     ReleaseManifestSchema.parse(
       JSON.parse(
         (
@@ -90,4 +79,20 @@ export async function readServerArchive(
   } finally {
     await rm(stage, { recursive: true, force: true });
   }
+}
+
+async function extractArchive(snapshot: string, stage: string, files: readonly string[]) {
+  let remaining = ReleaseSettings.maximumUnpackedBytes;
+  const paths: string[] = [];
+  const contents = new Map<string, Buffer>();
+  for (const file of files) {
+    const bytes = await tarOutput(snapshot, ReleaseSettings.read, file);
+    remaining -= bytes.byteLength;
+    if (remaining < 0) throw new Error(ReleaseMessages.invalid);
+    const target = join(stage, basename(file));
+    await writeFile(target, bytes, { mode: HookFile.PrivateMode });
+    paths.push(target);
+    contents.set(basename(file), bytes);
+  }
+  return { paths, contents };
 }

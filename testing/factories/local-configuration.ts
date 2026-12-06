@@ -9,6 +9,13 @@ import {
   installationRoot,
 } from "@titan/config";
 
+export function restoreEnvironment(values: NodeJS.ProcessEnv): void {
+  for (const [key, value] of Object.entries(values)) {
+    if (value === undefined) delete Bun.env[key];
+    else Bun.env[key] = value;
+  }
+}
+
 export function localConfigurationCase(mode: string) {
   const values = {
     TITAN_DATABASE_URL: "postgres://fixture@127.0.0.1:65439/fixture",
@@ -26,7 +33,7 @@ export function localConfigurationCase(mode: string) {
   };
   const previous = Object.fromEntries(Object.keys(values).map((key) => [key, Bun.env[key]]));
   try {
-    Object.assign(Bun.env, values);
+    restoreEnvironment(values);
     if (mode === "docker") Bun.env.TITAN_CONTAINER_ENGINE = "docker";
     if (mode === "remote") Bun.env.TITAN_HOST = "0.0.0.0";
     if (mode === "sqlite") Bun.env.TITAN_DATABASE_URL = "file:///private/fixture.db";
@@ -45,9 +52,6 @@ export function localConfigurationCase(mode: string) {
       origin: aboutOrigin(),
     };
   } finally {
-    for (const [key, value] of Object.entries(previous)) {
-      if (value === undefined) delete Bun.env[key];
-      else Bun.env[key] = value;
-    }
+    restoreEnvironment(previous);
   }
 }

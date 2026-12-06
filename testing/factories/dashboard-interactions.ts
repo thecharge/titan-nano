@@ -2,7 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { OperationName } from "@titan/constants";
 import { CatalogResultSchema } from "@titan/types";
-import { chromium } from "playwright";
+import { chromium, type Locator, type Page } from "playwright";
 import { closeBrowser } from "./browser.ts";
 import { workspaceRoot } from "./paths.ts";
 import { api } from "./server-client.ts";
@@ -40,30 +40,7 @@ export async function authoringInteraction(base: URL, mode: string) {
         document.querySelector("[data-content-preview] svg")?.textContent?.includes("review"),
       );
     } else {
-      const field = form.getByLabel("Instructions", { exact: true });
-      await field.fill(
-        mode === "unsafe"
-          ? "<script>window.injected=true</script>[bad](javascript:alert(1))"
-          : "Read the result",
-      );
-      if (mode === "skill") {
-        await field.selectText();
-        await form.getByRole("button", { name: "Bold", exact: true }).click();
-        await preview.locator("strong").waitFor();
-      }
-      if (mode === "unsafe")
-        await page.waitForFunction(() =>
-          document
-            .querySelector("[data-content-preview]")
-            ?.textContent?.includes("window.injected"),
-        );
-      if (mode === "invalid") {
-        await form.getByText("Advanced JSON", { exact: true }).click();
-        await form.locator('textarea[name="payload"]').fill("{broken");
-        await page.waitForFunction(() =>
-          document.querySelector("[data-content-preview]")?.textContent?.includes("Fix the fields"),
-        );
-      }
+      await editProsePreview(page, form, preview, mode);
     }
     const rendered = await preview.innerHTML();
     const source = await form.locator('textarea[name="payload"]').inputValue();
@@ -233,66 +210,32 @@ export async function liveInteraction(base: URL, mode: string) {
   }
 }
 
-export const authoringCases = [
-  {
-    mode: "skill",
-    removed: false,
-    preview: /<strong>Read the result<\/strong>/,
-    source: /\*\*Read the result\*\*/,
-  },
-  { mode: "workflow", removed: true, preview: /<svg[\s\S]*review/, source: /review/ },
-  { mode: "unsafe", removed: false, preview: /&lt;script&gt;/, source: /window.injected/ },
-  { mode: "invalid", removed: false, preview: /Fix the fields or JSON/, source: /\{broken/ },
-];
-export const pickerCases = [
-  {
-    mode: "skill",
-    first: 5,
-    second: 1,
-    status: /Saved version selected|Choose a saved version/,
-    id: /^[a-f0-9-]{36}$/,
-  },
-  {
-    mode: "persona",
-    first: 5,
-    second: 1,
-    status: /Saved version selected|Choose a saved version/,
-    id: /^[a-f0-9-]{36}$/,
-  },
-  { mode: "empty", first: 0, second: 0, status: /No matching items/, id: /^$/ },
-  { mode: "denied", first: 0, second: 0, status: /could not be loaded/, id: /^$/ },
-];
-export const liveCases = [
-  {
-    mode: "connected",
-    requests: 1,
-    next: undefined,
-    status: /Saved changes received/,
-    cursor: /^[1-9][0-9]*$/,
-    time: /^\d{4}-/,
-  },
-  {
-    mode: "reconnect",
-    requests: 2,
-    next: "1",
-    status: /Saved changes received/,
-    cursor: /^[1-9][0-9]*$/,
-    time: /^\d{4}-/,
-  },
-  {
-    mode: "malformed",
-    requests: 2,
-    next: "0",
-    status: /Saved changes received/,
-    cursor: /^[1-9][0-9]*$/,
-    time: /^\d{4}-/,
-  },
-  {
-    mode: "denied",
-    requests: 1,
-    next: undefined,
-    status: /Check your access/,
-    cursor: /^$/,
-    time: /^$/,
-  },
-];
+async function editProsePreview(
+  page: Page,
+  form: Locator,
+  preview: Locator,
+  mode: string,
+): Promise<void> {
+  const field = form.getByLabel("Instructions", { exact: true });
+  await field.fill(
+    mode === "unsafe"
+      ? "<script>window.injected=true</script>[bad](javascript:alert(1))"
+      : "Read the result",
+  );
+  if (mode === "skill") {
+    await field.selectText();
+    await form.getByRole("button", { name: "Bold", exact: true }).click();
+    await preview.locator("strong").waitFor();
+  }
+  if (mode === "unsafe")
+    await page.waitForFunction(() =>
+      document.querySelector("[data-content-preview]")?.textContent?.includes("window.injected"),
+    );
+  if (mode === "invalid") {
+    await form.getByText("Advanced JSON", { exact: true }).click();
+    await form.locator('textarea[name="payload"]').fill("{broken");
+    await page.waitForFunction(() =>
+      document.querySelector("[data-content-preview]")?.textContent?.includes("Fix the fields"),
+    );
+  }
+}

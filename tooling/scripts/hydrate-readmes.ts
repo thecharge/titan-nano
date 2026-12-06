@@ -30,10 +30,14 @@ export async function hydrateReadmes(
     return 0;
   } finally {
     if (!passed) {
-      for (const [file, contents] of previous) await atomicWrite(join(root, file), contents);
+      await restoreReadmes(root, previous);
       console.error(ReadmeHydrationMessages.failed);
     }
   }
+}
+
+async function restoreReadmes(root: string, previous: ReadonlyMap<string, Buffer>): Promise<void> {
+  for (const [file, contents] of previous) await atomicWrite(join(root, file), contents);
 }
 
 if (import.meta.main)

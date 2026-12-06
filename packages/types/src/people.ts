@@ -6,6 +6,7 @@ export const IdentityIssuerSchema = z
   .url()
   .max(PeopleSettings.issuerLength)
   .refine((value) => {
+    if (!URL.canParse(value)) return false;
     const url = new URL(value);
     return (
       (url.protocol === SdkSettings.secureProtocol ||

@@ -25,7 +25,7 @@ export async function installServerPreview(
   return join(target, ReleaseSettings.bundle);
 }
 
-if (import.meta.main) {
+async function main(): Promise<void> {
   try {
     const [archive, destination] = process.argv.slice(2);
     if (process.argv.length !== 4 || !archive || !destination)
@@ -41,3 +41,5 @@ if (import.meta.main) {
     process.exitCode = 1;
   }
 }
+
+if (import.meta.main) await main();

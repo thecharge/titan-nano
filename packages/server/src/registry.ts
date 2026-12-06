@@ -12,10 +12,12 @@ import {
   Lifecycle,
   OperationName,
   PeopleOperations,
+  PlatformOperations,
   RunOperations,
   SdkSettings,
   ServerSettings,
   Support,
+  VerificationOperations,
 } from "@titan/constants";
 import {
   AuthMessages,
@@ -26,10 +28,12 @@ import {
   EventMessages,
   LifecycleMessages,
   PeopleMessages,
+  PlatformMessages,
   RunMessages,
   ServerMessages,
   SettingsMessages,
   SupportMessages,
+  VerificationMessages,
 } from "@titan/messages";
 import type { Telemetry } from "@titan/telemetry";
 import {
@@ -41,12 +45,22 @@ import {
   type OperationHandler,
   type OperationResult,
   OperationSchemas,
+  type TelemetryContext,
 } from "@titan/types";
 import { z } from "zod";
 import { serverAbout } from "./about.ts";
+import { artifactOperations } from "./artifact-operations.ts";
 import { changeAccess } from "./auth.ts";
-import { discoverCapabilities, operationRoles } from "./discovery.ts";
+import {
+  describeCapabilities,
+  discoverCapabilities,
+  generateSkillGuide,
+  operationRoles,
+  readControlManifest,
+} from "./discovery.ts";
+import { projectOperations } from "./project-operations.ts";
 import { prepareSupport } from "./support.ts";
+import { workspaceOperations } from "./workspace-operations.ts";
 
 export function operations(
   catalog: Catalog,
@@ -54,6 +68,41 @@ export function operations(
   telemetry: Telemetry,
 ): readonly OperationDefinition[] {
   const registry: readonly OperationHandler[] = [
+    {
+      name: OperationName.about,
+      description: LifecycleMessages.about,
+      ...OperationSchemas[OperationName.about],
+      execute: (identity) => serverAbout(catalog, identity, origin(), telemetry),
+    },
+    {
+      name: OperationName.capabilities,
+      description: DiscoveryMessages.description,
+      ...OperationSchemas[OperationName.capabilities],
+      execute: (identity, input) =>
+        discoverCapabilities(catalog, registry, identity, input, origin()),
+    },
+    {
+      name: OperationName.capabilitiesDescribe,
+      description: DiscoveryMessages.describeDescription,
+      ...OperationSchemas[OperationName.capabilitiesDescribe],
+      execute: (identity, input) =>
+        describeCapabilities(catalog, registry, identity, input, origin()),
+    },
+    {
+      name: PlatformOperations.controlManifest,
+      description: PlatformMessages.controlManifest,
+      ...OperationSchemas[PlatformOperations.controlManifest],
+      execute: (identity) => readControlManifest(catalog, registry, identity),
+    },
+    {
+      name: VerificationOperations.skillGuide,
+      description: VerificationMessages.skillGuide,
+      ...OperationSchemas[VerificationOperations.skillGuide],
+      execute: (identity, input) => generateSkillGuide(catalog, registry, identity, input),
+    },
+    ...artifactOperations(catalog),
+    ...projectOperations(catalog),
+    ...workspaceOperations(catalog),
     {
       name: AuthOperations.read,
       description: AuthMessages.read,
@@ -161,24 +210,46 @@ export function operations(
       execute: (identity, input) => catalog.runs.finish(identity, input),
     },
     {
+      name: RunOperations.challenge,
+      description: RunMessages.challenge,
+      ...OperationSchemas[RunOperations.challenge],
+      execute: (identity, input) => catalog.runs.challenge(identity, input),
+    },
+    {
+      name: RunOperations.arbitrate,
+      description: RunMessages.arbitrate,
+      ...OperationSchemas[RunOperations.arbitrate],
+      execute: (identity, input) => catalog.runs.arbitrate(identity, input),
+    },
+    {
+      name: RunOperations.request,
+      description: RunMessages.request,
+      ...OperationSchemas[RunOperations.request],
+      execute: (identity, input) => catalog.runs.request(identity, input),
+    },
+    {
+      name: RunOperations.answer,
+      description: RunMessages.answer,
+      ...OperationSchemas[RunOperations.answer],
+      execute: (identity, input) => catalog.runs.answer(identity, input),
+    },
+    {
       name: RunOperations.renew,
       description: RunMessages.renew,
       ...OperationSchemas[RunOperations.renew],
       execute: (identity, input) => catalog.runs.renew(identity, input),
     },
     {
+      name: RunOperations.stop,
+      description: RunMessages.stop,
+      ...OperationSchemas[RunOperations.stop],
+      execute: (identity, input) => catalog.runs.stop(identity, input),
+    },
+    {
       name: RunOperations.cancel,
       description: RunMessages.cancel,
       ...OperationSchemas[RunOperations.cancel],
       execute: (identity, input) => catalog.runs.cancel(identity, input),
-    },
-
-    {
-      name: OperationName.capabilities,
-      description: DiscoveryMessages.description,
-      ...OperationSchemas[OperationName.capabilities],
-      execute: (identity, input) =>
-        discoverCapabilities(catalog, registry, identity, input, origin()),
     },
     {
       name: OperationName.settingsRead,
@@ -203,12 +274,6 @@ export function operations(
       description: SettingsMessages.history,
       ...OperationSchemas[OperationName.settingsHistory],
       execute: (identity, input) => catalog.settings.history(identity, input),
-    },
-    {
-      name: OperationName.about,
-      description: LifecycleMessages.about,
-      ...OperationSchemas[OperationName.about],
-      execute: (identity) => serverAbout(catalog, identity, origin(), telemetry),
     },
     {
       name: OperationName.telemetryRead,
@@ -288,14 +353,25 @@ export async function invoke(
   identity: Identity,
   input: unknown,
   telemetry: Telemetry,
+  traceContext?: TelemetryContext,
 ): Promise<OperationResult> {
-  return telemetry.run(identity, operation.name, async () => {
+  const execute = async () => {
     await operation.authorize(identity);
     await operation.admit(identity);
     const parsed = operation.input.parse(input);
     const result = await operation.execute(identity, parsed);
     return operation.output.parse({ result });
-  });
+  };
+  return telemetry.run(identity, operation.name, execute, traceContext);
+}
+
+export function findOperation(
+  registry: readonly OperationDefinition[],
+  name: string,
+): OperationDefinition {
+  const found = registry.find((entry) => entry.name === name);
+  if (found === undefined) throw new Error(ErrorCode.missing);
+  return found;
 }
 
 export function openapi(registry: readonly OperationDefinition[]) {
@@ -303,12 +379,7 @@ export function openapi(registry: readonly OperationDefinition[]) {
     openapi: ServerSettings.openapiVersion,
     info: { title: ServerMessages.title, version: ServerSettings.version },
     paths: {
-      ...Object.fromEntries(
-        registry.flatMap((operation) => [
-          operationPath(operation, false),
-          operationPath(operation, true),
-        ]),
-      ),
+      ...Object.fromEntries(registry.flatMap(operationPaths)),
       [Discovery.path]: {
         get: {
           operationId: Discovery.get,
@@ -348,39 +419,40 @@ export function openapi(registry: readonly OperationDefinition[]) {
   };
 }
 
-function operationPath(operation: OperationDefinition, legacy: boolean) {
-  return [
+function operationPaths(operation: OperationDefinition) {
+  const contract = {
+    [ServerSettings.toolNames]: operation.toolName,
+    description: operation.description,
+    requestBody: {
+      required: true,
+      content: { [ServerSettings.json]: { schema: z.toJSONSchema(operation.input) } },
+    },
+    responses: {
+      [SdkSettings.errorResponse]: {
+        description: ServerMessages.failed,
+        content: { [ServerSettings.json]: { schema: z.toJSONSchema(ApiErrorSchema) } },
+      },
+      [ServerSettings.responseCode]: {
+        description: ServerMessages.success,
+        content: {
+          [ServerSettings.json]: { schema: z.toJSONSchema(operation.output) },
+          ...(EventOperations.has(operation.name)
+            ? { [EventSettings.media]: { schema: z.toJSONSchema(EventStreamBodySchema) } }
+            : {}),
+        },
+      },
+    },
+  };
+  return [false, true].map((legacy) => [
     (legacy ? ServerSettings.apiPrefix : ApiContract.prefix) + operation.name,
     {
       post: {
         operationId: operation.name + (legacy ? ApiContract.legacySuffix : ServerSettings.empty),
         deprecated: legacy,
-        [ServerSettings.toolNames]: operation.toolName,
-        description: operation.description,
-        requestBody: {
-          required: true,
-          content: { [ServerSettings.json]: { schema: z.toJSONSchema(operation.input) } },
-        },
-        responses: {
-          [SdkSettings.errorResponse]: {
-            description: ServerMessages.failed,
-            content: { [ServerSettings.json]: { schema: z.toJSONSchema(ApiErrorSchema) } },
-          },
-          [ServerSettings.responseCode]: {
-            description: ServerMessages.success,
-            content: {
-              [ServerSettings.json]: { schema: z.toJSONSchema(operation.output) },
-              ...(EventOperations.has(operation.name)
-                ? {
-                    [EventSettings.media]: { schema: z.toJSONSchema(EventStreamBodySchema) },
-                  }
-                : {}),
-            },
-          },
-        },
+        ...contract,
       },
     },
-  ];
+  ]);
 }
 
 function guarded(catalog: Catalog, operation: OperationHandler): OperationDefinition {

@@ -41,19 +41,36 @@ test.each(["foreign", "failure", "mount-link", "env-link"])(
   },
 );
 
+test.each(["docker", "podman"])(
+  "starts an existing owned database using the %s fixture",
+  async (engine) => {
+    const result = await mockedBootstrap(engine, "owned", parentCommand);
+    expect(result.result.code).toBe(0);
+    expect(result.calls.map((args) => args[0])).toEqual(["container", "inspect", "start", "exec"]);
+  },
+);
+
 test.each(["ready", "doctor-ready"])("reports a running server through %s", async (mode) => {
   const result = await diagnosticCommand(mode);
   expect(result.code).toBe(0);
   expect(JSON.parse(result.stdout).status).toBe("ready");
 });
-test.each(["denied", "invalid-state", "database", "locked", "occupied", "not-directory"])(
-  "refuses an unsafe or failed local command: %s",
-  async (mode) => {
-    const result = await diagnosticCommand(mode);
-    expect(result.code).toBe(1);
-    expect(result.stderr + result.stdout).not.toContain("postgres://");
-  },
-);
+test.each([
+  "denied",
+  "invalid-state",
+  "database",
+  "locked",
+  "occupied",
+  "not-directory",
+  "comma",
+  "newline",
+  "public-root",
+  "public-file",
+])("refuses an unsafe or failed local command: %s", async (mode) => {
+  const result = await diagnosticCommand(mode);
+  expect(result.code).toBe(1);
+  expect(result.stderr + result.stdout).not.toContain("postgres://");
+});
 
 test("refuses a database that never becomes ready", async () => {
   const result = await mockedBootstrap("podman", "not-ready", parentCommand);

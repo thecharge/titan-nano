@@ -4,6 +4,7 @@ import { TitanClient } from "@titan/sdk";
 import { serveLocal } from "@titan/server";
 import { Telemetry } from "@titan/telemetry";
 import {
+  type Database,
   type Identity,
   type OperationInput,
   type OperationKey,
@@ -28,6 +29,7 @@ export async function withPeopleServer<T>(
     owner: Identity,
     base: URL,
     asMember: (identity: Identity) => ReturnType<typeof serveLocal>,
+    database: Database,
   ) => Promise<T>,
 ): Promise<T> {
   return withPeople(async (catalog, owner, database) => {
@@ -35,11 +37,17 @@ export async function withPeopleServer<T>(
     const server = serveLocal(catalog, owner, telemetry);
     const members: ReturnType<typeof serveLocal>[] = [];
     try {
-      return await work(catalog, owner, server.url, (identity) => {
-        const member = serveLocal(catalog, identity, telemetry);
-        members.push(member);
-        return member;
-      });
+      return await work(
+        catalog,
+        owner,
+        server.url,
+        (identity) => {
+          const member = serveLocal(catalog, identity, telemetry);
+          members.push(member);
+          return member;
+        },
+        database,
+      );
     } finally {
       for (const member of members) await member.stop(true);
       await server.stop(true);

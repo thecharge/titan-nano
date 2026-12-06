@@ -1,17 +1,13 @@
 pre-commit:
+  piped: true
   jobs:
     - name: format-code
-      run: bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
-      glob: "*.{ts,tsx,js,json,jsonc}"
-      stage_fixed: true
+      run: bun tooling/scripts/prepare-staged.ts code
     - name: format-docs
-      run: bun run format:docs
-      glob: "*.{md,yaml,yml}"
-      stage_fixed: true
+      run: bun tooling/scripts/prepare-staged.ts documents
     - name: hydrate-readmes
-      run: bun run docs:hydrate
+      run: bun tooling/scripts/prepare-staged.ts readmes
       files: git ls-files -- README.md apps/server/README.md packages/*/README.md testing/README.md
-      stage_fixed: true
     - name: staged-snapshot
       run: bun tooling/scripts/check-hook.ts commit
 

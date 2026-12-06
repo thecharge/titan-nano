@@ -1,0 +1,15 @@
+{
+  "name": "@titan/storage",
+  "version": "0.2.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@titan/constants": "workspace:*",
+    "@titan/messages": "workspace:*",
+    "@titan/types": "workspace:*",
+    "@titan/streams": "workspace:*"
+  }
+}

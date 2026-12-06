@@ -21,22 +21,26 @@ export async function streamCapacity(fixture: Awaited<ReturnType<typeof serverFi
       streams.push(await controlledEventStream(fixture, before.cursor));
     const refused = await eventStream(fixture, before.cursor);
     await refused.arrayBuffer();
-    streams[0]?.controller.abort();
-    await streams[0]?.response.body?.cancel();
+    if (streams[0]) await cancelEventStream(streams[0]);
     const replacement = await controlledEventStream(fixture, before.cursor);
     const status = replacement.response.status;
-    replacement.controller.abort();
-    await replacement.response.body?.cancel();
+    await cancelEventStream(replacement);
     return {
       accepted: streams.filter((response) => response.response.status === 200).length,
       refused: refused.status,
       replacement: status,
     };
   } finally {
-    for (const stream of streams) {
-      stream.controller.abort();
-      await stream.response.body?.cancel();
-    }
+    for (const stream of streams) await cancelEventStream(stream);
+  }
+}
+
+async function cancelEventStream(stream: Awaited<ReturnType<typeof controlledEventStream>>) {
+  stream.controller.abort();
+  try {
+    await stream.response.body?.cancel();
+  } catch (error) {
+    if (!(error instanceof DOMException) || error.name !== "AbortError") throw error;
   }
 }
 
@@ -122,13 +126,7 @@ export async function revokedStream(fixture: Awaited<ReturnType<typeof serverFix
   await reader.read();
   try {
     return await changedGrants(fixture, "revoked", async () => {
-      let output = "";
-      for (let attempt = 0; attempt < 4; attempt++) {
-        const chunk = await reader.read();
-        output += new TextDecoder().decode(chunk.value);
-        if (chunk.done) return { output, ended: true };
-      }
-      return { output, ended: false };
+      return readRevokedStream(reader);
     });
   } finally {
     await reader.cancel();
@@ -180,4 +178,14 @@ async function controlledEventStream(
   const controller = new AbortController();
   const response = await eventStream(fixture, after, controller.signal);
   return { controller, response };
+}
+
+async function readRevokedStream(reader: ReadableStreamDefaultReader<Uint8Array>) {
+  let output = "";
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const chunk = await reader.read();
+    output += new TextDecoder().decode(chunk.value);
+    if (chunk.done) return { output, ended: true };
+  }
+  return { output, ended: false };
 }

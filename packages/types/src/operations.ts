@@ -10,8 +10,14 @@ import {
   Support,
 } from "@titan/constants";
 import { z } from "zod";
+import { AdapterOperationSchemas } from "./adapters.ts";
+import { ArtifactOperationSchemas } from "./artifact-operations.ts";
+import { ArtifactTransferOperationSchemas } from "./artifact-transfers.ts";
 import { AccessHistoryResultSchema, AccessResultSchema, AccessUpdateSchema } from "./auth.ts";
 import { TemplateRenderResultSchema, TemplateRenderSchema } from "./authoring.ts";
+import { AutomationOperationSchemas } from "./automations.ts";
+import { CalibrationOperationSchemas } from "./calibration.ts";
+import { CampaignOperationSchemas } from "./campaigns.ts";
 import {
   CatalogRecordSchema,
   CreateCatalogSchema,
@@ -20,10 +26,22 @@ import {
   ReadCatalogSchema,
   UpdateCatalogSchema,
 } from "./catalog.ts";
+import { ComponentRuntimeOperationSchemas } from "./component-runtime.ts";
 import { ReadTelemetrySchema, TelemetryRowsSchema } from "./dashboard.ts";
-import { DiscoveryInputSchema, DiscoveryResultSchema } from "./discovery.ts";
+import { DemandOperationSchemas } from "./demands.ts";
+import {
+  CapabilityDescribeInputSchema,
+  CapabilityDescribeResultSchema,
+  DiscoveryInputSchema,
+  DiscoveryResultSchema,
+} from "./discovery.ts";
 import { EventResultSchema, ReadEventsSchema } from "./events.ts";
+import { ExecutorOperationSchemas } from "./executors.ts";
+import { ExtensionOperationSchemas } from "./extensions.ts";
+import { FederationOperationSchemas } from "./federation.ts";
+import { IngestionOperationSchemas } from "./ingestion.ts";
 import { AboutInputSchema, AboutResultSchema } from "./lifecycle.ts";
+import { OrgOperationSchemas } from "./organizations.ts";
 import {
   PeopleEventsSchema,
   PeopleListSchema,
@@ -33,7 +51,13 @@ import {
   PersonResultSchema,
   PersonUpdateSchema,
 } from "./people.ts";
+import { PlatformOperationSchemas } from "./platform.ts";
+import { ProjectOperationSchemas } from "./projects.ts";
+import { ReliabilityOperationSchemas } from "./reliability.ts";
 import {
+  RunAnswerSchema,
+  RunArbitrateSchema,
+  RunChallengeSchema,
   RunChangeSchema,
   RunClaimSchema,
   RunEventsSchema,
@@ -42,9 +66,13 @@ import {
   RunListSchema,
   RunReadSchema,
   RunRenewSchema,
+  RunRequestSchema,
   RunResultSchema,
   RunStartSchema,
+  RunStoppedResultSchema,
+  RunStopSchema,
 } from "./runs.ts";
+import { ScriptExecutionOperationSchemas } from "./scripts.ts";
 import {
   SettingsChangeResultSchema,
   SettingsChangeSchema,
@@ -54,10 +82,37 @@ import {
   SettingsReadSchema,
   SettingsUpdateSchema,
 } from "./settings.ts";
+import { SpaceOperationSchemas } from "./spaces.ts";
+import { SpecOperationSchemas } from "./specs.ts";
+import { SteeringOperationSchemas } from "./steering.ts";
 import { SupportInputSchema, SupportResultSchema } from "./support.ts";
+import { UpgradeOperationSchemas } from "./upgrades.ts";
+import { VerificationOperationSchemas } from "./verification.ts";
 export const CatalogResultSchema = z.strictObject({ result: CatalogRecordSchema });
 export const CatalogListResultSchema = z.strictObject({ result: z.array(CatalogRecordSchema) });
 export const OperationSchemas = {
+  ...AdapterOperationSchemas,
+  ...ArtifactOperationSchemas,
+  ...ArtifactTransferOperationSchemas,
+  ...AutomationOperationSchemas,
+  ...CalibrationOperationSchemas,
+  ...CampaignOperationSchemas,
+  ...ComponentRuntimeOperationSchemas,
+  ...DemandOperationSchemas,
+  ...ExecutorOperationSchemas,
+  ...ExtensionOperationSchemas,
+  ...FederationOperationSchemas,
+  ...IngestionOperationSchemas,
+  ...OrgOperationSchemas,
+  ...PlatformOperationSchemas,
+  ...ProjectOperationSchemas,
+  ...ReliabilityOperationSchemas,
+  ...ScriptExecutionOperationSchemas,
+  ...SpaceOperationSchemas,
+  ...SpecOperationSchemas,
+  ...SteeringOperationSchemas,
+  ...UpgradeOperationSchemas,
+  ...VerificationOperationSchemas,
   [AuthOperations.read]: {
     toolName: AuthTools[AuthOperations.read],
     input: AboutInputSchema,
@@ -144,10 +199,35 @@ export const OperationSchemas = {
     input: RunFinishSchema,
     output: RunResultSchema,
   },
+  [RunOperations.challenge]: {
+    toolName: RunTools[RunOperations.challenge],
+    input: RunChallengeSchema,
+    output: RunResultSchema,
+  },
+  [RunOperations.arbitrate]: {
+    toolName: RunTools[RunOperations.arbitrate],
+    input: RunArbitrateSchema,
+    output: RunResultSchema,
+  },
+  [RunOperations.request]: {
+    toolName: RunTools[RunOperations.request],
+    input: RunRequestSchema,
+    output: RunResultSchema,
+  },
+  [RunOperations.answer]: {
+    toolName: RunTools[RunOperations.answer],
+    input: RunAnswerSchema,
+    output: RunResultSchema,
+  },
   [RunOperations.renew]: {
     toolName: RunTools[RunOperations.renew],
     input: RunRenewSchema,
     output: RunResultSchema,
+  },
+  [RunOperations.stop]: {
+    toolName: RunTools[RunOperations.stop],
+    input: RunStopSchema,
+    output: RunStoppedResultSchema,
   },
   [RunOperations.cancel]: {
     toolName: RunTools[RunOperations.cancel],
@@ -159,6 +239,11 @@ export const OperationSchemas = {
     toolName: McpToolName[OperationName.capabilities],
     input: DiscoveryInputSchema,
     output: DiscoveryResultSchema,
+  },
+  [OperationName.capabilitiesDescribe]: {
+    toolName: McpToolName[OperationName.capabilitiesDescribe],
+    input: CapabilityDescribeInputSchema,
+    output: CapabilityDescribeResultSchema,
   },
   [OperationName.settingsRead]: {
     toolName: McpToolName[OperationName.settingsRead],

@@ -1,11 +1,12 @@
 import { spyOn } from "bun:test";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Telemetry } from "@titan/telemetry";
 import { SavedInstallationSchema } from "@titan/types";
 import { FixtureDatabase } from "./catalog.ts";
 import { removeFixtureWorkspace } from "./fixture-cleanup.ts";
+import { restoreEnvironment } from "./local-configuration.ts";
 import { freePort } from "./ports.ts";
 import { serverFixture } from "./server.ts";
 
@@ -23,15 +24,12 @@ export async function parentCommand(args: string[], environment: NodeJS.ProcessE
   const interrupt = process.listeners("SIGINT");
   const terminate = process.listeners("SIGTERM");
   try {
-    for (const [key, value] of Object.entries(environment)) {
-      if (value === undefined) delete Bun.env[key];
-      else Bun.env[key] = value;
-    }
+    restoreEnvironment(environment);
     Bun.argv.splice(
       0,
       Bun.argv.length,
       process.execPath,
-      "apps/server/src/main.ts",
+      args[0] ?? "apps/server/src/main.ts",
       ...args.slice(1),
     );
     process.exitCode = 0;
@@ -69,11 +67,8 @@ export async function parentCommand(args: string[], environment: NodeJS.ProcessE
     console.info = info;
     console.error = error;
     Bun.argv.splice(0, Bun.argv.length, ...argv);
-    process.exitCode = code;
-    for (const [key, value] of Object.entries(previous)) {
-      if (value === undefined) delete Bun.env[key];
-      else Bun.env[key] = value;
-    }
+    process.exitCode = code ?? 0;
+    restoreEnvironment(previous);
   }
 }
 
@@ -91,13 +86,11 @@ export async function parentLifecycle(mode: string) {
     mode === "serve" ? environment.TITAN_WORKSPACE_ID : undefined;
   try {
     if (mode === "bootstrap" || mode === "doctor" || mode === "start") {
-      const setup = await parentCommand(["entry", "bootstrap", state], environment);
-      if (setup.code !== 0) throw new Error("Fixture bootstrap failed.");
-      workspaceId = SavedInstallationSchema.parse(
-        await Bun.file(join(state, "settings.json")).json(),
-      ).workspaceId;
-      if (mode === "bootstrap") return setup;
-      return await parentCommand(["entry", mode, state], environment);
+      const setup = await bootstrapParent(state, environment);
+      workspaceId = setup.workspaceId;
+      return mode === "bootstrap"
+        ? setup.result
+        : await parentCommand(["entry", mode, state], environment);
     }
     if (mode === "mcp")
       return await parentCommand(
@@ -117,6 +110,12 @@ export async function diagnosticCommand(mode: string) {
   const state = join(root, "state");
   let workspaceId: string | undefined;
   try {
+    if (mode === "comma" || mode === "newline")
+      return await parentCommand([
+        "entry",
+        "bootstrap",
+        join(root, mode === "comma" ? "unsafe,state" : "unsafe\nstate"),
+      ]);
     if (mode === "denied")
       await fixture.database.unsafe(FixtureDatabase.revoke, [
         fixture.identity.workspaceId,
@@ -132,6 +131,8 @@ export async function diagnosticCommand(mode: string) {
     workspaceId = SavedInstallationSchema.parse(
       await Bun.file(join(state, "settings.json")).json(),
     ).workspaceId;
+    if (mode === "public-root") await chmod(state, 0o755);
+    if (mode === "public-file") await chmod(join(state, "settings.json"), 0o644);
     if (mode === "locked") {
       await writeFile(join(state, ".setup-lock"), "", { mode: 0o600 });
       return await parentCommand(["entry", "bootstrap", state]);
@@ -183,4 +184,13 @@ export async function startupFailure(mode: string) {
     await fixture.close();
     await removeFixtureWorkspace(workspaceId);
   }
+}
+
+async function bootstrapParent(state: string, environment: NodeJS.ProcessEnv) {
+  const result = await parentCommand(["entry", "bootstrap", state], environment);
+  if (result.code !== 0) throw new Error("Fixture bootstrap failed.");
+  const settings = SavedInstallationSchema.parse(
+    await Bun.file(join(state, "settings.json")).json(),
+  );
+  return { result, workspaceId: settings.workspaceId };
 }

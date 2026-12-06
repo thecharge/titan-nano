@@ -1,4 +1,5 @@
 export const ReleaseMessages = {
+  revision: "Git did not return a valid build revision count.",
   documentationChecked:
     "Checked registered guides and package bytes. Full release approval remains separate.",
   documentation:

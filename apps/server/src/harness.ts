@@ -1,5 +1,6 @@
 import { lstat, mkdir, open, realpath, rm } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { harnessMcpUrl } from "@titan/config";
 import { HarnessClient, HarnessFiles, HarnessSettings, ServerSettings } from "@titan/constants";
 import {
   codexConfiguration,
@@ -97,7 +98,7 @@ async function fileChange(path: string, content: string): Promise<HarnessFileCha
 async function changes(input: HarnessInstallInput, entry: string): Promise<HarnessFileChange[]> {
   const project = resolve(input.project);
   const profile = resolve(input.profile);
-  const url = new URL(ServerSettings.mcpPath, input.origin).href;
+  const url = harnessMcpUrl(input);
   const paths = HarnessFiles[input.client].map((path) => join(profile, path));
   const first = paths[0];
   if (!first) throw new Error(HarnessMessages.failed);

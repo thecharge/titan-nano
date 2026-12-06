@@ -44,3 +44,14 @@ test.each(["http://127.0.0.1:7733", "http://localhost:7733"])(
     expect(setup.registration).toContain("client-install");
   },
 );
+
+test.each(["http://127.0.0.1:7733", "http://localhost:7733"])(
+  "prints pinned T3 Code setup: %s",
+  async (origin) => {
+    const result = await clientSetupCommand("t3code", origin);
+    expect(result.code).toBe(0);
+    const setup = JSON.parse(result.text);
+    expect(setup.configuration.mcpServers.titan.url).toBe(`${origin}/mcp`);
+    expect(setup.registration).toContain("t3code");
+  },
+);

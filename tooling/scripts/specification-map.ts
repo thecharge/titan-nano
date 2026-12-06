@@ -22,36 +22,54 @@ export function inspectAcceptanceMap(
       SpecificationCheck.FieldSeparator,
     );
     if (
-      !capability ||
-      !requirement ||
-      !scenario ||
-      !task ||
-      !stage ||
-      !level ||
-      !status ||
+      [capability, requirement, scenario, task, stage, level, status].some((value) => !value) ||
       extra.length
     ) {
       errors.push(SpecificationMessage.AcceptanceRow);
       continue;
     }
-    const key = specificationKey(capability, scenario);
+    const key = specificationKey(
+      capability ?? DocumentCheck.Empty,
+      scenario ?? DocumentCheck.Empty,
+    );
     if (mapped.has(key)) finding(SpecificationReason.DuplicateMapping, key);
     mapped.add(key);
     if (!facts.scenarios.has(key)) finding(SpecificationReason.UnknownScenario, key);
     else if (facts.scenarios.get(key) !== requirement)
       finding(SpecificationReason.RequirementMismatch, key);
-    if (!tasks.has(task)) finding(SpecificationReason.AbsentTask, task);
-    if (!SpecificationCheck.Stage.some((value) => value === stage))
-      finding(SpecificationReason.Stage, key);
-    if (!SpecificationCheck.Level.some((value) => value === level))
-      finding(SpecificationReason.Level, key);
-    if (!SpecificationCheck.Status.some((value) => value === status))
-      finding(SpecificationReason.Status, key);
-    if (tasks.get(task) && status === SpecificationCheck.Pending)
-      finding(SpecificationReason.CompletedPending, key);
+    inspectMappingPolicy(
+      task ?? DocumentCheck.Empty,
+      stage ?? DocumentCheck.Empty,
+      level ?? DocumentCheck.Empty,
+      status ?? DocumentCheck.Empty,
+      key,
+      tasks,
+      finding,
+    );
   }
   for (const key of facts.scenarios.keys()) {
     if (!mapped.has(key)) finding(SpecificationReason.MissingMapping, key);
   }
   return errors;
+}
+
+function inspectMappingPolicy(
+  task: string,
+  stage: string,
+  level: string,
+  status: string,
+  key: string,
+  tasks: ReadonlyMap<string, boolean>,
+  finding: (reason: string, key: string) => void,
+): void {
+  if (!tasks.has(task ?? DocumentCheck.Empty))
+    finding(SpecificationReason.AbsentTask, task ?? DocumentCheck.Empty);
+  if (!SpecificationCheck.Stage.some((value) => value === stage))
+    finding(SpecificationReason.Stage, key);
+  if (!SpecificationCheck.Level.some((value) => value === level))
+    finding(SpecificationReason.Level, key);
+  if (!SpecificationCheck.Status.some((value) => value === status))
+    finding(SpecificationReason.Status, key);
+  if (tasks.get(task ?? DocumentCheck.Empty) && status === SpecificationCheck.Pending)
+    finding(SpecificationReason.CompletedPending, key);
 }

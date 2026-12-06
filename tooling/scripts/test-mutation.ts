@@ -7,14 +7,37 @@ import {
   FileEncoding,
   MutationSettings,
   MutationTargetsByGroup,
+  TextSymbol,
 } from "@titan/constants";
 import { dashboardMutationReport, MutationMessages } from "@titan/messages";
-import { mapCapped, readResponseBytes } from "@titan/streams";
+import { mapCapped, readFileBytes, readResponseBytes } from "@titan/streams";
 import { MutationSelectionSchema, type MutationTarget } from "@titan/types";
 
 async function bundle(directory: string, source: string, target: MutationTarget): Promise<string> {
+  const fixture =
+    MutationSettings.fixtureField in target
+      ? await compileBundle(
+          directory,
+          source,
+          target,
+          target.fixture,
+          null,
+          MutationSettings.fixtureFilename,
+        )
+      : null;
+  return compileBundle(directory, source, target, target.test, fixture, MutationSettings.filename);
+}
+
+async function compileBundle(
+  directory: string,
+  source: string,
+  target: MutationTarget,
+  entry: string,
+  fixture: string | null,
+  filename: string,
+): Promise<string> {
   const result = await Bun.build({
-    entrypoints: [resolve(target.test)],
+    entrypoints: [resolve(entry)],
     target: MutationSettings.target,
     plugins: [
       {
@@ -24,6 +47,13 @@ async function bundle(directory: string, source: string, target: MutationTarget)
             contents: source,
             loader: MutationSettings.loader,
           }));
+          if (fixture && MutationSettings.fixtureField in target)
+            builder.onLoad({ filter: target.fixtureFilter }, async () => ({
+              contents: (await readFileBytes(resolve(target.fixture), MutationSettings.limit))
+                .toString(FileEncoding.Utf8)
+                .replaceAll(MutationSettings.fixtureMarker, JSON.stringify(fixture)),
+              loader: MutationSettings.loader,
+            }));
         },
       },
     ],
@@ -33,12 +63,14 @@ async function bundle(directory: string, source: string, target: MutationTarget)
   const output = result.outputs[0];
   if (!result.success || !output || result.outputs.length !== 1)
     throw new Error(MutationMessages.buildFailed);
-  const file = join(directory, MutationSettings.filename);
+  const file = join(directory, filename);
   await writeFile(file, await output.text());
   return file;
 }
-async function execute(file: string) {
-  const child = Bun.spawn([process.execPath, MutationSettings.testCommand, file], {
+async function execute(file: string, testName?: string) {
+  const command = [process.execPath, MutationSettings.testCommand, file];
+  if (testName) command.push(MutationSettings.testNameFlag + testName);
+  const child = Bun.spawn(command, {
     stdout: MutationSettings.stdout,
     stderr: MutationSettings.stderr,
     timeout: MutationSettings.timeout,
@@ -65,6 +97,28 @@ async function execute(file: string) {
     await child.exited;
   }
 }
+async function checkBaseline(file: string, testName?: string): Promise<void> {
+  const baseline = await execute(file, testName);
+  if (baseline.code !== 0 || !baseline.output.includes(MutationSettings.ran))
+    throw new Error(MutationMessages.baselineFailed);
+}
+
+async function ensureBaseline(
+  passed: Set<string>,
+  hash: string,
+  file: string,
+  testName?: string,
+): Promise<void> {
+  const key = hash + (testName ?? TextSymbol.Empty);
+  if (passed.has(key)) return;
+  await checkBaseline(file, testName);
+  passed.add(key);
+}
+
+function requireMutationSite(source: string, search: string, id: string): void {
+  if (source.split(search).length !== 2) throw new Error(MutationMessages.missing + id);
+}
+
 async function targetMutations(
   target: MutationTarget,
   passedBaselines: Set<string>,
@@ -76,18 +130,14 @@ async function targetMutations(
     const baselineHash = createHash(MutationSettings.sha256)
       .update(await readFile(baselineFile))
       .digest(MutationSettings.hex);
-    if (!passedBaselines.has(baselineHash)) {
-      const baseline = await execute(baselineFile);
-      if (baseline.code !== 0 || !baseline.output.includes(MutationSettings.ran))
-        throw new Error(MutationMessages.baselineFailed);
-      passedBaselines.add(baselineHash);
-    }
     const rows: Record<string, string>[] = [];
     for (const mutant of target.mutants) {
-      if (source.split(mutant.search).length !== 2)
-        throw new Error(MutationMessages.missing + mutant.id);
+      const testName = MutationSettings.testNameField in mutant ? mutant.testName : undefined;
+      await ensureBaseline(passedBaselines, baselineHash, baselineFile, testName);
+      requireMutationSite(source, mutant.search, mutant.id);
       const result = await execute(
         await bundle(directory, source.replace(mutant.search, mutant.replacement), target),
+        testName,
       );
       const status =
         result.code === 1 &&

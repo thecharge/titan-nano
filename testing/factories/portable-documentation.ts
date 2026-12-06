@@ -20,6 +20,7 @@ import {
   removeFixtureWorkspace,
   stopFixtureProcess,
 } from "./fixture-cleanup.ts";
+import { readServerReady } from "./process-readiness.ts";
 
 const image = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+V0AAAAASUVORK5CYII=",
@@ -122,11 +123,7 @@ export async function portableGuideJourney(mode: string) {
       timeout: 15000,
     });
     child = running;
-    const reader = running.stdout.getReader();
-    const ready = await reader.read();
-    reader.releaseLock();
-    if (ready.done || !new TextDecoder().decode(ready.value).includes("Titan is listening"))
-      throw new Error("The installed documentation server did not start.");
+    await readServerReady(running.stdout);
     const url = new URL(`http://127.0.0.1:${fixture.environment.TITAN_PORT}`);
     if (mode.startsWith("recover")) return await recoverGuide(install, mode, url);
     return await response(url);
@@ -167,20 +164,7 @@ export async function portableBoundary(mode: string) {
       target = join(root, "project-alias");
       await symlink(project, target, "dir");
     } else {
-      const privateInput = join(root, "private-note.md");
-      await writeFile(privateInput, "Private local note fixture. Never include these bytes.");
-      if (mode === "file") {
-        await rm(join(project, "documentation/inputs/guide.md"));
-        await symlink(privateInput, join(project, "documentation/inputs/guide.md"));
-      } else {
-        await rm(join(project, "documentation/inputs"), { recursive: true });
-        await mkdir(join(root, "private-inputs"));
-        await writeFile(
-          join(root, "private-inputs/guide.md"),
-          "Private local note fixture. Never include these bytes.",
-        );
-        await symlink(join(root, "private-inputs"), join(project, "documentation/inputs"), "dir");
-      }
+      await linkPrivateInput(root, project, mode);
     }
     const bytes = await packageDocumentation(target);
     const result = JSON.parse(bytes.toString());
@@ -207,4 +191,21 @@ export async function preparedPreviewArchive() {
 
 export async function removePreviewArchive(root: string | undefined) {
   if (root) await rm(root, { recursive: true, force: true });
+}
+
+async function linkPrivateInput(root: string, project: string, mode: string): Promise<void> {
+  const privateInput = join(root, "private-note.md");
+  await writeFile(privateInput, "Private local note fixture. Never include these bytes.");
+  if (mode === "file") {
+    await rm(join(project, "documentation/inputs/guide.md"));
+    await symlink(privateInput, join(project, "documentation/inputs/guide.md"));
+  } else {
+    await rm(join(project, "documentation/inputs"), { recursive: true });
+    await mkdir(join(root, "private-inputs"));
+    await writeFile(
+      join(root, "private-inputs/guide.md"),
+      "Private local note fixture. Never include these bytes.",
+    );
+    await symlink(join(root, "private-inputs"), join(project, "documentation/inputs"), "dir");
+  }
 }

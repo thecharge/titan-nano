@@ -10,8 +10,6 @@ export const plainSummary = (files: number, findings: number) =>
 
 export const SpecificationMessage = {
   DuplicateTask: "Duplicate task ids.",
-  MissingCommand: "Missing CLI command task.",
-  CommandCount: "CLI task command count differs from its list.",
   AcceptanceHeader: "Acceptance map has missing, duplicated, or reordered columns.",
   AcceptanceRow: "Acceptance map has an invalid row width.",
   MissingMap: "Missing acceptance map.",
@@ -46,6 +44,5 @@ export const SpecificationReason = {
   Status: "invalid acceptance status",
   CompletedPending: "completed task has pending scenario",
   MissingMapping: "missing acceptance mapping",
-  AbsentCommand: "commands absent from CLI task",
   AbsentSpec: "absent spec",
 } as const;

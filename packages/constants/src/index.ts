@@ -1,11 +1,35 @@
+import { AdapterOperations, AdapterSql } from "./adapters.ts";
 import { AdmissionSql } from "./admission.ts";
+import { ArtifactIndexSql } from "./artifact-index.ts";
+import { ArtifactOperations, ArtifactRootSql } from "./artifact-roots.ts";
+import { ArtifactTransferOperations, ArtifactTransferSql } from "./artifact-transfers.ts";
 import { AuthOperations, AuthSql } from "./auth.ts";
 import { Authoring } from "./authoring.ts";
+import { AutomationOperations, AutomationSql } from "./automations.ts";
+import { CalibrationOperations, CalibrationSql } from "./calibration.ts";
+import { CampaignOperations, CampaignSql } from "./campaigns.ts";
 import { ItemAccessSql } from "./catalog-access.ts";
+import { ComponentRuntimeOperations, ComponentRuntimeSql } from "./component-runtime.ts";
+import { DemandOperations, DemandSql } from "./demands.ts";
+import { ExecutorOperations, ExecutorSql } from "./executors.ts";
+import { ExtensionOperations, ExtensionSql } from "./extensions.ts";
+import { FederationOperations, FederationSql } from "./federation.ts";
+import { IngestionOperations, IngestionSql } from "./ingestion.ts";
+import { OrgOperations, OrgSql } from "./organizations.ts";
 import { PeopleOperations, PeopleSql } from "./people.ts";
+import { PlatformOperations, PlatformSql } from "./platform.ts";
+import { ProjectOperations, ProjectSql } from "./projects.ts";
+import { ServerRelease } from "./release.ts";
+import { ReliabilityOperations, ReliabilitySql } from "./reliability.ts";
 import { RunOperations, RunSql } from "./runs.ts";
+import { ScriptExecutionOperations, ScriptExecutionSql } from "./scripts.ts";
 import { SettingsSql } from "./settings.ts";
+import { SpaceOperations, SpaceSql } from "./spaces.ts";
+import { SpecOperations, SpecSql } from "./specs.ts";
+import { SteeringOperations, SteeringSql } from "./steering.ts";
 import { Support } from "./support.ts";
+import { UpgradeOperations, UpgradeSql } from "./upgrades.ts";
+import { VerificationOperations, VerificationSql } from "./verification.ts";
 
 export * from "./parallel.ts";
 export const CatalogKind = {
@@ -48,6 +72,7 @@ export const OperationName = {
   support: Support.operation,
   about: "about",
   capabilities: "capabilities.list",
+  capabilitiesDescribe: "capabilities.describe",
   ...CatalogAction,
   get: "catalog.get",
   list: "catalog.list",
@@ -66,6 +91,7 @@ export const McpToolName = {
   [Support.operation]: Support.tool,
   [OperationName.about]: "about",
   [OperationName.capabilities]: "capabilities_list",
+  [OperationName.capabilitiesDescribe]: "capabilities_describe",
   [OperationName.create]: "catalog_create",
   [OperationName.update]: "catalog_update",
   [OperationName.delete]: "catalog_delete",
@@ -87,15 +113,25 @@ export const Discovery = {
   get: "capabilities.info",
   version: 1,
   limit: 50,
-  maximum: 100,
+  maximum: 250,
+  maximumOffset: 10000,
   searchLength: 100,
+  domainSeparator: ".",
+  coreDomain: "core",
+  maxDescribe: 32,
+  propertiesKey: "properties",
+  requiredKey: "required",
+  hashAlgorithm: "sha256",
+  hashEncoding: "hex",
 } as const;
 export const EventOperations: ReadonlySet<string> = new Set([
+  ProjectOperations.events,
   OperationName.eventsRead,
   RunOperations.events,
   PeopleOperations.events,
 ]);
 export const OwnerOperations: ReadonlySet<string> = new Set([
+  ArtifactOperations.registerRoot,
   ...Object.values(AuthOperations),
   PeopleOperations.read,
   PeopleOperations.list,
@@ -108,12 +144,114 @@ export const OwnerOperations: ReadonlySet<string> = new Set([
   OperationName.settingsHistory,
 ]);
 export const WriteOperations: ReadonlySet<string> = new Set([
+  ProjectOperations.create,
+  ProjectOperations.update,
   ...Object.values(CatalogAction),
   RunOperations.start,
   RunOperations.claim,
   RunOperations.renew,
   RunOperations.finish,
+  RunOperations.challenge,
+  RunOperations.arbitrate,
+  RunOperations.request,
+  RunOperations.answer,
   RunOperations.cancel,
+  RunOperations.stop,
+  CampaignOperations.create,
+  CampaignOperations.update,
+  CampaignOperations.approve,
+  CampaignOperations.reserve,
+  CampaignOperations.control,
+  CampaignOperations.decide,
+  SpecOperations.create,
+  SpecOperations.update,
+  SpecOperations.transition,
+  SpecOperations.backlogCreate,
+  SpecOperations.backlogPrioritize,
+  SpecOperations.backlogDispatch,
+  SpecOperations.releasePrepare,
+  SpecOperations.incidentRecord,
+  SpaceOperations.channelCreate,
+  SpaceOperations.channelPost,
+  SpaceOperations.boardCreate,
+  SpaceOperations.boardUpdate,
+  IngestionOperations.submit,
+  IngestionOperations.evaluate,
+  IngestionOperations.corroborate,
+  IngestionOperations.publish,
+  IngestionOperations.retract,
+  CalibrationOperations.datasetSave,
+  CalibrationOperations.evaluate,
+  CalibrationOperations.policyUpdate,
+  SteeringOperations.open,
+  SteeringOperations.direct,
+  SteeringOperations.ack,
+  AutomationOperations.create,
+  AutomationOperations.update,
+  AutomationOperations.copy,
+  AutomationOperations.activate,
+  AutomationOperations.scheduleCreate,
+  AutomationOperations.scheduleUpdate,
+  AutomationOperations.scheduleControl,
+  AutomationOperations.signal,
+  AutomationOperations.admitDue,
+  AutomationOperations.runAction,
+  ArtifactTransferOperations.uploadStart,
+  ArtifactTransferOperations.uploadComplete,
+  ArtifactTransferOperations.uploadCancel,
+  ArtifactTransferOperations.updateMetadata,
+  ArtifactTransferOperations.remove,
+  ArtifactTransferOperations.recover,
+  DemandOperations.create,
+  DemandOperations.dispatch,
+  DemandOperations.packet,
+  DemandOperations.release,
+  ExtensionOperations.install,
+  ExtensionOperations.update,
+  ExtensionOperations.remove,
+  ExtensionOperations.ingress,
+  FederationOperations.join,
+  FederationOperations.succeed,
+  FederationOperations.linkState,
+  FederationOperations.sync,
+  FederationOperations.retract,
+  UpgradeOperations.check,
+  UpgradeOperations.policy,
+  UpgradeOperations.run,
+  ScriptExecutionOperations.execute,
+  ComponentRuntimeOperations.invoke,
+  ComponentRuntimeOperations.recover,
+  ComponentRuntimeOperations.importApply,
+  ExecutorOperations.register,
+  ExecutorOperations.enqueue,
+  ExecutorOperations.claim,
+  ExecutorOperations.checkpoint,
+  ExecutorOperations.complete,
+  ExecutorOperations.reconcile,
+  ReliabilityOperations.registerContent,
+  ReliabilityOperations.mergePlan,
+  ReliabilityOperations.mergeApply,
+  ReliabilityOperations.mergeUndo,
+  ReliabilityOperations.jobRecord,
+  ReliabilityOperations.jobReplay,
+  ReliabilityOperations.causeCheck,
+  OrgOperations.catalogSave,
+  OrgOperations.onboard,
+  OrgOperations.memberAction,
+  OrgOperations.billingApply,
+  OrgOperations.lifecycle,
+  AdapterOperations.register,
+  AdapterOperations.rotateToken,
+  AdapterOperations.webhookIngest,
+  AdapterOperations.dispatch,
+  PlatformOperations.operationStart,
+  PlatformOperations.operationUpdate,
+  PlatformOperations.starterSync,
+  PlatformOperations.starterEdit,
+  PlatformOperations.starterRemove,
+  PlatformOperations.starterReset,
+  VerificationOperations.verify,
+  VerificationOperations.publish,
 ]);
 export const ServerSettings = {
   stopMethod: "stop",
@@ -122,7 +260,7 @@ export const ServerSettings = {
   rateLimited: 429,
   empty: "",
   name: "titan",
-  version: "0.2.0-alpha.1",
+  version: ServerRelease.version,
   openapiVersion: "3.1.1",
   host: "127.0.0.1",
   containerHost: "0.0.0.0",
@@ -192,7 +330,7 @@ export const Limits = {
 export const FileEncoding = { Utf8: "utf8" } as const;
 export const FileSettings = {
   read: "r",
-  maximumBytes: 8388608,
+  maximumBytes: 25165824,
   temporaryPrefix: ".titan-write-",
   privateMode: 0o600,
   abortEvent: "abort",
@@ -212,10 +350,8 @@ export const Development = {
   Specs: "openspec",
   Docs: "docs",
   CodexSkills: ".agents/skills",
-  PluginCommands: ".titan/plugin/commands",
-  AcceptanceMap: "openspec/changes/resilient-agent-blackboard-bun/research/acceptance-map.tsv",
   V2AcceptanceMap: "openspec/changes/pivot-to-shared-swarm-service-v2/research/acceptance-map.tsv",
-  AcceptanceGlob: "openspec/changes/**/research/acceptance-map.tsv",
+  AcceptanceGlob: "openspec/changes/*/research/acceptance-map.tsv",
   PendingSuffix: "\tpending",
   ReleaseFlag: "--release",
 } as const;
@@ -509,6 +645,22 @@ export const DatabaseChanges = [
   AuthSql.schema,
   ItemAccessSql.schema,
   "CREATE INDEX titan_telemetry_workspace_sequence ON titan_telemetry(workspace_id,sequence)",
+  ProjectSql.schema + ProjectSql.legacy,
+  ArtifactIndexSql.schema,
+  ArtifactRootSql.schema,
+  CampaignSql.schema + SpecSql.schema + SpaceSql.schema,
+  IngestionSql.schema + CalibrationSql.schema + SteeringSql.schema,
+  AutomationSql.schema,
+  ArtifactTransferSql.schema + DemandSql.schema,
+  ExtensionSql.schema + FederationSql.schema,
+  UpgradeSql.schema,
+  ScriptExecutionSql.schema,
+  ComponentRuntimeSql.schema,
+  ExecutorSql.schema,
+  ReliabilitySql.schema,
+  OrgSql.schema + AdapterSql.schema,
+  PlatformSql.schema,
+  VerificationSql.schema,
 ] as const;
 
 export const TelemetrySettings = {
@@ -551,6 +703,7 @@ export const CatalogSql = {
     JOIN titan_catalog_revision first_version ON first_version.workspace_id=c.workspace_id
       AND first_version.entry_id=c.id AND first_version.revision=1
     WHERE c.workspace_id=$1 AND first_version.author_id=$2 AND r.digest=$3 AND NOT c.retired
+    AND titan_can_read_context(c.workspace_id,c.id,r.revision,$2::uuid,$4::uuid)
     ORDER BY c.id LIMIT 1 FOR SHARE OF c`,
   current: `SELECT kind,revision,retired FROM titan_catalog
     WHERE workspace_id=$1 AND id=$2 FOR UPDATE`,
@@ -565,7 +718,7 @@ export const CatalogSql = {
     FROM titan_catalog c JOIN titan_catalog_revision r
     ON r.workspace_id=c.workspace_id AND r.entry_id=c.id AND r.revision=COALESCE($3,c.revision)
     WHERE c.workspace_id=$1 AND c.id=$2 AND (NOT c.retired OR $3 IS NOT NULL)
-    AND titan_can_read(c.workspace_id,c.id,r.revision,$4::uuid) FOR SHARE OF c`,
+    AND titan_can_read_context(c.workspace_id,c.id,r.revision,$4::uuid,$5::uuid) FOR SHARE OF c`,
   list: `SELECT jsonb_build_object('id',c.id,'workspaceId',c.workspace_id,
     'revision',r.revision,'authorId',r.author_id,'digest',r.digest,
     'state','draft','content',r.content) AS record
@@ -573,7 +726,7 @@ export const CatalogSql = {
     ON r.workspace_id=c.workspace_id AND r.entry_id=c.id AND r.revision=c.revision
     WHERE c.workspace_id=$1 AND NOT c.retired AND ($2::text IS NULL OR c.kind=$2)
     AND ($3::uuid IS NULL OR c.id>$3)
-    AND titan_can_read(c.workspace_id,c.id,r.revision,$4::uuid)
+    AND titan_can_read_context(c.workspace_id,c.id,r.revision,$4::uuid,$9::uuid)
     AND ($5::text IS NULL OR strpos(lower(r.content->>'title'),lower($5))>0)
     AND ($7::text IS NULL OR (c.kind='knowledge' AND r.content->>'scope'=$7))
     AND ($8::uuid IS NULL OR COALESCE(r.content#>>'{access,projectId}',r.content->>'projectId')=$8::text)
@@ -581,7 +734,7 @@ export const CatalogSql = {
   dependency: `SELECT c.kind FROM titan_catalog c JOIN titan_catalog_revision r
     ON r.workspace_id=c.workspace_id AND r.entry_id=c.id AND r.revision=$3
     WHERE c.workspace_id=$1 AND c.id=$2 AND NOT c.retired
-    AND titan_can_read(c.workspace_id,c.id,r.revision,$4::uuid) FOR SHARE OF c`,
+    AND titan_can_read_context(c.workspace_id,c.id,r.revision,$4::uuid,$5::uuid) FOR SHARE OF c`,
 } as const;
 
 export * from "./boundaries.ts";
@@ -614,12 +767,37 @@ export const ApiContract = {
   legacySuffix: ".legacy",
 } as const;
 
+export * from "./adapters.ts";
 export * from "./admission.ts";
+export * from "./artifact-index.ts";
+export * from "./artifact-roots.ts";
+export * from "./artifact-transfers.ts";
+export * from "./artifacts.ts";
 export * from "./auth.ts";
 export * from "./authoring.ts";
+export * from "./automations.ts";
+export * from "./calibration.ts";
+export * from "./campaigns.ts";
+export * from "./component-runtime.ts";
 export * from "./components.ts";
+export * from "./demands.ts";
+export * from "./executors.ts";
+export * from "./extensions.ts";
+export * from "./federation.ts";
+export * from "./ingestion.ts";
 export * from "./lease-proof.ts";
 export * from "./licenses.ts";
+export * from "./organizations.ts";
+export * from "./platform.ts";
+export * from "./projects.ts";
+export * from "./qa.ts";
 export * from "./quality.ts";
+export * from "./reliability.ts";
 export * from "./runs.ts";
+export * from "./scripts.ts";
+export * from "./spaces.ts";
+export * from "./specs.ts";
+export * from "./steering.ts";
 export * from "./support.ts";
+export * from "./upgrades.ts";
+export * from "./verification.ts";

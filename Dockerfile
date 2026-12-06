@@ -1,4 +1,4 @@
-FROM docker.io/oven/bun:1.3.10-debian@sha256:367842b35abbdf23f39e23c71f3a08eee940ff2679a14e08a5afcf4a1436cd89
+FROM docker.io/oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a35309fd0c879fe00aaa
 WORKDIR /app
 COPY --chown=bun:bun dist/plugin/main.js dist/plugin/documentation.json LICENSE NOTICE THIRD_PARTY_NOTICES /app/
 USER bun

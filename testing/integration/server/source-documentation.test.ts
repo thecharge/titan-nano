@@ -1,6 +1,13 @@
 import { expect, test } from "bun:test";
 import { sourceDocumentation } from "../../factories/source-documentation.ts";
 
+test.each(["no-manifest", "no-manifest-empty"])(
+  "refuses images without a registered guide: %s",
+  async (mode) => {
+    expect(await sourceDocumentation(mode)).toEqual({ status: 200, guide: false, image: 404 });
+  },
+);
+
 test.each(["first", "second"])(
   "loads checked installed text and images in the source server: %s",
   async (mode) => {

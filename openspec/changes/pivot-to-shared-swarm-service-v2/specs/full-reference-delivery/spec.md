@@ -155,6 +155,12 @@ Titan SHALL retain scrubbed E2E snapshots for Codex, Claude Code, Antigravity, O
 
 Commit and push hooks SHALL enforce formatting, spelling, dead code, bounded resources, code size, decision counts, and substantial duplicate code checks. Reports SHALL show measured counts and files that need refactoring. Formal checks and mutation tests SHALL remain blocking checks for their declared scope. Every exception SHALL name its reason and review owner.
 
+The same code rules SHALL apply to product code, tests, and delivery scripts. A checked plan SHALL bind each required test layer to blocking commands and test files. Missing layers, commands, or files SHALL fail the plan check. Registered checks SHALL state their limits. An unchecked behavior SHALL remain a delivery gap.
+
+Required layers SHALL include formatting, naming, nesting depth, performance, memory, integration, end-to-end, security, and knowledge checks. Security checks SHALL include static code checks and secret scans. The plan SHALL include mutation, behavior, property, chaos, fuzz, differential, metamorphic, and monkey tests. It SHALL also include requirements, falsification, crash recovery, formal proofs, regression, accessibility, and SQL checks. Generated guides SHALL explain each layer in plain words and retain its checked scope.
+
+Commit preparation SHALL stage only its selected checked outputs before the snapshot checks start. Selected files with unstaged edits or links SHALL be refused. Failed preparation SHALL NOT produce a passing snapshot or include unrelated local files.
+
 Passing hook results SHALL be reusable only for the same source tree, check scope, platform, architecture, tool versions, and unchanged checked dependencies. Results SHALL expire and use bounded private storage. A failed or missing result SHALL run checks again. Push SHALL still check outgoing secrets, policy, and commit messages after a cache hit.
 
 #### Scenario: Reuse a passing staged check
@@ -171,6 +177,21 @@ Passing hook results SHALL be reusable only for the same source tree, check scop
 
 - **WHEN** a function exceeds the checked size or decision limit or repeats a substantial function body
 - **THEN** the hook fails with locations and measured values so the author can refactor it
+
+#### Scenario: Reject a missing test layer
+
+- **WHEN** a required layer, command, or test file is absent from the checked plan
+- **THEN** the hook fails before acceptance and names the incomplete plan
+
+#### Scenario: Apply code rules to tests and scripts
+
+- **WHEN** a test or delivery script exceeds the nesting limit or breaks a checked naming rule
+- **THEN** the same blocking check reports its file and location without excluding that source
+
+#### Scenario: Check formatted files before accepting a commit
+
+- **WHEN** preparation formats selected staged files while an unrelated file has local edits
+- **THEN** the snapshot checks the formatted staged contents and the unrelated edits stay outside the commit
 
 ### Requirement: Safe user reports
 

@@ -2,7 +2,13 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { McpToolName, OperationName, ServerSettings } from "@titan/constants";
 import { CatalogResultSchema } from "@titan/types";
 import { FixtureDatabase, skill, validContents } from "../../factories/catalog.ts";
-import { api, changedGrants, mcpClient, serverFixture } from "../../factories/server.ts";
+import {
+  api,
+  changedGrants,
+  deniedTool,
+  mcpClient,
+  serverFixture,
+} from "../../factories/server.ts";
 
 let fixture: Awaited<ReturnType<typeof serverFixture>>;
 let client: Awaited<ReturnType<typeof mcpClient>>;
@@ -125,11 +131,7 @@ test.each(["reader", "revoked"])(
       const request = { requestKey: crypto.randomUUID(), content: skill() };
       const response = await api(fixture.server.url, OperationName.create, request);
       expect(response.status).toBe(403);
-      const result = await client.callTool({
-        name: McpToolName[OperationName.create],
-        arguments: request,
-      });
-      expect(result.isError).toBe(true);
+      expect(await deniedTool(client, McpToolName[OperationName.create], request)).toBe(true);
     });
   },
 );

@@ -1,4 +1,4 @@
-import { ErrorCode, RunField, ServerSettings } from "@titan/constants";
+import { ErrorCode, EventSettings, RunField, ServerSettings } from "@titan/constants";
 import {
   type CatalogEvent,
   type EventStreamInput,
@@ -17,30 +17,47 @@ export async function* watchEvents(
 ): AsyncGenerator<CatalogEvent, void> {
   const parameters =
     RunField.id in input ? RunEventsSchema.parse(input) : ReadEventsSchema.parse(input);
-  let after = parameters.after;
   const stopped = new AbortController();
   const deadline = setTimeout(() => stopped.abort(), configuration.timeoutMs);
   const active = signal ? AbortSignal.any([signal, stopped.signal]) : stopped.signal;
   try {
-    for (let attempt = 1; attempt <= configuration.maxAttempts; attempt++) {
-      active.throwIfAborted();
-      try {
-        const source = open({ ...parameters, after }, active);
-        for await (const event of freshEvents(source, after)) {
-          active.throwIfAborted();
-          after = event.sequence;
-          yield event;
-        }
-      } catch (error) {
-        if (active.aborted || !recoverable(error)) throw error;
-      }
-      if (attempt === configuration.maxAttempts)
-        throw new TitanClientError(ErrorCode.unavailable, ServerSettings.unavailable);
-      await retryDelay(retryWait(undefined, attempt, configuration.retryDelayMs) ?? 0, active);
-    }
+    yield* reconnectEvents(open, configuration, parameters, active);
   } finally {
     clearTimeout(deadline);
     stopped.abort();
+  }
+}
+
+async function* reconnectEvents(
+  open: (input: EventStreamInput, signal: AbortSignal) => AsyncGenerator<CatalogEvent, void>,
+  configuration: SdkConfiguration,
+  parameters: EventStreamInput,
+  active: AbortSignal,
+): AsyncGenerator<CatalogEvent, void> {
+  let after = parameters.after ?? EventSettings.initialCursor;
+  for (let attempt = 1; attempt <= configuration.maxAttempts; attempt++) {
+    active.throwIfAborted();
+    const source = guardedEvents(open, { ...parameters, after }, active);
+    for await (const event of freshEvents(source, after)) {
+      active.throwIfAborted();
+      after = event.sequence;
+      yield event;
+    }
+    if (attempt === configuration.maxAttempts)
+      throw new TitanClientError(ErrorCode.unavailable, ServerSettings.unavailable);
+    await retryDelay(retryWait(undefined, attempt, configuration.retryDelayMs) ?? 0, active);
+  }
+}
+
+async function* guardedEvents(
+  open: (input: EventStreamInput, signal: AbortSignal) => AsyncGenerator<CatalogEvent, void>,
+  input: EventStreamInput,
+  active: AbortSignal,
+): AsyncGenerator<CatalogEvent, void> {
+  try {
+    yield* open(input, active);
+  } catch (error) {
+    if (active.aborted || !recoverable(error)) throw error;
   }
 }
 

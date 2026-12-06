@@ -1,6 +1,6 @@
 import { copyFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { ReleaseSettings } from "@titan/constants";
 import { DocumentationManifestSchema, PortableDocumentationSchema } from "@titan/types";
 import { packageDocumentation } from "../../tooling/scripts/portable-documentation.ts";
@@ -14,7 +14,7 @@ export async function buildFixture() {
   const child = Bun.spawn({
     cmd: [process.execPath, "run", "build"],
     cwd: workspaceRoot,
-    env: { PATH: dirname(process.execPath), TITAN_DATABASE_URL: buildProbe },
+    env: { PATH: process.env.PATH, TITAN_DATABASE_URL: buildProbe },
     stdout: "pipe",
     stderr: "pipe",
     timeout: 10000,

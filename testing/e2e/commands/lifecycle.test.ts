@@ -32,7 +32,9 @@ test.each(["user", "project"])(
     expect(result.called.isError).not.toBe(true);
     expect(result.sdk).toEqual(result.about);
     expect(result.report.status).toBe("ready");
-    expect(result.migrations.map((change) => change.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(result.migrations.map((change) => change.version)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    ]);
     expect(result.plugin).toContain("background process controls");
     expect(result.native.map((entry) => entry.client)).toEqual(["codex", "claude", "antigravity"]);
     expect(result.native.map((entry) => entry.tools)).toEqual([["about"], ["about"], ["about"]]);
@@ -50,7 +52,7 @@ test.each(["user", "project"])(
     expect(interrupted.code).not.toBe(0);
     expect(interrupted.tables).toEqual(["titan_catalog"]);
     expect(interrupted.migrations.map((change) => change.version)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
     ]);
     await stageGuide("about-and-startup", [
       "The installed bundle prepared private user and project settings, preserved them on retry, started the same server, and stopped cleanly.",

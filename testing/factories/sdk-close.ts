@@ -1,6 +1,48 @@
 import { spyOn } from "bun:test";
+import { SdkSettings } from "@titan/constants";
 import { TitanClient } from "@titan/sdk";
 import { wireFrame } from "./sdk-wire.ts";
+
+export async function sdkStreamChunks(mode: string) {
+  const maximum = SdkSettings.maximumResponseBytes;
+  const chunks =
+    mode === "large-chunk"
+      ? ["x".repeat(maximum + 1)]
+      : mode === "large-buffer"
+        ? ["x".repeat(maximum), "x"]
+        : mode === "large-frame"
+          ? ["x".repeat(maximum), "x\n\n"]
+          : mode === "partial"
+            ? ["id: 1\ndata: {}"]
+            : mode === "wrong-id"
+              ? [wireFrame("\n").replace("id: 1", "id: 2")]
+              : mode === "heartbeat"
+                ? [": ready\n\n"]
+                : [];
+  let index = 0;
+  const response = new Response(
+    mode === "missing-body"
+      ? null
+      : new ReadableStream<Uint8Array>({
+          pull(controller) {
+            const chunk = chunks[index++];
+            if (chunk === undefined) controller.close();
+            else controller.enqueue(new TextEncoder().encode(chunk));
+          },
+        }),
+    { headers: { "content-type": "text/event-stream" } },
+  );
+  const fetch = spyOn(globalThis, "fetch").mockImplementation(
+    Object.assign(async () => response, { preconnect: globalThis.fetch.preconnect }),
+  );
+  const stream = new TitanClient({ origin: "http://127.0.0.1:7733" }).events();
+  try {
+    return await stream.next();
+  } finally {
+    await stream.return();
+    fetch.mockRestore();
+  }
+}
 
 export async function sdkClose(mode: string) {
   let signal: AbortSignal | undefined;

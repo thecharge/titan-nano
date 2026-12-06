@@ -1,6 +1,6 @@
 export const McpClientMessages = {
   usage:
-    "Use client-config <codex|claude|antigravity|opencode> <server-origin> to print the local MCP setup. This command does not change client settings.",
+    "Use client-config <codex|claude|antigravity|opencode|t3code> <server-origin> to print the local MCP setup. This command does not change client settings.",
   scope:
     "This setup grants the client the local server identity. Check the target server before registration.",
 } as const;
@@ -26,6 +26,7 @@ export const McpClientInspection = {
   claude: ["claude", "mcp", "get", "titan"],
   antigravity: ["agy", "mcp", "list"],
   opencode: ["opencode", "mcp", "list"],
+  t3code: ["bun", "run", "titan", "client-mode", "status", "<project-folder>"],
 } as const;
 
 export function openCodeRegistration(origin: string): readonly string[] {
@@ -35,6 +36,19 @@ export function openCodeRegistration(origin: string): readonly string[] {
     "titan",
     "client-install",
     "opencode",
+    origin,
+    "<project-folder>",
+    "<profile-home>",
+  ];
+}
+
+export function t3CodeRegistration(origin: string): readonly string[] {
+  return [
+    "bun",
+    "run",
+    "titan",
+    "client-install",
+    "t3code",
     origin,
     "<project-folder>",
     "<profile-home>",

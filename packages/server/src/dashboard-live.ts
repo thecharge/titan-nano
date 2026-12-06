@@ -40,13 +40,10 @@ export function liveUpdates(): void {
 async function reconnect(status: HTMLElement, signal: AbortSignal): Promise<void> {
   let cursor: string = EventSettings.initialCursor;
   while (!signal.aborted) {
-    try {
-      await connection(status, cursor, signal, (value) => {
-        cursor = value;
-      });
-    } catch {
-      if (signal.aborted) return;
-    }
+    await tryConnection(status, cursor, signal, (value) => {
+      cursor = value;
+    });
+    if (signal.aborted) return;
     if (status.textContent === DashboardLiveMessages.denied) return;
     announce(status, DashboardLiveMessages.retrying);
     await new Promise<void>((resolve) => {
@@ -59,6 +56,19 @@ async function reconnect(status: HTMLElement, signal: AbortSignal): Promise<void
       signal.addEventListener(EventSettings.abort, finish, { once: true });
       if (signal.aborted) finish();
     });
+  }
+}
+
+async function tryConnection(
+  status: HTMLElement,
+  cursor: string,
+  signal: AbortSignal,
+  progress: (cursor: string) => void,
+): Promise<void> {
+  try {
+    await connection(status, cursor, signal, progress);
+  } catch {
+    if (signal.aborted) return;
   }
 }
 
@@ -106,28 +116,38 @@ async function connection(
     throw new Error(DashboardLiveMessages.retrying);
   announce(status, DashboardLiveMessages.connected);
   const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer: string = DashboardBrowser.empty;
-  let cursor = after;
   try {
-    while (!signal.aborted) {
-      const chunk = await reader.read();
-      if (chunk.done) return cursor;
-      buffer += decoder.decode(chunk.value, { stream: true });
-      const frames = buffer.split(DashboardInteraction.frameSeparator);
-      buffer = frames.pop() ?? DashboardBrowser.empty;
-      if (buffer.length > DashboardInteraction.maxFrame)
-        throw new RangeError(DashboardLiveMessages.retrying);
-      for (const frame of frames) {
-        cursor = receive(frame, cursor, status);
-        progress(cursor);
-      }
-    }
-    return cursor;
+    return await readConnection(reader, status, after, signal, progress);
   } finally {
     await reader.cancel().catch(() => undefined);
     reader.releaseLock();
   }
+}
+
+async function readConnection(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  status: HTMLElement,
+  after: string,
+  signal: AbortSignal,
+  progress: (cursor: string) => void,
+): Promise<string> {
+  const decoder = new TextDecoder();
+  let buffer: string = DashboardBrowser.empty;
+  let cursor = after;
+  while (!signal.aborted) {
+    const chunk = await reader.read();
+    if (chunk.done) return cursor;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    const frames = buffer.split(DashboardInteraction.frameSeparator);
+    buffer = frames.pop() ?? DashboardBrowser.empty;
+    if (buffer.length > DashboardInteraction.maxFrame)
+      throw new RangeError(DashboardLiveMessages.retrying);
+    for (const frame of frames) {
+      cursor = receive(frame, cursor, status);
+      progress(cursor);
+    }
+  }
+  return cursor;
 }
 
 function receive(frame: string, cursor: string, status: HTMLElement): string {

@@ -60,3 +60,23 @@ test.each(["http://127.0.0.1:7733", "https://titan.example.com"])(
     });
   },
 );
+
+test.each(["http://127.0.0.1:7733", "https://titan.example.com"])(
+  "keeps T3 Code registration and configuration in the pinned format: %s",
+  (origin) => {
+    const result = mcpClientSetup({ client: "t3code", origin });
+    expect(result.registration).toEqual([
+      "bun",
+      "run",
+      "titan",
+      "client-install",
+      "t3code",
+      origin,
+      "<project-folder>",
+      "<profile-home>",
+    ]);
+    expect(result.configuration).toEqual({
+      mcpServers: { titan: { url: `${origin}/mcp` } },
+    });
+  },
+);

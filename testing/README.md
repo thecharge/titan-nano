@@ -51,7 +51,7 @@ Producer: `package-testing`.
 - Local and container file startup cases removed their own workspaces after source and child process shutdown.
 - This is a workspace integration check. Full release and installed-package checks remain separate.
 
-Runtime: Bun 1.3.10.
+Runtime: Bun 1.4.5.
 
 Input SHA-256: `ce1641eebddf3fa43bbefcc8615ab60c94b9a209c41d951e76ba963531259978`.
 

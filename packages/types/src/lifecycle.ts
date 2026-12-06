@@ -20,7 +20,10 @@ export const SavedInstallationSchema = z.strictObject({
   installationId: z.uuid(),
   databaseUrl: z
     .url()
-    .refine((value) => ServerSettings.postgresProtocols.has(new URL(value).protocol)),
+    .refine(
+      (value) =>
+        URL.canParse(value) && ServerSettings.postgresProtocols.has(new URL(value).protocol),
+    ),
   workspaceId: z.uuid(),
   identityId: z.uuid(),
   workspaceName: z.string().min(1).max(160),
@@ -41,7 +44,10 @@ export const DoctorSchema = z.strictObject({
 export const BootstrapEnvironmentSchema = z.strictObject({
   databaseUrl: z
     .url()
-    .refine((value) => ServerSettings.postgresProtocols.has(new URL(value).protocol))
+    .refine(
+      (value) =>
+        URL.canParse(value) && ServerSettings.postgresProtocols.has(new URL(value).protocol),
+    )
     .optional(),
   port: z.coerce.number().int().positive().max(65535),
   databasePort: z.coerce.number().int().positive().max(65535),

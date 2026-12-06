@@ -6,22 +6,6 @@ import { closeBrowser } from "./browser.ts";
 import { newPerson } from "./people-input.ts";
 import { api } from "./server-client.ts";
 
-export const accessibilityCases = [
-  { view: "access", theme: "light", width: 1440 },
-  { view: "access", theme: "dark", width: 320 },
-  { view: "skill", theme: "light", width: 1440 },
-  { view: "skill", theme: "dark", width: 320 },
-  { view: "workflow", theme: "light", width: 320 },
-  { view: "persona", theme: "dark", width: 1440 },
-  { view: "knowledge", theme: "light", width: 1440 },
-  { view: "settings", theme: "dark", width: 320 },
-  { view: "about", theme: "light", width: 320 },
-  { view: "telemetry", theme: "dark", width: 1440 },
-  { view: "docs", theme: "light", width: 320 },
-  { view: "people", theme: "light", width: 1440 },
-  { view: "people", theme: "dark", width: 320 },
-];
-
 export async function accessibilityAudit(
   base: URL,
   view: string,
@@ -53,7 +37,7 @@ export async function accessibilityAudit(
       url.searchParams.set("id", record.id);
     } else {
       url.searchParams.set("view", view);
-      if (view === "people") url.searchParams.set("id", await accessiblePerson(base));
+      await selectAccessiblePerson(url, base, view);
     }
     await page.goto(url.href);
     await page.waitForSelector('html[data-dashboard-ready="true"]');
@@ -204,4 +188,8 @@ async function auditFaults(page: Page) {
     .withRules(["button-name", "color-contrast"])
     .analyze();
   return result.violations.map((rule) => rule.id).sort();
+}
+
+async function selectAccessiblePerson(url: URL, base: URL, view: string): Promise<void> {
+  if (view === "people") url.searchParams.set("id", await accessiblePerson(base));
 }

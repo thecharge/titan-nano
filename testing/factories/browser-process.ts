@@ -1,5 +1,6 @@
 import { readResponseBytes } from "@titan/streams";
 import type * as accessibility from "./accessibility.ts";
+import type * as artifacts from "./artifact-browser.ts";
 import type * as accounts from "./auth-browser.ts";
 import type * as authoring from "./authoring-browser.ts";
 import type * as components from "./component-browser.ts";
@@ -12,6 +13,7 @@ import type * as settings from "./dashboard-settings.ts";
 import { workspaceRoot } from "./paths.ts";
 import type * as people from "./people-browser.ts";
 import type * as privacy from "./privacy-browser.ts";
+import type * as projects from "./project-browser.ts";
 import type * as runs from "./run-browser.ts";
 import type * as support from "./support-browser.ts";
 
@@ -41,6 +43,38 @@ async function runBrowser<T>(name: string, base: URL, args: readonly unknown[]):
     child.kill();
     await child.exited;
   }
+}
+export function artifactRootBrowser(
+  base: URL,
+  narrow: boolean,
+  directory: string,
+  projectId: string | null,
+  refused: boolean,
+) {
+  return runBrowser<Awaited<ReturnType<typeof artifacts.artifactRootBrowser>>>(
+    "artifact-root",
+    base,
+    [narrow, directory, projectId, refused],
+  );
+}
+export function artifactMetadataBrowser(
+  base: URL,
+  narrow: boolean,
+  id: string,
+  rootId: string,
+  projectId: string | null,
+) {
+  return runBrowser<Awaited<ReturnType<typeof artifacts.artifactMetadataBrowser>>>(
+    "artifact-metadata",
+    base,
+    [narrow, id, rootId, projectId],
+  );
+}
+export function projectsBrowser(base: URL, narrow: boolean, memberId: string) {
+  return runBrowser<Awaited<ReturnType<typeof projects.projectsBrowser>>>("projects", base, [
+    narrow,
+    memberId,
+  ]);
 }
 export function dashboardJourney(base: URL, kind: string, narrow: boolean) {
   return runBrowser<Awaited<ReturnType<typeof catalog.dashboardJourney>>>("journey", base, [

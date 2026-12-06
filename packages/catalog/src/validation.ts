@@ -27,6 +27,7 @@ export function digest(value: unknown): string {
 export function checkWorkflow(workflow: Workflow): void {
   const keys = new Set(workflow.steps.map((step) => step.key));
   if (keys.size !== workflow.steps.length) failDependencies();
+  for (const step of workflow.steps) checkStepChallengers(step.persona, step.challengers);
   let pending = workflow.steps;
   const completed = new Set<string>();
   while (pending.length > 0) {
@@ -35,6 +36,16 @@ export function checkWorkflow(workflow: Workflow): void {
     for (const step of ready) completed.add(step.key);
     pending = pending.filter((step) => !completed.has(step.key));
   }
+}
+
+function checkStepChallengers(
+  persona: PinnedReference | null,
+  challengers?: readonly PinnedReference[],
+): void {
+  if (!challengers || challengers.length === 0) return;
+  const ids = new Set(challengers.map((entry) => entry.id));
+  if (ids.size !== challengers.length || (persona !== null && ids.has(persona.id)))
+    throw new CatalogError(ErrorCode.dependencies, CatalogMessages.selfChallenge);
 }
 
 export function dependencies(content: CatalogContent): CatalogDependency[] {
@@ -52,15 +63,20 @@ export function dependencies(content: CatalogContent): CatalogDependency[] {
     return content.skills.map((ref) => ({ ...ref, kind: CatalogKind.skill }));
   }
   checkWorkflow(content);
-  return content.steps.flatMap((step) => workflowReferences(step.skill, step.persona));
+  return content.steps.flatMap((step) =>
+    workflowReferences(step.skill, step.persona, step.challengers),
+  );
 }
 
 function workflowReferences(
   skill: PinnedReference,
   persona: PinnedReference | null,
+  challengers?: readonly PinnedReference[],
 ): CatalogDependency[] {
   const refs: CatalogDependency[] = [{ ...skill, kind: CatalogKind.skill }];
   if (persona !== null) refs.push({ ...persona, kind: CatalogKind.persona });
+  for (const challenger of challengers ?? [])
+    refs.push({ ...challenger, kind: CatalogKind.persona });
   return refs;
 }
 
@@ -73,6 +89,8 @@ export function checkKnowledgeOwner(
   if (content.ownerId !== ownerId) {
     throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
   }
+  if (content.access && content.access.projectId !== content.projectId)
+    throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
 }
 
 function sharing(content: CatalogContent): string {
@@ -80,6 +98,8 @@ function sharing(content: CatalogContent): string {
     projectId: content.access?.projectId ?? null,
     readers: (content.access?.readers ?? []).toSorted(),
     writers: (content.access?.writers ?? []).toSorted(),
+    readerProjects: (content.access?.readerProjects ?? []).toSorted(),
+    writerProjects: (content.access?.writerProjects ?? []).toSorted(),
     knowledgeProject: content.kind === CatalogKind.knowledge ? content.projectId : null,
     knowledgeScope: content.kind === CatalogKind.knowledge ? content.scope : null,
   });

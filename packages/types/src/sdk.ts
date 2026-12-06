@@ -11,6 +11,7 @@ import type { OperationSchemas } from "./operations.ts";
 
 export const SdkConfigurationSchema = z.strictObject({
   origin: z.url().refine((value) => {
+    if (!URL.canParse(value)) return false;
     const url = new URL(value);
     const protocol =
       url.protocol === SdkSettings.secureProtocol ||
@@ -32,6 +33,7 @@ export const SdkConfigurationSchema = z.strictObject({
     .max(SdkSettings.maximumRetryDelayMs)
     .default(SdkSettings.retryDelayMs),
   token: z.string().min(1).max(8192).regex(SdkSettings.tokenPattern).optional(),
+  contextId: z.uuid().default(() => crypto.randomUUID()),
   timeoutMs: z.int().positive().max(SdkSettings.maximumTimeoutMs).default(SdkSettings.timeoutMs),
 });
 export const ApiErrorSchema = z.strictObject({ error: z.enum(ErrorCode) });

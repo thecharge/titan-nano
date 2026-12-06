@@ -5,8 +5,9 @@ import {
   EventSettings,
   PeopleOperations,
   PeopleSql,
+  ProjectSql,
 } from "@titan/constants";
-import { CatalogMessages, PeopleMessages } from "@titan/messages";
+import { CatalogMessages, PeopleMessages, ProjectMessages } from "@titan/messages";
 import {
   type Database,
   EventRowsSchema,
@@ -22,6 +23,7 @@ import {
   PersonRowsSchema,
   type PersonUpdate,
   PersonUpdateSchema,
+  ProjectCountRowsSchema,
   RequestIdentitySchema,
   type SubjectBinding,
   SubjectBindingSchema,
@@ -92,6 +94,7 @@ export class PeopleStore {
         bindings: request.bindings,
       };
       await savePerson(transaction, identity, request, record);
+      await keepProjectOwners(transaction, identity.workspaceId, request.identityId);
       await keepReachableOwner(transaction, identity.workspaceId);
       return record;
     });
@@ -143,6 +146,18 @@ export class PeopleStore {
     if (!found) throw new CatalogError(ErrorCode.denied, CatalogMessages.denied);
     return { workspaceId: workspace, identityId: found.identityId };
   }
+}
+
+async function keepProjectOwners(
+  transaction: Transaction,
+  workspaceId: string,
+  identityId: string,
+): Promise<void> {
+  const rows = ProjectCountRowsSchema.parse(
+    await transaction.unsafe(ProjectSql.strandedOwners, [workspaceId, identityId]),
+  );
+  if (rows[0]?.count !== 0)
+    throw new CatalogError(ErrorCode.conflict, ProjectMessages.ownerRequired);
 }
 
 async function owner(transaction: Transaction, identity: Identity): Promise<void> {

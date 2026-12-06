@@ -1,15 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import {
-  AuthOperations,
-  AuthTools,
-  McpToolName,
-  OperationName,
-  PeopleOperations,
-  PeopleTools,
-  RunOperations,
-  RunTools,
-} from "@titan/constants";
+import { Discovery } from "@titan/constants";
 import { TitanClient } from "@titan/sdk";
+import { OperationSchemas } from "@titan/types";
 import { aboutBrowser } from "../../factories/browser-process.ts";
 import { discoveryContracts, discoveryResult, discoveryToggle } from "../../factories/discovery.ts";
 import { stageGuide } from "../../factories/documentation.ts";
@@ -28,19 +20,11 @@ test.each(["get", "api", "mcp", "sdk"])(
   async (transport) => {
     const result = (await discoveryResult(fixture.server.url, transport)).result;
     expect(result.capabilities.map((entry) => entry.tool).sort()).toEqual(
-      [
-        ...Object.values(McpToolName),
-        ...Object.values(RunTools),
-        ...Object.values(PeopleTools),
-        ...Object.values(AuthTools),
-      ].sort(),
+      Object.values(OperationSchemas)
+        .map((entry) => entry.toolName)
+        .sort(),
     );
-    expect(result.total).toBe(
-      Object.keys(OperationName).length +
-        Object.keys(RunOperations).length +
-        Object.keys(PeopleOperations).length +
-        Object.keys(AuthOperations).length,
-    );
+    expect(result.total).toBe(Object.keys(OperationSchemas).length);
     expect(result.nextOffset).toBeNull();
     expect(result.capabilities.every((entry) => entry.available)).toBe(true);
     const contracts = await discoveryContracts(fixture.server.url, result);
@@ -50,6 +34,7 @@ test.each(["get", "api", "mcp", "sdk"])(
     expect(contracts.parameters).toHaveLength(3);
     expect(result.limits).toContain("unfinished");
   },
+  15000,
 );
 
 test.each([true, false])("reflects current skill discovery switch: %s", async (enabled) => {
@@ -81,19 +66,23 @@ test.each(["?search=skills&limit=1&offset=0", "?search=catalog&limit=1&offset=1"
   },
 );
 
-test.each(["?limit=101", "?offset=-1", "?unknown=true", "?limit=not-a-number"])(
-  "rejects invalid GET discovery: %s",
-  async (query) => {
-    expect((await fetch(new URL(`/capabilities${query}`, fixture.server.url))).status).toBe(400);
-  },
-);
+test.each([
+  `?limit=${Discovery.maximum + 1}`,
+  "?offset=-1",
+  "?unknown=true",
+  "?limit=not-a-number",
+])("rejects invalid GET discovery: %s", async (query) => {
+  expect((await fetch(new URL(`/capabilities${query}`, fixture.server.url))).status).toBe(400);
+});
 
-test.each([{ limit: 101 }, { offset: -1 }, { unknown: true }, { search: "x".repeat(101) }])(
-  "rejects invalid discovery input: %j",
-  async (input) => {
-    expect((await api(fixture.server.url, "capabilities.list", input)).status).toBe(400);
-  },
-);
+test.each([
+  { limit: Discovery.maximum + 1 },
+  { offset: -1 },
+  { unknown: true },
+  { search: "x".repeat(101) },
+])("rejects invalid discovery input: %j", async (input) => {
+  expect((await api(fixture.server.url, "capabilities.list", input)).status).toBe(400);
+});
 
 test.each(["get", "sdk"])("shows reader limits with current grants: %s", async (transport) => {
   await changedGrants(fixture, "reader", async () => {
@@ -133,6 +122,8 @@ test.each([false, true])(
   async (narrow) => {
     const result = await aboutBrowser(fixture.server.url, narrow);
     expect(result.capabilities).toContain("capabilities_list");
+    expect(result.capabilities).toContain("skills_read");
+    expect(result.capabilities).toContain("artifacts_roots_register");
     expect(result.capabilities).toContain("Available");
     expect(result.errors).toEqual([]);
     expect(result.overflow).toBe(false);

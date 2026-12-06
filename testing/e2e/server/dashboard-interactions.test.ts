@@ -5,7 +5,7 @@ import {
   liveInteraction,
   pickerInteraction,
 } from "../../factories/browser-process.ts";
-import { authoringCases, liveCases, pickerCases } from "../../factories/dashboard-interactions.ts";
+import { authoringCases, liveCases, pickerCases } from "../../factories/dashboard-cases.ts";
 import { nativeDashboardProcess } from "../../factories/dashboard-process.ts";
 import { stageGuide } from "../../factories/documentation.ts";
 import { serverFixture } from "../../factories/server.ts";

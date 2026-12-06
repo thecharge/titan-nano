@@ -53,7 +53,13 @@ Seven documentation mutations check source, output, and image hashes. They also 
 
 Five item writer mutations check sharing, knowledge ownership, removed grants, repeated writes, and locks during access changes. Two telemetry index mutations remove the workspace index or move its workspace field behind its sequence.
 
-The complete command runs every registered mutation. You can run its six groups separately:
+Nine project mutations check private space, the current item project, reader writes, run ownership, and the active connection limit. They also check context scope, history identity, and selected projects for creation and writes.
+
+Eleven artifact mutations check received and saved checksums, byte limits, bounded writes, and source buffer copies. They also check exclusive creation, read-only access, and symbolic and hard link refusal.
+
+Five run mutations check unique input limits, nested inputs, the visible page size, and the next page. Their reports use the `run-input-mutation` and `run-paging-mutation` names.
+
+The complete command runs every registered mutation. You can run these groups separately:
 
 ```bash
 bun run test:mutation base
@@ -62,8 +68,12 @@ bun run test:mutation parallel-work
 bun run test:mutation documentation-package
 bun run test:mutation item-writers
 bun run test:mutation telemetry-index
+bun run test:mutation project-spaces
+bun run test:mutation artifact-storage
+bun run test:mutation run-boundaries
+bun run test:mutation run-guards
 ```
 
-The end-to-end producer checks all six groups. Each group retains its own command time limit. No build error or timeout counts as a killed mutation.
+The end-to-end producer checks every group. Each group retains its own command time limit. No build error or timeout counts as a killed mutation.
 
 {{results}}

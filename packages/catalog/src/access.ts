@@ -1,4 +1,11 @@
-import { AccessRole, AuthMode, AuthSql, CatalogSql, ErrorCode } from "@titan/constants";
+import {
+  AccessRole,
+  AuthMode,
+  AuthSql,
+  CatalogSql,
+  ErrorCode,
+  ProjectSettings,
+} from "@titan/constants";
 import { CatalogMessages } from "@titan/messages";
 import {
   type CatalogRecord,
@@ -49,6 +56,7 @@ export async function read(
     id,
     revision,
     identity.identityId,
+    identity.contextId ?? ProjectSettings.defaultContext,
   ]);
   const result = CatalogRowsSchema.parse(rows)[0];
   if (result === undefined) throw new CatalogError(ErrorCode.missing, CatalogMessages.missing);
