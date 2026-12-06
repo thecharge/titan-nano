@@ -30,6 +30,8 @@ let orgsAdaptersChecked = false;
 let ergonomicsChecked = false;
 let platformChecked = false;
 let verificationChecked = false;
+let workflowChainChecked = false;
+let federationTransportChecked = false;
 let refusedChecked = 0;
 let checked: Awaited<ReturnType<typeof mutationCommand>> | undefined;
 test.each(mutationFailureCases)(
@@ -145,6 +147,16 @@ test("checks verification proof gates, skill guide digests, and telemetry baggag
   expect(result.actual).toEqual(result.expected);
   verificationChecked = true;
 }, 180000);
+test("checks composable workflow chain, input mapping, and external MCP JSON-RPC mutations through the public command", async () => {
+  const result = await selectedMutationCommand("workflow-chain");
+  expect(result.actual).toEqual(result.expected);
+  workflowChainChecked = true;
+}, 180000);
+test("checks live Titan-to-Titan federation transport privacy and revocation mutations through the public command", async () => {
+  const result = await selectedMutationCommand("federation-transport");
+  expect(result.actual).toEqual(result.expected);
+  federationTransportChecked = true;
+}, 180000);
 test("checks documentation package mutations through the public command", async () => {
   const result = await selectedMutationCommand("documentation-package");
   expect(result.actual).toEqual(result.expected);
@@ -179,6 +191,8 @@ test("runs dashboard mutations through the public command and generates its guid
   expect(ergonomicsChecked).toBe(true);
   expect(platformChecked).toBe(true);
   expect(verificationChecked).toBe(true);
+  expect(workflowChainChecked).toBe(true);
+  expect(federationTransportChecked).toBe(true);
   expect(refusedChecked).toBe(mutationFailureCases.length);
   const result = await mutationCommand();
   checked = result;

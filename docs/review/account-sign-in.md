@@ -14,7 +14,7 @@ The account ID is the token's `sub` field. The server URL is its `iss` field. Th
 
 Titan checks the owner token against the proposed rules before it saves them. The token's account must map to an active owner in this workspace. Titan does not save that proof token in the rule history. If the token belongs to your current account, the dashboard signs you in after saving. If it belongs to another owner, that person must sign in.
 
-![Sign-in settings](./images/dashboard-access-1440.png)
+![Sign-in settings](images/dashboard-access-1440.png)
 
 ## Connect a client
 
@@ -44,7 +44,7 @@ Create the next owner and link that person's account. Save sign-in rules again w
 
 Local mode keeps the installation owner available. Titan refuses to remove that owner while local mode is active. Returning to local mode requires that same installation owner to remain active with the owner role. Restarting account mode retains the saved installation identity and the transferred account access. Changing the configured installation identity does not take over a workspace.
 
-![Narrow sign-in settings](./images/dashboard-access-390.png)
+![Narrow sign-in settings](images/dashboard-access-390.png)
 
 ## Current limits
 

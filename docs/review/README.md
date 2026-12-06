@@ -1,8 +1,36 @@
 # Titan v2 review gallery and E2E guides
 
-This folder holds all 45 end-to-end generated guides and 47 browser screenshots from the Titan v2 review branch. Every guide keeps its test results and SHA-256 input provenance. Every image and Mermaid diagram renders directly on GitHub.
+This folder holds all 48 verified guides (3 product walkthroughs and 45 E2E-staged guides) and 53 browser screenshots from the Titan v2 review branch. Every guide keeps its test results and SHA-256 input provenance. Every image and Mermaid diagram renders directly on GitHub.
 
-## Live UX and 24-layer QA screenshots
+## Product walkthrough guides
+
+| Guide                                                           | What it proves                                                                                                         | File                                                             |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Composable workflows (5 APIs, 3 MCPs, script, template)         | Live DAG chaining 5 HTTP APIs, 3 JSON-RPC 2.0 MCP servers, Bun script execution, and template rendering                | [composable-workflows.md](./composable-workflows.md)             |
+| Automations, schedules, triggers, and recovery                  | Interactive cron and interval schedules, live local and UTC previews, mocked email triggers, emulation, and DLQ replay | [automations-and-schedules.md](./automations-and-schedules.md)   |
+| Multiplayer coordination, provider adapters, and MCP federation | Challenged runs, problem board posting, GitHub/GitLab/Jira/Slack adapters, executors, orgs, and federated Titan nodes  | [multiplayer-and-federation.md](./multiplayer-and-federation.md) |
+
+## Live UX, composable workflow, automation, federation, and 24-layer QA screenshots
+
+### Overview and architecture diagram (with upper-left version badge)
+
+![Live Overview architecture diagram](./images/live-overview-1440.png)
+
+### Composable workflow DAG (5 APIs, 3 MCP servers, script, and template)
+
+![Workflow DAG chaining 5 APIs, 3 MCP servers, a script, and a template](./images/live-workflow-chain-1440.png)
+
+![Executed workflow run showing chained outputs](./images/live-workflow-chain-run-1440.png)
+
+### Interactive Automations, Schedules, Previews, Signals, and Emulation
+
+![Interactive Automations and Schedules controls with live upcoming preview](./images/live-automations-1440.png)
+
+### Interactive Provider Adapters and Organizations + MCP Federation
+
+![Interactive Provider Adapters registration and revocation view](./images/live-adapters-1440.png)
+
+![Interactive Organizations and MCP Federation nodes and shared graph view](./images/live-orgs-federation-1440.png)
 
 ### Grouped 20-view dashboard sidebar
 

@@ -126,6 +126,7 @@ export const PackageOutputMessage = {
   timeout: "The package command exceeded its time limit.",
 } as const;
 
+export * from "./adapter-kits.ts";
 export * from "./adapters.ts";
 export * from "./admission.ts";
 export * from "./artifact-dashboard.ts";

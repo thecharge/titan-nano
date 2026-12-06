@@ -2,6 +2,7 @@ import {
   Component,
   ComponentJobState,
   ComponentRuntimeLimits,
+  RunChainSettings,
   ScriptExecutionStatus,
 } from "@titan/constants";
 import type { ComponentDispatchOutcome } from "@titan/types";
@@ -25,8 +26,17 @@ export async function dispatchComponent(
       error: ok ? null : result.stderr,
     };
   }
-  if (connectionType === Component.api || connectionType === Component.mcpHttp) {
-    return dispatchHttpComponent(endpoint, routeKey, payload, timeoutMs);
+  if (connectionType === Component.api) {
+    return dispatchHttpComponent(endpoint, routeKey, payload, timeoutMs, false);
+  }
+  if (connectionType === Component.mcpHttp) {
+    return dispatchHttpComponent(
+      endpoint,
+      routeKey,
+      mcpCallBody(routeKey, payload),
+      timeoutMs,
+      true,
+    );
   }
   return {
     state: ComponentJobState.failed,
@@ -35,20 +45,41 @@ export async function dispatchComponent(
   };
 }
 
+function mcpCallBody(toolName: string, payload: string): string {
+  const parsed = parseArguments(payload);
+  return JSON.stringify({
+    jsonrpc: RunChainSettings.jsonRpcVersion,
+    id: 1,
+    method: RunChainSettings.mcpToolMethod,
+    params: { name: toolName, arguments: parsed },
+  });
+}
+
+function parseArguments(payload: string): unknown {
+  try {
+    return JSON.parse(payload);
+  } catch {
+    return { input: payload };
+  }
+}
+
 async function dispatchHttpComponent(
   endpoint: string,
   routeKey: string,
-  payload: string,
+  body: string,
   timeoutMs: number,
+  mcp: boolean,
 ): Promise<ComponentDispatchOutcome> {
   try {
+    const headers: Record<string, string> = {
+      [ComponentRuntimeLimits.contentTypeHeader]: ComponentRuntimeLimits.jsonMime,
+      [ComponentRuntimeLimits.routeHeader]: routeKey,
+    };
+    if (mcp) headers[RunChainSettings.acceptHeader] = RunChainSettings.mcpAccept;
     const reply = await fetch(endpoint, {
       method: ComponentRuntimeLimits.postMethod,
-      headers: {
-        [ComponentRuntimeLimits.contentTypeHeader]: ComponentRuntimeLimits.jsonMime,
-        [ComponentRuntimeLimits.routeHeader]: routeKey,
-      },
-      body: payload,
+      headers,
+      body,
       signal: AbortSignal.timeout(timeoutMs),
     });
     const text = await reply.text();

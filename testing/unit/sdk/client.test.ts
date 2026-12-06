@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { TitanClient, TitanClientError } from "@titan/sdk";
+import { type OperationKey, TitanClient, TitanClientError } from "@titan/sdk";
 import { SdkConfigurationSchema } from "@titan/types";
 import {
   sdkDeadline,
@@ -84,4 +84,13 @@ test.each([false, true])("SDK completes bounded reads, stream=%s", async (stream
 
 test.each([false, true])("SDK aborts stalled reads, stream=%s", async (stream) => {
   await expect(sdkDeadline(stream, true)).rejects.toMatchObject({ name: "AbortError" });
+});
+
+test("SDK rejects an unknown operation with checked TitanClientError", async () => {
+  const client = new TitanClient({ origin: "http://127.0.0.1:7733" });
+  const badOp = "catalog.unknown" as unknown as OperationKey;
+  await expect(client.call(badOp, {} as never)).rejects.toMatchObject({
+    code: "INVALID_INPUT",
+    status: 0,
+  });
 });

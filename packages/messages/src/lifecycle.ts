@@ -33,7 +33,7 @@ export const LifecycleMessages = {
   duplicate:
     "Another Titan already uses this address. Check its about reply before choosing a different port.",
   scope:
-    "Local checks cover this running installation, 201 operations, 24 QA layers, and 6 formal models. External host, Kubernetes, TLS, and legal review remain open.",
+    "Local checks cover this running installation, 203 operations, 24 QA layers, and 6 formal models. External host, Kubernetes, TLS, and legal review remain open.",
 } as const;
 
 export function dashboardAbout(
@@ -44,6 +44,16 @@ export function dashboardAbout(
   activity: string,
 ): string {
   return `<section class="panel" aria-label="About Titan"><h2>About Titan</h2><p>Version: ${version}</p><p><a href="${url}">Open the dashboard</a></p><p>Status: ${status}</p><h3>Database and access</h3><p>${database}</p><h3>Activity and logs</h3><p>${activity}</p><p>Local delivery checks passed on this host. Multi-host, Kubernetes, TLS, and legal checks remain open.</p></section>`;
+}
+
+export function dashboardLiveTelemetry(
+  operationCount: number,
+  activeCapabilities: number,
+  signalCount: number,
+  latestSignalTime: string,
+  exportFailures: number,
+): string {
+  return `<section class="panel" aria-label="Live runtime telemetry"><h2>Live server telemetry</h2><p>Queried directly from PostgreSQL and the active server registry on this request.</p><div class="telemetry-grid"><article class="metric-card"><h3>Registered operations</h3><p class="metric-value">${operationCount}</p><p class="meta">HTTP, SDK, and MCP</p></article><article class="metric-card"><h3>Available capabilities</h3><p class="metric-value">${activeCapabilities}</p><p class="meta">Active for this session</p></article><article class="metric-card"><h3>Recorded signals</h3><p class="metric-value">${signalCount}</p><p class="meta">Latest: ${latestSignalTime}</p></article><article class="metric-card"><h3>Export failures</h3><p class="metric-value">${exportFailures}</p><p class="meta">Since server start</p></article></div></section>`;
 }
 
 export function dashboardQualityCard(

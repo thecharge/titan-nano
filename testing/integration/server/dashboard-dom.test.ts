@@ -142,3 +142,14 @@ test.each(["live-overflow", "live-frame-overflow"])(
     expect(result.cursor).toBeNull();
   },
 );
+
+test("workflow studio toggles step kinds, input mapping, and upstream dependency pills", async () => {
+  const result = await dashboardDom("workflow-studio");
+  const parsed = JSON.parse(result.value);
+  expect(parsed.content.steps[0].stepKind).toBe("component");
+  expect(parsed.content.steps[1].stepKind).toBe("template");
+  expect(parsed.content.steps[1].after).toEqual(["fetch_api"]);
+  expect(parsed.content.steps[1].inputMapping).toEqual({
+    status: "{{steps.fetch_api.output}}",
+  });
+});

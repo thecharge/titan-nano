@@ -30,7 +30,7 @@ Edit a skill's instructions, a persona's goal, or a knowledge note. Select text 
 Read the **latest saved version**.
 ```
 
-![Markdown controls and draft preview](./images/dashboard-editor.png)
+![Markdown controls and draft preview](images/dashboard-editor.png)
 
 Workflow steps also update their diagram before saving. Add a step, name it, and choose a saved skill version. An optional persona has its own picker. Open **Choose a saved skill** or **Choose a saved persona**. Enter a title filter and select **Find items**. Use **Next items** to continue. Selecting an item fills its ID and exact version.
 

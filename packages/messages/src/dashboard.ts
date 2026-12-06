@@ -2,13 +2,14 @@ import { escapeDashboard } from "./html.ts";
 
 export { escapeDashboard } from "./html.ts";
 
-import { Authoring, CatalogKind } from "@titan/constants";
+import { Authoring, CatalogKind, ServerSettings } from "@titan/constants";
 import { AuthoringMessages } from "./authoring.ts";
 import { componentDraft, componentFields } from "./components.ts";
 import { highlightDashboard } from "./markdown.ts";
 
 export const DashboardMessages = {
   title: "Titan workspace",
+  overview: "Overview",
   catalog: "Your workspace",
   telemetry: "Activity and logs",
   docs: "Documentation",
@@ -86,7 +87,26 @@ export function dashboardPage(
   workspace: string,
   identity: string,
 ): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeDashboard(title)} / Titan</title><link rel="stylesheet" href="/dashboard.css"><script src="/dashboard.js" defer></script></head><body><a class="skip" href="#content">Skip to content</a><div class="shell"><aside class="side"><a class="brand" href="/dashboard">titan/</a><p class="credit">by <a href="https://sndv.xyz" target="_blank" rel="noopener noreferrer">Radoslav Sandov</a></p><p class="workspace-caption">Your shared workspace</p><button type="button" class="menu-toggle" data-menu-toggle aria-controls="workspace-menu" aria-expanded="true"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Menu</button><nav id="workspace-menu" aria-label="Workspace">${navigation}</nav><p class="workspace-caption">Skills and knowledge stay in Titan.</p></aside><main id="content" tabindex="-1"><header class="top"><div><div class="eyebrow">Titan nano / v2</div><h1>${escapeDashboard(title)}</h1></div><span class="tag">Local delivery verified</span></header><details class="notice" aria-label="Delivery status"><summary>Local v2 checks passed. External host checks remain open.</summary><p>These views persist drafts, runs, scripts, campaigns, specs, problem boards, automations, and telemetry in PostgreSQL. Saved knowledge has not been checked.</p><p>Multi-host macOS, Windows, live Kubernetes, TLS ingress, and external legal review remain open before public release.</p></details>${dashboardLiveStatus()}${content}<footer><section aria-label="About"><strong>About</strong><p>titan/<br>by <a href="https://sndv.xyz" target="_blank" rel="noopener noreferrer">Radoslav Sandov</a></p></section><details><summary>Connection details</summary><dl><dt>Workspace</dt><dd>${escapeDashboard(workspace)}</dd><dt>User</dt><dd>${escapeDashboard(identity)}</dd><dt>Loaded</dt><dd>${escapeDashboard(new Date().toISOString())}</dd></dl><p>Saved items stay on screen while you edit. Reload to read later changes.</p></details><a href="/openapi.json">API reference</a> / <a href="/dashboard?view=telemetry">Activity and logs</a></footer></main></div></body></html>`;
+  const shortVersion = ServerSettings.version.split("+")[0] ?? ServerSettings.version;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeDashboard(title)} / Titan</title><link rel="stylesheet" href="/dashboard.css"><script src="/dashboard.js" defer></script></head><body><a class="skip" href="#content">Skip to content</a><div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard?view=overview">titan/</a><span class="version-pill" title="${escapeDashboard(ServerSettings.version)}">v${escapeDashboard(shortVersion)}</span></div><p class="credit">by <a href="https://sndv.xyz" target="_blank" rel="noopener noreferrer">Radoslav Sandov</a></p><p class="workspace-caption">Your shared workspace</p><button type="button" class="menu-toggle" data-menu-toggle aria-controls="workspace-menu" aria-expanded="true"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Menu</button><nav id="workspace-menu" aria-label="Workspace">${navigation}</nav><p class="workspace-caption">Skills and knowledge stay in Titan.</p></aside><main id="content" tabindex="-1"><header class="top"><div><div class="eyebrow">Titan nano / v2</div><h1>${escapeDashboard(title)}</h1></div><span class="tag">v${escapeDashboard(shortVersion)}</span></header><details class="notice" aria-label="Delivery status"><summary>Local v2 runtime active. Read checks and open release items.</summary><p>These views persist drafts, runs, scripts, components, automations, schedules, campaigns, specs, problem boards, and telemetry in PostgreSQL. Saved knowledge has not been checked.</p><p>Physical macOS, Windows, live Kubernetes, TLS ingress, and legal review remain open before public release.</p></details>${dashboardLiveStatus()}${content}<footer><section aria-label="About"><strong>About</strong><p>titan/<br>by <a href="https://sndv.xyz" target="_blank" rel="noopener noreferrer">Radoslav Sandov</a></p></section><details><summary>Connection details</summary><dl><dt>Workspace</dt><dd>${escapeDashboard(workspace)}</dd><dt>User</dt><dd>${escapeDashboard(identity)}</dd><dt>Version</dt><dd>${escapeDashboard(ServerSettings.version)}</dd><dt>Loaded</dt><dd>${escapeDashboard(new Date().toISOString())}</dd></dl><p>Saved items stay on screen while you edit. Reload to read later changes.</p></details><a href="/openapi.json">API reference</a> / <a href="/dashboard?view=telemetry">Activity and logs</a></footer></main></div></body></html>`;
+}
+
+export function dashboardOverview(
+  version: string,
+  operationCount: number,
+  qaLayerCount: number,
+): string {
+  const diagram = [
+    "flowchart LR",
+    '  K["Knowledge & Skills"] --> W["Workflows (DAG)"]',
+    '  C["Components (APIs & MCPs)"] --> W',
+    '  S["Scripts & Templates"] --> W',
+    '  A["Automations & Schedules"] --> R["Workflow Runs & Tasks"]',
+    "  W --> R",
+    '  R --> B["Campaigns, Specs & Boards"]',
+    '  B --> F["Multiplayer & MCP Federation"]',
+  ].join("\n");
+  return `<section class="panel article" aria-label="How Titan works"><h2>How Titan v2 works</h2><p>Titan version <code>${escapeDashboard(version)}</code> runs ${operationCount} shared operations over HTTP, MCP, CLI, SDK, and this dashboard backed by PostgreSQL, with ${qaLayerCount} enforced quality and SAST layers.</p><div class="mermaid" tabindex="0" role="img" aria-label="Titan architecture diagram">${escapeDashboard(diagram)}</div><details class="source"><summary>Diagram source</summary><pre tabindex="0"><code>${escapeDashboard(diagram)}</code></pre></details><div class="overview-grid"><article class="qa-card"><h3>1. Authoring building blocks</h3><p>Save versioned <a href="/dashboard?kind=knowledge">Knowledge</a>, <a href="/dashboard?kind=skill">Skills</a>, <a href="/dashboard?kind=persona">Personas</a>, <a href="/dashboard?kind=script">Scripts</a>, <a href="/dashboard?kind=template">Templates</a>, and <a href="/dashboard?kind=component">Components</a> (external HTTP APIs and external MCP servers).</p></article><article class="qa-card"><h3>2. Composable workflows</h3><p>Chain APIs, external MCP servers, scripts, templates, and harness skills into a directed acyclic graph in <a href="/dashboard?kind=workflow">Workflows</a>. Map upstream step outputs with <code>{{steps.key.output}}</code>.</p></article><article class="qa-card"><h3>3. Runs and tasks</h3><p>Start a pinned workflow in <a href="/dashboard?view=runs">Workflow runs</a>. Automated API, MCP, script, and template steps execute in order; harness tasks are claimed with leases and reviewed independently.</p></article><article class="qa-card"><h3>4. Automations and schedules</h3><p>Bind scripts, workflows, or harness jobs to cron, interval, or event triggers in <a href="/dashboard?view=automations">Automations</a>. Preview upcoming local and UTC runs, emulate dry runs, and inspect run history.</p></article><article class="qa-card"><h3>5. Multiplayer and boards</h3><p>Coordinate people and agents with <a href="/dashboard?view=campaigns">Campaigns</a>, <a href="/dashboard?view=specs">Specifications</a>, <a href="/dashboard?view=boards">Problem boards</a>, and <a href="/dashboard?view=steering">Live steering</a>.</p></article><article class="qa-card"><h3>6. Adapters and MCP federation</h3><p>Connect external providers in <a href="/dashboard?view=adapters">Adapters</a>, register harness <a href="/dashboard?view=executors">Executors</a>, replay failed jobs in <a href="/dashboard?view=reliability">Recovery</a>, and federate Titan servers in <a href="/dashboard?view=orgs">Organizations</a>.</p></article></div></section>`;
 }
 
 export function dashboardCatalogBody(
@@ -249,22 +269,116 @@ function referenceFields(row: Record<string, unknown>): string {
   );
 }
 function stepFields(row: Record<string, unknown>): string {
+  const stepKind = typeof row.stepKind === "string" ? row.stepKind : "harness";
   const skill = row.skill as Record<string, unknown> | undefined;
   const persona = row.persona as Record<string, unknown> | undefined;
+  const component = row.component as Record<string, unknown> | undefined;
+  const script = row.script as Record<string, unknown> | undefined;
+  const template = row.template as Record<string, unknown> | undefined;
+  const mapping =
+    row.inputMapping && typeof row.inputMapping === "object"
+      ? Object.entries(row.inputMapping as Record<string, unknown>)
+          .map(([key, value]) => `${key}=${String(value)}`)
+          .join("\n")
+      : "";
+  const kindOptions = [
+    ["harness", "Harness skill step"],
+    ["component", "API or MCP component"],
+    ["script", "Saved script"],
+    ["template", "Message template"],
+  ]
+    .map(
+      ([value, label]) =>
+        `<option value="${value}"${stepKind === value ? " selected" : ""}>${label}</option>`,
+    )
+    .join("");
   return (
     builderInput("key", "Step name", row.key) +
+    `<label>Step kind<select data-part="stepKind" data-step-kind aria-label="Step kind">${kindOptions}</select></label>` +
+    `<div class="step-section" data-step-section="harness"${stepKind === "harness" ? "" : " hidden"}>` +
     builderInput("skillId", "Skill ID", skill?.id) +
-    builderInput("skillRevision", "Skill version", skill?.revision) +
+    builderInput("skillRevision", "Skill version", skill?.revision ?? 1) +
     dashboardPicker("skill", "skillId", "skillRevision") +
     builderInput("personaId", "Persona ID (optional)", persona?.id) +
     builderInput("personaRevision", "Persona version", persona?.revision) +
     dashboardPicker("persona", "personaId", "personaRevision") +
+    `</div>` +
+    `<div class="step-section" data-step-section="component"${stepKind === "component" ? "" : " hidden"}>` +
+    builderInput("componentId", "Component ID", component?.id) +
+    builderInput("componentRevision", "Component version", component?.revision ?? 1) +
+    dashboardPicker("component", "componentId", "componentRevision") +
+    builderInput("route", "Component route (optional)", row.route) +
+    `</div>` +
+    `<div class="step-section" data-step-section="script"${stepKind === "script" ? "" : " hidden"}>` +
+    builderInput("scriptId", "Script ID", script?.id) +
+    builderInput("scriptRevision", "Script version", script?.revision ?? 1) +
+    dashboardPicker("script", "scriptId", "scriptRevision") +
+    `</div>` +
+    `<div class="step-section" data-step-section="template"${stepKind === "template" ? "" : " hidden"}>` +
+    builderInput("templateId", "Template ID", template?.id) +
+    builderInput("templateRevision", "Template version", template?.revision ?? 1) +
+    dashboardPicker("template", "templateId", "templateRevision") +
+    `</div>` +
+    `<label>Input mapping (key=value, one per line)<textarea data-part="inputMapping" aria-label="Input mapping">${escapeDashboard(mapping)}</textarea></label>` +
     builderInput(
       "after",
       "Run after (step names, comma separated)",
       Array.isArray(row.after) ? row.after.join(", ") : "",
-    )
+    ) +
+    `<div class="step-studio-pills" data-after-pills role="group" aria-label="Toggle upstream steps"></div>`
   );
+}
+function parseInputMapping(raw: string | undefined): Record<string, string> | undefined {
+  const entries = (raw ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line): [string, string] | null => {
+      const split = line.indexOf("=");
+      return split > 0 ? [line.slice(0, split).trim(), line.slice(split + 1).trim()] : null;
+    })
+    .filter((entry): entry is [string, string] => entry !== null && entry[0].length > 0);
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
+function buildStepRow(row: Record<string, string>) {
+  const after = (row.after ?? "")
+    .split(",")
+    .map((key) => key.trim())
+    .filter(Boolean);
+  const inputMapping = parseInputMapping(row.inputMapping);
+  const mappingPart = inputMapping ? { inputMapping } : {};
+  if (row.stepKind === "component")
+    return {
+      key: row.key,
+      stepKind: "component",
+      component: { id: row.componentId, revision: Number(row.componentRevision) || 1 },
+      route: row.route || null,
+      ...mappingPart,
+      after,
+    };
+  if (row.stepKind === "script")
+    return {
+      key: row.key,
+      stepKind: "script",
+      script: { id: row.scriptId, revision: Number(row.scriptRevision) || 1 },
+      ...mappingPart,
+      after,
+    };
+  if (row.stepKind === "template")
+    return {
+      key: row.key,
+      stepKind: "template",
+      template: { id: row.templateId, revision: Number(row.templateRevision) || 1 },
+      ...mappingPart,
+      after,
+    };
+  return {
+    key: row.key,
+    skill: { id: row.skillId, revision: Number(row.skillRevision) },
+    persona: row.personaId ? { id: row.personaId, revision: Number(row.personaRevision) } : null,
+    ...mappingPart,
+    after,
+  };
 }
 export function dashboardArrayValue(name: string, rows: readonly Record<string, string>[]) {
   if (name === "fields") return rows.map((row) => ({ key: row.key, type: row.type }));
@@ -284,15 +398,7 @@ export function dashboardArrayValue(name: string, rows: readonly Record<string, 
       end: Number(row.end),
     }));
   if (name !== "steps") return rows.map((row) => ({ id: row.id, revision: Number(row.revision) }));
-  return rows.map((row) => ({
-    key: row.key,
-    skill: { id: row.skillId, revision: Number(row.skillRevision) },
-    persona: row.personaId ? { id: row.personaId, revision: Number(row.personaRevision) } : null,
-    after: (row.after ?? "")
-      .split(",")
-      .map((key) => key.trim())
-      .filter(Boolean),
-  }));
+  return rows.map(buildStepRow);
 }
 export function dashboardNewRow(name: string): string {
   if (name === "fields") return JSON.stringify({ key: "field", type: "string" });
@@ -344,6 +450,10 @@ export function dashboardGuideName(id: string): string {
     "report-a-problem": "Report a problem or request a feature",
     "installed-documentation": "Read installed guides",
     "workflow-runs": "Run workflows with connected harnesses",
+    "composable-workflows": "Chain APIs, external MCP servers, scripts, and templates",
+    "provider-adapters": "Connect GitHub, GitLab, Jira, Slack, and custom extensions",
+    "automations-and-schedules": "Run automations, schedules, triggers, and dead-letter recovery",
+    "multiplayer-and-federation": "Coordinate multiplayer reviews and multi-Titan MCP federation",
     "private-catalog-items": "Private items and exact copies",
     "dashboard-catalog": "Use the dashboard",
     "dashboard-interactions": "Editing and live changes",
@@ -361,6 +471,11 @@ export function dashboardGuideName(id: string): string {
     "package-storage": "Package: storage",
     "package-messages": "Package: messages",
     "package-sdk": "Package: sdk",
+    "package-extension-kit": "Package: extension-kit",
+    "package-adapter-github": "Package: adapter-github",
+    "package-adapter-gitlab": "Package: adapter-gitlab",
+    "package-adapter-jira": "Package: adapter-jira",
+    "package-adapter-slack": "Package: adapter-slack",
     "package-catalog": "Package: catalog",
     "package-telemetry": "Package: telemetry",
     "package-server": "Package: server",
@@ -424,6 +539,10 @@ export function dashboardPicker(kind: string, field: string, revision: string): 
 }
 export function dashboardPickerChoice(id: string, revision: number, title: string): string {
   return `<button type="button" class="secondary" data-picker-choice="${escapeDashboard(id)}" data-revision="${revision}">${escapeDashboard(title)} / version ${revision}</button>`;
+}
+
+export function dashboardDatalistOption(value: string, label: string): string {
+  return `<option value="${escapeDashboard(value)}">${escapeDashboard(label)}</option>`;
 }
 
 function dashboardListFilters(kind: string, limit: number, scope?: string): string {

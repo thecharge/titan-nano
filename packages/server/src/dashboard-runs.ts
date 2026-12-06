@@ -12,6 +12,7 @@ import {
   RunState,
   StepState,
   TextSymbol,
+  WorkflowStepKind,
 } from "@titan/constants";
 import {
   dashboardLink,
@@ -131,6 +132,15 @@ function fields(record: RunRecord): string {
     runHidden(RunField.requestKey, crypto.randomUUID())
   );
 }
+function hasAutomatedSteps(record: RunRecord): boolean {
+  if (record.workflow.content.kind !== CatalogKind.workflow) return false;
+  return record.workflow.content.steps.some(
+    (step) =>
+      step.stepKind === WorkflowStepKind.component ||
+      step.stepKind === WorkflowStepKind.script ||
+      step.stepKind === WorkflowStepKind.template,
+  );
+}
 function runFooter(record: RunRecord, identity: Identity): string {
   const parts: string[] = [];
   if (record.deliveryPacket)
@@ -138,6 +148,14 @@ function runFooter(record: RunRecord, identity: Identity): string {
       runDeliverySummary(
         record.deliveryPacket.publicationState,
         record.deliveryPacket.challengeCount,
+      ),
+    );
+  if (active(record) && hasAutomatedSteps(record))
+    parts.push(
+      runAction(
+        RunOperations.executeChain,
+        RunMessages.executeChainLabel,
+        runHidden(RunField.id, record.id) + runHidden(RunField.requestKey, crypto.randomUUID()),
       ),
     );
   if (
@@ -268,7 +286,7 @@ function runSubmissionPayload(name: string, input: Record<string, FormDataEntryV
         .split(RunField.split)
         .filter(Boolean),
     };
-  if (name === RunOperations.stop) return input;
+  if (name === RunOperations.stop || name === RunOperations.executeChain) return input;
   const base = { ...input, expectedRevision: Number(input.expectedRevision) };
   if (name === RunOperations.claim || name === RunOperations.renew)
     return { ...base, leaseSeconds: Number(input.leaseSeconds) };

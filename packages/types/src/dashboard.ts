@@ -48,6 +48,7 @@ export const DashboardQuerySchema = z.strictObject({
   view: z
     .enum([
       ArtifactDashboard.view,
+      DashboardSettings.overview,
       DashboardSettings.catalog,
       DashboardSettings.telemetry,
       DashboardSettings.docs,

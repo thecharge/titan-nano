@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import {
-  AutomationActionKind,
   AutomationLimits,
-  AutomationOperations,
   CampaignLimits,
   CampaignOperations,
+  DashboardControlValues,
+  DashboardSettings,
   ErrorCode,
   IngestionLimits,
   IngestionOperations,
@@ -20,17 +20,17 @@ import {
 } from "@titan/constants";
 import {
   AutomationMessages,
-  automationDetail,
-  automationPage,
-  automationRow,
   boardDetail,
   boardEntryRow,
   boardPage,
   boardRow,
   CampaignMessages,
+  campaignActions,
   campaignDetail,
   campaignPage,
   campaignRow,
+  DashboardMessages,
+  dashboardLink,
   IngestionMessages,
   ingestionDetail,
   ingestionPage,
@@ -38,6 +38,8 @@ import {
   SpaceMessages,
   SpecMessages,
   SteeringMessages,
+  specActions,
+  specBacklogCard,
   specDetail,
   specPage,
   specRow,
@@ -47,9 +49,6 @@ import {
 } from "@titan/messages";
 import type { Telemetry } from "@titan/telemetry";
 import {
-  AutomationListResultSchema,
-  AutomationResultSchema,
-  AutomationRunsListResultSchema,
   BoardListResultSchema,
   BoardResultSchema,
   CampaignListResultSchema,
@@ -59,14 +58,14 @@ import {
   IngestionListResultSchema,
   IngestionResultSchema,
   type OperationDefinition,
-  ScheduleListResultSchema,
   SpecListResultSchema,
   SpecResultSchema,
   SpecTraceResultSchema,
   SteeringListResultSchema,
   SteeringResultSchema,
 } from "@titan/types";
-import { operationsPage, operationsTitle } from "./dashboard-operations.ts";
+import { automationsDashboardPage, automationsDashboardSubmit } from "./dashboard-automations.ts";
+import { operationsPage, operationsSubmit, operationsTitle } from "./dashboard-operations.ts";
 import { findOperation, invoke } from "./registry.ts";
 
 export function workspaceTitle(view: string): string | null {
@@ -88,13 +87,14 @@ export async function workspacePage(
   if (query.view === CampaignLimits.view)
     return campaignsPage(registry, identity, telemetry, query.id);
   if (query.view === SpecLimits.view) return specsPage(registry, identity, telemetry, query.id);
-  if (query.view === SpaceLimits.view) return boardsPage(registry, identity, telemetry, query.id);
+  if (query.view === SpaceLimits.view)
+    return boardsPage(registry, identity, telemetry, query.id, query.after);
   if (query.view === IngestionLimits.view)
     return ingestionViewPage(registry, identity, telemetry, query.id);
   if (query.view === SteeringLimits.view)
     return steeringViewPage(registry, identity, telemetry, query.id);
   if (query.view === AutomationLimits.view)
-    return automationsViewPage(registry, identity, telemetry, query.id);
+    return automationsDashboardPage(registry, identity, telemetry, query.id, query.after);
   return operationsPage(query.view, registry, identity, telemetry);
 }
 
@@ -107,16 +107,28 @@ export async function workspaceSubmit(
 ): Promise<string | null> {
   if (name === CampaignOperations.create)
     return submitCampaignCreate(form, registry, identity, telemetry);
+  if (name === CampaignOperations.approve)
+    return submitCampaignApprove(form, registry, identity, telemetry);
+  if (name === CampaignOperations.control)
+    return submitCampaignControl(form, registry, identity, telemetry);
   if (name === SpecOperations.create) return submitSpecCreate(form, registry, identity, telemetry);
+  if (name === SpecOperations.transition)
+    return submitSpecTransition(form, registry, identity, telemetry);
+  if (name === SpecOperations.backlogCreate)
+    return submitBacklogCreate(form, registry, identity, telemetry);
+  if (name === SpecOperations.backlogDispatch)
+    return submitBacklogDispatch(form, registry, identity, telemetry);
   if (name === SpaceOperations.boardCreate)
     return submitBoardCreate(form, registry, identity, telemetry);
+  if (name === SpaceOperations.boardUpdate)
+    return submitBoardUpdate(form, registry, identity, telemetry);
   if (name === IngestionOperations.submit)
     return submitIngestionCreate(form, registry, identity, telemetry);
   if (name === SteeringOperations.open)
     return submitSteeringCreate(form, registry, identity, telemetry);
-  if (name === AutomationOperations.create)
-    return submitAutomationCreate(form, registry, identity, telemetry);
-  return null;
+  const automation = await automationsDashboardSubmit(form, name, registry, identity, telemetry);
+  if (automation !== null) return automation;
+  return operationsSubmit(form, name, registry, identity, telemetry);
 }
 
 async function campaignsPage(
@@ -152,7 +164,7 @@ async function campaignsPage(
         [selected.budgetSpent, selected.budgetReserved, selected.budgetLimit].join(
           TextSymbol.Colon,
         ),
-        TextSymbol.Empty,
+        campaignActions(selected.id, selected.state, selected.revision),
       )
     : TextSymbol.Empty;
   return campaignPage(rows, detail);
@@ -182,6 +194,13 @@ async function specsPage(
         await invoke(findOperation(registry, SpecOperations.trace), identity, { id }, telemetry),
       ).result
     : null;
+  const backlogHtml = trace
+    ? trace.backlog
+        .map((item) =>
+          specBacklogCard(trace.spec.id, item.id, item.title, item.state, item.rank, item.revision),
+        )
+        .join(TextSymbol.Empty)
+    : TextSymbol.Empty;
   const detail = trace
     ? specDetail(
         trace.spec.title,
@@ -191,7 +210,7 @@ async function specsPage(
         [trace.backlog.length, trace.releases.length, trace.incidents.length].join(
           TextSymbol.Colon,
         ),
-        TextSymbol.Empty,
+        specActions(trace.spec.id, trace.spec.state, trace.spec.revision, backlogHtml),
       )
     : TextSymbol.Empty;
   return specPage(rows, detail);
@@ -202,9 +221,15 @@ async function boardsPage(
   identity: Identity,
   telemetry: Telemetry,
   id?: string,
+  after?: string,
 ): Promise<string> {
   const records = BoardListResultSchema.parse(
-    await invoke(findOperation(registry, SpaceOperations.boardList), identity, {}, telemetry),
+    await invoke(
+      findOperation(registry, SpaceOperations.boardList),
+      identity,
+      { after: after ?? null, limit: DashboardSettings.page },
+      telemetry,
+    ),
   ).result;
   const rows = records
     .map((entry) =>
@@ -216,6 +241,14 @@ async function boardsPage(
       ),
     )
     .join(TextSymbol.Empty);
+  const last = records.at(-1);
+  const next =
+    last && records.length === DashboardSettings.page
+      ? dashboardLink(
+          DashboardMessages.next,
+          SpaceLimits.href + DashboardSettings.afterQuery + last.id,
+        )
+      : TextSymbol.Empty;
   const selected = id
     ? BoardResultSchema.parse(
         await invoke(
@@ -228,6 +261,7 @@ async function boardsPage(
     : null;
   const detail = selected
     ? boardDetail(
+        selected.id,
         selected.title,
         selected.revision,
         selected.entries
@@ -241,10 +275,33 @@ async function boardsPage(
             ),
           )
           .join(TextSymbol.Empty),
-        TextSymbol.Empty,
       )
     : TextSymbol.Empty;
-  return boardPage(rows, detail);
+  return boardPage(rows, detail, next);
+}
+
+async function submitBoardUpdate(
+  form: FormData,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const input = uniqueForm(form);
+  const personaLabel = String(input.personaLabel ?? TextSymbol.Empty).trim() || null;
+  await invoke(
+    findOperation(registry, SpaceOperations.boardUpdate),
+    identity,
+    {
+      requestKey: input.requestKey,
+      id: input.id,
+      expectedRevision: Number(input.expectedRevision),
+      kind: input.kind,
+      personaLabel,
+      content: input.content,
+    },
+    telemetry,
+  );
+  return SpaceLimits.href + SpaceLimits.idQuery + String(input.id);
 }
 
 function uniqueForm(form: FormData): Record<string, FormDataEntryValue> {
@@ -284,6 +341,47 @@ async function submitCampaignCreate(
   return CampaignLimits.href + CampaignLimits.idQuery + record.id;
 }
 
+async function submitCampaignApprove(
+  form: FormData,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const input = uniqueForm(form);
+  await invoke(
+    findOperation(registry, CampaignOperations.approve),
+    identity,
+    {
+      requestKey: input.requestKey,
+      id: input.id,
+      expectedRevision: Number(input.expectedRevision),
+    },
+    telemetry,
+  );
+  return CampaignLimits.href + CampaignLimits.idQuery + String(input.id);
+}
+
+async function submitCampaignControl(
+  form: FormData,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const input = uniqueForm(form);
+  await invoke(
+    findOperation(registry, CampaignOperations.control),
+    identity,
+    {
+      requestKey: input.requestKey,
+      id: input.id,
+      expectedRevision: Number(input.expectedRevision),
+      action: input.action,
+    },
+    telemetry,
+  );
+  return CampaignLimits.href + CampaignLimits.idQuery + String(input.id);
+}
+
 async function submitSpecCreate(
   form: FormData,
   registry: readonly OperationDefinition[],
@@ -305,6 +403,70 @@ async function submitSpecCreate(
     ),
   ).result;
   return SpecLimits.href + SpecLimits.idQuery + record.id;
+}
+
+async function submitSpecTransition(
+  form: FormData,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const input = uniqueForm(form);
+  await invoke(
+    findOperation(registry, SpecOperations.transition),
+    identity,
+    {
+      requestKey: input.requestKey,
+      id: input.id,
+      expectedRevision: Number(input.expectedRevision),
+      action: input.action,
+    },
+    telemetry,
+  );
+  return SpecLimits.href + SpecLimits.idQuery + String(input.id);
+}
+
+async function submitBacklogCreate(
+  form: FormData,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const input = uniqueForm(form);
+  await invoke(
+    findOperation(registry, SpecOperations.backlogCreate),
+    identity,
+    {
+      requestKey: input.requestKey,
+      specId: input.specId,
+      title: input.title,
+      rank: Number(input.rank),
+      rationale: input.rationale,
+    },
+    telemetry,
+  );
+  return SpecLimits.href + SpecLimits.idQuery + String(input.specId);
+}
+
+async function submitBacklogDispatch(
+  form: FormData,
+  registry: readonly OperationDefinition[],
+  identity: Identity,
+  telemetry: Telemetry,
+): Promise<string> {
+  const input = uniqueForm(form);
+  await invoke(
+    findOperation(registry, SpecOperations.backlogDispatch),
+    identity,
+    {
+      requestKey: input.requestKey,
+      id: input.id,
+      expectedRevision: Number(input.expectedRevision),
+      complete: input.complete === DashboardControlValues.truth,
+    },
+    telemetry,
+  );
+  return SpecLimits.href + SpecLimits.idQuery + String(input.specId);
 }
 
 async function submitBoardCreate(
@@ -460,89 +622,4 @@ async function submitSteeringCreate(
     ),
   ).result;
   return SteeringLimits.href + SteeringLimits.idQuery + record.id;
-}
-
-async function automationsViewPage(
-  registry: readonly OperationDefinition[],
-  identity: Identity,
-  telemetry: Telemetry,
-  id?: string,
-): Promise<string> {
-  const records = AutomationListResultSchema.parse(
-    await invoke(findOperation(registry, AutomationOperations.list), identity, {}, telemetry),
-  ).result;
-  const rows = records
-    .map((entry) =>
-      automationRow(
-        entry.title,
-        AutomationLimits.href + AutomationLimits.idQuery + entry.id,
-        entry.enabled,
-        entry.revision,
-        entry.activeRevision,
-      ),
-    )
-    .join(TextSymbol.Empty);
-  const selected = id
-    ? AutomationResultSchema.parse(
-        await invoke(
-          findOperation(registry, AutomationOperations.read),
-          identity,
-          { id },
-          telemetry,
-        ),
-      ).result
-    : null;
-  if (!selected) return automationPage(rows, TextSymbol.Empty);
-  const schedules = ScheduleListResultSchema.parse(
-    await invoke(
-      findOperation(registry, AutomationOperations.scheduleList),
-      identity,
-      { automationId: selected.id },
-      telemetry,
-    ),
-  ).result;
-  const runs = AutomationRunsListResultSchema.parse(
-    await invoke(
-      findOperation(registry, AutomationOperations.runsList),
-      identity,
-      { automationId: selected.id },
-      telemetry,
-    ),
-  ).result;
-  return automationPage(
-    rows,
-    automationDetail(
-      selected.title,
-      selected.purpose,
-      selected.enabled,
-      selected.revision,
-      selected.activeRevision,
-      schedules.length,
-      runs.length,
-    ),
-  );
-}
-
-async function submitAutomationCreate(
-  form: FormData,
-  registry: readonly OperationDefinition[],
-  identity: Identity,
-  telemetry: Telemetry,
-): Promise<string> {
-  const input = uniqueForm(form);
-  const record = AutomationResultSchema.parse(
-    await invoke(
-      findOperation(registry, AutomationOperations.create),
-      identity,
-      {
-        requestKey: input.requestKey,
-        title: input.title,
-        purpose: input.purpose,
-        actionKind: AutomationActionKind.script,
-        targetId: input.targetId,
-      },
-      telemetry,
-    ),
-  ).result;
-  return AutomationLimits.href + AutomationLimits.idQuery + record.id;
 }

@@ -20,7 +20,7 @@ Select Use this project. The current space appears above the page. New drafts us
 
 A project member cannot read private items through membership alone. Share each item with named users or explicit reader or writer projects.
 
-![Project selection on a wide screen](./images/dashboard-projects.png)
+![Project selection on a wide screen](images/dashboard-projects.png)
 
 ## Use the SDK
 
@@ -104,7 +104,7 @@ flowchart TD
   Item --> Deny[Refuse missing access]
 ```
 
-![Project selection on a narrow screen](./images/dashboard-projects-mobile.png)
+![Project selection on a narrow screen](images/dashboard-projects-mobile.png)
 
 ## Recover a run after access changes
 

@@ -60,6 +60,7 @@ import {
 } from "./discovery.ts";
 import { projectOperations } from "./project-operations.ts";
 import { prepareSupport } from "./support.ts";
+import { executeWorkflowChain } from "./workflow-executor.ts";
 import { workspaceOperations } from "./workspace-operations.ts";
 
 export function operations(
@@ -244,6 +245,12 @@ export function operations(
       description: RunMessages.stop,
       ...OperationSchemas[RunOperations.stop],
       execute: (identity, input) => catalog.runs.stop(identity, input),
+    },
+    {
+      name: RunOperations.executeChain,
+      description: RunMessages.executeChain,
+      ...OperationSchemas[RunOperations.executeChain],
+      execute: (identity, input) => executeWorkflowChain(catalog, identity, input),
     },
     {
       name: RunOperations.cancel,

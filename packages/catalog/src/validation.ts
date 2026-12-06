@@ -8,6 +8,7 @@ import type {
   Identity,
   PinnedReference,
   Workflow,
+  WorkflowStep,
 } from "@titan/types";
 
 export class CatalogError extends Error {
@@ -63,19 +64,16 @@ export function dependencies(content: CatalogContent): CatalogDependency[] {
     return content.skills.map((ref) => ({ ...ref, kind: CatalogKind.skill }));
   }
   checkWorkflow(content);
-  return content.steps.flatMap((step) =>
-    workflowReferences(step.skill, step.persona, step.challengers),
-  );
+  return content.steps.flatMap((step) => workflowReferences(step));
 }
 
-function workflowReferences(
-  skill: PinnedReference,
-  persona: PinnedReference | null,
-  challengers?: readonly PinnedReference[],
-): CatalogDependency[] {
-  const refs: CatalogDependency[] = [{ ...skill, kind: CatalogKind.skill }];
-  if (persona !== null) refs.push({ ...persona, kind: CatalogKind.persona });
-  for (const challenger of challengers ?? [])
+function workflowReferences(step: WorkflowStep): CatalogDependency[] {
+  const refs: CatalogDependency[] = [{ ...step.skill, kind: CatalogKind.skill }];
+  if (step.persona !== null) refs.push({ ...step.persona, kind: CatalogKind.persona });
+  if (step.component) refs.push({ ...step.component, kind: CatalogKind.component });
+  if (step.script) refs.push({ ...step.script, kind: CatalogKind.script });
+  if (step.template) refs.push({ ...step.template, kind: CatalogKind.template });
+  for (const challenger of step.challengers ?? [])
     refs.push({ ...challenger, kind: CatalogKind.persona });
   return refs;
 }

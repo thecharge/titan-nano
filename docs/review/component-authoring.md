@@ -52,13 +52,13 @@ flowchart LR
 
 The tests fill named controls for each type on wide and narrow screens.
 
-![API adapter settings](./images/component-api-1440.png)
+![API adapter settings](images/component-api-1440.png)
 
-![MCP server settings](./images/component-mcp-http-1440.png)
+![MCP server settings](images/component-mcp-http-1440.png)
 
-![Local MCP program settings](./images/component-mcp-stdio-1440.png)
+![Local MCP program settings](images/component-mcp-stdio-1440.png)
 
-![Script settings on a narrow screen](./images/component-script-320.png)
+![Script settings on a narrow screen](images/component-script-320.png)
 
 ## Check the limits
 

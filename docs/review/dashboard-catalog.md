@@ -26,11 +26,11 @@ Skills show their instructions as Markdown. Personas show their goal. Knowledge 
 <Note>Read the **latest version** before changing an item.</Note>
 ```
 
-![Skill instructions with a code block](./images/dashboard-skill.png)
+![Skill instructions with a code block](images/dashboard-skill.png)
 
-![Persona goal preview](./images/dashboard-persona.png)
+![Persona goal preview](images/dashboard-persona.png)
 
-![Knowledge note and check status](./images/dashboard-knowledge.png)
+![Knowledge note and check status](images/dashboard-knowledge.png)
 
 ## Author a workflow definition
 
@@ -50,7 +50,7 @@ flowchart LR
   review --> revise[Revise the draft]
 ```
 
-![Workflow definition and dependency diagram](./images/dashboard-workflow.png)
+![Workflow definition and dependency diagram](images/dashboard-workflow.png)
 
 Titan saves these steps and shows their diagram. Open Workflow runs to start a saved version with connected harnesses. The run pins its inputs and saves claims and reports in PostgreSQL. Script execution and independent release decisions remain unfinished. See the workflow run guide for its checked path and limits.
 
@@ -70,7 +70,7 @@ Open **Advanced JSON** to edit the complete request. The syntax preview marks ke
 }
 ```
 
-![Highlighted JSON editor](./images/dashboard-json.png)
+![Highlighted JSON editor](images/dashboard-json.png)
 
 ## Use the documentation section
 

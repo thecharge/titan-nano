@@ -1,12 +1,21 @@
 import { expect, test } from "bun:test";
 import {
+  adaptersPage,
+  automationRunCard,
+  campaignActions,
+  dashboardArrayRows,
+  dashboardArrayValue,
+  dashboardDatalistOption,
   dashboardFields,
+  dashboardLiveTelemetry,
   dashboardMarkdown,
   dashboardNewRow,
   dashboardPreview,
   highlightDashboard,
   settingHelp,
   settingLabel,
+  specActions,
+  specBacklogCard,
 } from "@titan/messages";
 
 test.each([
@@ -57,7 +66,7 @@ test.each(["first", "second"])("keeps workflow edges and execution boundary: %s"
     }),
   );
   expect(preview).toContain("n0 --&gt; n1");
-  expect(preview).toContain("Titan does not execute scripts on this host.");
+  expect(preview).toContain("Start a run in Workflow runs to execute automated steps");
 });
 
 test.each(["api", "mcp-http"])(
@@ -130,4 +139,105 @@ test.each(["first", "second"])("creates a blank step with no persona: %s", () =>
 test.each(["futureControl", "pluginControl"])("keeps unknown setting names visible: %s", (key) => {
   expect(settingLabel(key)).toBe(key);
   expect(settingHelp(key)).toBe(key);
+});
+
+test("renders and parses all four workflow step kinds with input mapping", () => {
+  const html = dashboardArrayRows(
+    "steps",
+    JSON.stringify([
+      {
+        key: "api_step",
+        stepKind: "component",
+        component: { id: "comp-1", revision: 2 },
+        route: "issues",
+        inputMapping: { repo: "{{steps.prev.output}}" },
+        after: ["prev"],
+      },
+      {
+        key: "script_step",
+        stepKind: "script",
+        script: { id: "scr-1", revision: 1 },
+        after: ["api_step"],
+      },
+      {
+        key: "tpl_step",
+        stepKind: "template",
+        template: { id: "tpl-1", revision: 3 },
+        after: ["script_step"],
+      },
+    ]),
+  );
+  expect(html).toContain('data-step-section="component"');
+  expect(html).toContain('data-step-section="script"');
+  expect(html).toContain('data-step-section="template"');
+  expect(html).toContain("repo={{steps.prev.output}}");
+  const parsed = dashboardArrayValue("steps", [
+    {
+      key: "api_step",
+      stepKind: "component",
+      componentId: "comp-1",
+      componentRevision: "2",
+      route: "issues",
+      inputMapping: "repo={{steps.prev.output}}\ninvalid line",
+      after: "prev",
+    },
+    {
+      key: "script_step",
+      stepKind: "script",
+      scriptId: "scr-1",
+      scriptRevision: "1",
+      after: "api_step",
+    },
+    {
+      key: "tpl_step",
+      stepKind: "template",
+      templateId: "tpl-1",
+      templateRevision: "3",
+      after: "script_step",
+    },
+  ]);
+  expect(parsed).toEqual([
+    {
+      key: "api_step",
+      stepKind: "component",
+      component: { id: "comp-1", revision: 2 },
+      route: "issues",
+      inputMapping: { repo: "{{steps.prev.output}}" },
+      after: ["prev"],
+    },
+    {
+      key: "script_step",
+      stepKind: "script",
+      script: { id: "scr-1", revision: 1 },
+      after: ["api_step"],
+    },
+    {
+      key: "tpl_step",
+      stepKind: "template",
+      template: { id: "tpl-1", revision: 3 },
+      after: ["script_step"],
+    },
+  ]);
+});
+
+test("renders live telemetry, datalist options, campaign actions, and spec actions", () => {
+  expect(dashboardLiveTelemetry(202, 200, 14, "2026-12-06T12:00:00Z", 0)).toContain("202");
+  expect(dashboardDatalistOption("id-1", "GitHub Adapter")).toContain("GitHub Adapter");
+  expect(campaignActions("c-1", "draft", 1)).toContain("Approve brief");
+  expect(campaignActions("c-1", "active", 2)).toContain("Apply control");
+  expect(specActions("s-1", "draft", 1, "")).toContain("Approve specification");
+  expect(
+    specActions("s-1", "approved", 2, specBacklogCard("s-1", "b-1", "Ship", "queued", 1, 1)),
+  ).toContain("Dispatch work");
+  expect(specBacklogCard("s-1", "b-1", "Ship", "running", 1, 2)).toContain("Mark done");
+  expect(specBacklogCard("s-1", "b-1", "Ship", "blocked", 1, 2)).toContain("tag-failed");
+  expect(specBacklogCard("s-1", "b-1", "Ship", "done", 1, 3)).not.toContain("<form");
+  expect(adaptersPage("", "")).toContain("No provider adapters registered yet.");
+  expect(automationRunCard("run-1", "failed", "manual", 1, null, "Timed out")).toContain(
+    "Timed out",
+  );
+  expect(automationRunCard("run-2", "queued", "manual", 0, null, null)).toContain("tag-revising");
+  expect(automationRunCard("run-3", "completed", "manual", 1, '{"ok":true}', null)).toContain(
+    "tag-accepted",
+  );
 });

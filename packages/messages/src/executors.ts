@@ -1,3 +1,4 @@
+import { ExecutorBackends, ExecutorOperations } from "@titan/constants";
 import { escapeDashboard } from "./html.ts";
 
 export const ExecutorMessages = {
@@ -20,7 +21,10 @@ export const ExecutorMessages = {
 } as const;
 
 export function executorsPage(executors: string, jobs: string): string {
-  return `<div class="layout"><section class="panel" aria-label="Connected executors"><h2>Connected executors</h2>${executors || "<p>No connected executors yet.</p>"}</section><section class="panel" aria-label="Executor jobs"><h2>Executor jobs</h2>${jobs || "<p>No executor jobs yet.</p>"}</section></div>`;
+  const backendOptions = ExecutorBackends.map(
+    (backend) => `<option value="${escapeDashboard(backend)}">${escapeDashboard(backend)}</option>`,
+  ).join("");
+  return `<div class="detail-stack"><div class="layout"><section class="panel" aria-label="Connected executors"><h2>Connected executors</h2><p>Register coding-agent harnesses and local runners with explicit capabilities, grants, and lease heartbeats.</p>${executors || "<p>No connected executors yet.</p>"}</section><section class="panel" aria-label="Executor jobs"><h2>Executor jobs</h2>${jobs || "<p>No executor jobs yet.</p>"}</section></div><details class="panel create-panel"><summary>Register connected executor</summary><form class="run-controls" method="post" action="/dashboard/${ExecutorOperations.register}"><input type="hidden" name="requestKey" value="${crypto.randomUUID()}"><div class="form-grid"><label>Executor name<input name="name" required maxlength="160" placeholder="MacBook Codex runner"></label><label>Backend<select name="backend">${backendOptions}</select></label><label>Capabilities (comma separated)<input name="capabilities" value="code.edit,tests.run" maxlength="512"></label><label>Grants (comma separated)<input name="grants" value="workspace.write" maxlength="512"></label></div><button type="submit">Register executor</button></form></details></div>`;
 }
 
 export function executorCard(

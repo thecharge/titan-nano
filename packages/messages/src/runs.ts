@@ -29,6 +29,10 @@ export const RunMessages = {
   counterexampleRequired: "A refuted challenge must include a reproducible counterexample.",
   requestExpired: "This helper request has expired or is already answered.",
   stop: "Stop a run you own without reading its inputs. This also works after input access changes. Saved results are not returned. External work is not undone.",
+  executeChain:
+    "Execute queued API, external MCP, script, and template steps in workflow DAG order with upstream data chaining.",
+  executeChainLabel: "Run automated chain steps",
+  missingBinding: "Workflow step is missing its pinned component, script, or template binding.",
   next: "Next page",
   noPersona: "No persona selected",
   expired: "Claim expired",

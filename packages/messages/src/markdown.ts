@@ -142,21 +142,45 @@ export function dashboardPreview(input: string): string {
   const text = content.instructions ?? content.objective ?? content.claim ?? "";
   return `<article class="article" aria-label="Content preview"><h3>${escapeDashboard(content.title)}</h3>${dashboardMarkdown(text, 3)}${content.kind === "knowledge" ? `<p class="tag">${content.scope === "user" ? "Private" : "Project"} / Not checked</p><p>Source links: ${content.sources.length}. Titan has not checked this note yet.</p>` : ""}</article>`;
 }
+function workflowNode(step: Record<string, unknown>, index: number): string {
+  const key = String(step.key).replace(/[^a-zA-Z0-9_-]/g, "_");
+  const kind = String(step.stepKind ?? "harness");
+  const route = step.route ? ` / ${String(step.route).replace(/[^a-zA-Z0-9_.:/-]/g, "_")}` : "";
+  if (kind === "component") return `n${index}(["API/MCP: ${key}${route}"])`;
+  if (kind === "script") return `n${index}[["Script: ${key}"]]`;
+  if (kind === "template") return `n${index}[/"Template: ${key}"/]`;
+  return `n${index}["Skill: ${key}"]`;
+}
+
 function workflowPreview(title: string, steps: readonly Record<string, unknown>[]): string {
-  const nodes = steps.map(
-    (step, index) => `n${index}["${String(step.key).replace(/[^a-zA-Z0-9_-]/g, "_")}"]`,
-  );
+  const nodes = steps.map((step, index) => workflowNode(step, index));
   const edges = steps.flatMap((step, index) =>
     (Array.isArray(step.after) ? step.after : []).map(
       (key) => `n${steps.findIndex((entry) => entry.key === key)} --> n${index}`,
     ),
   );
-  const source = ["flowchart TD", ...nodes, ...edges].join("\n");
-  return `<article class="article" aria-label="Workflow preview"><h3>${escapeDashboard(title)}</h3><p>Connected harnesses and local executors can run saved workflows from Workflow runs.</p>${steps.length ? markdownCode(source, "mermaid") : "<p>No steps yet. Choose a saved skill version and an optional persona for each step.</p>"}<ol>${steps.map((step) => `<li><strong>${escapeDashboard(String(step.key))}</strong>${workflowStepSummary(step)}</li>`).join("")}</ol></article>`;
+  const source = ["flowchart LR", ...nodes, ...edges].join("\n");
+  return `<article class="article" aria-label="Workflow preview"><h3>${escapeDashboard(title)}</h3><p>Workflows chain API and external MCP components, scripts, templates, and harness skills in dependency order. Start a run in Workflow runs to execute automated steps and coordinate harness tasks.</p>${steps.length ? markdownCode(source, "mermaid") : "<p>No steps yet. Choose a saved skill, component, script, or template for each step.</p>"}<ol>${steps.map((step) => `<li><strong>${escapeDashboard(String(step.key))}</strong>${workflowStepSummary(step)}</li>`).join("")}</ol></article>`;
 }
 
 function workflowStepSummary(step: Record<string, unknown>): string {
   const skill = step.skill as Record<string, unknown>;
   const persona = step.persona as Record<string, unknown> | null;
-  return `<dl><dt>Skill</dt><dd class="meta">${escapeDashboard(String(skill.id))} / version ${escapeDashboard(String(skill.revision))}</dd><dt>Persona</dt><dd class="meta">${persona ? `${escapeDashboard(String(persona.id))} / version ${escapeDashboard(String(persona.revision))}` : "Not assigned"}</dd><dt>After</dt><dd>${escapeDashboard(Array.isArray(step.after) && step.after.length ? step.after.join(", ") : "Start step")}</dd></dl>`;
+  const kind = String(step.stepKind ?? "harness");
+  const component = step.component as Record<string, unknown> | null | undefined;
+  const script = step.script as Record<string, unknown> | null | undefined;
+  const template = step.template as Record<string, unknown> | null | undefined;
+  const mapping = step.inputMapping as Record<string, string> | undefined;
+  const binding = component
+    ? `<dt>Component</dt><dd class="meta">${escapeDashboard(String(component.id))} / v${escapeDashboard(String(component.revision))}${step.route ? ` / route ${escapeDashboard(String(step.route))}` : ""}</dd>`
+    : script
+      ? `<dt>Script</dt><dd class="meta">${escapeDashboard(String(script.id))} / v${escapeDashboard(String(script.revision))}</dd>`
+      : template
+        ? `<dt>Template</dt><dd class="meta">${escapeDashboard(String(template.id))} / v${escapeDashboard(String(template.revision))}</dd>`
+        : "";
+  const mappingText =
+    mapping && Object.keys(mapping).length
+      ? `<dt>Input mapping</dt><dd class="meta">${escapeDashboard(JSON.stringify(mapping))}</dd>`
+      : "";
+  return `<dl><dt>Step kind</dt><dd><span class="tag">${escapeDashboard(kind)}</span></dd>${binding}<dt>Skill</dt><dd class="meta">${escapeDashboard(String(skill.id))} / version ${escapeDashboard(String(skill.revision))}</dd><dt>Persona</dt><dd class="meta">${persona ? `${escapeDashboard(String(persona.id))} / version ${escapeDashboard(String(persona.revision))}` : "Not assigned"}</dd>${mappingText}<dt>After</dt><dd>${escapeDashboard(Array.isArray(step.after) && step.after.length ? step.after.join(", ") : "Start step")}</dd></dl>`;
 }

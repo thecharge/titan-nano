@@ -6,7 +6,7 @@ Each component keeps its own terms. Absence of a policy finding does not prove
 full legal compliance. External harnesses, runtimes, database images, operating
 system packages, fonts, and model services require separate checks.
 
-Lock SHA256: 449135e3ed5236d0443984f3b0c474675514623f3fd7c71230d81c22fed16267
+Lock SHA256: 900e73125622c4bdadf62bfe563bbf4fec1586c21ff1af91eb66aa45815ce58f
 
 
 ========================================================================

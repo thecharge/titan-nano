@@ -35,10 +35,10 @@ These checks do not qualify complete v2 performance. Server CPU and memory, long
 
 Producer: `dashboard-performance`.
 
-- skill, oversized=false, width=1440: browser task 0.019 s, retained heap growth 127700 bytes, DOM growth -36, elapsed 290.3 ms. Chrome 156.0.8078.47 on linux.
-- workflow, oversized=false, width=390: browser task 0.141 s, retained heap growth 6057876 bytes, DOM growth 165, elapsed 363.3 ms. Chrome 156.0.8078.47 on linux.
-- skill, oversized=true, width=390: browser task 0.027 s, retained heap growth 60740 bytes, DOM growth -123, elapsed 292.9 ms. Chrome 156.0.8078.47 on linux.
-- workflow, oversized=true, width=1440: browser task 0.038 s, retained heap growth 68184 bytes, DOM growth -114, elapsed 304.5 ms. Chrome 156.0.8078.47 on linux.
+- skill, oversized=false, width=1440: browser task 0.018 s, retained heap growth 130376 bytes, DOM growth -36, elapsed 288.4 ms. Chrome 156.0.8078.47 on linux.
+- workflow, oversized=false, width=390: browser task 0.147 s, retained heap growth 6066408 bytes, DOM growth 170, elapsed 373.2 ms. Chrome 156.0.8078.47 on linux.
+- skill, oversized=true, width=390: browser task 0.027 s, retained heap growth 63312 bytes, DOM growth -123, elapsed 296.7 ms. Chrome 156.0.8078.47 on linux.
+- workflow, oversized=true, width=1440: browser task 0.052 s, retained heap growth 84548 bytes, DOM growth -114, elapsed 316.9 ms. Chrome 156.0.8078.47 on linux.
 
 Runtime: Bun 1.4.5.
 

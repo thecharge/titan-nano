@@ -5,6 +5,8 @@ export const FederationMessages = {
   sync: "Synchronize provenance-preserving graph nodes with privacy, term, and quorum guards.",
   retract: "Retract a federated graph item and fence stale revoked copies across reconnects.",
   list: "List federated installations and synchronized graph records.",
+  replicate:
+    "Replicate shared federation graph records to a remote Titan peer over HTTP with trace propagation and term fencing.",
   incompatibleProtocol: "This installation's federation protocol version is incompatible.",
   hierarchyConflict: "This parent installation is missing or creates a conflicting hierarchy.",
   staleTerm: "This coordinator term is obsolete; fenced writes are refused.",

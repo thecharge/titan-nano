@@ -66,6 +66,7 @@ import {
 
 import { dispatchAdapterHttp } from "./adapter-dispatcher.ts";
 import { dispatchComponent } from "./component-runner.ts";
+import { replicateToPeer } from "./federation-transport.ts";
 import { runIsolatedFormalSolver } from "./formal-solver.ts";
 import { probeScriptProfiles, runBoundScript } from "./script-runner.ts";
 
@@ -569,6 +570,12 @@ function extensionAndFederationOperations(catalog: Catalog): readonly OperationH
       description: FederationMessages.list,
       ...FederationOperationSchemas[FederationOperations.list],
       execute: (identity, input) => catalog.federation.list(identity, input),
+    },
+    {
+      name: FederationOperations.replicate,
+      description: FederationMessages.replicate,
+      ...FederationOperationSchemas[FederationOperations.replicate],
+      execute: (identity, input) => replicateToPeer(catalog, identity, input),
     },
     {
       name: UpgradeOperations.check,

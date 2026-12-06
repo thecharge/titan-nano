@@ -34,9 +34,9 @@ flowchart LR
   Save --> Conflict[Refuse an outdated version]
 ```
 
-![Settings on a desktop](./images/dashboard-settings.png)
+![Settings on a desktop](images/dashboard-settings.png)
 
-![Settings on a phone](./images/dashboard-settings-mobile.png)
+![Settings on a phone](images/dashboard-settings-mobile.png)
 
 ## Use MCP or the API
 

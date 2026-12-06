@@ -36,6 +36,9 @@ export const RunChangeSchema = RunReadSchema.extend({
 export const RunStopSchema = RunReadSchema.extend({
   requestKey: RunChangeSchema.shape.requestKey,
 });
+export const RunExecuteChainSchema = RunReadSchema.extend({
+  requestKey: RunChangeSchema.shape.requestKey,
+});
 export const RunStoppedSchema = z.strictObject({
   id: z.uuid(),
   revision: z.int().positive(),

@@ -10,7 +10,7 @@ Save the member. Open the saved member to change the role or remove access. Each
 
 Titan refuses to remove or demote the last active owner. Add another active owner before transferring ownership.
 
-![Member controls on a wide screen](./images/dashboard-people.png)
+![Member controls on a wide screen](images/dashboard-people.png)
 
 ## Link a sign-in account
 
@@ -72,7 +72,7 @@ flowchart LR
   Event --> Watch[Notify permitted streams]
 ```
 
-![Member controls on a narrow screen](./images/dashboard-people-mobile.png)
+![Member controls on a narrow screen](images/dashboard-people-mobile.png)
 
 ## Test results
 

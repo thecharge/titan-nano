@@ -11,6 +11,7 @@ import {
   CatalogKind,
   CatalogKinds,
   CatalogState,
+  DashboardControlValues,
   DashboardNavGroups,
   DashboardSettings,
   Discovery,
@@ -56,7 +57,9 @@ import {
   dashboardForm,
   dashboardKind,
   dashboardLink,
+  dashboardLiveTelemetry,
   dashboardNavGroup,
+  dashboardOverview,
   dashboardPage,
   dashboardPreview,
   dashboardQualityAssurance,
@@ -176,6 +179,8 @@ async function pageContent(
   telemetry: Telemetry,
   pageSize: number,
 ): Promise<string> {
+  if (query.view === DashboardSettings.overview)
+    return dashboardOverview(ServerSettings.version, registry.length, QaChecks.length);
   const workspace = await workspacePage(query, registry, identity, telemetry);
   if (workspace !== null) return workspace;
   if (query.view === ArtifactDashboard.view)
@@ -199,6 +204,7 @@ async function pageContent(
 }
 
 function pageTitle(query: DashboardQuery): string {
+  if (query.view === DashboardSettings.overview) return DashboardMessages.overview;
   const workspace = workspaceTitle(query.view);
   if (workspace !== null) return workspace;
   if (query.view === ArtifactDashboard.view) return ArtifactDashboardMessages.title;
@@ -377,7 +383,12 @@ function navigation(query: DashboardQuery): string {
   );
   const authoring = dashboardNavGroup(
     DashboardNavGroups.authoring,
-    catalogs.join(TextSymbol.Empty) +
+    dashboardLink(
+      DashboardMessages.overview,
+      DashboardSettings.overviewHref,
+      query.view === DashboardSettings.overview,
+    ) +
+      catalogs.join(TextSymbol.Empty) +
       dashboardLink(
         ArtifactDashboardMessages.title,
         ArtifactDashboard.href,
@@ -617,6 +628,18 @@ async function aboutPage(
   const result = AboutResultSchema.parse(
     await invoke(operation(registry, OperationName.about), identity, {}, telemetry),
   ).result;
+  const telemetryResult = TelemetryRowsSchema.parse(
+    (
+      await invoke(
+        operation(registry, OperationName.telemetryRead),
+        identity,
+        { limit: DashboardSettings.page },
+        telemetry,
+      )
+    ).result,
+  );
+  const capabilities = await capabilitySummary(registry, identity, telemetry);
+  const latestSignal = telemetryResult[0]?.time ?? DashboardControlValues.noneRecorded;
   const qaCards = QaChecks.map((layer) =>
     dashboardQualityCard(layer.id, layer.commands, layer.tests, layer.limits),
   ).join(TextSymbol.Empty);
@@ -628,18 +651,26 @@ async function aboutPage(
       escapeDashboard(result.checks.database.message),
       escapeDashboard(result.checks.activity.message),
     ) +
+    dashboardLiveTelemetry(
+      registry.length,
+      capabilities.available,
+      telemetryResult.length,
+      escapeDashboard(latestSignal),
+      telemetry.health().exportFailures,
+    ) +
     dashboardQualityAssurance(QaChecks.length, HookCheckCommands.length, qaCards) +
-    dashboardCapabilities(await capabilityRows(registry, identity, telemetry)) +
+    dashboardCapabilities(capabilities.rows) +
     supportForm()
   );
 }
 
-async function capabilityRows(
+async function capabilitySummary(
   registry: readonly OperationDefinition[],
   identity: Identity,
   telemetry: Telemetry,
-): Promise<string> {
+) {
   const rows: string[] = [];
+  let available = 0;
   for (let offset = 0; offset < registry.length; offset += Discovery.limit) {
     const page = DiscoveryResultSchema.parse(
       await invoke(
@@ -649,6 +680,7 @@ async function capabilityRows(
         telemetry,
       ),
     ).result;
+    available += page.capabilities.filter((entry) => entry.available).length;
     rows.push(
       page.capabilities
         .map((entry) =>
@@ -661,5 +693,5 @@ async function capabilityRows(
         .join(TextSymbol.Empty),
     );
   }
-  return rows.join(TextSymbol.Empty);
+  return { rows: rows.join(TextSymbol.Empty), available };
 }

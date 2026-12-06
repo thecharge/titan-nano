@@ -1,0 +1,16 @@
+{
+  "name": "@titan/adapter-slack",
+  "version": "0.2.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@titan/constants": "workspace:*",
+    "@titan/extension-kit": "workspace:*",
+    "@titan/messages": "workspace:*",
+    "@titan/sdk": "workspace:*",
+    "@titan/types": "workspace:*"
+  }
+}

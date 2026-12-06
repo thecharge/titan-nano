@@ -69,6 +69,18 @@ export const RevisableStepStates = [
   StepState.blocked,
   StepState.accepted,
 ] as const;
+export const WorkflowStepKind = {
+  harness: "harness",
+  component: "component",
+  script: "script",
+  template: "template",
+} as const;
+export const WorkflowStepKinds = [
+  WorkflowStepKind.harness,
+  WorkflowStepKind.component,
+  WorkflowStepKind.script,
+  WorkflowStepKind.template,
+] as const;
 export const RunOperations = {
   events: "runs.events",
   start: "runs.start",
@@ -83,6 +95,7 @@ export const RunOperations = {
   answer: "runs.answer",
   cancel: "runs.cancel",
   stop: "runs.stop",
+  executeChain: "runs.execute_chain",
 } as const;
 export const RunTools = {
   [RunOperations.events]: "runs_events",
@@ -98,6 +111,22 @@ export const RunTools = {
   [RunOperations.answer]: "runs_answer",
   [RunOperations.cancel]: "runs_cancel",
   [RunOperations.stop]: "runs_stop",
+  [RunOperations.executeChain]: "runs_execute_chain",
+} as const;
+export const RunChainSettings = {
+  harnessName: "titan-workflow-executor",
+  jsonRpcVersion: "2.0",
+  mcpToolMethod: "tools/call",
+  acceptHeader: "accept",
+  mcpAccept: "application/json, text/event-stream",
+  stepPattern: /\{\{steps\.([a-zA-Z0-9_-]+)\.output\}\}/g,
+  fieldPattern: /\{\{([a-zA-Z0-9_-]+)\}\}/g,
+  maxMappingKeys: 16,
+  maxMappingValue: 2048,
+  defaultTimeoutMs: 10000,
+  claimSuffix: ":claim",
+  finishSuffix: ":finish",
+  emptyJson: "{}",
 } as const;
 const RunResultCharacters = 16000;
 export const RunLimits = {

@@ -157,6 +157,7 @@ export const WriteOperations: ReadonlySet<string> = new Set([
   RunOperations.answer,
   RunOperations.cancel,
   RunOperations.stop,
+  RunOperations.executeChain,
   CampaignOperations.create,
   CampaignOperations.update,
   CampaignOperations.approve,
@@ -767,6 +768,7 @@ export const ApiContract = {
   legacySuffix: ".legacy",
 } as const;
 
+export * from "./adapter-kits.ts";
 export * from "./adapters.ts";
 export * from "./admission.ts";
 export * from "./artifact-index.ts";

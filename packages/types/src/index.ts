@@ -219,6 +219,7 @@ export const LintPolicySchema = z.object({
   ]),
 });
 
+export * from "./adapter-kits.ts";
 export * from "./adapters.ts";
 export * from "./admission.ts";
 export * from "./artifact-index.ts";

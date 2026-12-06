@@ -61,6 +61,7 @@ import {
   RunChangeSchema,
   RunClaimSchema,
   RunEventsSchema,
+  RunExecuteChainSchema,
   RunFinishSchema,
   RunListResultSchema,
   RunListSchema,
@@ -90,29 +91,7 @@ import { UpgradeOperationSchemas } from "./upgrades.ts";
 import { VerificationOperationSchemas } from "./verification.ts";
 export const CatalogResultSchema = z.strictObject({ result: CatalogRecordSchema });
 export const CatalogListResultSchema = z.strictObject({ result: z.array(CatalogRecordSchema) });
-export const OperationSchemas = {
-  ...AdapterOperationSchemas,
-  ...ArtifactOperationSchemas,
-  ...ArtifactTransferOperationSchemas,
-  ...AutomationOperationSchemas,
-  ...CalibrationOperationSchemas,
-  ...CampaignOperationSchemas,
-  ...ComponentRuntimeOperationSchemas,
-  ...DemandOperationSchemas,
-  ...ExecutorOperationSchemas,
-  ...ExtensionOperationSchemas,
-  ...FederationOperationSchemas,
-  ...IngestionOperationSchemas,
-  ...OrgOperationSchemas,
-  ...PlatformOperationSchemas,
-  ...ProjectOperationSchemas,
-  ...ReliabilityOperationSchemas,
-  ...ScriptExecutionOperationSchemas,
-  ...SpaceOperationSchemas,
-  ...SpecOperationSchemas,
-  ...SteeringOperationSchemas,
-  ...UpgradeOperationSchemas,
-  ...VerificationOperationSchemas,
+const CoreOperationSchemas = {
   [AuthOperations.read]: {
     toolName: AuthTools[AuthOperations.read],
     input: AboutInputSchema,
@@ -229,6 +208,11 @@ export const OperationSchemas = {
     input: RunStopSchema,
     output: RunStoppedResultSchema,
   },
+  [RunOperations.executeChain]: {
+    toolName: RunTools[RunOperations.executeChain],
+    input: RunExecuteChainSchema,
+    output: RunResultSchema,
+  },
   [RunOperations.cancel]: {
     toolName: RunTools[RunOperations.cancel],
     input: RunChangeSchema,
@@ -321,3 +305,53 @@ export const OperationSchemas = {
     output: EventResultSchema,
   },
 } as const;
+
+export type OperationSchemaMap = typeof AdapterOperationSchemas &
+  typeof ArtifactOperationSchemas &
+  typeof ArtifactTransferOperationSchemas &
+  typeof AutomationOperationSchemas &
+  typeof CalibrationOperationSchemas &
+  typeof CampaignOperationSchemas &
+  typeof ComponentRuntimeOperationSchemas &
+  typeof DemandOperationSchemas &
+  typeof ExecutorOperationSchemas &
+  typeof ExtensionOperationSchemas &
+  typeof FederationOperationSchemas &
+  typeof IngestionOperationSchemas &
+  typeof OrgOperationSchemas &
+  typeof PlatformOperationSchemas &
+  typeof ProjectOperationSchemas &
+  typeof ReliabilityOperationSchemas &
+  typeof ScriptExecutionOperationSchemas &
+  typeof SpaceOperationSchemas &
+  typeof SpecOperationSchemas &
+  typeof SteeringOperationSchemas &
+  typeof UpgradeOperationSchemas &
+  typeof VerificationOperationSchemas &
+  typeof CoreOperationSchemas;
+
+export const OperationSchemas: OperationSchemaMap = {
+  ...AdapterOperationSchemas,
+  ...ArtifactOperationSchemas,
+  ...ArtifactTransferOperationSchemas,
+  ...AutomationOperationSchemas,
+  ...CalibrationOperationSchemas,
+  ...CampaignOperationSchemas,
+  ...ComponentRuntimeOperationSchemas,
+  ...DemandOperationSchemas,
+  ...ExecutorOperationSchemas,
+  ...ExtensionOperationSchemas,
+  ...FederationOperationSchemas,
+  ...IngestionOperationSchemas,
+  ...OrgOperationSchemas,
+  ...PlatformOperationSchemas,
+  ...ProjectOperationSchemas,
+  ...ReliabilityOperationSchemas,
+  ...ScriptExecutionOperationSchemas,
+  ...SpaceOperationSchemas,
+  ...SpecOperationSchemas,
+  ...SteeringOperationSchemas,
+  ...UpgradeOperationSchemas,
+  ...VerificationOperationSchemas,
+  ...CoreOperationSchemas,
+};

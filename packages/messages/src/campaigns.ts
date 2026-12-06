@@ -1,4 +1,4 @@
-import { CampaignOperations } from "@titan/constants";
+import { CampaignControlActions, CampaignLimits, CampaignOperations } from "@titan/constants";
 import { escapeDashboard } from "./html.ts";
 
 export const CampaignMessages = {
@@ -21,7 +21,10 @@ export const CampaignMessages = {
 } as const;
 
 export function campaignPage(rows: string, selected: string): string {
-  return `<div class="layout"><section class="panel" aria-label="Campaign list"><h2>Campaigns</h2>${rows || "<p>No campaigns yet.</p>"}</section><section aria-label="Campaign controls">${selected}<section class="panel"><h2>New campaign</h2><form class="run-controls" method="post" action="/dashboard/${CampaignOperations.create}"><input type="hidden" name="requestKey" value="${crypto.randomUUID()}"><label>Title<input name="title" required maxlength="160"></label><label>Repository<input name="repository" required maxlength="160" value="titan-workspace"></label><label>Goal<textarea name="goal" required maxlength="16000"></textarea></label><label>Acceptance rules, one per line<textarea name="acceptanceRules" required maxlength="8000"></textarea></label><label>Budget limit<input name="budgetLimit" type="number" min="1" max="1000000" value="100" required></label><button type="submit">Create campaign</button></form></section></section></div>`;
+  if (selected) {
+    return `<div class="detail-stack"><a class="back-link" href="${CampaignLimits.href}">Back to campaigns</a>${selected}</div>`;
+  }
+  return `<div class="detail-stack"><section class="panel" aria-label="Campaign list"><h2>Campaigns</h2><p>Pin a delivery brief, rules, and budget limit. Select a campaign to approve its brief or change its run state.</p>${rows || "<p>No campaigns yet.</p>"}</section><details class="panel create-panel"><summary>New campaign</summary><form class="run-controls" method="post" action="/dashboard/${CampaignOperations.create}"><input type="hidden" name="requestKey" value="${crypto.randomUUID()}"><div class="form-grid"><label>Title<input name="title" required maxlength="160"></label><label>Repository<input name="repository" required maxlength="160" value="titan-workspace"></label><label>Budget limit<input name="budgetLimit" type="number" min="1" max="1000000" value="100" required></label></div><label>Goal<textarea name="goal" required maxlength="16000"></textarea></label><label>Acceptance rules, one per line<textarea name="acceptanceRules" required maxlength="8000"></textarea></label><button type="submit">Create campaign</button></form></details></div>`;
 }
 
 export function campaignRow(
@@ -41,5 +44,20 @@ export function campaignDetail(
   budgetSummary: string,
   actions: string,
 ): string {
-  return `<section class="panel" aria-label="Selected campaign"><div class="row-heading"><h2>${escapeDashboard(title)}</h2><span class="tag tag-${escapeDashboard(state)}">${escapeDashboard(state)}</span></div><p class="meta">Brief revision ${briefRevision} | ${escapeDashboard(budgetSummary)}</p><p>${escapeDashboard(goal)}</p>${actions}</section>`;
+  return `<section class="panel" aria-label="Selected campaign"><div class="row-heading"><h2>${escapeDashboard(title)}</h2><span class="tag tag-${escapeDashboard(state)}">${escapeDashboard(state)}</span></div><p class="meta">Brief revision ${briefRevision} | Budget spent:reserved:limit ${escapeDashboard(budgetSummary)}</p><p>${escapeDashboard(goal)}</p>${actions}</section>`;
+}
+
+export function campaignActions(id: string, state: string, revision: number): string {
+  const approveForm =
+    state === "draft"
+      ? `<form method="post" action="/dashboard/${CampaignOperations.approve}"><input type="hidden" name="requestKey" value="${crypto.randomUUID()}"><input type="hidden" name="id" value="${escapeDashboard(id)}"><input type="hidden" name="expectedRevision" value="${revision}"><button type="submit">Approve brief</button></form>`
+      : "";
+  const controlOptions = CampaignControlActions.map(
+    (action) => `<option value="${escapeDashboard(action)}">${escapeDashboard(action)}</option>`,
+  ).join("");
+  const controlForm =
+    state !== "draft" && state !== "stopped"
+      ? `<form class="actions" method="post" action="/dashboard/${CampaignOperations.control}"><input type="hidden" name="requestKey" value="${crypto.randomUUID()}"><input type="hidden" name="id" value="${escapeDashboard(id)}"><input type="hidden" name="expectedRevision" value="${revision}"><label>Campaign action<select name="action">${controlOptions}</select></label><button type="submit" class="secondary">Apply control</button></form>`
+      : "";
+  return `<div class="actions">${approveForm}${controlForm}</div>`;
 }

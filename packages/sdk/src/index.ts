@@ -99,7 +99,9 @@ export class TitanClient {
     input: OperationInput<K>,
     signal?: AbortSignal,
   ): Promise<OperationOutput<K>> {
-    const parsed = OperationSchemas[operation].input.parse(input);
+    const schema = OperationSchemas[operation];
+    if (!schema) throw new TitanClientError(ErrorCode.invalid, 0);
+    const parsed = schema.input.parse(input);
     const body = JSON.stringify(parsed);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.#configuration.timeoutMs);

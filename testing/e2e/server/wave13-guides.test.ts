@@ -16,7 +16,7 @@ test("completes three-person challenged tutorial, records scrubbed harness trace
 test("generates checked plain-language domain guides from the live registry and verifies dashboard control manifest parity", async () => {
   const result = await wave13DomainGuidesAndControlManifestJourney();
   expect(result.operationCount).toBeGreaterThanOrEqual(200);
-  expect(result.viewCount).toBe(20);
+  expect(result.viewCount).toBe(21);
   expect(result.unregisteredSettings).toBe(0);
   expect(result.generatedGuides).toBe(7);
   expect(result.okPages).toBe(5);

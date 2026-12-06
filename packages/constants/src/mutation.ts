@@ -24,8 +24,8 @@ export const DashboardMutations = [
   },
   {
     id: "hide-execution-boundary",
-    search: "Titan does not execute scripts on this host.",
-    replacement: "Titan executes scripts on this host.",
+    search: "Start a run in Workflow runs to execute automated steps",
+    replacement: "Saving this workflow immediately executes automated steps",
   },
 ] as const;
 export const MutationSettings = {
@@ -89,6 +89,8 @@ export const MutationGroup = {
   ergonomics: "ergonomics",
   platform: "platform",
   verification: "verification",
+  workflowChain: "workflow-chain",
+  federationTransport: "federation-transport",
 } as const;
 export const TelemetryIndexMutationTargets = [
   {
@@ -1608,6 +1610,67 @@ export const VerificationMutationTargets = [
     ],
   },
 ] as const;
+export const WorkflowChainMutationTargets = [
+  {
+    source: "packages/server/src/workflow-executor.ts",
+    test: "testing/e2e/server/composable-chain.test.ts",
+    filter: /packages\/server\/src\/workflow-executor\.ts$/,
+    result: ".titan-delivery/documentation-stage/workflow-chain-mutation.json",
+    report: ".titan-delivery/documentation-stage/workflow-chain-mutation.md",
+    mutants: [
+      {
+        id: "skip-step-input-mapping",
+        testName: "chains 5 real HTTP APIs",
+        search: "outputs.get(upstream) ?? TextSymbol.Empty",
+        replacement: "TextSymbol.Empty",
+      },
+      {
+        id: "skip-upstream-readiness",
+        testName: "chains 5 real HTTP APIs",
+        search: "upstream.state === StepState.accepted || upstream.state === StepState.reported",
+        replacement: "true",
+      },
+    ],
+  },
+  {
+    source: "packages/server/src/component-runner.ts",
+    test: "testing/e2e/server/composable-chain.test.ts",
+    filter: /packages\/server\/src\/component-runner\.ts$/,
+    result: ".titan-delivery/documentation-stage/component-mcp-mutation.json",
+    report: ".titan-delivery/documentation-stage/component-mcp-mutation.md",
+    mutants: [
+      {
+        id: "corrupt-mcp-rpc-method",
+        testName: "chains 5 real HTTP APIs",
+        search: "method: RunChainSettings.mcpToolMethod,",
+        replacement: "method: toolName,",
+      },
+    ],
+  },
+] as const;
+export const FederationTransportMutationTargets = [
+  {
+    source: "packages/server/src/federation-transport.ts",
+    test: "testing/e2e/server/live-multi-titan-federation.test.ts",
+    filter: /packages\/server\/src\/federation-transport\.ts$/,
+    result: ".titan-delivery/documentation-stage/federation-transport-mutation.json",
+    report: ".titan-delivery/documentation-stage/federation-transport-mutation.md",
+    mutants: [
+      {
+        id: "leak-private-records-over-federation",
+        testName: "replicates shared graph records across 3 live Titan servers",
+        search: "if (entry.visibility !== GraphVisibility.shared || entry.retracted)",
+        replacement: "if (false)",
+      },
+      {
+        id: "ignore-revoked-federation-link",
+        testName: "replicates shared graph records across 3 live Titan servers",
+        search: "if (localNode.linkState !== FederationLinkState.connected)",
+        replacement: "if (false)",
+      },
+    ],
+  },
+] as const;
 export const MutationTargetsByGroup = {
   [MutationGroup.base]: MutationTargets.filter((target) => target.mutants !== RunMutations),
   [MutationGroup.access]: RequestAccessMutationTargets,
@@ -1632,8 +1695,12 @@ export const MutationTargetsByGroup = {
   [MutationGroup.ergonomics]: ErgonomicsMutationTargets,
   [MutationGroup.platform]: PlatformMutationTargets,
   [MutationGroup.verification]: VerificationMutationTargets,
+  [MutationGroup.workflowChain]: WorkflowChainMutationTargets,
+  [MutationGroup.federationTransport]: FederationTransportMutationTargets,
 } as const;
 export const AllMutationTargets = [
+  ...FederationTransportMutationTargets,
+  ...WorkflowChainMutationTargets,
   ...VerificationMutationTargets,
   ...PlatformMutationTargets,
   ...ErgonomicsMutationTargets,

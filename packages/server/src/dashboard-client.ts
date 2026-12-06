@@ -11,6 +11,7 @@ import mermaid from "mermaid";
 import { componentControls, refreshConnection } from "./dashboard-components.ts";
 import { liveUpdates } from "./dashboard-live.ts";
 import { catalogPickers } from "./dashboard-picker.ts";
+import { refreshStudio, workflowStudio } from "./dashboard-studio.ts";
 
 function refreshJson(form: HTMLFormElement): void {
   const editor = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.editorSelector);
@@ -107,6 +108,7 @@ function readJsonContent(form: HTMLFormElement, editor: HTMLTextAreaElement): vo
         JSON.stringify(parsed.content[fieldset.dataset.array]),
       );
   }
+  refreshStudio(form);
   const project = form.querySelector<HTMLInputElement>(DashboardBrowser.accessProject);
   const readers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessReaders);
   const writers = form.querySelector<HTMLTextAreaElement>(DashboardBrowser.accessWriters);
@@ -154,6 +156,7 @@ function authoring(): void {
     });
     componentControls(form);
     arrays(form);
+    workflowStudio(form);
     enhance(form);
     catalogPickers(form);
     refreshJson(form);
@@ -173,7 +176,10 @@ function arrayClick(form: HTMLFormElement, fieldset: HTMLElement, event: Event):
   const rows = fieldset.querySelector<HTMLElement>(DashboardBrowser.rowsSelector);
   const field = fieldset.querySelector<HTMLTextAreaElement>(DashboardBrowser.fieldSelector);
   if (!rows || !field || !fieldset.dataset.array) return;
-  if (target.closest(DashboardBrowser.addSelector)) {
+  const adding = Boolean(target.closest(DashboardBrowser.addSelector));
+  const removing = Boolean(target.closest(DashboardBrowser.removeSelector));
+  if (!adding && !removing) return;
+  if (adding) {
     const values = JSON.parse(field.value);
     if (values.length >= DashboardBrowser.maxRows) return;
     values.push(JSON.parse(dashboardNewRow(fieldset.dataset.array)));
@@ -184,11 +190,12 @@ function arrayClick(form: HTMLFormElement, fieldset: HTMLElement, event: Event):
       ?.querySelector<HTMLElement>(DashboardAccessibility.focusable)
       ?.focus();
   }
-  if (target.closest(DashboardBrowser.removeSelector)) {
+  if (removing) {
     target.closest(DashboardBrowser.rowSelector)?.remove();
     fieldset.querySelector<HTMLElement>(DashboardBrowser.addSelector)?.focus();
   }
   syncArray(form, fieldset);
+  refreshStudio(form);
   form.dispatchEvent(new Event(DashboardBrowser.inputEvent, { bubbles: true }));
 }
 function syncArray(form: HTMLFormElement, fieldset: HTMLElement): void {
@@ -197,10 +204,11 @@ function syncArray(form: HTMLFormElement, fieldset: HTMLElement): void {
   const rows = [...fieldset.querySelectorAll<HTMLElement>(DashboardBrowser.rowSelector)].map(
     (row) =>
       Object.fromEntries(
-        [...row.querySelectorAll<HTMLInputElement>(DashboardBrowser.partSelector)].map((part) => [
-          part.dataset.part ?? DashboardBrowser.empty,
-          part.value,
-        ]),
+        [
+          ...row.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+            DashboardBrowser.partSelector,
+          ),
+        ].map((part) => [part.dataset.part ?? DashboardBrowser.empty, part.value]),
       ),
   );
   field.value = JSON.stringify(dashboardArrayValue(fieldset.dataset.array, rows));

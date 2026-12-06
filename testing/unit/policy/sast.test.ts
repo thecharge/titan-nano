@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { SastRule } from "@titan/constants";
+import { sastViolation } from "@titan/messages";
 import { checkSast, inspectSast } from "../../../tooling/scripts/check-sast.ts";
 
 const safeCases = [
@@ -36,6 +37,7 @@ test.each(insecureCases)("rejects insecure SAST pattern: $name", ({ source, rule
 });
 
 test("passes SAST scan across owned repository sources", async () => {
+  expect(sastViolation("src/example.ts", 12, SastRule.CodeShell)).toContain(SastRule.CodeShell);
   const errors: string[] = [];
   const infos: string[] = [];
   const status = await checkSast(

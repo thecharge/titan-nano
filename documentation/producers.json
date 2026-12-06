@@ -315,6 +315,69 @@
       "input": "documentation/inputs/quality-checks.md",
       "stage": ".titan-delivery/documentation-stage/quality-checks.md",
       "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "composable-workflows",
+      "scenario": "testing/e2e/server/composable-chain.test.ts",
+      "input": "documentation/inputs/composable-workflows.md",
+      "stage": ".titan-delivery/documentation-stage/composable-workflows.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "provider-adapters",
+      "scenario": "testing/e2e/server/provider-adapters.test.ts",
+      "input": "documentation/inputs/provider-adapters.md",
+      "stage": ".titan-delivery/documentation-stage/provider-adapters.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "automations-and-schedules",
+      "scenario": "testing/e2e/server/dashboard-controls.test.ts",
+      "input": "documentation/inputs/automations-and-schedules.md",
+      "stage": ".titan-delivery/documentation-stage/automations-and-schedules.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "multiplayer-and-federation",
+      "scenario": "testing/e2e/server/live-multi-titan-federation.test.ts",
+      "input": "documentation/inputs/multiplayer-and-federation.md",
+      "stage": ".titan-delivery/documentation-stage/multiplayer-and-federation.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-extension-kit",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-extension-kit.md",
+      "stage": ".titan-delivery/documentation-stage/package-extension-kit.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-adapter-github",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-adapter-github.md",
+      "stage": ".titan-delivery/documentation-stage/package-adapter-github.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-adapter-gitlab",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-adapter-gitlab.md",
+      "stage": ".titan-delivery/documentation-stage/package-adapter-gitlab.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-adapter-jira",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-adapter-jira.md",
+      "stage": ".titan-delivery/documentation-stage/package-adapter-jira.md",
+      "promotion": "blocked-until-complete-documentation-gate"
+    },
+    {
+      "id": "package-adapter-slack",
+      "scenario": "testing/e2e/server/package-guides.test.ts",
+      "input": "documentation/inputs/package-adapter-slack.md",
+      "stage": ".titan-delivery/documentation-stage/package-adapter-slack.md",
+      "promotion": "blocked-until-complete-documentation-gate"
     }
   ]
 }

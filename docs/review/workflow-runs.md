@@ -63,7 +63,7 @@ Active records have a 524,288-byte limit. A closing change has a separate allowa
 
 Use `runs.events` with a run ID and cursor for saved changes. The HTTP operation accepts `text/event-stream` for live updates. The SDK exposes the same stream through `titan.events({ id, after })`. The dashboard uses it to announce later changes. Reload when ready; it preserves the page while you edit.
 
-![Workflow tasks and claim controls](./images/workflow-runs.png)
+![Workflow tasks and claim controls](images/workflow-runs.png)
 
 ## Current limits
 

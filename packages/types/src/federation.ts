@@ -91,6 +91,26 @@ export const FederationListSchema = z.strictObject({
   limit: z.int().positive().max(Limits.page).default(Limits.page),
 });
 
+export const FederationReplicateSchema = z.strictObject({
+  requestKey: z.string().min(1).max(Limits.requestKey),
+  localNodeId: z.uuid(),
+  remotePeerOrigin: z.url().max(Limits.title),
+  remoteNodeId: z.uuid(),
+  traceparent: z.string().trim().min(1).max(Limits.title).optional(),
+});
+
+export const FederationReplicateOutcomeSchema = z.strictObject({
+  replicated: z.int().nonnegative(),
+  skippedPrivate: z.int().nonnegative(),
+  rejected: z.int().nonnegative(),
+  remoteOrigin: z.string().min(1),
+  traceparent: z.string().min(1),
+});
+export type FederationReplicateOutcome = z.infer<typeof FederationReplicateOutcomeSchema>;
+export const FederationReplicateResultSchema = z.strictObject({
+  result: FederationReplicateOutcomeSchema,
+});
+
 export const FederationNodeResultSchema = z.strictObject({ result: FederationNodeSchema });
 export const FederationGraphResultSchema = z.strictObject({ result: FederationGraphRecordSchema });
 export const FederationListResultSchema = z.strictObject({
@@ -137,5 +157,10 @@ export const FederationOperationSchemas = {
     toolName: FederationTools[FederationOperations.list],
     input: FederationListSchema,
     output: FederationListResultSchema,
+  },
+  [FederationOperations.replicate]: {
+    toolName: FederationTools[FederationOperations.replicate],
+    input: FederationReplicateSchema,
+    output: FederationReplicateResultSchema,
   },
 } as const;

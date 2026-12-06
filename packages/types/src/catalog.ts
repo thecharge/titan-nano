@@ -5,8 +5,10 @@ import {
   CatalogState,
   KnowledgeScopes,
   Limits,
+  RunChainSettings,
   Text,
   TrustState,
+  WorkflowStepKinds,
 } from "@titan/constants";
 import { z } from "zod";
 import { RequestAccessSchema } from "./auth.ts";
@@ -98,8 +100,17 @@ export const WorkflowStepSchema = z.strictObject({
   after: z.array(z.string().regex(Text.keyPattern)).max(Limits.steps),
   challengers: z.array(PinnedReferenceSchema).max(Limits.references).optional(),
   requireChallenge: z.boolean().optional(),
+  stepKind: z.enum(WorkflowStepKinds).optional(),
+  component: PinnedReferenceSchema.nullable().optional(),
+  route: z.string().trim().min(1).max(Limits.title).nullable().optional(),
+  script: PinnedReferenceSchema.nullable().optional(),
+  template: PinnedReferenceSchema.nullable().optional(),
+  inputMapping: z
+    .record(z.string().min(1).max(Limits.title), z.string().max(RunChainSettings.maxMappingValue))
+    .optional(),
 });
 
+export type WorkflowStep = z.infer<typeof WorkflowStepSchema>;
 export const WorkflowSchema = z.strictObject({
   kind: z.literal(CatalogKind.workflow),
   access: ItemAccessSchema.optional(),

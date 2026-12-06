@@ -58,9 +58,9 @@ Select **Security concern** or use `kind: "security"`. Titan returns only the pr
 
 ## Dashboard examples
 
-![Report preview on a wide screen](./images/report-a-problem-1440.png)
+![Report preview on a wide screen](images/report-a-problem-1440.png)
 
-![Report preview on a narrow screen](./images/report-a-problem-320.png)
+![Report preview on a narrow screen](images/report-a-problem-320.png)
 
 ## Test results
 

@@ -8,7 +8,7 @@ Open Scripts in the dashboard. Enter a title, instructions, language, and source
 
 Missing compilers do not prevent saving drafts. Saving and previewing source do not execute it. Script execution remains unfinished.
 
-![Script source on a narrow screen](./images/authoring-script-320.png)
+![Script source on a narrow screen](images/authoring-script-320.png)
 
 ## Write a template
 
@@ -18,7 +18,7 @@ Write placeholders such as `{{status}}`. Add each placeholder name to the field 
 
 Save the draft. The render form asks for values for that saved version. Missing, unknown, or wrong field types return a list of problems without partial output.
 
-![Template output on a wide screen](./images/authoring-template-1440.png)
+![Template output on a wide screen](images/authoring-template-1440.png)
 
 ## Render through the SDK
 

@@ -32,7 +32,7 @@ test.each(["get", "api", "mcp", "sdk"])(
     expect(contracts.matching).toBe(true);
     expect(contracts.discoveryId).toBe("capabilities.info");
     expect(contracts.parameters).toHaveLength(3);
-    expect(result.limits).toContain("unfinished");
+    expect(result.limits).toContain("remain open");
   },
   15000,
 );

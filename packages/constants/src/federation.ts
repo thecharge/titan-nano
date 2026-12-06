@@ -25,6 +25,7 @@ export const FederationOperations = {
   sync: "federation.sync",
   retract: "federation.retract",
   list: "federation.list",
+  replicate: "federation.replicate",
 } as const;
 export const FederationTools = {
   [FederationOperations.join]: "federation_join",
@@ -33,11 +34,24 @@ export const FederationTools = {
   [FederationOperations.sync]: "federation_sync",
   [FederationOperations.retract]: "federation_retract",
   [FederationOperations.list]: "federation_list",
+  [FederationOperations.replicate]: "federation_replicate",
 } as const;
 export const FederationLimits = {
   view: "federation",
   protocolVersion: 1,
   maxDependencies: 32,
+} as const;
+export const FederationTransportSettings = {
+  timeoutMs: 10000,
+  traceparentHeader: "traceparent",
+  apiPrefix: "/api/",
+  originHeader: "origin",
+  contentTypeHeader: "content-type",
+  jsonMime: "application/json",
+  postMethod: "POST",
+  replicatePrefix: "fed-rep-",
+  separator: ":",
+  defaultTraceparent: "00-11111111111111111111111111111111-2222222222222222-01",
 } as const;
 export const FederationSql = {
   schema: `CREATE TABLE IF NOT EXISTS titan_federation_node (

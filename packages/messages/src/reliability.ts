@@ -1,3 +1,4 @@
+import { ReliabilityOperations } from "@titan/constants";
 import { escapeDashboard } from "./html.ts";
 
 export const ReliabilityMessages = {
@@ -18,19 +19,26 @@ export const ReliabilityMessages = {
 } as const;
 
 export function reliabilityPage(jobs: string): string {
-  return `<section class="panel" aria-label="Failed and dead-letter jobs"><h2>Failed and dead-letter job recovery</h2><p>Durable failed jobs retain their stable effect key, attempt history, and grant checks across restarts.</p>${jobs || "<p>No failed or dead-letter jobs recorded.</p>"}</section>`;
+  return `<section class="panel" aria-label="Failed and dead-letter jobs"><h2>Failed and dead-letter job recovery</h2><p>Durable failed jobs retain their stable effect key, attempt history, and grant checks across restarts. Replay dead-letter jobs safely with checked grants.</p>${jobs || "<p>No failed or dead-letter jobs recorded.</p>"}</section>`;
 }
 
 export function deadLetterCard(
+  id: string,
+  revision: number,
   title: string,
   state: string,
   effectKey: string,
   attempts: number,
   maxAttempts: number,
   lastError: string | null,
+  requiredGrants: readonly string[],
 ): string {
   const tagClass =
     state === "succeeded" ? "accepted" : state === "dead_letter" ? "failed" : "revising";
   const detail = lastError ? `<p>${escapeDashboard(lastError)}</p>` : "";
-  return `<article class="row"><div class="row-heading"><h3>${escapeDashboard(title)}</h3><span class="tag tag-${tagClass}">${escapeDashboard(state)}</span></div><p class="meta">Effect ${escapeDashboard(effectKey)} | Attempts ${attempts}/${maxAttempts}</p>${detail}</article>`;
+  const replay =
+    state === "succeeded"
+      ? ""
+      : `<div class="actions"><form method="post" action="/dashboard/${ReliabilityOperations.jobReplay}"><input type="hidden" name="requestKey" value="${crypto.randomUUID()}"><input type="hidden" name="jobId" value="${escapeDashboard(id)}"><input type="hidden" name="expectedRevision" value="${revision}"><input type="hidden" name="callerGrants" value="${escapeDashboard(requiredGrants.join(","))}"><button type="submit" class="secondary">Replay job</button></form></div>`;
+  return `<article class="row"><div class="row-heading"><h3>${escapeDashboard(title)}</h3><span class="tag tag-${tagClass}">${escapeDashboard(state)}</span></div><p class="meta">Effect ${escapeDashboard(effectKey)} | Attempts ${attempts}/${maxAttempts} | v${revision}</p>${detail}${replay}</article>`;
 }

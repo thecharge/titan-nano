@@ -37,7 +37,7 @@ A writer can select a shared item and save a new version. Changes to its readers
 
 Select **Reuse my exact copy if it exists** before saving to use exact deduplication.
 
-![Private catalog controls](./images/private-catalog.png)
+![Private catalog controls](images/private-catalog.png)
 
 ## Reuse an exact copy
 

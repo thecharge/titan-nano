@@ -46,6 +46,50 @@
         "@titan/types": "workspace:*",
       },
     },
+    "packages/adapter-github": {
+      "name": "@titan/adapter-github",
+      "version": "0.2.0-alpha.1",
+      "dependencies": {
+        "@titan/constants": "workspace:*",
+        "@titan/extension-kit": "workspace:*",
+        "@titan/messages": "workspace:*",
+        "@titan/sdk": "workspace:*",
+        "@titan/types": "workspace:*",
+      },
+    },
+    "packages/adapter-gitlab": {
+      "name": "@titan/adapter-gitlab",
+      "version": "0.2.0-alpha.1",
+      "dependencies": {
+        "@titan/constants": "workspace:*",
+        "@titan/extension-kit": "workspace:*",
+        "@titan/messages": "workspace:*",
+        "@titan/sdk": "workspace:*",
+        "@titan/types": "workspace:*",
+      },
+    },
+    "packages/adapter-jira": {
+      "name": "@titan/adapter-jira",
+      "version": "0.2.0-alpha.1",
+      "dependencies": {
+        "@titan/constants": "workspace:*",
+        "@titan/extension-kit": "workspace:*",
+        "@titan/messages": "workspace:*",
+        "@titan/sdk": "workspace:*",
+        "@titan/types": "workspace:*",
+      },
+    },
+    "packages/adapter-slack": {
+      "name": "@titan/adapter-slack",
+      "version": "0.2.0-alpha.1",
+      "dependencies": {
+        "@titan/constants": "workspace:*",
+        "@titan/extension-kit": "workspace:*",
+        "@titan/messages": "workspace:*",
+        "@titan/sdk": "workspace:*",
+        "@titan/types": "workspace:*",
+      },
+    },
     "packages/catalog": {
       "name": "@titan/catalog",
       "version": "0.2.0-alpha.1",
@@ -67,6 +111,16 @@
     "packages/constants": {
       "name": "@titan/constants",
       "version": "0.2.0-alpha.1",
+    },
+    "packages/extension-kit": {
+      "name": "@titan/extension-kit",
+      "version": "0.2.0-alpha.1",
+      "dependencies": {
+        "@titan/constants": "workspace:*",
+        "@titan/messages": "workspace:*",
+        "@titan/sdk": "workspace:*",
+        "@titan/types": "workspace:*",
+      },
     },
     "packages/messages": {
       "name": "@titan/messages",
@@ -160,9 +214,14 @@
         "@axe-core/playwright": "4.14.1",
         "@modelcontextprotocol/sdk": "catalog:",
         "@opencode-ai/plugin": "1.15.13",
+        "@titan/adapter-github": "workspace:*",
+        "@titan/adapter-gitlab": "workspace:*",
+        "@titan/adapter-jira": "workspace:*",
+        "@titan/adapter-slack": "workspace:*",
         "@titan/catalog": "workspace:*",
         "@titan/config": "workspace:*",
         "@titan/constants": "workspace:*",
+        "@titan/extension-kit": "workspace:*",
         "@titan/messages": "workspace:*",
         "@titan/sdk": "workspace:*",
         "@titan/server": "workspace:*",
@@ -676,11 +735,21 @@
 
     "@textlint/regexp-string-matcher": ["@textlint/regexp-string-matcher@2.0.4", "", {}, "sha512-wK/RrUO/UsfxKa/Flhu2583n2Om38w4Ds5uh4nMedIX/+wL1uL9FH8vgK9YDlsO4jNkp5LbjTp5XDnQTd1VYPg=="],
 
+    "@titan/adapter-github": ["@titan/adapter-github@workspace:packages/adapter-github"],
+
+    "@titan/adapter-gitlab": ["@titan/adapter-gitlab@workspace:packages/adapter-gitlab"],
+
+    "@titan/adapter-jira": ["@titan/adapter-jira@workspace:packages/adapter-jira"],
+
+    "@titan/adapter-slack": ["@titan/adapter-slack@workspace:packages/adapter-slack"],
+
     "@titan/catalog": ["@titan/catalog@workspace:packages/catalog"],
 
     "@titan/config": ["@titan/config@workspace:packages/config"],
 
     "@titan/constants": ["@titan/constants@workspace:packages/constants"],
+
+    "@titan/extension-kit": ["@titan/extension-kit@workspace:packages/extension-kit"],
 
     "@titan/messages": ["@titan/messages@workspace:packages/messages"],
 

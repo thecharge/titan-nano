@@ -1,6 +1,7 @@
 import { spyOn } from "bun:test";
 import { DashboardInteraction } from "@titan/constants";
 import {
+  type HTMLElement,
   type HTMLFormElement,
   type HTMLInputElement,
   type HTMLTextAreaElement,
@@ -14,11 +15,11 @@ let loaded = false;
 
 export async function dashboardDom(mode: string) {
   const fixture = await serverFixture();
-  const kind = ["knowledge", "persona", "workflow", "component", "template", "script"].includes(
-    mode,
-  )
-    ? mode
-    : "skill";
+  const kind = mode.startsWith("workflow")
+    ? "workflow"
+    : ["knowledge", "persona", "component", "template", "script"].includes(mode)
+      ? mode
+      : "skill";
   const url = new URL(`/dashboard?kind=${kind}`, fixture.server.url);
   const nativeFetch = globalThis.fetch;
   const html = await (await nativeFetch(url)).text();
@@ -306,11 +307,50 @@ async function exerciseDom(form: HTMLFormElement, window: Window, mode: string) 
     query?.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     await Bun.sleep(30);
   }
+  if (mode === "workflow-studio") exerciseWorkflowStudio(form, window);
   if (mode.startsWith("picker")) {
     form.dataset.pickerOriginal = editor?.value ?? "";
     return exercisePicker(form, window, mode);
   }
   return false;
+}
+
+function exerciseWorkflowStudio(form: HTMLFormElement, window: Window): void {
+  const addButton = form.querySelector<HTMLInputElement>("[data-add-row]");
+  addButton?.click();
+  addButton?.click();
+  const rows = [...form.querySelectorAll<HTMLElement>("[data-array-row]")];
+  const firstKey = rows[0]?.querySelector<HTMLInputElement>('[data-part="key"]');
+  const secondKey = rows[1]?.querySelector<HTMLInputElement>('[data-part="key"]');
+  if (firstKey && secondKey) {
+    firstKey.value = "fetch_api";
+    firstKey.dispatchEvent(new window.Event("input", { bubbles: true }));
+    secondKey.value = "render_note";
+    secondKey.dispatchEvent(new window.Event("input", { bubbles: true }));
+  }
+  const firstKind = rows[0]?.querySelector<HTMLInputElement>("[data-step-kind]");
+  if (firstKind) {
+    firstKind.value = "component";
+    firstKind.dispatchEvent(new window.Event("change", { bubbles: true }));
+    firstKind.dispatchEvent(new window.Event("input", { bubbles: true }));
+  }
+  const secondKind = rows[1]?.querySelector<HTMLInputElement>("[data-step-kind]");
+  if (secondKind) {
+    secondKind.value = "template";
+    secondKind.dispatchEvent(new window.Event("change", { bubbles: true }));
+    secondKind.dispatchEvent(new window.Event("input", { bubbles: true }));
+  }
+  const mapping = rows[1]?.querySelector<HTMLTextAreaElement>('[data-part="inputMapping"]');
+  if (mapping) {
+    mapping.value = "status={{steps.fetch_api.output}}";
+    mapping.dispatchEvent(new window.Event("input", { bubbles: true }));
+  }
+  const pill = rows[1]?.querySelector<HTMLInputElement>('[data-after-step="fetch_api"]');
+  pill?.click();
+  const toggleBack = rows[1]?.querySelector<HTMLInputElement>('[data-after-step="fetch_api"]');
+  toggleBack?.click();
+  rows[1]?.querySelector<HTMLInputElement>('[data-after-step="fetch_api"]')?.click();
+  rows[1]?.querySelector<HTMLElement>("h4")?.click();
 }
 
 async function exercisePicker(form: HTMLFormElement, window: Window, mode: string) {

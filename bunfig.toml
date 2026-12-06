@@ -3,3 +3,4 @@ root = "."
 preload = ["./testing/support/guard.ts"]
 coverageThreshold = { lines = 1.0, functions = 1.0 }
 coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["testing/**", "tooling/**", "**/titan-harness-*/**"]

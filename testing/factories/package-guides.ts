@@ -51,6 +51,31 @@ export const packageGuideCases = [
     name: "@titan/sdk",
   },
   {
+    slug: "extension-kit",
+    directory: "packages/extension-kit",
+    name: "@titan/extension-kit",
+  },
+  {
+    slug: "adapter-github",
+    directory: "packages/adapter-github",
+    name: "@titan/adapter-github",
+  },
+  {
+    slug: "adapter-gitlab",
+    directory: "packages/adapter-gitlab",
+    name: "@titan/adapter-gitlab",
+  },
+  {
+    slug: "adapter-jira",
+    directory: "packages/adapter-jira",
+    name: "@titan/adapter-jira",
+  },
+  {
+    slug: "adapter-slack",
+    directory: "packages/adapter-slack",
+    name: "@titan/adapter-slack",
+  },
+  {
     slug: "catalog",
     directory: "packages/catalog",
     name: "@titan/catalog",
