@@ -8,6 +8,7 @@ import {
   mcpClientSetup,
 } from "@titan/config";
 import {
+  CliCallSettings,
   HarnessSettings,
   Lifecycle,
   LifecycleCommands,
@@ -29,6 +30,7 @@ import {
 } from "@titan/types";
 import { SQL } from "bun";
 import { bootstrap, ensureDatabase, savedInstallation } from "./bootstrap.ts";
+import { runCliCall } from "./cli-call.ts";
 import { doctor, inspectServer } from "./doctor.ts";
 
 import { harnessCommand } from "./harness.ts";
@@ -52,6 +54,11 @@ async function main(): Promise<void> {
     if (Bun.argv.length !== 5) throw new Error(McpClientMessages.usage);
     const input = McpClientSetupSchema.parse({ client: Bun.argv[3], origin: Bun.argv[4] });
     console.info(JSON.stringify(mcpClientSetup(input), null, McpClientSettings.jsonIndent));
+    return;
+  }
+  if (command === CliCallSettings.command) {
+    const result = await runCliCall(Bun.argv.slice(2));
+    console.info(JSON.stringify(result, null, CliCallSettings.jsonIndent));
     return;
   }
   if (LifecycleCommands.has(command)) {

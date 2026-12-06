@@ -4,6 +4,7 @@ import {
   HarnessSettings,
   McpClient,
   McpClientSettings,
+  OpenCodeVersionPolicy,
   ProjectSettings,
   ServerSettings,
 } from "@titan/constants";
@@ -12,6 +13,7 @@ import {
   claudeRegistration,
   codexConfiguration,
   codexRegistration,
+  LocaleMessages,
   McpClientInspection,
   McpClientMessages,
   openCodeRegistration,
@@ -77,4 +79,16 @@ export function harnessMcpUrl(input: HarnessInstallInput): string {
   const url = new URL(ServerSettings.mcpPath, input.origin);
   url.searchParams.set(ProjectSettings.contextQuery, context);
   return url.href;
+}
+
+export function checkOpenCodeVersion(version: string) {
+  const match = OpenCodeVersionPolicy.pattern.exec(version.trim());
+  if (!match) throw new RangeError(LocaleMessages.uncheckedOpenCodeVersion);
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  const patch = Number(match[3]);
+  if (major < OpenCodeVersionPolicy.minMajor || major > OpenCodeVersionPolicy.maxMajor) {
+    throw new RangeError(LocaleMessages.uncheckedOpenCodeVersion);
+  }
+  return { version: version.trim(), major, minor, patch, checked: true };
 }

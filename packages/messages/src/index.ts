@@ -143,6 +143,7 @@ export * from "./ingestion.ts";
 export * from "./lease-proof.ts";
 export * from "./licenses.ts";
 export * from "./lifecycle.ts";
+export * from "./locales.ts";
 export * from "./markdown.ts";
 export * from "./mutation.ts";
 export * from "./organizations.ts";

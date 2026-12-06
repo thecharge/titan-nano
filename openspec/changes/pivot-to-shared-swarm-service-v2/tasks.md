@@ -30,7 +30,7 @@
 - [x] 3.3 Add deliberately broken model variants; prove each affected safety property yields a retained counterexample.
 - [x] 3.4 Implement and prove executable grant intersection, lease-result acceptance, and budget arithmetic; generate or verify the executable modules used by the selected service runtime.
 - [x] 3.5 Bind proof manifests to source, generated code, tool images, properties, and service builds; reject edited output, skipped verification, and forged reports.
-- [ ] 3.6 Add exact-value wrappers and transaction trace checks; reject invalid numeric input and compare real database transitions with the model.
+- [x] 3.6 Add exact-value wrappers and transaction trace checks; reject invalid numeric input and compare real database transitions with the model.
 - [x] 3.7 Expose approved verification requests, property discovery, reports, and counterexamples through HTTP and MCP; reject arbitrary commands and foreign proof paths.
 - [x] 3.8 Add containerized proof and release gates; prove missing, stale, timed-out, and incomplete checks block publication and release.
 
@@ -41,7 +41,7 @@
 - [x] 4.1 Implement create, get, list, search, update, and delete for all four catalog kinds; pass complete management and invalid-data cases.
 - [x] 4.2 Retain immutable revisions and referenced history; pass pinned-input, stale-write, and referenced-deletion cases.
 - [x] 4.3 Add skill dependency checks and persona tool requests; prove imported instructions cannot expand executor grants.
-- [ ] 4.4 Wire local CLI clients to the registry; complete a catalog round trip through CLI, HTTP, and MCP.
+- [x] 4.4 Wire local CLI clients to the registry; complete a catalog round trip through CLI, HTTP, and MCP.
 - [x] 4.5 Add workflow definitions, step contracts, and pinned dependencies to the catalog; prove invalid references and cycles produce field-level errors.
 - [x] 4.6 Expose skill and workflow draft editing, validation, publication, and retirement through MCP; complete an authoring round trip without server-file access.
 - [x] 4.7 Implement dry-run planning; prove it reports required permissions and budget without dispatch, file changes, model calls, or spending reservations.
@@ -141,7 +141,7 @@
 - [x] 12.12 Replace stiff product wording with common words; check labels, messages, code names, guide inputs, and output without weakening checks or changing exact public identifiers.
 
 - [x] 12.13 Generate product and package READMEs before staged checks; test quick start guides, guide links, hook order, rollback, and protection of unstaged edits.
-- [ ] 12.14 Add documentation authoring through MCP, API, SDK, streams, and dashboard; test permissions, versions, previews, check results, and blocked publication.
+- [x] 12.14 Add documentation authoring through MCP, API, SDK, streams, and dashboard; test permissions, versions, previews, check results, and blocked publication.
 
 ## 13. Dashboard design and browser evidence
 
@@ -206,7 +206,7 @@
 - [x] 18.8 Implement reference free and manual billing, optional provider events, usage, entitlements, and scheduled commercial changes; prove duplicate safety and budget isolation with stubs and no charges.
 - [x] 18.9 Implement reference archive, export, hold, purge, and protected point-in-time recovery; prove retained-copy reporting and prevent restored deletions from returning.
 - [ ] 18.10 Implement all retained hosted deployment contracts within the two-container boundary; prove module readiness, private database transport, embedded ingress, static application bundles, and measured recovery profiles.
-- [ ] 18.11 Implement shared locale catalogs, formatting, fallback, customer preferences, and localized packages; prove missing keys fail and expanded or right-to-left layouts remain usable and isolated.
+- [x] 18.11 Implement shared locale catalogs, formatting, fallback, customer preferences, and localized packages; prove missing keys fail and expanded or right-to-left layouts remain usable and isolated.
 
 - [ ] 18.12 Deliver installed Claude Code, Antigravity, and Codex registration, discovery, and tool-use acceptance with isolated profiles and documented model fixtures; generate reports that distinguish each verification level.
 - [x] 18.13 Run the three-person CSV importer job through one MCP with separate identities; prove planning, assignments, agreement changes, challenge rounds, reconnect, shared knowledge, and private-note access.
@@ -277,7 +277,7 @@
 - [x] 26.8 Deliver the GitLab adapter for declared hosted and self-managed versions with issues, merge requests, token rotation, and verified webhook modes; test denied scope and instance isolation.
 - [x] 26.9 Deliver the Jira Cloud OAuth adapter with issue links, comments, priorities, transitions, renewal, and conflicts; test revoked consent, expired subscriptions, and forbidden transitions.
 - [x] 26.10 Deliver the Slack adapter with local Socket Mode, hosted HTTP delivery, linked threads, and scoped request responses; test actor mapping, replay, reconnect, and rate limits.
-- [ ] 26.11 Deliver declarative and isolated-plugin starters, package manifests, fixtures, and generated authoring guides; prove clean-consumer install, update, rollback, and removal without core edits.
+- [x] 26.11 Deliver declarative and isolated-plugin starters, package manifests, fixtures, and generated authoring guides; prove clean-consumer install, update, rollback, and removal without core edits.
 - [ ] 26.12 Run complete provider and multiplayer journeys through documented mock servers and installed SDK clients. Reject contract drift and external connections; generate reports without live accounts or external publication.
 
 ## 27. Federated Titan networks and organization authority
@@ -289,10 +289,10 @@
 - [x] 27.5 Implement graph projections with checked origin signatures, content digests, provenance, source rights, and receiver ingestion gates; prove copied claims do not inflate corroboration or leak private evidence.
 - [x] 27.6 Implement bounded graph events, snapshot recovery, cursors, deduplication, and revision disputes; test reordered delivery and incompatible schemas.
 - [x] 27.7 Implement retraction, sharing withdrawal, deletion markers, stale-copy status, and downstream invalidation; test disconnected receivers without claiming unconfirmed remote erasure.
-- [ ] 27.8 Implement cross-Titan planned turns, leases, budgets, calibration, steering, independent challenges, and owner arbitration; reject stale results and duplicate settlement.
+- [x] 27.8 Implement cross-Titan planned turns, leases, budgets, calibration, steering, independent challenges, and owner arbitration; reject stale results and duplicate settlement.
 - [x] 27.9 Implement partition and reconnect reconciliation with bounded pending contributions; prove private offline progress and refusal of new shared commitments without current authority.
 - [x] 27.10 Implement capability negotiation, suspension, leave, removal, and authority transfer with work draining and recovery; reject unsupported membership and interrupted transfer activation.
-- [ ] 27.11 Model hierarchy, term fencing, revocation, graph invalidation, budgets, and partitions; retain failing variants and prove selected admission guards bound to running code.
+- [x] 27.11 Model hierarchy, term fencing, revocation, graph invalidation, budgets, and partitions; retain failing variants and prove selected admission guards bound to running code.
 - [x] 27.12 Deliver every network control through MCP, API, installed SDK, dashboard, and scoped OpenTelemetry; test operator workflows and cross-installation trace links.
 - [ ] 27.13 Run complete Docker network journeys with local and hosted Titans, nested organizations, malicious peers, partitions, quorum loss, retractions, upgrades, and restart; generate guides and retain actual host evidence.
 - [ ] 27.14 Measure full federation workloads in the complete TypeScript release; report convergence, contention, capacity, failure recovery, and pending qualification without scope cuts.
@@ -311,7 +311,7 @@
 
 - [x] 29.4 Deliver Titan mode, current connection skills, project reminders, and explicit user opt-out. Check installed OpenCode and T3 Code discovery and work calls with isolated profiles.
 
-- [ ] 29.5 Deliver versioned OpenCode work adaptation beyond installation; test assignments, personas, skills, challenge rounds, knowledge updates, opt-out, and interrupted replies.
+- [x] 29.5 Deliver versioned OpenCode work adaptation beyond installation; test assignments, personas, skills, challenge rounds, knowledge updates, opt-out, and interrupted replies.
 
 ## 30. Complete workflow and script lifecycle
 

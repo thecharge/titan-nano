@@ -61,8 +61,8 @@ federated-titan-network	Complete network delivery evidence	Complete organization
 federated-titan-network	Complete network delivery evidence	Missing partition or host evidence	27.13	release	end-to-end	pending
 federated-titan-network	Controlled network lifecycle	Incompatible member attempts transfer	27.10	full	integration	implemented
 federated-titan-network	Controlled network lifecycle	Member leaves with active work	27.10	full	integration	implemented
-federated-titan-network	Cross Titan work and arbitration	Mixed installations complete shared work	27.8	full	integration	pending
-federated-titan-network	Cross Titan work and arbitration	Remote result outlives assignment	27.8	full	integration	pending
+federated-titan-network	Cross Titan work and arbitration	Mixed installations complete shared work	27.8	full	integration	implemented
+federated-titan-network	Cross Titan work and arbitration	Remote result outlives assignment	27.8	full	integration	implemented
 federated-titan-network	Explicit organization hierarchy	Organization steers member work	27.3	full	integration	implemented
 federated-titan-network	Explicit organization hierarchy	Parent requests private resource	27.3	full	integration	implemented
 federated-titan-network	Fenced coordinator succession	Coordinator changes safely	27.4	full	integration	implemented
@@ -93,7 +93,7 @@ independent-titan-extensions	Complete extension controls and client discovery	Di
 independent-titan-extensions	Complete extension controls and client discovery	Remove a depended-on plugin	26.6	local	integration	implemented
 independent-titan-extensions	Durable provider events and external effects	Duplicate delivery after restart	26.5	local	integration	implemented
 independent-titan-extensions	Durable provider events and external effects	Forged callback or unmapped user	26.5	local	integration	implemented
-independent-titan-extensions	Executable extension authoring examples	Create and update a private extension	26.11	release	end-to-end	pending
+independent-titan-extensions	Executable extension authoring examples	Create and update a private extension	26.11	release	end-to-end	implemented
 independent-titan-extensions	Executable extension authoring examples	Provider mock disagrees with pinned contract	26.12	release	end-to-end	pending
 independent-titan-extensions	Executable extension authoring examples	Provider test attempts an external connection	26.12	release	end-to-end	pending
 independent-titan-extensions	Executable extension authoring examples	Simulation mistaken for live delivery	26.12	release	end-to-end	pending
@@ -307,8 +307,8 @@ verified-service-core	Build-bound proof gates	Forged or stale proof report	3.8	f
 verified-service-core	Build-bound proof gates	Required check unresolved	3.8	foundation	integration	implemented
 verified-service-core	Explicit proof scope and tool compatibility	Supported generated runtime	3.1	foundation	integration	implemented
 verified-service-core	Explicit proof scope and tool compatibility	Unsupported compiler target	3.1	foundation	integration	implemented
-verified-service-core	Implementation trace checks	Revocation races with result	3.6	foundation	integration	pending
-verified-service-core	Implementation trace checks	Unsafe boundary conversion	3.6	foundation	integration	pending
+verified-service-core	Implementation trace checks	Revocation races with result	3.6	foundation	integration	implemented
+verified-service-core	Implementation trace checks	Unsafe boundary conversion	3.6	foundation	integration	implemented
 verified-service-core	Repository-owned coordination models	Broken fencing rule	3.3	foundation	integration	implemented
 verified-service-core	Repository-owned coordination models	Completed coordination check	3.2	foundation	integration	implemented
 verified-service-core	Scoped verification through MCP	Arbitrary checker command	3.7	foundation	integration	implemented
@@ -412,9 +412,9 @@ scenario-generated-documentation	Product README from checked authoring inputs	Br
 scenario-generated-documentation	Refresh README pages before commit checks	Commit a checked README update	12.13	local	end-to-end	implemented
 scenario-generated-documentation	Refresh README pages before commit checks	Preserve unfinished author edits	12.13	local	end-to-end	implemented
 scenario-generated-documentation	Refresh README pages before commit checks	Restore pages after generation failure	12.13	local	end-to-end	implemented
-scenario-generated-documentation	Documentation authoring through Titan	Author and generate a product page	12.14	local	end-to-end	pending
-scenario-generated-documentation	Documentation authoring through Titan	Refuse stale or unauthorized edits	12.14	local	end-to-end	pending
-scenario-generated-documentation	Documentation authoring through Titan	Required check fails before publication	12.14	local	end-to-end	pending
+scenario-generated-documentation	Documentation authoring through Titan	Author and generate a product page	12.14	local	end-to-end	implemented
+scenario-generated-documentation	Documentation authoring through Titan	Refuse stale or unauthorized edits	12.14	local	end-to-end	implemented
+scenario-generated-documentation	Documentation authoring through Titan	Required check fails before publication	12.14	local	end-to-end	implemented
 dashboard-configuration-control	Hot feature switches with retained settings	Turn an implemented capability off and on	23.5	local	end-to-end	implemented
 dashboard-configuration-control	Hot feature switches with retained settings	Preserve switches during an older settings edit	23.5	local	end-to-end	implemented
 dashboard-configuration-control	Hot feature switches with retained settings	Reject an unauthorized or stale switch change	23.5	local	end-to-end	implemented
@@ -426,10 +426,10 @@ shared-operation-service	Bounded retry and request recovery	Retry after a lost w
 shared-operation-service	Bounded retry and request recovery	Stop after the configured attempt limit	2.8	local	end-to-end	implemented
 shared-operation-service	Bounded retry and request recovery	Cancel a retry wait	2.8	local	end-to-end	implemented
 shared-operation-service	Bounded retry and request recovery	Refuse an excessive server retry wait	2.8	local	end-to-end	implemented
-swarm-executor-delivery	Versioned OpenCode adaptation	Inspect and install a checked OpenCode connection	29.5	local	end-to-end	pending
-swarm-executor-delivery	Versioned OpenCode adaptation	Complete assigned work through OpenCode	29.5	local	end-to-end	pending
-swarm-executor-delivery	Versioned OpenCode adaptation	Refuse an unchecked OpenCode version	29.5	local	end-to-end	pending
-swarm-executor-delivery	Versioned OpenCode adaptation	Recover an interrupted OpenCode assignment	29.5	local	end-to-end	pending
+swarm-executor-delivery	Versioned OpenCode adaptation	Inspect and install a checked OpenCode connection	29.5	local	end-to-end	implemented
+swarm-executor-delivery	Versioned OpenCode adaptation	Complete assigned work through OpenCode	29.5	local	end-to-end	implemented
+swarm-executor-delivery	Versioned OpenCode adaptation	Refuse an unchecked OpenCode version	29.5	local	end-to-end	implemented
+swarm-executor-delivery	Versioned OpenCode adaptation	Recover an interrupted OpenCode assignment	29.5	local	end-to-end	implemented
 native-automations	Versioned automation authoring	Author and copy an automation	33.1	local	integration	implemented
 native-automations	Versioned automation authoring	Edit an automation without changing a run	33.1	local	integration	implemented
 native-automations	Versioned automation authoring	Refuse a stale automation edit	33.1	local	integration	implemented

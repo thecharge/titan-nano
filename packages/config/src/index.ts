@@ -22,7 +22,7 @@ import {
   RuntimeConfigurationSchema,
 } from "@titan/types";
 
-export { harnessMcpUrl, mcpClientSetup } from "./mcp-clients.ts";
+export { checkOpenCodeVersion, harnessMcpUrl, mcpClientSetup } from "./mcp-clients.ts";
 
 export function verificationDatabaseSchema() {
   return Bun.env.TITAN_VERIFICATION_SCHEMA;

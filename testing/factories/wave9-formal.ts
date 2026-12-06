@@ -12,7 +12,7 @@ import {
 import { workspaceRoot } from "./commands.ts";
 import { codeOf, usingDelivery } from "./workspace-delivery.ts";
 
-async function findDafnyBinary(): Promise<string | null> {
+export async function findDafnyBinary(): Promise<string | null> {
   const configured = process.env.TITAN_PROOF_TOOLCHAIN;
   if (configured) {
     const candidate = configured.endsWith("/dafny") ? configured : join(configured, "dafny");
@@ -26,7 +26,7 @@ async function findDafnyBinary(): Promise<string | null> {
   return Bun.which("dafny");
 }
 
-async function runDafnyVerify(binary: string, file: string) {
+export async function runDafnyVerify(binary: string, file: string) {
   const child = Bun.spawn([binary, "verify", file], {
     stdout: "pipe",
     stderr: "pipe",

@@ -787,6 +787,7 @@ export * from "./federation.ts";
 export * from "./ingestion.ts";
 export * from "./lease-proof.ts";
 export * from "./licenses.ts";
+export * from "./locales.ts";
 export * from "./organizations.ts";
 export * from "./platform.ts";
 export * from "./projects.ts";
