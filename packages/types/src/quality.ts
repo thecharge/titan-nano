@@ -35,15 +35,3 @@ export const FunctionQualitySchema = z.strictObject({
   digest: z.string(),
 });
 export type FunctionQuality = z.infer<typeof FunctionQualitySchema>;
-
-export const SastFindingSchema = z.strictObject({
-  line: z.int().positive(),
-  rule: z.string(),
-});
-export type SastFinding = z.infer<typeof SastFindingSchema>;
-
-export const SastReportSchema = z.strictObject({
-  files: z.int().nonnegative(),
-  findings: z.array(z.string()),
-});
-export type SastReport = z.infer<typeof SastReportSchema>;

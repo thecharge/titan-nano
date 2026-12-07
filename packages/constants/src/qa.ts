@@ -84,12 +84,12 @@ export const QaChecks = [
       ["bun", "run", "check:boundaries"],
     ],
     tests: [
-      "testing/unit/policy/sast.test.ts",
+      "testing/integration/policy/semgrep.test.ts",
       "testing/e2e/server/auth.test.ts",
       "testing/e2e/server/item-privacy.test.ts",
     ],
     limits:
-      "AST SAST rules (CWE-78/79/89/95/295/327), fresh secret scans, strict boundaries, and scoped access tests.",
+      "Semgrep rules for code, shell, DOM, hash and SQL injection, fresh secret scans, strict boundaries, and scoped access tests.",
   },
   {
     id: "knowledge",
@@ -199,21 +199,14 @@ export const QaChecks = [
 
 export const QaSettings = { maximumLayers: 64, maximumChecks: 64, maximumText: 4096 } as const;
 
-export const SastRule = {
-  Eval: "eval",
-  Function: "Function",
-  RejectUnauthorized: "rejectUnauthorized",
-  CreateHash: "createHash",
-  WeakHashes: ["md5", "sha1"],
-  Document: "document",
-  DocumentWrites: ["write", "writeln"],
-  ShellExecs: ["exec", "execSync"],
-  UnsafeSql: "unsafe",
-  CodeEval: "CWE-95-eval",
-  CodeTls: "CWE-295-tls-bypass",
-  CodeHash: "CWE-327-weak-hash",
-  CodeDom: "CWE-79-document-write",
-  CodeShell: "CWE-78-shell-exec",
-  CodeSql: "CWE-89-sql-interpolation",
-  TestFactoriesPrefix: "testing/factories/",
+export const SemgrepRun = {
+  executable: "semgrep",
+  override: "TITAN_SEMGREP",
+  rules: "tooling/semgrep/rules.yml",
+  args: ["scan", "--metrics=off", "--disable-version-check", "--error", "--quiet"],
+  configFlag: "--config",
+  excludeFlag: "--exclude",
+  excludes: ["node_modules", ".titan-delivery", "coverage"],
+  targets: ["packages", "apps", "tooling", "testing"],
+  inherit: "inherit",
 } as const;

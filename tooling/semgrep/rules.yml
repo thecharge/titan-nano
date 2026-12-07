@@ -1,0 +1,50 @@
+rules:
+  - id: titan-no-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: eval and Function constructors run untrusted text as code.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: titan-no-shell-interpolation
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Shell commands must take an argument list, never an interpolated string.
+    pattern-either:
+      - pattern: $CP.exec(`...${$X}...`)
+      - pattern: $CP.execSync(`...${$X}...`)
+      - pattern: exec(`...${$X}...`)
+      - pattern: execSync(`...${$X}...`)
+  - id: titan-no-dom-html-write
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Writing HTML strings into the page invites script injection.
+    paths:
+      exclude:
+        - "**/testing/**"
+    patterns:
+      - pattern-either:
+          - pattern: $E.innerHTML = $X
+          - pattern: document.write(...)
+          - pattern: dangerouslySetInnerHTML={...}
+      - pattern-not: $E.innerHTML = highlightDashboard(...)
+      - pattern-not: $E.innerHTML = dashboardArrayRows(...)
+      - pattern-not: $E.innerHTML = dashboardPreview(...)
+      - pattern-not: $E.innerHTML = $LIST.map(($I) => dashboardPickerChoice(...)).join(...)
+  - id: titan-no-weak-hash
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: MD5 and SHA-1 are broken for integrity or secrets.
+    pattern-either:
+      - pattern: createHash("md5")
+      - pattern: createHash("sha1")
+  - id: titan-no-sql-interpolation
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: SQL text must use bound parameters, never interpolated values.
+    pattern-either:
+      - pattern: $T.unsafe(`...${$X}...`)
+      - pattern: $T.query(`...${$X}...`)
+    paths:
+      exclude:
+        - "**/testing/factories/**"

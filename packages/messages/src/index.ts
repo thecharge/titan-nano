@@ -81,12 +81,8 @@ export function promiseViolation(file: string, line: number): string {
 export function asyncFileSystemViolation(file: string, line: number): string {
   return `${file}:${line}: use asynchronous file access.`;
 }
-export function sastViolation(file: string, line: number, rule: string): string {
-  return `${file}:${line} [${rule}]: insecure pattern rejected by SAST check.`;
-}
-export function sastSummary(files: number): string {
-  return `SAST scan passed across ${files} owned source files with 0 findings.`;
-}
+export const semgrepMissing =
+  "Semgrep is not installed. Install it with pip, or point TITAN_SEMGREP at its executable.";
 export const flatTestReadLimit = "Test inspection exceeded its configured limit.";
 export const invalidLintPolicy = "Lint configuration does not meet the repository policy.";
 export const lintPolicySummary = "Checked required lint rules and ownership plugins.";

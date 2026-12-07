@@ -208,7 +208,7 @@ GitHub Actions stays disabled by repository rule (`DEV_RULES.md`). Instead, Tita
 
 | Group                     | Enforced checks and layers                                                                    |
 | ------------------------- | --------------------------------------------------------------------------------------------- |
-| Security and SAST         | AST SAST scan (`check:sast` for CWE-78/79/89/95/295/327), `secretlint`, boundaries, auth.     |
+| Security and SAST         | Semgrep rules (`check:sast`: eval, shell, DOM, hash, SQL), `secretlint`, boundaries, auth.    |
 | Code quality and typing   | Biome lint, strict TypeScript, structure depth, function complexity, `knip`, schema rules.    |
 | Formal proofs and testing | 6 Dafny 4.11.0 models (`check:formal`), mutation, property, fuzz, chaos, monkey, metamorphic. |
 | System and UI checks      | Integration, E2E, differential, crash recovery, SQL races, performance, memory, axe WCAG AA.  |
