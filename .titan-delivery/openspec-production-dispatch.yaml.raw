@@ -1,0 +1,221 @@
+name: Deliver shared candidates and run identity through the installed CLI
+goal: >-
+  Deliver OpenSpec tasks 22.8, 26.5 and 31.5 in the shared live checkout.
+  Demonstrate production candidate dispatch before developing the full shared
+  generation cases. Keep the installed controller fixed through delivery.
+harness: codex
+workspace:
+  mode: live
+limits:
+  max_parallel: 2
+  max_minutes: 90
+  max_steps: 6
+defaults:
+  backend: codex-sdk
+  max_attempts: 2
+recovery:
+  max_retries: 1
+approvals:
+  tool: human
+personas:
+  developer:
+    description: Implements product behavior and regression cases
+    role: >-
+      Read DEV_RULES.md and the named OpenSpec requirement before editing.
+      Begin on the owning production path, with a regression case through that
+      path. Work in the live tree and use only declared paths. Keep other work,
+      especially the untracked model offline probe. Do not apply prior stashes,
+      commit, push, change approvals or alter the active controller. Limit
+      command output to 80 lines. Cite observed checks and separate any check
+      the native worker cannot start. On revision read the saved refutation and
+      change the relevant source and test. Leave spec boxes open pending delivery.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff:
+        type: string
+  reviewer:
+    description: Independently reviews the current checkpoint
+    role: >-
+      Stay read-only. Evaluate the step's stated acceptance criteria. Check the
+      exact production entry point and its assertions. Refute only with a concrete
+      unmet criterion demonstrated by source or observed output. Specify what
+      would reproduce it and which assertions or code would catch it. Label each
+      source finding and executed check. Reserve later checkpoints for their own
+      reviews. Limit command output to 80 lines.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: dispatch_candidates
+      needs: []
+      files:
+        - packages/runner/src
+        - packages/workflow/src
+        - packages/board/src
+        - packages/workspace/src
+        - packages/types/src
+        - packages/constants/src
+        - packages/messages/src
+        - testing/cases/candidate-commitment.ts
+        - testing/factories/candidate-commitment.ts
+        - testing/factories/candidate-commitment-process.ts
+        - testing/e2e/candidate-commitment.test.ts
+        - testing/cases/workflow-file.ts
+      do:
+        persona: developer
+        task: >-
+          Implement the production dispatch prerequisite for 22.8. Start at
+          packages/workflow/src/features.ts and packages/runner/src/engine.ts.
+          Add a regression case through the normal run entry point with
+          candidates: 2, a configured judge, and two real runner dispatches
+          against SDK stubs. Show both candidate executions and decisions in
+          the run record. Cover two survivors with judge B kept, one survivor
+          with no judge and zero survivors. Wire implementation before ending
+          the turn. Removing the admission guard alone is insufficient. Preserve
+          per-candidate review identities and existing single-candidate behavior.
+          The next checkpoint adds adversarial shared-tree cases, so keep this
+          milestone focused on delivering usable dispatch and selection.
+      verify:
+        - kind: script
+          run: TITAN_TEST_FAST=1 bun run test testing/e2e/candidate-commitment.test.ts
+          deterministic: true
+      falsify:
+        - persona: reviewer
+          task: >-
+            Check normal admission, dispatch, unique candidate state and judge
+            selection. Show if ordinary admission would still reject the plan
+            or if one worker could satisfy the tests for two candidates.
+    - id: codex_request_schema
+      needs: []
+      files:
+        - packages/backend-codex/src
+        - testing/cases/codex-transport.ts
+        - testing/factories/codex-transport.ts
+        - testing/integration/codex-transport.test.ts
+      do:
+        persona: developer
+        task: >-
+          Fix the live Codex SDK 400 invalid_json_schema from Titan run
+          b4544e0c-b4f2-4865-b70f-92372c4572a1. It rejected the request-turn
+          output schema's content_hashes propertyNames. Keep the canonical
+          internal format and Claude unchanged. Exercise the normal Codex
+          adapter output schema and response normalization using the existing
+          SDK stub. Test empty and populated scope hashes, malformed or
+          duplicate entries, and a meaningful request continuation.
+      falsify:
+        - persona: reviewer
+          task: >-
+            Check that the advertised vendor shape travels on the SDK call
+            and round-trips to a validated request without weakening scope
+            hashes. Check general structured outputs still use their schema.
+    - id: shared_generations
+      needs: [dispatch_candidates]
+      inputs:
+        dispatch: dispatch_candidates.handoff
+      files:
+        - packages/runner/src
+        - packages/workflow/src
+        - packages/board/src
+        - packages/workspace/src
+        - packages/types/src
+        - packages/constants/src
+        - packages/messages/src
+        - testing/cases/live-workspace.ts
+        - testing/factories/live-workspace.ts
+        - testing/integration/live-workspace.test.ts
+        - testing/cases/candidate-commitment.ts
+        - testing/factories/candidate-commitment.ts
+        - testing/factories/candidate-commitment-process.ts
+        - testing/e2e/candidate-commitment.test.ts
+      do:
+        persona: developer
+        task: >-
+          Complete 22.8 using the accepted production dispatch path. Use
+          deterministic barriers for A and B's contested write, disjoint
+          progress, scoped rollback and an external human edit the rollback
+          must preserve. Use distinct saved bytes and checker responses so
+          swapped evidence fails. Verify one survivor and two survivors with a
+          judge, and have a dependent consume B's saved bytes and hash after a
+          live edit. A script whose actual reads cannot be tied to the frozen
+          generation cannot produce accepted evidence. Exercise a replacement
+          restored before script exit and a transient new path. Keep native
+          work in the live tree and preserve immutable review evidence.
+      falsify:
+        - persona: reviewer
+          task: >-
+            Check the barrier assertions and exact candidate identities.
+            Check whether evidence could be swapped, a transient read
+            attributed incorrectly, or an external edit overwritten.
+    - id: run_identity
+      needs: [codex_request_schema]
+      inputs:
+        schema: codex_request_schema.handoff
+      files:
+        - packages/requests/src
+        - packages/server/src
+        - apps/cli/src
+        - testing/cases/request-turn-process.ts
+        - testing/factories/request-turn-process.ts
+        - testing/e2e/request-turn-process.test.ts
+        - testing/cases/request-turn-parallel.ts
+        - testing/factories/request-turn-parallel.ts
+        - testing/e2e/request-turn-parallel.test.ts
+        - testing/cases/cli-event-follow.ts
+        - testing/factories/cli-event-follow.ts
+        - testing/factories/cli-event-follow-process.ts
+        - testing/integration/cli-event-follow-process.test.ts
+      do:
+        persona: developer
+        task: >-
+          Complete 26.5 with bounded offline Codex and Claude SDK process
+          cases through the normal CLI and daemon. Verify the two native
+          sessions, wrong run and request pairing, preserved waiting ledger,
+          and first script start before submitting a second identical request
+          needing its own approval. Restart the daemon. Derive expected
+          post-restart event IDs from each run's complete pre-restart IDs
+          filtered by the respective numerical cursor in the fixture. Use
+          unequal cutoffs and prove swapping cutoffs changes only IDs, never
+          run ownership. A server that ignores after must fail. Repair only
+          observed production defects. In the mixed SDK stub fixture, assert
+          typed handoffs from Codex to Claude and from Claude to Codex in one
+          run. Use distinct payloads and assert what each recipient sees.
+          Retain the request and session checks through daemon restart.
+      falsify:
+        - persona: reviewer
+          task: >-
+            Check independent expected event IDs, deliberately wrong pairings,
+            native session continuation, and independently authorized scripts.
+            Verify the previous shared-oracle false positive is removed and
+            the mixed SDK stub fixture checks both typed handoff directions.
+    - id: installed_package
+      needs: [shared_generations, run_identity]
+      inputs:
+        workspace: shared_generations.handoff
+        identity: run_identity.handoff
+      files:
+        - tooling/scripts/probe-package.ts
+        - tooling/scripts/check-package.ts
+        - docs/self-development.md
+      do:
+        persona: developer
+        task: >-
+          Deliver the installed archive coverage for 31.5. Reuse shared cases
+          through the installed CLI with pinned Codex and Claude SDK stubs,
+          including both mixed SDK handoff directions. Preserve package test
+          isolation. Document the installed controller digest and inspection
+          of this actual live run, separately from the installed archive
+          simulation. Retain CLI recovery checks and report verification.
+      falsify:
+        - persona: reviewer
+          task: >-
+            Check use of the installed executable, both SDK stubs, isolation,
+            the runtime pin and compatibility assertions.
+    - id: verify_delivery
+      needs: [installed_package]
+      max_attempts: 1
+      do:
+        script: bun run check:package
+      falsify:
+        - script: bun run typecheck && bun run check:specs && git diff --check
+        - script: bun run test

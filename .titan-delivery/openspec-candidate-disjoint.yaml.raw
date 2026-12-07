@@ -1,0 +1,67 @@
+name: Verify independent work during a live candidate claim
+goal: Prove that an overlapping candidate waits while an independent scope can finish.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 18, max_steps: 1 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  developer:
+    description: Implements shared live candidate claim verification
+    role: Follow DEV_RULES.md. Use the real daemon and SDK with the existing stub.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Independently checks live candidate claim ordering
+    role: Stay read-only. Review runtime evidence and the concrete assertions.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: verify_disjoint_progress
+      needs: []
+      files:
+        - packages/runner/src
+        - testing/cases/candidate-commitment.ts
+        - testing/e2e/candidate-commitment.test.ts
+        - testing/factories/candidate-commitment-process.ts
+        - testing/fixtures/vendors
+      do:
+        persona: developer
+        task: >
+          Implement and verify the independent scopes clause of OpenSpec
+          workflow-run scenario Two candidates edit the same file (task
+          22.8). Reuse the real daemon, live candidate fixture and Codex SDK
+          stub. Establish a real active candidate with a write claim on
+          orders.ts. Before permitting it to complete, observe a competing
+          candidate requesting the same path and show that it waits without
+          a physical SDK dispatch or quality attempt; then have an
+          independent path finish while the first candidate still holds
+          its claim. Release the stub gate and prove the conflicting
+          write proceeds in order with its distinct execution identity.
+          Drive interleaving with an explicit marker handshake, with no
+          assertions based only on sleeps. Assert live writes and journal
+          ordering. Fix only product defects this scenario exposes.
+          Preserve existing live recovery and reconciliation tests. Run
+          only typecheck and changed-file formatting checks. The host
+          runs the offline suite. Leave task 22.8 open because script
+          evidence is a separate part of it.
+      falsify:
+        - persona: reviewer
+          task: >
+            Find any missing assertion on concurrent shared live claims.
+            Insist that the overlapping waiter cannot use an SDK turn or
+            quality attempt before admission and that the disjoint writer
+            finishes before release of the conflicting claim. Inspect
+            concrete event assertions and file effects.
+            Also complete the independent identity review missed by earlier
+            run f49ae1f3-e278-4fdb-9b20-a21bb36dea88. Inspect the retained
+            request-turn-parallel fixture, exact OpenSpec 26.5 scenarios
+            and the focused host log at
+            /tmp/titan-openspec-journals.SskYdir8/identity-sse-host-check.log
+            if readable. Check both Codex and Claude run and native
+            session identities, identical request scope and local step
+            names, the two wrong-run rejection and reverse continuation
+            cases, and live server streams reconnecting from different
+            positions across a real daemon restart. No paid calls or
+            new offline test launch. Report concrete gaps if any.

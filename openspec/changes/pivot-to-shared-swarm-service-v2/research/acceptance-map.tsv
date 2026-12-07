@@ -1,544 +1,544 @@
 capability	requirement	scenario	task	stage	test_level	status
-full-reference-delivery	Installed MCP client use	Install all requested clients	18.12	release	end-to-end	implemented
-full-reference-delivery	Installed MCP client use	Model selects a Titan tool	18.12	release	end-to-end	implemented
-full-reference-delivery	Installed MCP client use	Configuration without invocation	18.12	release	end-to-end	implemented
-full-reference-delivery	Installed MCP client use	Preserve existing client settings	18.12	release	end-to-end	implemented
-aligned-swarm-campaigns	Bounded campaign execution	Competing budget reservations	8.2	local	integration	implemented
-aligned-swarm-campaigns	Bounded campaign execution	Pause and resume	8.3	local	integration	implemented
-aligned-swarm-campaigns	Evidence-based campaign decision	Accepted candidate	8.5	local	integration	implemented
-aligned-swarm-campaigns	Evidence-based campaign decision	Majority without evidence	8.5	local	integration	implemented
-aligned-swarm-campaigns	Frozen campaign agreement	Aligned dispatch	8.1	local	integration	implemented
-aligned-swarm-campaigns	Frozen campaign agreement	Changed agreement	8.1	local	integration	implemented
-aligned-swarm-campaigns	Independent challenge evidence	Renamed reviewer	8.4	local	integration	implemented
-aligned-swarm-campaigns	Independent challenge evidence	Reproducible refutation	8.4	local	integration	implemented
-async-swarm-scaling	Bounded execution inside Titan	Admission capacity exhausted	17.3	release	end-to-end	implemented
-async-swarm-scaling	Bounded execution inside Titan	Slow subscriber and busy solver	17.3	release	end-to-end	implemented
-async-swarm-scaling	Mandatory async streams and SSE	Buffered proxy response	17.1	release	end-to-end	implemented
-async-swarm-scaling	Mandatory async streams and SSE	Observe incremental work	17.1	release	end-to-end	implemented
-async-swarm-scaling	Measured server and pipeline scaling	Insufficient capacity evidence	17.4	release	end-to-end	implemented
-async-swarm-scaling	Measured server and pipeline scaling	Server loss during ingestion	17.4	release	end-to-end	implemented
-async-swarm-scaling	Replay and long lived authority	Grant revoked during SSE	17.2	release	end-to-end	implemented
-async-swarm-scaling	Replay and long lived authority	Reconnect after server replacement	17.2	release	end-to-end	implemented
-dashboard-configuration-control	Complete runtime and installation configuration control	Change settings without restarting Titan	23.4	release	end-to-end	implemented
-dashboard-configuration-control	Complete runtime and installation configuration control	Managed apply fails	23.4	release	end-to-end	implemented
-dashboard-configuration-control	Effective and desired configuration	Change a setting with inherited value	23.2	release	end-to-end	implemented
-dashboard-configuration-control	Effective and desired configuration	Secret setting inspected	23.2	release	end-to-end	implemented
-dashboard-configuration-control	Every capability and setting in dashboard	Discover every control	23.1	release	end-to-end	implemented
-dashboard-configuration-control	Every capability and setting in dashboard	New field without dashboard control	23.1	release	end-to-end	implemented
-dashboard-configuration-control	Validated coordinated configuration apply	Conflicting configuration editors	23.3	release	end-to-end	implemented
-dashboard-configuration-control	Validated coordinated configuration apply	Invalid auth change	23.3	release	end-to-end	implemented
+full-reference-delivery	Installed MCP client use	Install all requested clients	18.12	release	end-to-end	pending
+full-reference-delivery	Installed MCP client use	Model selects a Titan tool	18.12	release	end-to-end	pending
+full-reference-delivery	Installed MCP client use	Configuration without invocation	18.12	release	end-to-end	pending
+full-reference-delivery	Installed MCP client use	Preserve existing client settings	18.12	release	end-to-end	pending
+aligned-swarm-campaigns	Bounded campaign execution	Competing budget reservations	8.2	local	integration	pending
+aligned-swarm-campaigns	Bounded campaign execution	Pause and resume	8.3	local	integration	pending
+aligned-swarm-campaigns	Evidence-based campaign decision	Accepted candidate	8.5	local	integration	pending
+aligned-swarm-campaigns	Evidence-based campaign decision	Majority without evidence	8.5	local	integration	pending
+aligned-swarm-campaigns	Frozen campaign agreement	Aligned dispatch	8.1	local	integration	pending
+aligned-swarm-campaigns	Frozen campaign agreement	Changed agreement	8.1	local	integration	pending
+aligned-swarm-campaigns	Independent challenge evidence	Renamed reviewer	8.4	local	integration	pending
+aligned-swarm-campaigns	Independent challenge evidence	Reproducible refutation	8.4	local	integration	pending
+async-swarm-scaling	Bounded execution inside Titan	Admission capacity exhausted	17.3	release	end-to-end	pending
+async-swarm-scaling	Bounded execution inside Titan	Slow subscriber and busy solver	17.3	release	end-to-end	pending
+async-swarm-scaling	Mandatory async streams and SSE	Buffered proxy response	17.1	release	end-to-end	pending
+async-swarm-scaling	Mandatory async streams and SSE	Observe incremental work	17.1	release	end-to-end	pending
+async-swarm-scaling	Measured server and pipeline scaling	Insufficient capacity evidence	17.4	release	end-to-end	pending
+async-swarm-scaling	Measured server and pipeline scaling	Server loss during ingestion	17.4	release	end-to-end	pending
+async-swarm-scaling	Replay and long lived authority	Grant revoked during SSE	17.2	release	end-to-end	pending
+async-swarm-scaling	Replay and long lived authority	Reconnect after server replacement	17.2	release	end-to-end	pending
+dashboard-configuration-control	Complete runtime and installation configuration control	Change settings without restarting Titan	23.4	release	end-to-end	pending
+dashboard-configuration-control	Complete runtime and installation configuration control	Managed apply fails	23.4	release	end-to-end	pending
+dashboard-configuration-control	Effective and desired configuration	Change a setting with inherited value	23.2	release	end-to-end	pending
+dashboard-configuration-control	Effective and desired configuration	Secret setting inspected	23.2	release	end-to-end	pending
+dashboard-configuration-control	Every capability and setting in dashboard	Discover every control	23.1	release	end-to-end	pending
+dashboard-configuration-control	Every capability and setting in dashboard	New field without dashboard control	23.1	release	end-to-end	pending
+dashboard-configuration-control	Validated coordinated configuration apply	Conflicting configuration editors	23.3	release	end-to-end	pending
+dashboard-configuration-control	Validated coordinated configuration apply	Invalid auth change	23.3	release	end-to-end	pending
 docker-swarm-deployment	Actual cross-platform acceptance	Missing Mac evidence	14.5	release	end-to-end	pending
 docker-swarm-deployment	Actual cross-platform acceptance	Windows acceptance	14.6	release	end-to-end	pending
-docker-swarm-deployment	Bounded container authority	Protocol logs	1.7	foundation	integration	implemented
-docker-swarm-deployment	Bounded container authority	Scoped repository mount	1.7	foundation	integration	implemented
+docker-swarm-deployment	Bounded container authority	Protocol logs	1.7	foundation	integration	pending
+docker-swarm-deployment	Bounded container authority	Scoped repository mount	1.7	foundation	integration	pending
 docker-swarm-deployment	Checked storage mounts	Inspect effective storage	1.9	foundation	integration	pending
 docker-swarm-deployment	Checked storage mounts	Relocate persistent data	1.9	foundation	integration	pending
-docker-swarm-deployment	Checked storage mounts	Unsafe or competing root	1.8	foundation	integration	implemented
-docker-swarm-deployment	Durable startup and recovery	Database restart	1.2	foundation	integration	implemented
-docker-swarm-deployment	Durable startup and recovery	Failed migration	1.2	foundation	integration	implemented
-docker-swarm-deployment	Explicit persistent local spaces	Hosted user spaces	1.8	foundation	integration	implemented
+docker-swarm-deployment	Checked storage mounts	Unsafe or competing root	1.8	foundation	integration	pending
+docker-swarm-deployment	Durable startup and recovery	Database restart	1.2	foundation	integration	pending
+docker-swarm-deployment	Durable startup and recovery	Failed migration	1.2	foundation	integration	pending
+docker-swarm-deployment	Explicit persistent local spaces	Hosted user spaces	1.8	foundation	integration	pending
 docker-swarm-deployment	Explicit persistent local spaces	Replace dedicated containers	1.9	foundation	integration	pending
 docker-swarm-deployment	Explicit persistent local spaces	Unavailable state folder	1.9	foundation	integration	pending
-docker-swarm-deployment	One application across deployment modes	Mode change	1.6	foundation	integration	implemented
-docker-swarm-deployment	One application across deployment modes	Team cooperation	1.6	foundation	integration	implemented
-docker-swarm-deployment	PostgreSQL-only Docker installation	Clean local installation	1.2	foundation	integration	implemented
-docker-swarm-deployment	PostgreSQL-only Docker installation	Docker CLI connected to Podman	1.2	foundation	end-to-end	implemented
-docker-swarm-deployment	PostgreSQL-only Docker installation	Local build without an engine	1.7	foundation	end-to-end	implemented
-docker-swarm-deployment	PostgreSQL-only Docker installation	SQLite fallback introduced	1.4	foundation	integration	implemented
-docker-swarm-deployment	Reproducible verification bundle	Full prepared verification	14.8	release	end-to-end	implemented
-docker-swarm-deployment	Reproducible verification bundle	Incomplete host or proof check	14.8	release	end-to-end	implemented
-durable-swarm-messaging	Atomic state and messages	Crash after commit	6.1	local	integration	implemented
-durable-swarm-messaging	Atomic state and messages	Crash before commit	6.1	local	integration	implemented
-durable-swarm-messaging	Bounded recovery and honest cancellation	Cancellation acknowledged	6.4	local	integration	implemented
-durable-swarm-messaging	Bounded recovery and honest cancellation	Lost side effect acknowledgement	6.4	local	integration	implemented
-durable-swarm-messaging	Durable ordered observation	Expired cursor	6.3	local	integration	implemented
-durable-swarm-messaging	Durable ordered observation	Reconnect observer	6.3	local	integration	implemented
-durable-swarm-messaging	Leased work with duplicate protection	Duplicate receipt	6.2	local	integration	implemented
-durable-swarm-messaging	Leased work with duplicate protection	Expired executor	6.2	local	integration	implemented
-federated-titan-network	Authenticated federation links	Local owner uses authenticated link	27.2	full	integration	implemented
-federated-titan-network	Authenticated federation links	Revoked installation reconnects	27.2	full	integration	implemented
-federated-titan-network	Complete network delivery evidence	Complete organization journey	27.13	release	end-to-end	implemented
-federated-titan-network	Complete network delivery evidence	Missing partition or host evidence	27.13	release	end-to-end	implemented
-federated-titan-network	Controlled network lifecycle	Incompatible member attempts transfer	27.10	full	integration	implemented
-federated-titan-network	Controlled network lifecycle	Member leaves with active work	27.10	full	integration	implemented
-federated-titan-network	Cross Titan work and arbitration	Mixed installations complete shared work	27.8	full	integration	implemented
-federated-titan-network	Cross Titan work and arbitration	Remote result outlives assignment	27.8	full	integration	implemented
-federated-titan-network	Explicit organization hierarchy	Organization steers member work	27.3	full	integration	implemented
-federated-titan-network	Explicit organization hierarchy	Parent requests private resource	27.3	full	integration	implemented
-federated-titan-network	Fenced coordinator succession	Coordinator changes safely	27.4	full	integration	implemented
-federated-titan-network	Fenced coordinator succession	Partitioned former coordinator writes	27.4	full	integration	implemented
-federated-titan-network	Independent local and hosted membership	Hosted Titans join one organization	27.1	full	integration	implemented
-federated-titan-network	Independent local and hosted membership	Local Titan joins hosted network	27.1	full	integration	implemented
-federated-titan-network	Partition and offline boundaries	Local private work continues offline	27.9	full	integration	implemented
-federated-titan-network	Partition and offline boundaries	No quorum for shared authority	27.9	full	integration	implemented
-federated-titan-network	Provenance preserving graph exchange	Graph contribution retains origin	27.5	full	integration	implemented
-federated-titan-network	Provenance preserving graph exchange	Private graph dependency	27.5	full	integration	implemented
-federated-titan-network	Resumable graph synchronization	Conflicting graph revisions	27.6	full	integration	implemented
-federated-titan-network	Resumable graph synchronization	Reconnect resumes graph exchange	27.6	full	integration	implemented
-federated-titan-network	Retraction and sharing withdrawal	Disconnected revoked copy returns	27.7	full	integration	implemented
-federated-titan-network	Retraction and sharing withdrawal	Source retraction crosses networks	27.7	full	integration	implemented
-federated-titan-network	Unambiguous shared authority	Conflicting hierarchy or owners	27.3	full	integration	implemented
-federated-titan-network	Unambiguous shared authority	Hosted peers agree shared owner	27.3	full	integration	implemented
-full-reference-delivery	Blocking engineering and formal practices	Bypassed required engineering gate	18.2	release	end-to-end	implemented
-full-reference-delivery	Blocking engineering and formal practices	Complete local verification	18.2	release	end-to-end	implemented
-full-reference-delivery	Complete reference compliance inventory	Audit all reference layers	18.1	release	end-to-end	implemented
-full-reference-delivery	Complete reference compliance inventory	Unmapped reference capability	18.1	release	end-to-end	implemented
-full-reference-delivery	Complete steering and operations journey	Dashboard loses upgrade state	18.5	release	end-to-end	implemented
-full-reference-delivery	Complete steering and operations journey	Integrated control and upgrade journey	18.5	release	end-to-end	implemented
-full-reference-delivery	Fitness and deliverability report	Missing intended use evidence	18.4	release	end-to-end	implemented
-full-reference-delivery	Fitness and deliverability report	Review actual product fitness	18.4	release	end-to-end	implemented
-full-reference-delivery	Integrated complete user journeys	Complete collaborative delivery and recovery	18.3	release	end-to-end	implemented
-full-reference-delivery	Integrated complete user journeys	Passing isolated components only	18.3	release	end-to-end	implemented
-independent-titan-extensions	Complete extension controls and client discovery	Discover a newly installed operation	26.6	local	integration	implemented
-independent-titan-extensions	Complete extension controls and client discovery	Remove a depended-on plugin	26.6	local	integration	implemented
-independent-titan-extensions	Durable provider events and external effects	Duplicate delivery after restart	26.5	local	integration	implemented
-independent-titan-extensions	Durable provider events and external effects	Forged callback or unmapped user	26.5	local	integration	implemented
-independent-titan-extensions	Executable extension authoring examples	Create and update a private extension	26.11	release	end-to-end	implemented
-independent-titan-extensions	Executable extension authoring examples	Provider mock disagrees with pinned contract	26.12	release	end-to-end	implemented
-independent-titan-extensions	Executable extension authoring examples	Provider test attempts an external connection	26.12	release	end-to-end	implemented
-independent-titan-extensions	Executable extension authoring examples	Simulation mistaken for live delivery	26.12	release	end-to-end	implemented
-independent-titan-extensions	Independent extension lifecycle and updates	Compatible plugin update during work	26.4	local	integration	implemented
-independent-titan-extensions	Independent extension lifecycle and updates	Failed activation or new privilege	26.4	local	integration	implemented
-independent-titan-extensions	Initial code hosting integrations	GitHub demand to reviewed candidate	26.7	release	end-to-end	implemented
-independent-titan-extensions	Initial code hosting integrations	GitLab instance and delivery recovery	26.8	release	end-to-end	implemented
-independent-titan-extensions	Initial work tracking and collaboration integrations	Jira issue and workflow conflict	26.9	release	end-to-end	implemented
-independent-titan-extensions	Initial work tracking and collaboration integrations	Slack response to a waiting turn	26.10	release	end-to-end	implemented
-independent-titan-extensions	Isolated execution and current authority	Authority or isolation escape	26.3	local	integration	implemented
-independent-titan-extensions	Isolated execution and current authority	Scoped provider event	26.3	local	integration	implemented
-independent-titan-extensions	Scoped extension conformance	Hidden core change	26.2	local	integration	implemented
-independent-titan-extensions	Scoped extension conformance	Independent extension release	26.2	local	integration	implemented
-independent-titan-extensions	Versioned extension contracts	Compatible private team extension	26.1	local	integration	implemented
-independent-titan-extensions	Versioned extension contracts	Incompatible or colliding manifest	26.1	local	integration	implemented
-mcp-skill-workflow-authoring	Built-in authoring operations	Author entirely through MCP	4.6	foundation	integration	implemented
-mcp-skill-workflow-authoring	Built-in authoring operations	Authoring without permission	4.6	foundation	integration	implemented
-mcp-skill-workflow-authoring	Dry-run without execution	Imported executable instruction	4.7	foundation	integration	implemented
-mcp-skill-workflow-authoring	Dry-run without execution	Inspect planned authority	4.7	foundation	integration	implemented
-mcp-skill-workflow-authoring	Portable definitions and retained history	Portable export	4.9	foundation	integration	implemented
-mcp-skill-workflow-authoring	Portable definitions and retained history	Retired dependency	4.9	foundation	integration	implemented
-mcp-skill-workflow-authoring	Proof-bound publication	Published pinned workflow	4.8	foundation	integration	implemented
-mcp-skill-workflow-authoring	Proof-bound publication	Stale authoring report	4.8	foundation	integration	implemented
-mcp-skill-workflow-authoring	Scoped skill discovery and reads	Equivalent skill read paths	4.12	release	end-to-end	implemented
-mcp-skill-workflow-authoring	Scoped skill discovery and reads	Revoked cached skill	4.12	release	end-to-end	implemented
-mcp-skill-workflow-authoring	Skills from the operation registry	Authored skill changes authority	4.11	release	end-to-end	implemented
-mcp-skill-workflow-authoring	Skills from the operation registry	Registered operation changes	4.11	release	end-to-end	implemented
-mcp-skill-workflow-authoring	Skills within the MCP service	Client without native skills extension	4.10	release	end-to-end	implemented
-mcp-skill-workflow-authoring	Skills within the MCP service	Skill use from a fresh client	4.10	release	end-to-end	implemented
-mcp-skill-workflow-authoring	Structured workflow validation	Cyclic dependency	4.5	foundation	integration	implemented
-mcp-skill-workflow-authoring	Structured workflow validation	Validated draft	4.5	foundation	integration	implemented
-multiplayer-problem-spaces	Human and harness participation	Human challenges harness work	16.3	release	end-to-end	implemented
-multiplayer-problem-spaces	Human and harness participation	Persona impersonates reviewer	16.3	release	end-to-end	implemented
-multiplayer-problem-spaces	Local and remote teams do the work	Disconnected harness returns	16.4	release	end-to-end	implemented
-multiplayer-problem-spaces	Local and remote teams do the work	Mixed team completes work	16.4	release	end-to-end	implemented
-multiplayer-problem-spaces	Saved channels with access rules	Foreign channel attachment	16.1	release	end-to-end	implemented
-multiplayer-problem-spaces	Saved channels with access rules	Resume a problem channel	16.1	release	end-to-end	implemented
-multiplayer-problem-spaces	Agree on the plan and test reviewer judgment	Assign work after the team agrees	16.5	release	end-to-end	implemented
-multiplayer-problem-spaces	Agree on the plan and test reviewer judgment	Scope changes during collaboration	16.5	release	end-to-end	implemented
-multiplayer-problem-spaces	Shared problem board with saved versions	Concurrent board edits	16.2	release	end-to-end	implemented
-multiplayer-problem-spaces	Shared problem board with saved versions	Shared problem checks	16.2	release	end-to-end	implemented
-native-spec-delivery	Bounded work planning	Plan from a native specification	15.4	release	end-to-end	implemented
-native-spec-delivery	Bounded work planning	Priority changes active work	15.4	release	end-to-end	implemented
-native-spec-delivery	Evidence bound continuous delivery	Missing release evidence	15.5	release	end-to-end	implemented
-native-spec-delivery	Evidence bound continuous delivery	Prepare a complete release	15.5	release	end-to-end	implemented
-native-spec-delivery	Independent lifecycle operation	Fresh self sufficient installation	15.7	release	end-to-end	implemented
-native-spec-delivery	Independent lifecycle operation	Unavailable optional planning integration	15.7	release	end-to-end	implemented
-native-spec-delivery	Native continuous operations	Incident becomes backlog work	15.6	release	end-to-end	implemented
-native-spec-delivery	Native continuous operations	Unconfirmed recovery	15.6	release	end-to-end	implemented
-native-spec-delivery	Native priorities and backlog	Blocked high priority item	15.3	release	end-to-end	implemented
-native-spec-delivery	Native priorities and backlog	Prioritize ready work	15.3	release	end-to-end	implemented
-native-spec-delivery	Native specification lifecycle	Conflicting specification edit	15.1	release	end-to-end	implemented
-native-spec-delivery	Native specification lifecycle	Specify a problem inside Titan	15.1	release	end-to-end	implemented
-native-spec-delivery	Requirement to operation traceability	Changed acceptance rule	15.2	release	end-to-end	implemented
-native-spec-delivery	Requirement to operation traceability	Trace an accepted change	15.2	release	end-to-end	implemented
-otel-swarm-observability	Cross boundary telemetry context	Trace a retried assignment	22.2	release	end-to-end	implemented
-otel-swarm-observability	Cross boundary telemetry context	Untrusted telemetry context	22.2	release	end-to-end	implemented
-otel-swarm-observability	Local telemetry collection and failure visibility	Collector unavailable	22.3	release	end-to-end	implemented
-otel-swarm-observability	Local telemetry collection and failure visibility	Sampling removes acceptance evidence	22.3	release	end-to-end	implemented
-otel-swarm-observability	Mandatory OpenTelemetry across the lifecycle	Missing required instrumentation	22.1	release	end-to-end	implemented
-otel-swarm-observability	Mandatory OpenTelemetry across the lifecycle	Observe a complete distributed journey	22.1	release	end-to-end	implemented
-otel-swarm-observability	Telemetry within the Titan dashboard	Foreign telemetry query	22.4	release	end-to-end	implemented
-otel-swarm-observability	Telemetry within the Titan dashboard	Inspect slow workflow in dashboard	22.4	release	end-to-end	implemented
-private-sdk-delivery	Private local npm pipeline	Clean private registry consumer	20.2	release	end-to-end	implemented
-private-sdk-delivery	Private local npm pipeline	Secret inside SDK package	20.2	release	end-to-end	implemented
-private-sdk-delivery	SDK from complete service contracts	Installed SDK drives native lifecycle	20.1	release	end-to-end	implemented
-private-sdk-delivery	SDK from complete service contracts	SDK misses a capability	20.1	release	end-to-end	implemented
-private-sdk-delivery	Verified package promotion	Promote a qualified package	20.3	release	end-to-end	implemented
-private-sdk-delivery	Verified package promotion	Unapproved external publication	20.3	release	end-to-end	implemented
-rolling-release-upgrades	Automatic rolling release discovery	New rolling release available	24.1	release	end-to-end	implemented
-rolling-release-upgrades	Automatic rolling release discovery	Update source unavailable	24.1	release	end-to-end	implemented
-rolling-release-upgrades	Built-in upgrade execution and visible history	Arbitrary updater command	24.5	release	end-to-end	implemented
-rolling-release-upgrades	Built-in upgrade execution and visible history	Dashboard upgrade through Titan	24.5	release	end-to-end	implemented
-rolling-release-upgrades	Opt in self upgrade and manual dashboard upgrade	Automatic upgrade disabled	24.2	release	end-to-end	implemented
-rolling-release-upgrades	Opt in self upgrade and manual dashboard upgrade	Enabled automatic upgrade	24.2	release	end-to-end	implemented
-rolling-release-upgrades	Recoverable upgrade under active work	Crash during schema migration	24.4	release	end-to-end	implemented
-rolling-release-upgrades	Recoverable upgrade under active work	Upgrade with active harnesses	24.4	release	end-to-end	implemented
-rolling-release-upgrades	Updates for every managed package and database	Third-party or database update	28.2	release	end-to-end	implemented
-rolling-release-upgrades	Updates for every managed package and database	Unsafe database upgrade	28.2	release	end-to-end	implemented
-rolling-release-upgrades	Verified release admission	Admit a compatible update	24.3	release	end-to-end	implemented
-rolling-release-upgrades	Verified release admission	Tampered update artifact	24.3	release	end-to-end	implemented
-runtime-language-assessment	Complete stack qualification	Comparable complete workloads	19.2	release	end-to-end	implemented
-runtime-language-assessment	Complete stack qualification	Language decision without delivery evidence	19.2	release	end-to-end	implemented
-runtime-language-assessment	Complete stack qualification	Scope reduced for candidate	19.2	release	end-to-end	implemented
-runtime-language-assessment	Whole stack TypeScript ownership	Complete ownership inventory	19.1	release	end-to-end	implemented
-runtime-language-assessment	Whole stack TypeScript ownership	Hidden second application language	19.1	release	end-to-end	implemented
-scenario-generated-documentation	Atomic checked documentation output	Generated page fails in browser	12.7	release	end-to-end	implemented
-scenario-generated-documentation	Atomic checked documentation output	One transport fails	12.4	release	end-to-end	implemented
-scenario-generated-documentation	Complete documentation producer manifest	Generated operator guide	12.3	release	end-to-end	implemented
-scenario-generated-documentation	Complete documentation producer manifest	Uncovered documentation output	12.3	release	end-to-end	implemented
+docker-swarm-deployment	One application across deployment modes	Mode change	1.6	foundation	integration	pending
+docker-swarm-deployment	One application across deployment modes	Team cooperation	1.6	foundation	integration	pending
+docker-swarm-deployment	PostgreSQL-only Docker installation	Clean local installation	1.2	foundation	integration	pending
+docker-swarm-deployment	PostgreSQL-only Docker installation	Docker CLI connected to Podman	1.2	foundation	end-to-end	pending
+docker-swarm-deployment	PostgreSQL-only Docker installation	Local build without an engine	1.7	foundation	end-to-end	pending
+docker-swarm-deployment	PostgreSQL-only Docker installation	SQLite fallback introduced	1.4	foundation	integration	pending
+docker-swarm-deployment	Reproducible verification bundle	Full prepared verification	14.8	release	end-to-end	pending
+docker-swarm-deployment	Reproducible verification bundle	Incomplete host or proof check	14.8	release	end-to-end	pending
+durable-swarm-messaging	Atomic state and messages	Crash after commit	6.1	local	integration	pending
+durable-swarm-messaging	Atomic state and messages	Crash before commit	6.1	local	integration	pending
+durable-swarm-messaging	Bounded recovery and honest cancellation	Cancellation acknowledged	6.4	local	integration	pending
+durable-swarm-messaging	Bounded recovery and honest cancellation	Lost side effect acknowledgement	6.4	local	integration	pending
+durable-swarm-messaging	Durable ordered observation	Expired cursor	6.3	local	integration	pending
+durable-swarm-messaging	Durable ordered observation	Reconnect observer	6.3	local	integration	pending
+durable-swarm-messaging	Leased work with duplicate protection	Duplicate receipt	6.2	local	integration	pending
+durable-swarm-messaging	Leased work with duplicate protection	Expired executor	6.2	local	integration	pending
+federated-titan-network	Authenticated federation links	Local owner uses authenticated link	27.2	full	integration	pending
+federated-titan-network	Authenticated federation links	Revoked installation reconnects	27.2	full	integration	pending
+federated-titan-network	Complete network delivery evidence	Complete organization journey	27.13	release	end-to-end	pending
+federated-titan-network	Complete network delivery evidence	Missing partition or host evidence	27.13	release	end-to-end	pending
+federated-titan-network	Controlled network lifecycle	Incompatible member attempts transfer	27.10	full	integration	pending
+federated-titan-network	Controlled network lifecycle	Member leaves with active work	27.10	full	integration	pending
+federated-titan-network	Cross Titan work and arbitration	Mixed installations complete shared work	27.8	full	integration	pending
+federated-titan-network	Cross Titan work and arbitration	Remote result outlives assignment	27.8	full	integration	pending
+federated-titan-network	Explicit organization hierarchy	Organization steers member work	27.3	full	integration	pending
+federated-titan-network	Explicit organization hierarchy	Parent requests private resource	27.3	full	integration	pending
+federated-titan-network	Fenced coordinator succession	Coordinator changes safely	27.4	full	integration	pending
+federated-titan-network	Fenced coordinator succession	Partitioned former coordinator writes	27.4	full	integration	pending
+federated-titan-network	Independent local and hosted membership	Hosted Titans join one organization	27.1	full	integration	pending
+federated-titan-network	Independent local and hosted membership	Local Titan joins hosted network	27.1	full	integration	pending
+federated-titan-network	Partition and offline boundaries	Local private work continues offline	27.9	full	integration	pending
+federated-titan-network	Partition and offline boundaries	No quorum for shared authority	27.9	full	integration	pending
+federated-titan-network	Provenance preserving graph exchange	Graph contribution retains origin	27.5	full	integration	pending
+federated-titan-network	Provenance preserving graph exchange	Private graph dependency	27.5	full	integration	pending
+federated-titan-network	Resumable graph synchronization	Conflicting graph revisions	27.6	full	integration	pending
+federated-titan-network	Resumable graph synchronization	Reconnect resumes graph exchange	27.6	full	integration	pending
+federated-titan-network	Retraction and sharing withdrawal	Disconnected revoked copy returns	27.7	full	integration	pending
+federated-titan-network	Retraction and sharing withdrawal	Source retraction crosses networks	27.7	full	integration	pending
+federated-titan-network	Unambiguous shared authority	Conflicting hierarchy or owners	27.3	full	integration	pending
+federated-titan-network	Unambiguous shared authority	Hosted peers agree shared owner	27.3	full	integration	pending
+full-reference-delivery	Blocking engineering and formal practices	Bypassed required engineering gate	18.2	release	end-to-end	pending
+full-reference-delivery	Blocking engineering and formal practices	Complete local verification	18.2	release	end-to-end	pending
+full-reference-delivery	Complete reference compliance inventory	Audit all reference layers	18.1	release	end-to-end	pending
+full-reference-delivery	Complete reference compliance inventory	Unmapped reference capability	18.1	release	end-to-end	pending
+full-reference-delivery	Complete steering and operations journey	Dashboard loses upgrade state	18.5	release	end-to-end	pending
+full-reference-delivery	Complete steering and operations journey	Integrated control and upgrade journey	18.5	release	end-to-end	pending
+full-reference-delivery	Fitness and deliverability report	Missing intended use evidence	18.4	release	end-to-end	pending
+full-reference-delivery	Fitness and deliverability report	Review actual product fitness	18.4	release	end-to-end	pending
+full-reference-delivery	Integrated complete user journeys	Complete collaborative delivery and recovery	18.3	release	end-to-end	pending
+full-reference-delivery	Integrated complete user journeys	Passing isolated components only	18.3	release	end-to-end	pending
+independent-titan-extensions	Complete extension controls and client discovery	Discover a newly installed operation	26.6	local	integration	pending
+independent-titan-extensions	Complete extension controls and client discovery	Remove a depended-on plugin	26.6	local	integration	pending
+independent-titan-extensions	Durable provider events and external effects	Duplicate delivery after restart	26.5	local	integration	pending
+independent-titan-extensions	Durable provider events and external effects	Forged callback or unmapped user	26.5	local	integration	pending
+independent-titan-extensions	Executable extension authoring examples	Create and update a private extension	26.11	release	end-to-end	pending
+independent-titan-extensions	Executable extension authoring examples	Provider mock disagrees with pinned contract	26.12	release	end-to-end	pending
+independent-titan-extensions	Executable extension authoring examples	Provider test attempts an external connection	26.12	release	end-to-end	pending
+independent-titan-extensions	Executable extension authoring examples	Simulation mistaken for live delivery	26.12	release	end-to-end	pending
+independent-titan-extensions	Independent extension lifecycle and updates	Compatible plugin update during work	26.4	local	integration	pending
+independent-titan-extensions	Independent extension lifecycle and updates	Failed activation or new privilege	26.4	local	integration	pending
+independent-titan-extensions	Initial code hosting integrations	GitHub demand to reviewed candidate	26.7	release	end-to-end	pending
+independent-titan-extensions	Initial code hosting integrations	GitLab instance and delivery recovery	26.8	release	end-to-end	pending
+independent-titan-extensions	Initial work tracking and collaboration integrations	Jira issue and workflow conflict	26.9	release	end-to-end	pending
+independent-titan-extensions	Initial work tracking and collaboration integrations	Slack response to a waiting turn	26.10	release	end-to-end	pending
+independent-titan-extensions	Isolated execution and current authority	Authority or isolation escape	26.3	local	integration	pending
+independent-titan-extensions	Isolated execution and current authority	Scoped provider event	26.3	local	integration	pending
+independent-titan-extensions	Scoped extension conformance	Hidden core change	26.2	local	integration	pending
+independent-titan-extensions	Scoped extension conformance	Independent extension release	26.2	local	integration	pending
+independent-titan-extensions	Versioned extension contracts	Compatible private team extension	26.1	local	integration	pending
+independent-titan-extensions	Versioned extension contracts	Incompatible or colliding manifest	26.1	local	integration	pending
+mcp-skill-workflow-authoring	Built-in authoring operations	Author entirely through MCP	4.6	foundation	integration	pending
+mcp-skill-workflow-authoring	Built-in authoring operations	Authoring without permission	4.6	foundation	integration	pending
+mcp-skill-workflow-authoring	Dry-run without execution	Imported executable instruction	4.7	foundation	integration	pending
+mcp-skill-workflow-authoring	Dry-run without execution	Inspect planned authority	4.7	foundation	integration	pending
+mcp-skill-workflow-authoring	Portable definitions and retained history	Portable export	4.9	foundation	integration	pending
+mcp-skill-workflow-authoring	Portable definitions and retained history	Retired dependency	4.9	foundation	integration	pending
+mcp-skill-workflow-authoring	Proof-bound publication	Published pinned workflow	4.8	foundation	integration	pending
+mcp-skill-workflow-authoring	Proof-bound publication	Stale authoring report	4.8	foundation	integration	pending
+mcp-skill-workflow-authoring	Scoped skill discovery and reads	Equivalent skill read paths	4.12	release	end-to-end	pending
+mcp-skill-workflow-authoring	Scoped skill discovery and reads	Revoked cached skill	4.12	release	end-to-end	pending
+mcp-skill-workflow-authoring	Skills from the operation registry	Authored skill changes authority	4.11	release	end-to-end	pending
+mcp-skill-workflow-authoring	Skills from the operation registry	Registered operation changes	4.11	release	end-to-end	pending
+mcp-skill-workflow-authoring	Skills within the MCP service	Client without native skills extension	4.10	release	end-to-end	pending
+mcp-skill-workflow-authoring	Skills within the MCP service	Skill use from a fresh client	4.10	release	end-to-end	pending
+mcp-skill-workflow-authoring	Structured workflow validation	Cyclic dependency	4.5	foundation	integration	pending
+mcp-skill-workflow-authoring	Structured workflow validation	Validated draft	4.5	foundation	integration	pending
+multiplayer-problem-spaces	Human and harness participation	Human challenges harness work	16.3	release	end-to-end	pending
+multiplayer-problem-spaces	Human and harness participation	Persona impersonates reviewer	16.3	release	end-to-end	pending
+multiplayer-problem-spaces	Local and remote teams do the work	Disconnected harness returns	16.4	release	end-to-end	pending
+multiplayer-problem-spaces	Local and remote teams do the work	Mixed team completes work	16.4	release	end-to-end	pending
+multiplayer-problem-spaces	Saved channels with access rules	Foreign channel attachment	16.1	release	end-to-end	pending
+multiplayer-problem-spaces	Saved channels with access rules	Resume a problem channel	16.1	release	end-to-end	pending
+multiplayer-problem-spaces	Agree on the plan and test reviewer judgment	Assign work after the team agrees	16.5	release	end-to-end	pending
+multiplayer-problem-spaces	Agree on the plan and test reviewer judgment	Scope changes during collaboration	16.5	release	end-to-end	pending
+multiplayer-problem-spaces	Shared problem board with saved versions	Concurrent board edits	16.2	release	end-to-end	pending
+multiplayer-problem-spaces	Shared problem board with saved versions	Shared problem checks	16.2	release	end-to-end	pending
+native-spec-delivery	Bounded work planning	Plan from a native specification	15.4	release	end-to-end	pending
+native-spec-delivery	Bounded work planning	Priority changes active work	15.4	release	end-to-end	pending
+native-spec-delivery	Evidence bound continuous delivery	Missing release evidence	15.5	release	end-to-end	pending
+native-spec-delivery	Evidence bound continuous delivery	Prepare a complete release	15.5	release	end-to-end	pending
+native-spec-delivery	Independent lifecycle operation	Fresh self sufficient installation	15.7	release	end-to-end	pending
+native-spec-delivery	Independent lifecycle operation	Unavailable optional planning integration	15.7	release	end-to-end	pending
+native-spec-delivery	Native continuous operations	Incident becomes backlog work	15.6	release	end-to-end	pending
+native-spec-delivery	Native continuous operations	Unconfirmed recovery	15.6	release	end-to-end	pending
+native-spec-delivery	Native priorities and backlog	Blocked high priority item	15.3	release	end-to-end	pending
+native-spec-delivery	Native priorities and backlog	Prioritize ready work	15.3	release	end-to-end	pending
+native-spec-delivery	Native specification lifecycle	Conflicting specification edit	15.1	release	end-to-end	pending
+native-spec-delivery	Native specification lifecycle	Specify a problem inside Titan	15.1	release	end-to-end	pending
+native-spec-delivery	Requirement to operation traceability	Changed acceptance rule	15.2	release	end-to-end	pending
+native-spec-delivery	Requirement to operation traceability	Trace an accepted change	15.2	release	end-to-end	pending
+otel-swarm-observability	Cross boundary telemetry context	Trace a retried assignment	22.2	release	end-to-end	pending
+otel-swarm-observability	Cross boundary telemetry context	Untrusted telemetry context	22.2	release	end-to-end	pending
+otel-swarm-observability	Local telemetry collection and failure visibility	Collector unavailable	22.3	release	end-to-end	pending
+otel-swarm-observability	Local telemetry collection and failure visibility	Sampling removes acceptance evidence	22.3	release	end-to-end	pending
+otel-swarm-observability	Mandatory OpenTelemetry across the lifecycle	Missing required instrumentation	22.1	release	end-to-end	pending
+otel-swarm-observability	Mandatory OpenTelemetry across the lifecycle	Observe a complete distributed journey	22.1	release	end-to-end	pending
+otel-swarm-observability	Telemetry within the Titan dashboard	Foreign telemetry query	22.4	release	end-to-end	pending
+otel-swarm-observability	Telemetry within the Titan dashboard	Inspect slow workflow in dashboard	22.4	release	end-to-end	pending
+private-sdk-delivery	Private local npm pipeline	Clean private registry consumer	20.2	release	end-to-end	pending
+private-sdk-delivery	Private local npm pipeline	Secret inside SDK package	20.2	release	end-to-end	pending
+private-sdk-delivery	SDK from complete service contracts	Installed SDK drives native lifecycle	20.1	release	end-to-end	pending
+private-sdk-delivery	SDK from complete service contracts	SDK misses a capability	20.1	release	end-to-end	pending
+private-sdk-delivery	Verified package promotion	Promote a qualified package	20.3	release	end-to-end	pending
+private-sdk-delivery	Verified package promotion	Unapproved external publication	20.3	release	end-to-end	pending
+rolling-release-upgrades	Automatic rolling release discovery	New rolling release available	24.1	release	end-to-end	pending
+rolling-release-upgrades	Automatic rolling release discovery	Update source unavailable	24.1	release	end-to-end	pending
+rolling-release-upgrades	Built-in upgrade execution and visible history	Arbitrary updater command	24.5	release	end-to-end	pending
+rolling-release-upgrades	Built-in upgrade execution and visible history	Dashboard upgrade through Titan	24.5	release	end-to-end	pending
+rolling-release-upgrades	Opt in self upgrade and manual dashboard upgrade	Automatic upgrade disabled	24.2	release	end-to-end	pending
+rolling-release-upgrades	Opt in self upgrade and manual dashboard upgrade	Enabled automatic upgrade	24.2	release	end-to-end	pending
+rolling-release-upgrades	Recoverable upgrade under active work	Crash during schema migration	24.4	release	end-to-end	pending
+rolling-release-upgrades	Recoverable upgrade under active work	Upgrade with active harnesses	24.4	release	end-to-end	pending
+rolling-release-upgrades	Updates for every managed package and database	Third-party or database update	28.2	release	end-to-end	pending
+rolling-release-upgrades	Updates for every managed package and database	Unsafe database upgrade	28.2	release	end-to-end	pending
+rolling-release-upgrades	Verified release admission	Admit a compatible update	24.3	release	end-to-end	pending
+rolling-release-upgrades	Verified release admission	Tampered update artifact	24.3	release	end-to-end	pending
+runtime-language-assessment	Complete stack qualification	Comparable complete workloads	19.2	release	end-to-end	pending
+runtime-language-assessment	Complete stack qualification	Language decision without delivery evidence	19.2	release	end-to-end	pending
+runtime-language-assessment	Complete stack qualification	Scope reduced for candidate	19.2	release	end-to-end	pending
+runtime-language-assessment	Whole stack TypeScript ownership	Complete ownership inventory	19.1	release	end-to-end	pending
+runtime-language-assessment	Whole stack TypeScript ownership	Hidden second application language	19.1	release	end-to-end	pending
+scenario-generated-documentation	Atomic checked documentation output	Generated page fails in browser	12.7	release	end-to-end	pending
+scenario-generated-documentation	Atomic checked documentation output	One transport fails	12.4	release	end-to-end	pending
+scenario-generated-documentation	Complete documentation producer manifest	Generated operator guide	12.3	release	end-to-end	pending
+scenario-generated-documentation	Complete documentation producer manifest	Uncovered documentation output	12.3	release	end-to-end	pending
 scenario-generated-documentation	Complete end-to-end delivery flow	Failed required consumer	12.1	release	end-to-end	pending
 scenario-generated-documentation	Complete end-to-end delivery flow	Packaged consumers through ingress	12.1	release	end-to-end	pending
-scenario-generated-documentation	Checked protocols and screenshots	Browser results changed	13.6	release	end-to-end	implemented
+scenario-generated-documentation	Checked protocols and screenshots	Browser results changed	13.6	release	end-to-end	pending
 scenario-generated-documentation	Checked protocols and screenshots	Protocol fallback	12.2	release	end-to-end	pending
-scenario-generated-documentation	Plain language and Simplified Technical English	Checked generated skill instructions	12.9	release	end-to-end	implemented
-scenario-generated-documentation	Plain language and Simplified Technical English	Unclear authored template	12.9	release	end-to-end	implemented
-scenario-generated-documentation	Repeatable generation and stale-output refusal	Independent repeat generation	12.6	release	end-to-end	implemented
-scenario-generated-documentation	Repeatable generation and stale-output refusal	Normalization hides a failure	12.6	release	end-to-end	implemented
-scenario-generated-documentation	Saved language review results	Exact command with plain explanation	12.10	release	end-to-end	implemented
-scenario-generated-documentation	Saved language review results	Missing technical language checks	12.10	release	end-to-end	implemented
-scenario-generated-documentation	Safe and honest saved results	Secret in a recording	12.5	release	end-to-end	implemented
-scenario-generated-documentation	Safe and honest saved results	Stubbed campaign guide	12.5	release	end-to-end	implemented
-scoped-swarm-cooperation	Delegated executor limits	Grant revoked during work	5.4	local	integration	implemented
-scoped-swarm-cooperation	Delegated executor limits	Scoped assignment	5.4	local	integration	implemented
-scoped-swarm-cooperation	Dex or checked JWT authentication	Distributed authenticated team	5.7	release	end-to-end	implemented
-scoped-swarm-cooperation	Dex or checked JWT authentication	Wrong issuer or stale member	5.7	release	end-to-end	implemented
-scoped-swarm-cooperation	Isolation across all read paths	Foreign identifiers and replay	5.2	local	integration	implemented
-scoped-swarm-cooperation	Isolation across all read paths	Scoped discovery	5.2	local	integration	implemented
-scoped-swarm-cooperation	Optional isolated local authentication	Local use without login	5.6	release	end-to-end	implemented
-scoped-swarm-cooperation	Optional isolated local authentication	Unauthenticated distributed mode	5.6	release	end-to-end	implemented
-scoped-swarm-cooperation	Safe deployment boundaries	Local owner	5.5	local	integration	implemented
-scoped-swarm-cooperation	Safe deployment boundaries	Unsafe remote startup	5.5	local	integration	implemented
-scoped-swarm-cooperation	Workspace authority	Authorized collaboration	5.1	local	integration	implemented
-scoped-swarm-cooperation	Workspace authority	Revoked member	5.1	local	integration	implemented
-shared-operation-service	Bounded asynchronous operations	Client without task extension	2.4	foundation	contract	implemented
-shared-operation-service	Bounded asynchronous operations	Excessive payload	2.4	foundation	contract	implemented
-shared-operation-service	Complete lifecycle on one MCP	Discover the full lifecycle	2.6	release	end-to-end	implemented
-shared-operation-service	Complete lifecycle on one MCP	External planner required	2.6	release	end-to-end	implemented
-shared-operation-service	Conditional and repeatable writes	Conflicting request	2.1	foundation	contract	implemented
-shared-operation-service	Conditional and repeatable writes	Repeated creation	2.1	foundation	contract	implemented
-shared-operation-service	Explicit protocol compatibility	Incompatible client	2.3	foundation	contract	implemented
-shared-operation-service	Explicit protocol compatibility	Negotiated extension	2.3	foundation	contract	implemented
-shared-operation-service	Generated interface contracts	Matching generated contract	2.5	foundation	contract	implemented
-shared-operation-service	Generated interface contracts	Schema drift	2.5	foundation	contract	implemented
-shared-operation-service	One operation contract	Access revoked during a stream	17.2	local	end-to-end	implemented
-shared-operation-service	One operation contract	Equivalent requests	2.2	foundation	contract	implemented
-shared-operation-service	One operation contract	Missing policy implementation	2.2	foundation	contract	implemented
-shared-operation-service	One operation contract	One server exposes all interfaces	2.3	full	end-to-end	implemented
-shared-operation-service	One server and one database	Complete installation boundary	28.1	release	end-to-end	implemented
-shared-operation-service	One server and one database	Hidden infrastructure dependency	28.1	release	end-to-end	implemented
-source-grounded-ingestion	Calibrated language evidence	Incomplete evaluator batch	9.5	local	integration	implemented
-source-grounded-ingestion	Calibrated language evidence	Negated modal or numeric identifier	9.5	local	integration	implemented
-source-grounded-ingestion	Complete ingestion research minimum	Omitted research operator	9.9	release	end-to-end	implemented
-source-grounded-ingestion	Complete ingestion research minimum	Quantified AST mutation qualification	9.9	release	end-to-end	implemented
-source-grounded-ingestion	Complete provenance graph	Explain a trusted claim	9.7	release	end-to-end	implemented
-source-grounded-ingestion	Complete provenance graph	Upstream evidence invalidated	9.7	release	end-to-end	implemented
-source-grounded-ingestion	Eligible mutation reporting	Compatible boundary weakening	9.4	local	integration	implemented
-source-grounded-ingestion	Eligible mutation reporting	No eligible mutations	9.4	local	integration	implemented
-source-grounded-ingestion	Independent corroboration and conflict	Corroborate scoped evidence	9.8	release	end-to-end	implemented
-source-grounded-ingestion	Independent corroboration and conflict	Later review changes accepted evidence	9.7	local	integration	implemented
-source-grounded-ingestion	Independent corroboration and conflict	Overlapping origin and document links	9.8	local	integration	implemented
-source-grounded-ingestion	Independent corroboration and conflict	Repeated upstream source	9.8	release	end-to-end	implemented
-source-grounded-ingestion	Independent corroboration and conflict	Withdrawn source retains copy links	9.8	local	integration	implemented
-source-grounded-ingestion	Non-vacuous formal verification	Contradictory candidate	9.3	local	integration	implemented
-source-grounded-ingestion	Non-vacuous formal verification	Unsupported quantifier	9.3	local	integration	implemented
-source-grounded-ingestion	Traceable staged ingestion	Missing source fact	9.2	local	integration	implemented
-source-grounded-ingestion	Traceable staged ingestion	Restart ingestion	9.1	local	integration	implemented
-source-grounded-ingestion	Transactional acceptance and retraction	Policy changes during verification	9.6	local	integration	implemented
-source-grounded-ingestion	Transactional acceptance and retraction	Source retracted	9.6	local	integration	implemented
-swarm-calibration	Calibration invalidation	Changed evaluator	10.3	local	integration	implemented
-swarm-calibration	Calibration invalidation	Unsupported domain	10.3	local	integration	implemented
-swarm-calibration	Inspectable disagreement	Corrected reference label	10.4	local	integration	implemented
-swarm-calibration	Inspectable disagreement	Silent label replacement	10.4	local	integration	implemented
-swarm-calibration	Measured release policy	Passing evaluation	10.2	local	integration	implemented
-swarm-calibration	Measured release policy	Unmeasured threshold	10.2	local	integration	implemented
-swarm-calibration	Recalibration before renewed automatic acceptance	Drift triggers recalibration	10.6	release	end-to-end	implemented
-swarm-calibration	Recalibration before renewed automatic acceptance	Recalibration uses exposed cases	10.6	release	end-to-end	implemented
-swarm-calibration	Separate evaluation data	Data contamination	10.1	local	integration	implemented
-swarm-calibration	Separate evaluation data	Evaluation provenance	10.1	local	integration	implemented
-swarm-dashboard-experience	Accessible responsive interaction	Keyboard inspection on a narrow view	13.5	release	end-to-end	implemented
-swarm-dashboard-experience	Accessible responsive interaction	Motion preference and long identifiers	13.5	release	end-to-end	implemented
-swarm-dashboard-experience	Blog-derived design tokens	Matching visual language	13.1	release	end-to-end	implemented
-swarm-dashboard-experience	Blog-derived design tokens	Unsafe accent pairing	13.1	release	end-to-end	implemented
-swarm-dashboard-experience	Browser-verified visual documentation	Recorded component guide	13.6	release	end-to-end	implemented
-swarm-dashboard-experience	Browser-verified visual documentation	Screenshot passes but interaction fails	13.6	release	end-to-end	implemented
-swarm-dashboard-experience	Complete human lifecycle controls	Person participates end to end	13.7	release	end-to-end	implemented
-swarm-dashboard-experience	Complete human lifecycle controls	Stale dashboard approval	13.7	release	end-to-end	implemented
-swarm-dashboard-experience	Honest live state	Event connection lost	13.4	release	end-to-end	implemented
-swarm-dashboard-experience	Honest live state	Missing proof result	13.4	release	end-to-end	implemented
-swarm-dashboard-experience	Reusable dashboard components	Empty or failed list	13.2	release	end-to-end	implemented
-swarm-dashboard-experience	Reusable dashboard components	Filter and inspect	13.2	release	end-to-end	implemented
-swarm-dashboard-experience	Scoped operational views	Follow verification evidence	13.3	release	end-to-end	implemented
-swarm-dashboard-experience	Scoped operational views	Foreign deep link	13.3	release	end-to-end	implemented
-swarm-dashboard-experience	Unified steering and administration workspace	Control is decorative only	13.8	release	end-to-end	implemented
-swarm-dashboard-experience	Unified steering and administration workspace	User steers and operates Titan	13.8	release	end-to-end	implemented
-swarm-executor-delivery	Complete local acceptance path	Live inference required	14.3	release	end-to-end	implemented
-swarm-executor-delivery	Complete local acceptance path	Offline campaign acceptance	14.3	release	end-to-end	implemented
-swarm-executor-delivery	Harness execution beside the repository	Disconnected conversation	7.1	adapter	integration	implemented
-swarm-executor-delivery	Harness execution beside the repository	Local harness assignment	7.1	adapter	integration	implemented
-swarm-executor-delivery	Local and hosted storage parity	Backend contract replay	1.5	release	integration	implemented
-swarm-executor-delivery	Local and hosted storage parity	Hosted release missing evidence	11.5	release	integration	implemented
-swarm-executor-delivery	Retained code evidence	Candidate changes after review	7.4	adapter	integration	implemented
-swarm-executor-delivery	Retained code evidence	Shared live execution	7.4	adapter	integration	implemented
-swarm-executor-delivery	Reversible legacy import	Incompatible writer	14.2	release	end-to-end	implemented
-swarm-executor-delivery	Reversible legacy import	Repeated import	14.1	release	end-to-end	implemented
-swarm-live-steering	Explicit harness and swarm steering	Competing steering directives	21.2	release	end-to-end	implemented
-swarm-live-steering	Explicit harness and swarm steering	Redirect a permitted workflow	21.2	release	end-to-end	implemented
-swarm-live-steering	Inspection explains work direction	Inspect why work changed	21.4	release	end-to-end	implemented
-swarm-live-steering	Inspection explains work direction	Steering without authority	21.4	release	end-to-end	implemented
-swarm-live-steering	Live multiplayer calibration and recalibration	Calibration silently replaces evidence	21.1	release	end-to-end	implemented
-swarm-live-steering	Live multiplayer calibration and recalibration	Recalibrate active swarm	21.1	release	end-to-end	implemented
-swarm-live-steering	Safe steering of active attempts	Paused external effect uncertain	21.3	release	end-to-end	implemented
-swarm-live-steering	Safe steering of active attempts	Steer disconnected harness	21.3	release	end-to-end	implemented
-titan-turn-arbitration	Complete turn controls and acceptance journey	Complete multiplayer turn journey	25.8	release	end-to-end	implemented
-titan-turn-arbitration	Complete turn controls and acceptance journey	Inspect and steer a blocked turn	25.8	release	end-to-end	implemented
-titan-turn-arbitration	Defined delivery packet and release gates	Accepted candidate awaits release authority	25.7	local	integration	implemented
-titan-turn-arbitration	Defined delivery packet and release gates	Incomplete delivery packet	25.7	local	integration	implemented
-titan-turn-arbitration	Durable turn and request lifecycle	Expired or duplicate answer	25.2	local	integration	implemented
-titan-turn-arbitration	Durable turn and request lifecycle	Helper answer resumes its parent	25.2	local	integration	implemented
-titan-turn-arbitration	Falsification and correction rounds	Refutation followed by correction	25.4	local	integration	implemented
-titan-turn-arbitration	Falsification and correction rounds	Round budget exhausted	25.4	local	integration	implemented
-titan-turn-arbitration	Human review and bounded recovery	Restart with a waiting request	25.6	local	integration	implemented
-titan-turn-arbitration	Human review and bounded recovery	Review changes acceptance policy	25.6	local	integration	implemented
-titan-turn-arbitration	Pinned persona roles and independent challenge	Independent challenger assignment	25.3	local	integration	implemented
-titan-turn-arbitration	Pinned persona roles and independent challenge	Persona rename bypass	25.3	local	integration	implemented
-titan-turn-arbitration	Planned demand turns	Dispatch from an agreed plan	25.1	local	integration	implemented
-titan-turn-arbitration	Planned demand turns	Unplanned work request	25.1	local	integration	implemented
-titan-turn-arbitration	Titan arbitration under current evidence	Competing acceptance decisions	25.5	local	integration	implemented
-titan-turn-arbitration	Titan arbitration under current evidence	Majority seeks to bypass a gate	25.5	local	integration	implemented
-verified-service-core	Build-bound proof gates	Forged or stale proof report	3.8	foundation	integration	implemented
-verified-service-core	Build-bound proof gates	Required check unresolved	3.8	foundation	integration	implemented
-verified-service-core	Explicit proof scope and tool compatibility	Supported generated runtime	3.1	foundation	integration	implemented
-verified-service-core	Explicit proof scope and tool compatibility	Unsupported compiler target	3.1	foundation	integration	implemented
-verified-service-core	Implementation trace checks	Revocation races with result	3.6	foundation	integration	implemented
-verified-service-core	Implementation trace checks	Unsafe boundary conversion	3.6	foundation	integration	implemented
-verified-service-core	Repository-owned coordination models	Broken fencing rule	3.3	foundation	integration	implemented
-verified-service-core	Repository-owned coordination models	Completed coordination check	3.2	foundation	integration	implemented
-verified-service-core	Scoped verification through MCP	Arbitrary checker command	3.7	foundation	integration	implemented
-verified-service-core	Scoped verification through MCP	Request workflow verification	3.7	foundation	integration	implemented
-verified-service-core	Verified executable decisions	Detached or edited implementation	3.4	foundation	integration	implemented
-verified-service-core	Verified executable decisions	Executed verified module	3.4	foundation	integration	implemented
-versioned-swarm-catalog	Complete catalog management	Invalid catalog data	4.1	local	integration	implemented
-versioned-swarm-catalog	Complete catalog management	Manage each resource kind	4.1	local	integration	implemented
-versioned-swarm-catalog	Complete persona lifecycle	Evaluate and assign persona	4.13	release	end-to-end	implemented
-versioned-swarm-catalog	Complete persona lifecycle	Persona changes after evaluation	4.13	release	end-to-end	implemented
-versioned-swarm-catalog	Explicit revision sharing	Revoked sharing	5.3	local	integration	implemented
-versioned-swarm-catalog	Explicit revision sharing	Shared revision	5.3	local	integration	implemented
-versioned-swarm-catalog	Immutable catalog revisions	Delete referenced entry	4.2	local	integration	implemented
-versioned-swarm-catalog	Immutable catalog revisions	Edit accepted knowledge	4.2	local	integration	implemented
-versioned-swarm-catalog	Immutable catalog revisions	Pinned run input	4.2	local	integration	implemented
-versioned-swarm-catalog	Instructions do not grant authority	Embedded permission escalation	4.3	local	integration	implemented
-versioned-swarm-catalog	Instructions do not grant authority	Permitted skill use	4.3	local	integration	implemented
-versioned-swarm-catalog	Knowledge for inspection and steering	Quarantined knowledge presented as trusted	4.14	release	end-to-end	implemented
-versioned-swarm-catalog	Knowledge for inspection and steering	Steer with cited knowledge	4.14	release	end-to-end	implemented
-versioned-swarm-catalog	User and project knowledge spaces	Combined knowledge query	4.15	foundation	integration	implemented
-versioned-swarm-catalog	User and project knowledge spaces	Explicit scope promotion	4.15	foundation	integration	implemented
-versioned-swarm-catalog	User and project knowledge spaces	Foreign project query	4.15	foundation	integration	implemented
-versioned-swarm-catalog	User and project knowledge spaces	User knowledge across projects	4.15	foundation	integration	implemented
-swarm-dashboard-experience	Readable catalog authoring and previews	Author and inspect a workflow	13.2	release	end-to-end	implemented
-swarm-dashboard-experience	Readable catalog authoring and previews	Unsafe authored content	13.5	release	end-to-end	implemented
-swarm-dashboard-experience	Documentation within the dashboard	Read a generated guide	12.7	release	end-to-end	implemented
-swarm-dashboard-experience	Documentation within the dashboard	Changed or missing guide	12.6	release	end-to-end	implemented
-multiplayer-problem-spaces	Three people complete one real job	Plan build challenge and deliver together	18.13	release	end-to-end	implemented
-multiplayer-problem-spaces	Three people complete one real job	Change the goal during shared work	18.13	release	end-to-end	implemented
-multiplayer-problem-spaces	Three people complete one real job	Reconnect and reject an old result	18.13	release	end-to-end	implemented
-multiplayer-problem-spaces	Three people complete one real job	Build shared knowledge without sharing private notes	18.13	release	end-to-end	implemented
-multiplayer-problem-spaces	Three people complete one real job	Reject a catalog-only multiplayer result	18.14	release	end-to-end	implemented
-scenario-generated-documentation	Tutorial from a completed three-person job	Read and repeat the shared job	12.11	release	end-to-end	implemented
-scenario-generated-documentation	Tutorial from a completed three-person job	Challenge fails or tutorial becomes stale	12.11	release	end-to-end	implemented
-scenario-generated-documentation	Everyday words in product text	Read a shared work decision	12.12	release	end-to-end	implemented
-scenario-generated-documentation	Everyday words in product text	Explain an existing technical identifier	12.12	release	end-to-end	implemented
-shared-operation-service	Find the running Titan installation	Harness finds the dashboard	29.1	local	end-to-end	implemented
-shared-operation-service	Find the running Titan installation	Basic check fails	29.1	local	end-to-end	implemented
-shared-operation-service	Find the running Titan installation	Access is removed	29.1	local	end-to-end	implemented
-shared-operation-service	Installed plugin can prepare and start Titan	First installed start	29.2	local	end-to-end	implemented
-shared-operation-service	Installed plugin can prepare and start Titan	Repeat setup and inspect a stopped server	29.2	local	end-to-end	implemented
-shared-operation-service	Installed plugin can prepare and start Titan	Unsafe or foreign installation	29.2	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Complete script authoring	Author scripts without installed toolchains	30.1	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Complete script authoring	Refuse a script operation without permission	30.1	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Language profiles and execution readiness	Choose a compatible script executor	30.2	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Language profiles and execution readiness	Keep a draft when execution is unavailable	30.2	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Complete workflow step inputs	Resolve a mixed workflow	30.3	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Complete workflow step inputs	Reject a broken input binding	30.3	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Serial and parallel workflow scheduling	Run independent branches and join	30.4	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Serial and parallel workflow scheduling	Stop retries without hiding failure	30.4	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Workflow and script emulation	Repeat an emulated run	30.5	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Workflow and script emulation	Refuse an emulation escape	30.5	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Formal checks bind workflow decisions	Publish a checked workflow revision	30.8	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Formal checks bind workflow decisions	Block a stale or failed formal result	30.8	local	end-to-end	implemented
-swarm-executor-delivery	Visible task and turn ownership	Inspect multiplayer assignments	30.6	local	end-to-end	implemented
-swarm-executor-delivery	Visible task and turn ownership	Reject an expired owner result	30.6	local	end-to-end	implemented
-versioned-swarm-catalog	Knowledge within workflow and script runs	Build knowledge during a shared run	30.6	local	end-to-end	implemented
-versioned-swarm-catalog	Knowledge within workflow and script runs	Keep private knowledge out of another assignment	30.6	local	end-to-end	implemented
-swarm-dashboard-experience	Script editor and live workflow inspection	Author a script and inspect its run	30.7	local	end-to-end	implemented
-swarm-dashboard-experience	Script editor and live workflow inspection	Lose the live connection or permission	30.7	local	end-to-end	implemented
-scenario-generated-documentation	Generated script and workflow tutorials	Repeat a complete script workflow example	30.9	local	end-to-end	implemented
-scenario-generated-documentation	Generated script and workflow tutorials	Refuse an unsupported execution claim	30.9	local	end-to-end	implemented
-multiplayer-problem-spaces	Recorded end-to-end harness tutorials	Complete the three cooperation layouts	31.10	local	end-to-end	implemented
-multiplayer-problem-spaces	Recorded end-to-end harness tutorials	Stale recording or private information	31.10	local	end-to-end	implemented
-swarm-dashboard-experience	Usable live authoring and discovery	Preview and choose a pinned input	31.3	local	end-to-end	implemented
-swarm-dashboard-experience	Usable live authoring and discovery	Failed stream or invalid draft	31.3	local	end-to-end	implemented
+scenario-generated-documentation	Plain language and Simplified Technical English	Checked generated skill instructions	12.9	release	end-to-end	pending
+scenario-generated-documentation	Plain language and Simplified Technical English	Unclear authored template	12.9	release	end-to-end	pending
+scenario-generated-documentation	Repeatable generation and stale-output refusal	Independent repeat generation	12.6	release	end-to-end	pending
+scenario-generated-documentation	Repeatable generation and stale-output refusal	Normalization hides a failure	12.6	release	end-to-end	pending
+scenario-generated-documentation	Saved language review results	Exact command with plain explanation	12.10	release	end-to-end	pending
+scenario-generated-documentation	Saved language review results	Missing technical language checks	12.10	release	end-to-end	pending
+scenario-generated-documentation	Safe and honest saved results	Secret in a recording	12.5	release	end-to-end	pending
+scenario-generated-documentation	Safe and honest saved results	Stubbed campaign guide	12.5	release	end-to-end	pending
+scoped-swarm-cooperation	Delegated executor limits	Grant revoked during work	5.4	local	integration	pending
+scoped-swarm-cooperation	Delegated executor limits	Scoped assignment	5.4	local	integration	pending
+scoped-swarm-cooperation	Dex or checked JWT authentication	Distributed authenticated team	5.7	release	end-to-end	pending
+scoped-swarm-cooperation	Dex or checked JWT authentication	Wrong issuer or stale member	5.7	release	end-to-end	pending
+scoped-swarm-cooperation	Isolation across all read paths	Foreign identifiers and replay	5.2	local	integration	pending
+scoped-swarm-cooperation	Isolation across all read paths	Scoped discovery	5.2	local	integration	pending
+scoped-swarm-cooperation	Optional isolated local authentication	Local use without login	5.6	release	end-to-end	pending
+scoped-swarm-cooperation	Optional isolated local authentication	Unauthenticated distributed mode	5.6	release	end-to-end	pending
+scoped-swarm-cooperation	Safe deployment boundaries	Local owner	5.5	local	integration	pending
+scoped-swarm-cooperation	Safe deployment boundaries	Unsafe remote startup	5.5	local	integration	pending
+scoped-swarm-cooperation	Workspace authority	Authorized collaboration	5.1	local	integration	pending
+scoped-swarm-cooperation	Workspace authority	Revoked member	5.1	local	integration	pending
+shared-operation-service	Bounded asynchronous operations	Client without task extension	2.4	foundation	contract	pending
+shared-operation-service	Bounded asynchronous operations	Excessive payload	2.4	foundation	contract	pending
+shared-operation-service	Complete lifecycle on one MCP	Discover the full lifecycle	2.6	release	end-to-end	pending
+shared-operation-service	Complete lifecycle on one MCP	External planner required	2.6	release	end-to-end	pending
+shared-operation-service	Conditional and repeatable writes	Conflicting request	2.1	foundation	contract	pending
+shared-operation-service	Conditional and repeatable writes	Repeated creation	2.1	foundation	contract	pending
+shared-operation-service	Explicit protocol compatibility	Incompatible client	2.3	foundation	contract	pending
+shared-operation-service	Explicit protocol compatibility	Negotiated extension	2.3	foundation	contract	pending
+shared-operation-service	Generated interface contracts	Matching generated contract	2.5	foundation	contract	pending
+shared-operation-service	Generated interface contracts	Schema drift	2.5	foundation	contract	pending
+shared-operation-service	One operation contract	Access revoked during a stream	17.2	local	end-to-end	pending
+shared-operation-service	One operation contract	Equivalent requests	2.2	foundation	contract	pending
+shared-operation-service	One operation contract	Missing policy implementation	2.2	foundation	contract	pending
+shared-operation-service	One operation contract	One server exposes all interfaces	2.3	full	end-to-end	pending
+shared-operation-service	One server and one database	Complete installation boundary	28.1	release	end-to-end	pending
+shared-operation-service	One server and one database	Hidden infrastructure dependency	28.1	release	end-to-end	pending
+source-grounded-ingestion	Calibrated language evidence	Incomplete evaluator batch	9.5	local	integration	pending
+source-grounded-ingestion	Calibrated language evidence	Negated modal or numeric identifier	9.5	local	integration	pending
+source-grounded-ingestion	Complete ingestion research minimum	Omitted research operator	9.9	release	end-to-end	pending
+source-grounded-ingestion	Complete ingestion research minimum	Quantified AST mutation qualification	9.9	release	end-to-end	pending
+source-grounded-ingestion	Complete provenance graph	Explain a trusted claim	9.7	release	end-to-end	pending
+source-grounded-ingestion	Complete provenance graph	Upstream evidence invalidated	9.7	release	end-to-end	pending
+source-grounded-ingestion	Eligible mutation reporting	Compatible boundary weakening	9.4	local	integration	pending
+source-grounded-ingestion	Eligible mutation reporting	No eligible mutations	9.4	local	integration	pending
+source-grounded-ingestion	Independent corroboration and conflict	Corroborate scoped evidence	9.8	release	end-to-end	pending
+source-grounded-ingestion	Independent corroboration and conflict	Later review changes accepted evidence	9.7	local	integration	pending
+source-grounded-ingestion	Independent corroboration and conflict	Overlapping origin and document links	9.8	local	integration	pending
+source-grounded-ingestion	Independent corroboration and conflict	Repeated upstream source	9.8	release	end-to-end	pending
+source-grounded-ingestion	Independent corroboration and conflict	Withdrawn source retains copy links	9.8	local	integration	pending
+source-grounded-ingestion	Non-vacuous formal verification	Contradictory candidate	9.3	local	integration	pending
+source-grounded-ingestion	Non-vacuous formal verification	Unsupported quantifier	9.3	local	integration	pending
+source-grounded-ingestion	Traceable staged ingestion	Missing source fact	9.2	local	integration	pending
+source-grounded-ingestion	Traceable staged ingestion	Restart ingestion	9.1	local	integration	pending
+source-grounded-ingestion	Transactional acceptance and retraction	Policy changes during verification	9.6	local	integration	pending
+source-grounded-ingestion	Transactional acceptance and retraction	Source retracted	9.6	local	integration	pending
+swarm-calibration	Calibration invalidation	Changed evaluator	10.3	local	integration	pending
+swarm-calibration	Calibration invalidation	Unsupported domain	10.3	local	integration	pending
+swarm-calibration	Inspectable disagreement	Corrected reference label	10.4	local	integration	pending
+swarm-calibration	Inspectable disagreement	Silent label replacement	10.4	local	integration	pending
+swarm-calibration	Measured release policy	Passing evaluation	10.2	local	integration	pending
+swarm-calibration	Measured release policy	Unmeasured threshold	10.2	local	integration	pending
+swarm-calibration	Recalibration before renewed automatic acceptance	Drift triggers recalibration	10.6	release	end-to-end	pending
+swarm-calibration	Recalibration before renewed automatic acceptance	Recalibration uses exposed cases	10.6	release	end-to-end	pending
+swarm-calibration	Separate evaluation data	Data contamination	10.1	local	integration	pending
+swarm-calibration	Separate evaluation data	Evaluation provenance	10.1	local	integration	pending
+swarm-dashboard-experience	Accessible responsive interaction	Keyboard inspection on a narrow view	13.5	release	end-to-end	pending
+swarm-dashboard-experience	Accessible responsive interaction	Motion preference and long identifiers	13.5	release	end-to-end	pending
+swarm-dashboard-experience	Blog-derived design tokens	Matching visual language	13.1	release	end-to-end	pending
+swarm-dashboard-experience	Blog-derived design tokens	Unsafe accent pairing	13.1	release	end-to-end	pending
+swarm-dashboard-experience	Browser-verified visual documentation	Recorded component guide	13.6	release	end-to-end	pending
+swarm-dashboard-experience	Browser-verified visual documentation	Screenshot passes but interaction fails	13.6	release	end-to-end	pending
+swarm-dashboard-experience	Complete human lifecycle controls	Person participates end to end	13.7	release	end-to-end	pending
+swarm-dashboard-experience	Complete human lifecycle controls	Stale dashboard approval	13.7	release	end-to-end	pending
+swarm-dashboard-experience	Honest live state	Event connection lost	13.4	release	end-to-end	pending
+swarm-dashboard-experience	Honest live state	Missing proof result	13.4	release	end-to-end	pending
+swarm-dashboard-experience	Reusable dashboard components	Empty or failed list	13.2	release	end-to-end	pending
+swarm-dashboard-experience	Reusable dashboard components	Filter and inspect	13.2	release	end-to-end	pending
+swarm-dashboard-experience	Scoped operational views	Follow verification evidence	13.3	release	end-to-end	pending
+swarm-dashboard-experience	Scoped operational views	Foreign deep link	13.3	release	end-to-end	pending
+swarm-dashboard-experience	Unified steering and administration workspace	Control is decorative only	13.8	release	end-to-end	pending
+swarm-dashboard-experience	Unified steering and administration workspace	User steers and operates Titan	13.8	release	end-to-end	pending
+swarm-executor-delivery	Complete local acceptance path	Live inference required	14.3	release	end-to-end	pending
+swarm-executor-delivery	Complete local acceptance path	Offline campaign acceptance	14.3	release	end-to-end	pending
+swarm-executor-delivery	Harness execution beside the repository	Disconnected conversation	7.1	adapter	integration	pending
+swarm-executor-delivery	Harness execution beside the repository	Local harness assignment	7.1	adapter	integration	pending
+swarm-executor-delivery	Local and hosted storage parity	Backend contract replay	1.5	release	integration	pending
+swarm-executor-delivery	Local and hosted storage parity	Hosted release missing evidence	11.5	release	integration	pending
+swarm-executor-delivery	Retained code evidence	Candidate changes after review	7.4	adapter	integration	pending
+swarm-executor-delivery	Retained code evidence	Shared live execution	7.4	adapter	integration	pending
+swarm-executor-delivery	Reversible legacy import	Incompatible writer	14.2	release	end-to-end	pending
+swarm-executor-delivery	Reversible legacy import	Repeated import	14.1	release	end-to-end	pending
+swarm-live-steering	Explicit harness and swarm steering	Competing steering directives	21.2	release	end-to-end	pending
+swarm-live-steering	Explicit harness and swarm steering	Redirect a permitted workflow	21.2	release	end-to-end	pending
+swarm-live-steering	Inspection explains work direction	Inspect why work changed	21.4	release	end-to-end	pending
+swarm-live-steering	Inspection explains work direction	Steering without authority	21.4	release	end-to-end	pending
+swarm-live-steering	Live multiplayer calibration and recalibration	Calibration silently replaces evidence	21.1	release	end-to-end	pending
+swarm-live-steering	Live multiplayer calibration and recalibration	Recalibrate active swarm	21.1	release	end-to-end	pending
+swarm-live-steering	Safe steering of active attempts	Paused external effect uncertain	21.3	release	end-to-end	pending
+swarm-live-steering	Safe steering of active attempts	Steer disconnected harness	21.3	release	end-to-end	pending
+titan-turn-arbitration	Complete turn controls and acceptance journey	Complete multiplayer turn journey	25.8	release	end-to-end	pending
+titan-turn-arbitration	Complete turn controls and acceptance journey	Inspect and steer a blocked turn	25.8	release	end-to-end	pending
+titan-turn-arbitration	Defined delivery packet and release gates	Accepted candidate awaits release authority	25.7	local	integration	pending
+titan-turn-arbitration	Defined delivery packet and release gates	Incomplete delivery packet	25.7	local	integration	pending
+titan-turn-arbitration	Durable turn and request lifecycle	Expired or duplicate answer	25.2	local	integration	pending
+titan-turn-arbitration	Durable turn and request lifecycle	Helper answer resumes its parent	25.2	local	integration	pending
+titan-turn-arbitration	Falsification and correction rounds	Refutation followed by correction	25.4	local	integration	pending
+titan-turn-arbitration	Falsification and correction rounds	Round budget exhausted	25.4	local	integration	pending
+titan-turn-arbitration	Human review and bounded recovery	Restart with a waiting request	25.6	local	integration	pending
+titan-turn-arbitration	Human review and bounded recovery	Review changes acceptance policy	25.6	local	integration	pending
+titan-turn-arbitration	Pinned persona roles and independent challenge	Independent challenger assignment	25.3	local	integration	pending
+titan-turn-arbitration	Pinned persona roles and independent challenge	Persona rename bypass	25.3	local	integration	pending
+titan-turn-arbitration	Planned demand turns	Dispatch from an agreed plan	25.1	local	integration	pending
+titan-turn-arbitration	Planned demand turns	Unplanned work request	25.1	local	integration	pending
+titan-turn-arbitration	Titan arbitration under current evidence	Competing acceptance decisions	25.5	local	integration	pending
+titan-turn-arbitration	Titan arbitration under current evidence	Majority seeks to bypass a gate	25.5	local	integration	pending
+verified-service-core	Build-bound proof gates	Forged or stale proof report	3.8	foundation	integration	pending
+verified-service-core	Build-bound proof gates	Required check unresolved	3.8	foundation	integration	pending
+verified-service-core	Explicit proof scope and tool compatibility	Supported generated runtime	3.1	foundation	integration	pending
+verified-service-core	Explicit proof scope and tool compatibility	Unsupported compiler target	3.1	foundation	integration	pending
+verified-service-core	Implementation trace checks	Revocation races with result	3.6	foundation	integration	pending
+verified-service-core	Implementation trace checks	Unsafe boundary conversion	3.6	foundation	integration	pending
+verified-service-core	Repository-owned coordination models	Broken fencing rule	3.3	foundation	integration	pending
+verified-service-core	Repository-owned coordination models	Completed coordination check	3.2	foundation	integration	pending
+verified-service-core	Scoped verification through MCP	Arbitrary checker command	3.7	foundation	integration	pending
+verified-service-core	Scoped verification through MCP	Request workflow verification	3.7	foundation	integration	pending
+verified-service-core	Verified executable decisions	Detached or edited implementation	3.4	foundation	integration	pending
+verified-service-core	Verified executable decisions	Executed verified module	3.4	foundation	integration	pending
+versioned-swarm-catalog	Complete catalog management	Invalid catalog data	4.1	local	integration	pending
+versioned-swarm-catalog	Complete catalog management	Manage each resource kind	4.1	local	integration	pending
+versioned-swarm-catalog	Complete persona lifecycle	Evaluate and assign persona	4.13	release	end-to-end	pending
+versioned-swarm-catalog	Complete persona lifecycle	Persona changes after evaluation	4.13	release	end-to-end	pending
+versioned-swarm-catalog	Explicit revision sharing	Revoked sharing	5.3	local	integration	pending
+versioned-swarm-catalog	Explicit revision sharing	Shared revision	5.3	local	integration	pending
+versioned-swarm-catalog	Immutable catalog revisions	Delete referenced entry	4.2	local	integration	pending
+versioned-swarm-catalog	Immutable catalog revisions	Edit accepted knowledge	4.2	local	integration	pending
+versioned-swarm-catalog	Immutable catalog revisions	Pinned run input	4.2	local	integration	pending
+versioned-swarm-catalog	Instructions do not grant authority	Embedded permission escalation	4.3	local	integration	pending
+versioned-swarm-catalog	Instructions do not grant authority	Permitted skill use	4.3	local	integration	pending
+versioned-swarm-catalog	Knowledge for inspection and steering	Quarantined knowledge presented as trusted	4.14	release	end-to-end	pending
+versioned-swarm-catalog	Knowledge for inspection and steering	Steer with cited knowledge	4.14	release	end-to-end	pending
+versioned-swarm-catalog	User and project knowledge spaces	Combined knowledge query	4.15	foundation	integration	pending
+versioned-swarm-catalog	User and project knowledge spaces	Explicit scope promotion	4.15	foundation	integration	pending
+versioned-swarm-catalog	User and project knowledge spaces	Foreign project query	4.15	foundation	integration	pending
+versioned-swarm-catalog	User and project knowledge spaces	User knowledge across projects	4.15	foundation	integration	pending
+swarm-dashboard-experience	Readable catalog authoring and previews	Author and inspect a workflow	13.2	release	end-to-end	pending
+swarm-dashboard-experience	Readable catalog authoring and previews	Unsafe authored content	13.5	release	end-to-end	pending
+swarm-dashboard-experience	Documentation within the dashboard	Read a generated guide	12.7	release	end-to-end	pending
+swarm-dashboard-experience	Documentation within the dashboard	Changed or missing guide	12.6	release	end-to-end	pending
+multiplayer-problem-spaces	Three people complete one real job	Plan build challenge and deliver together	18.13	release	end-to-end	pending
+multiplayer-problem-spaces	Three people complete one real job	Change the goal during shared work	18.13	release	end-to-end	pending
+multiplayer-problem-spaces	Three people complete one real job	Reconnect and reject an old result	18.13	release	end-to-end	pending
+multiplayer-problem-spaces	Three people complete one real job	Build shared knowledge without sharing private notes	18.13	release	end-to-end	pending
+multiplayer-problem-spaces	Three people complete one real job	Reject a catalog-only multiplayer result	18.14	release	end-to-end	pending
+scenario-generated-documentation	Tutorial from a completed three-person job	Read and repeat the shared job	12.11	release	end-to-end	pending
+scenario-generated-documentation	Tutorial from a completed three-person job	Challenge fails or tutorial becomes stale	12.11	release	end-to-end	pending
+scenario-generated-documentation	Everyday words in product text	Read a shared work decision	12.12	release	end-to-end	pending
+scenario-generated-documentation	Everyday words in product text	Explain an existing technical identifier	12.12	release	end-to-end	pending
+shared-operation-service	Find the running Titan installation	Harness finds the dashboard	29.1	local	end-to-end	pending
+shared-operation-service	Find the running Titan installation	Basic check fails	29.1	local	end-to-end	pending
+shared-operation-service	Find the running Titan installation	Access is removed	29.1	local	end-to-end	pending
+shared-operation-service	Installed plugin can prepare and start Titan	First installed start	29.2	local	end-to-end	pending
+shared-operation-service	Installed plugin can prepare and start Titan	Repeat setup and inspect a stopped server	29.2	local	end-to-end	pending
+shared-operation-service	Installed plugin can prepare and start Titan	Unsafe or foreign installation	29.2	local	end-to-end	pending
+mcp-skill-workflow-authoring	Complete script authoring	Author scripts without installed toolchains	30.1	local	end-to-end	pending
+mcp-skill-workflow-authoring	Complete script authoring	Refuse a script operation without permission	30.1	local	end-to-end	pending
+mcp-skill-workflow-authoring	Language profiles and execution readiness	Choose a compatible script executor	30.2	local	end-to-end	pending
+mcp-skill-workflow-authoring	Language profiles and execution readiness	Keep a draft when execution is unavailable	30.2	local	end-to-end	pending
+mcp-skill-workflow-authoring	Complete workflow step inputs	Resolve a mixed workflow	30.3	local	end-to-end	pending
+mcp-skill-workflow-authoring	Complete workflow step inputs	Reject a broken input binding	30.3	local	end-to-end	pending
+mcp-skill-workflow-authoring	Serial and parallel workflow scheduling	Run independent branches and join	30.4	local	end-to-end	pending
+mcp-skill-workflow-authoring	Serial and parallel workflow scheduling	Stop retries without hiding failure	30.4	local	end-to-end	pending
+mcp-skill-workflow-authoring	Workflow and script emulation	Repeat an emulated run	30.5	local	end-to-end	pending
+mcp-skill-workflow-authoring	Workflow and script emulation	Refuse an emulation escape	30.5	local	end-to-end	pending
+mcp-skill-workflow-authoring	Formal checks bind workflow decisions	Publish a checked workflow revision	30.8	local	end-to-end	pending
+mcp-skill-workflow-authoring	Formal checks bind workflow decisions	Block a stale or failed formal result	30.8	local	end-to-end	pending
+swarm-executor-delivery	Visible task and turn ownership	Inspect multiplayer assignments	30.6	local	end-to-end	pending
+swarm-executor-delivery	Visible task and turn ownership	Reject an expired owner result	30.6	local	end-to-end	pending
+versioned-swarm-catalog	Knowledge within workflow and script runs	Build knowledge during a shared run	30.6	local	end-to-end	pending
+versioned-swarm-catalog	Knowledge within workflow and script runs	Keep private knowledge out of another assignment	30.6	local	end-to-end	pending
+swarm-dashboard-experience	Script editor and live workflow inspection	Author a script and inspect its run	30.7	local	end-to-end	pending
+swarm-dashboard-experience	Script editor and live workflow inspection	Lose the live connection or permission	30.7	local	end-to-end	pending
+scenario-generated-documentation	Generated script and workflow tutorials	Repeat a complete script workflow example	30.9	local	end-to-end	pending
+scenario-generated-documentation	Generated script and workflow tutorials	Refuse an unsupported execution claim	30.9	local	end-to-end	pending
+multiplayer-problem-spaces	Recorded end-to-end harness tutorials	Complete the three cooperation layouts	31.10	local	end-to-end	pending
+multiplayer-problem-spaces	Recorded end-to-end harness tutorials	Stale recording or private information	31.10	local	end-to-end	pending
+swarm-dashboard-experience	Usable live authoring and discovery	Preview and choose a pinned input	31.3	local	end-to-end	pending
+swarm-dashboard-experience	Usable live authoring and discovery	Failed stream or invalid draft	31.3	local	end-to-end	pending
 docker-swarm-deployment	Helm installation keeps the same service boundary	Build and install locally	31.11	local	end-to-end	pending
 docker-swarm-deployment	Helm installation keeps the same service boundary	Replace pods and retain knowledge	31.11	local	end-to-end	pending
 docker-swarm-deployment	Helm installation keeps the same service boundary	Invalid chart or insecure hosted access	31.11	local	end-to-end	pending
-mcp-skill-workflow-authoring	Versioned message and file templates	Author reusable messages	31.5	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Versioned message and file templates	Missing or active template input	31.5	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Script-only data recipe	Execute and inspect the recipe	31.7	local	end-to-end	implemented
-mcp-skill-workflow-authoring	Script-only data recipe	Missing tool or invalid data	31.7	local	end-to-end	implemented
-native-spec-delivery	Starter content follows user choices	Install and remove starter content	31.6	local	end-to-end	implemented
-native-spec-delivery	Starter content follows user choices	Edit and hard reset starter content	31.6	local	end-to-end	implemented
-native-spec-delivery	Starter content follows user choices	Interrupted seed migration	31.6	local	end-to-end	implemented
-full-reference-delivery	Titan mode for project development	Enable Titan mode in a project	29.4	release	end-to-end	implemented
-full-reference-delivery	Titan mode for project development	User chooses work without Titan	29.4	release	end-to-end	implemented
-full-reference-delivery	Titan mode for project development	Keep disabled mode after installation	29.4	release	end-to-end	implemented
-full-reference-delivery	Titan mode for project development	Keep reminders within the project	29.4	release	end-to-end	implemented
-full-reference-delivery	Titan mode for project development	Install OpenCode and T3 Code	29.4	release	end-to-end	implemented
-user-space-artifacts	User and project artifact spaces	Keep a user file across replacement	32.1	local	end-to-end	implemented
-user-space-artifacts	User and project artifact spaces	Keep a project file private	32.1	local	end-to-end	implemented
-user-space-artifacts	Local and S3 storage adapters	Use local storage without another service	32.3	local	end-to-end	implemented
-user-space-artifacts	Local and S3 storage adapters	Check an external object store	32.3	local	end-to-end	implemented
-user-space-artifacts	Local and S3 storage adapters	Refuse an incomplete adapter	32.3	local	end-to-end	implemented
-user-space-artifacts	Bounded upload and download streams	Stream a file and read a range	32.4	local	end-to-end	implemented
-user-space-artifacts	Bounded upload and download streams	Cancel or exceed a limit	32.4	local	end-to-end	implemented
-user-space-artifacts	Recover interrupted file operations	Resume after interruption	32.5	local	end-to-end	implemented
-user-space-artifacts	Recover interrupted file operations	Lose bytes before completion	32.5	local	end-to-end	implemented
-user-space-artifacts	Searchable artifact index	Find files linked to a run	32.6	local	end-to-end	implemented
-user-space-artifacts	Searchable artifact index	Reject changed access and unsafe ingestion	32.6	local	end-to-end	implemented
-user-space-artifacts	Artifact controls across clients	Inspect a live transfer	32.7	local	end-to-end	implemented
-user-space-artifacts	Artifact controls across clients	Change a storage endpoint safely	32.7	local	end-to-end	implemented
-user-space-artifacts	Safe storage boundaries and recovery	Reject a path outside its root	32.5	local	end-to-end	implemented
-user-space-artifacts	Safe storage boundaries and recovery	Restore a checked file backup	32.5	local	end-to-end	implemented
-user-space-artifacts	Checked storage delivery	Generate the checked storage guide	32.8	local	end-to-end	implemented
-user-space-artifacts	Checked storage delivery	Reject contract drift or leaked details	32.8	local	end-to-end	implemented
-scenario-generated-documentation	Product README from checked authoring inputs	Read and repeat a product quickstart	12.13	local	end-to-end	implemented
-scenario-generated-documentation	Product README from checked authoring inputs	Broken quickstart or guide reference	12.13	local	end-to-end	implemented
-scenario-generated-documentation	Refresh README pages before commit checks	Commit a checked README update	12.13	local	end-to-end	implemented
-scenario-generated-documentation	Refresh README pages before commit checks	Preserve unfinished author edits	12.13	local	end-to-end	implemented
-scenario-generated-documentation	Refresh README pages before commit checks	Restore pages after generation failure	12.13	local	end-to-end	implemented
-scenario-generated-documentation	Documentation authoring through Titan	Author and generate a product page	12.14	local	end-to-end	implemented
-scenario-generated-documentation	Documentation authoring through Titan	Refuse stale or unauthorized edits	12.14	local	end-to-end	implemented
-scenario-generated-documentation	Documentation authoring through Titan	Required check fails before publication	12.14	local	end-to-end	implemented
-dashboard-configuration-control	Hot feature switches with retained settings	Turn an implemented capability off and on	23.5	local	end-to-end	implemented
-dashboard-configuration-control	Hot feature switches with retained settings	Preserve switches during an older settings edit	23.5	local	end-to-end	implemented
-dashboard-configuration-control	Hot feature switches with retained settings	Reject an unauthorized or stale switch change	23.5	local	end-to-end	implemented
-dashboard-configuration-control	Hot feature switches with retained settings	Disable event delivery during an open stream	23.5	local	end-to-end	implemented
-shared-operation-service	Explicit HTTP API versions	Use current and retained API paths	2.7	local	end-to-end	implemented
-shared-operation-service	Explicit HTTP API versions	Refuse an unsupported API version	2.7	local	end-to-end	implemented
-shared-operation-service	Explicit HTTP API versions	Reject a mismatched server version	2.7	local	end-to-end	implemented
-shared-operation-service	Bounded retry and request recovery	Retry after a lost write reply	2.8	local	end-to-end	implemented
-shared-operation-service	Bounded retry and request recovery	Stop after the configured attempt limit	2.8	local	end-to-end	implemented
-shared-operation-service	Bounded retry and request recovery	Cancel a retry wait	2.8	local	end-to-end	implemented
-shared-operation-service	Bounded retry and request recovery	Refuse an excessive server retry wait	2.8	local	end-to-end	implemented
-swarm-executor-delivery	Versioned OpenCode adaptation	Inspect and install a checked OpenCode connection	29.5	local	end-to-end	implemented
-swarm-executor-delivery	Versioned OpenCode adaptation	Complete assigned work through OpenCode	29.5	local	end-to-end	implemented
-swarm-executor-delivery	Versioned OpenCode adaptation	Refuse an unchecked OpenCode version	29.5	local	end-to-end	implemented
-swarm-executor-delivery	Versioned OpenCode adaptation	Recover an interrupted OpenCode assignment	29.5	local	end-to-end	implemented
-native-automations	Versioned automation authoring	Author and copy an automation	33.1	local	integration	implemented
-native-automations	Versioned automation authoring	Edit an automation without changing a run	33.1	local	integration	implemented
-native-automations	Versioned automation authoring	Refuse a stale automation edit	33.1	local	integration	implemented
-native-automations	Versioned automation authoring	Refuse foreign automation access	33.1	local	integration	implemented
-native-automations	Separate automation activation	Activate a checked automation	33.2	local	integration	implemented
-native-automations	Separate automation activation	Keep a revised draft inactive	33.2	local	integration	implemented
-native-automations	Separate automation activation	Refuse activation with a missing target	33.2	local	integration	implemented
-native-automations	Separate automation activation	Refuse activation by a reader	33.2	local	integration	implemented
-native-automations	Independent schedule authoring	Attach two independent schedules	33.3	local	integration	implemented
-native-automations	Independent schedule authoring	Keep manual signals after schedule disable	33.3	local	integration	implemented
-native-automations	Independent schedule authoring	Refuse stale schedule changes	33.3	local	integration	implemented
-native-automations	Independent schedule authoring	Refuse a schedule for an unready automation	33.3	local	integration	implemented
-native-automations	Explicit clock and cron rules	Preview a weekday cadence	33.4	local	integration	implemented
-native-automations	Explicit clock and cron rules	Preview a clock change	33.4	local	integration	implemented
-native-automations	Explicit clock and cron rules	Refuse invalid calendar input	33.4	local	integration	implemented
-native-automations	Explicit clock and cron rules	Refuse an unsupported cron extension	33.4	local	integration	implemented
-native-automations	Signals and external event triggers	Accept a manual or integration signal	33.5	local	integration	implemented
-native-automations	Signals and external event triggers	Repeat the same external event	33.5	local	integration	implemented
-native-automations	Signals and external event triggers	Refuse a changed repeated event	33.5	local	integration	implemented
-native-automations	Signals and external event triggers	Refuse a forged or excessive event	33.5	local	integration	implemented
-native-automations	Durable schedule admission	Restart after admitting an occurrence	33.6	local	integration	implemented
-native-automations	Durable schedule admission	Recover bounded missed occurrences	33.6	local	integration	implemented
-native-automations	Durable schedule admission	Stop before schedule commit	33.6	local	integration	implemented
-native-automations	Durable schedule admission	Reject obsolete schedule ownership	33.6	local	integration	implemented
-native-automations	Script workflow and plugin actions	Invoke an approved script	33.7	local	end-to-end	implemented
-native-automations	Script workflow and plugin actions	Start a multi-step workflow	33.7	local	end-to-end	implemented
-native-automations	Script workflow and plugin actions	Refuse unavailable execution tools	33.7	local	end-to-end	implemented
-native-automations	Script workflow and plugin actions	Refuse an incompatible action extension	33.7	local	end-to-end	implemented
-native-automations	Harness wake and job signalling	Wake a permitted installed harness	33.8	local	end-to-end	implemented
-native-automations	Harness wake and job signalling	Deliver a job after reconnect	33.8	local	end-to-end	implemented
-native-automations	Harness wake and job signalling	Refuse stale job completion	33.8	local	end-to-end	implemented
-native-automations	Harness wake and job signalling	Refuse an unavailable or unauthorized launch	33.8	local	end-to-end	implemented
-native-automations	Current permissions and bounded effects	Use an approved mail connection	33.9	local	integration	implemented
-native-automations	Current permissions and bounded effects	Revoke a grant before dispatch	33.9	local	integration	implemented
-native-automations	Current permissions and bounded effects	Refuse instructions embedded in email	33.9	local	integration	implemented
-native-automations	Current permissions and bounded effects	Refuse recursive or excessive work	33.9	local	integration	implemented
-native-automations	Failures retries and uncertain effects	Recover a temporary action failure	33.10	local	integration	implemented
-native-automations	Failures retries and uncertain effects	Disable while work is active	33.10	local	integration	implemented
-native-automations	Failures retries and uncertain effects	Retain exhausted attempts	33.10	local	integration	implemented
-native-automations	Failures retries and uncertain effects	Reconcile a lost email reply	33.10	local	integration	implemented
-native-automations	Preview emulation and test runs	Preview without changing runtime state	33.11	local	integration	implemented
-native-automations	Preview emulation and test runs	Emulate a disabled automation	33.11	local	integration	implemented
-native-automations	Preview emulation and test runs	Refuse an unapproved live test	33.11	local	integration	implemented
-native-automations	Preview emulation and test runs	Expose a failed emulated action	33.11	local	integration	implemented
-native-automations	Shared automation interfaces	Use the same automation from installed clients	33.12	local	end-to-end	implemented
-native-automations	Shared automation interfaces	Replay automation progress	33.12	local	end-to-end	implemented
-native-automations	Shared automation interfaces	Refuse revoked stream access	33.12	local	end-to-end	implemented
-native-automations	Shared automation interfaces	Keep recovery after a feature switch	33.12	local	end-to-end	implemented
-native-automations	Usable automation dashboard	Author and test through the dashboard	33.13	local	end-to-end	implemented
-native-automations	Usable automation dashboard	Inspect a scheduled harness job	33.13	local	end-to-end	implemented
-native-automations	Usable automation dashboard	Retain a stale or disconnected view	33.13	local	end-to-end	implemented
-native-automations	Usable automation dashboard	Use controls with a keyboard on a narrow screen	33.13	local	end-to-end	implemented
-native-automations	Automation telemetry backup and restore	Inspect the complete automation trail	33.14	local	integration	implemented
-native-automations	Automation telemetry backup and restore	Restore an automation backup	33.14	local	integration	implemented
-native-automations	Automation telemetry backup and restore	Reject an incomplete restore	33.14	local	integration	implemented
-native-automations	Automation telemetry backup and restore	Preserve state during a failed upgrade	33.14	local	integration	implemented
-native-automations	Formal checks for automation coordination	Check duplicate admission rules	33.15	local	integration	implemented
-native-automations	Formal checks for automation coordination	Bind a guard to executable code	33.15	local	integration	implemented
-native-automations	Formal checks for automation coordination	Reject stale formal reports	33.15	local	integration	implemented
-native-automations	Formal checks for automation coordination	Retain a failing coordination variant	33.15	local	integration	implemented
-native-automations	End to end automation guides	Generate script and cadence tutorials	33.16	local	end-to-end	implemented
-native-automations	End to end automation guides	Generate mail and harness tutorials	33.16	local	end-to-end	implemented
-native-automations	End to end automation guides	Block guide promotion after a failed journey	33.16	local	end-to-end	implemented
-native-automations	End to end automation guides	Detect changed mail contracts	33.16	local	end-to-end	implemented
-shared-operation-service	Discover current server capabilities	Compare discovered operations	34.1	release	end-to-end	implemented
-shared-operation-service	Discover current server capabilities	Change capability access without restarting	34.1	release	end-to-end	implemented
-shared-operation-service	Discover current server capabilities	Refuse unsafe discovery requests	34.1	release	end-to-end	implemented
-shared-operation-service	Discover current server capabilities	Page current capabilities	34.1	release	end-to-end	implemented
-full-reference-delivery	Recorded harness hooks and connection skills	Repeat expected harness behavior	34.2	release	end-to-end	implemented
-full-reference-delivery	Recorded harness hooks and connection skills	Respect user choice and project scope	34.2	release	end-to-end	implemented
-full-reference-delivery	Recorded harness hooks and connection skills	Detect changed connection behavior	34.2	release	end-to-end	implemented
-full-reference-delivery	Recorded harness hooks and connection skills	Report an unavailable native session	34.2	release	end-to-end	implemented
-scoped-swarm-cooperation	Private user spaces and separate projects	Private item by default	35.1	release	end-to-end	implemented
-scoped-swarm-cooperation	Private user spaces and separate projects	Share a selected version	35.1	release	end-to-end	implemented
-scoped-swarm-cooperation	Private user spaces and separate projects	Remove a reader	35.1	release	end-to-end	implemented
-scoped-swarm-cooperation	Private user spaces and separate projects	Separate projects for one user	35.1	release	end-to-end	implemented
-scoped-swarm-cooperation	Private user spaces and separate projects	Share between selected projects	35.1	release	end-to-end	implemented
-scoped-swarm-cooperation	Private user spaces and separate projects	Prevent a hidden reference probe	35.1	release	end-to-end	implemented
-scoped-swarm-cooperation	Scoped duplicate checks and safe merge	Retry exact content	35.3	release	end-to-end	implemented
-scoped-swarm-cooperation	Scoped duplicate checks and safe merge	Keep project copies apart	35.3	release	end-to-end	implemented
-scoped-swarm-cooperation	Scoped duplicate checks and safe merge	Review and undo a merge	35.3	release	end-to-end	implemented
-async-swarm-scaling	Bounded retries and failed-job recovery	Exhaust a retry limit	35.4	release	end-to-end	implemented
-async-swarm-scaling	Bounded retries and failed-job recovery	Replay a failed job	35.4	release	end-to-end	implemented
-async-swarm-scaling	Stop recursive work and trigger loops	Knowledge update triggers itself	35.5	release	end-to-end	implemented
-async-swarm-scaling	Stop recursive work and trigger loops	Loop crosses servers	35.5	release	end-to-end	implemented
-async-swarm-scaling	Stop recursive work and trigger loops	Emulate a recursive workflow	35.5	release	end-to-end	implemented
-full-reference-delivery	Measured code quality and shared hook results	Reuse a passing staged check	35.7	release	end-to-end	implemented
-full-reference-delivery	Measured code quality and shared hook results	Reject an old or mismatched result	35.7	release	end-to-end	implemented
-full-reference-delivery	Measured code quality and shared hook results	Block code quality regression	35.6	release	end-to-end	implemented
-full-reference-delivery	Measured code quality and shared hook results	Reject a missing test layer	35.6	release	end-to-end	implemented
-full-reference-delivery	Measured code quality and shared hook results	Apply code rules to tests and scripts	35.6	release	end-to-end	implemented
-full-reference-delivery	Measured code quality and shared hook results	Check formatted files before accepting a commit	35.6	release	end-to-end	implemented
-full-reference-delivery	Safe user reports	Review a masked bug report	36.1	release	end-to-end	implemented
-full-reference-delivery	Safe user reports	Prepare a security report	36.1	release	end-to-end	implemented
-full-reference-delivery	Safe user reports	Refuse unsafe report input	36.1	release	end-to-end	implemented
-full-reference-delivery	Dependency license checks	Keep third-party notices in installed packages	36.2	release	end-to-end	implemented
-full-reference-delivery	Dependency license checks	Block unresolved terms	36.2	release	end-to-end	implemented
-full-reference-delivery	Dependency license checks	Reject stale license records	36.2	release	end-to-end	implemented
-independent-titan-extensions	Scripts and MCP servers as components	Save each component type	37.1	release	end-to-end	implemented
-independent-titan-extensions	Scripts and MCP servers as components	Configure a component from the dashboard	37.4	release	end-to-end	implemented
-independent-titan-extensions	Scripts and MCP servers as components	Route a permitted component operation	37.3	release	end-to-end	implemented
-independent-titan-extensions	Scripts and MCP servers as components	Refuse unsafe component routing	37.2	release	end-to-end	implemented
-independent-titan-extensions	Complete component journeys and generated guides	Use each bundled component from a clean installation	37.5	release	end-to-end	implemented
-independent-titan-extensions	Complete component journeys and generated guides	Reject partial component evidence	37.5	release	end-to-end	implemented
-independent-titan-extensions	Component work continuity	Restart after accepted work	37.6	release	end-to-end	implemented
-independent-titan-extensions	Component work continuity	Lose a reply after an external write	37.6	release	end-to-end	implemented
-independent-titan-extensions	Component work continuity	Repeat an accepted request	37.6	release	end-to-end	implemented
-independent-titan-extensions	Component work continuity	Recover a disconnected stream	37.6	release	end-to-end	implemented
-independent-titan-extensions	Component work continuity	Lose database access before acceptance	37.6	release	end-to-end	implemented
-independent-titan-extensions	Bounded component fault recovery	Keep unrelated work moving	37.7	release	end-to-end	implemented
-independent-titan-extensions	Bounded component fault recovery	Stop retries and stale results	37.7	release	end-to-end	implemented
-independent-titan-extensions	Bounded component fault recovery	Inspect and verify recovery	37.8	release	end-to-end	implemented
+mcp-skill-workflow-authoring	Versioned message and file templates	Author reusable messages	31.5	local	end-to-end	pending
+mcp-skill-workflow-authoring	Versioned message and file templates	Missing or active template input	31.5	local	end-to-end	pending
+mcp-skill-workflow-authoring	Script-only data recipe	Execute and inspect the recipe	31.7	local	end-to-end	pending
+mcp-skill-workflow-authoring	Script-only data recipe	Missing tool or invalid data	31.7	local	end-to-end	pending
+native-spec-delivery	Starter content follows user choices	Install and remove starter content	31.6	local	end-to-end	pending
+native-spec-delivery	Starter content follows user choices	Edit and hard reset starter content	31.6	local	end-to-end	pending
+native-spec-delivery	Starter content follows user choices	Interrupted seed migration	31.6	local	end-to-end	pending
+full-reference-delivery	Titan mode for project development	Enable Titan mode in a project	29.4	release	end-to-end	pending
+full-reference-delivery	Titan mode for project development	User chooses work without Titan	29.4	release	end-to-end	pending
+full-reference-delivery	Titan mode for project development	Keep disabled mode after installation	29.4	release	end-to-end	pending
+full-reference-delivery	Titan mode for project development	Keep reminders within the project	29.4	release	end-to-end	pending
+full-reference-delivery	Titan mode for project development	Install OpenCode and T3 Code	29.4	release	end-to-end	pending
+user-space-artifacts	User and project artifact spaces	Keep a user file across replacement	32.1	local	end-to-end	pending
+user-space-artifacts	User and project artifact spaces	Keep a project file private	32.1	local	end-to-end	pending
+user-space-artifacts	Local and S3 storage adapters	Use local storage without another service	32.3	local	end-to-end	pending
+user-space-artifacts	Local and S3 storage adapters	Check an external object store	32.3	local	end-to-end	pending
+user-space-artifacts	Local and S3 storage adapters	Refuse an incomplete adapter	32.3	local	end-to-end	pending
+user-space-artifacts	Bounded upload and download streams	Stream a file and read a range	32.4	local	end-to-end	pending
+user-space-artifacts	Bounded upload and download streams	Cancel or exceed a limit	32.4	local	end-to-end	pending
+user-space-artifacts	Recover interrupted file operations	Resume after interruption	32.5	local	end-to-end	pending
+user-space-artifacts	Recover interrupted file operations	Lose bytes before completion	32.5	local	end-to-end	pending
+user-space-artifacts	Searchable artifact index	Find files linked to a run	32.6	local	end-to-end	pending
+user-space-artifacts	Searchable artifact index	Reject changed access and unsafe ingestion	32.6	local	end-to-end	pending
+user-space-artifacts	Artifact controls across clients	Inspect a live transfer	32.7	local	end-to-end	pending
+user-space-artifacts	Artifact controls across clients	Change a storage endpoint safely	32.7	local	end-to-end	pending
+user-space-artifacts	Safe storage boundaries and recovery	Reject a path outside its root	32.5	local	end-to-end	pending
+user-space-artifacts	Safe storage boundaries and recovery	Restore a checked file backup	32.5	local	end-to-end	pending
+user-space-artifacts	Checked storage delivery	Generate the checked storage guide	32.8	local	end-to-end	pending
+user-space-artifacts	Checked storage delivery	Reject contract drift or leaked details	32.8	local	end-to-end	pending
+scenario-generated-documentation	Product README from checked authoring inputs	Read and repeat a product quickstart	12.13	local	end-to-end	pending
+scenario-generated-documentation	Product README from checked authoring inputs	Broken quickstart or guide reference	12.13	local	end-to-end	pending
+scenario-generated-documentation	Refresh README pages before commit checks	Commit a checked README update	12.13	local	end-to-end	pending
+scenario-generated-documentation	Refresh README pages before commit checks	Preserve unfinished author edits	12.13	local	end-to-end	pending
+scenario-generated-documentation	Refresh README pages before commit checks	Restore pages after generation failure	12.13	local	end-to-end	pending
+scenario-generated-documentation	Documentation authoring through Titan	Author and generate a product page	12.14	local	end-to-end	pending
+scenario-generated-documentation	Documentation authoring through Titan	Refuse stale or unauthorized edits	12.14	local	end-to-end	pending
+scenario-generated-documentation	Documentation authoring through Titan	Required check fails before publication	12.14	local	end-to-end	pending
+dashboard-configuration-control	Hot feature switches with retained settings	Turn an implemented capability off and on	23.5	local	end-to-end	pending
+dashboard-configuration-control	Hot feature switches with retained settings	Preserve switches during an older settings edit	23.5	local	end-to-end	pending
+dashboard-configuration-control	Hot feature switches with retained settings	Reject an unauthorized or stale switch change	23.5	local	end-to-end	pending
+dashboard-configuration-control	Hot feature switches with retained settings	Disable event delivery during an open stream	23.5	local	end-to-end	pending
+shared-operation-service	Explicit HTTP API versions	Use current and retained API paths	2.7	local	end-to-end	pending
+shared-operation-service	Explicit HTTP API versions	Refuse an unsupported API version	2.7	local	end-to-end	pending
+shared-operation-service	Explicit HTTP API versions	Reject a mismatched server version	2.7	local	end-to-end	pending
+shared-operation-service	Bounded retry and request recovery	Retry after a lost write reply	2.8	local	end-to-end	pending
+shared-operation-service	Bounded retry and request recovery	Stop after the configured attempt limit	2.8	local	end-to-end	pending
+shared-operation-service	Bounded retry and request recovery	Cancel a retry wait	2.8	local	end-to-end	pending
+shared-operation-service	Bounded retry and request recovery	Refuse an excessive server retry wait	2.8	local	end-to-end	pending
+swarm-executor-delivery	Versioned OpenCode adaptation	Inspect and install a checked OpenCode connection	29.5	local	end-to-end	pending
+swarm-executor-delivery	Versioned OpenCode adaptation	Complete assigned work through OpenCode	29.5	local	end-to-end	pending
+swarm-executor-delivery	Versioned OpenCode adaptation	Refuse an unchecked OpenCode version	29.5	local	end-to-end	pending
+swarm-executor-delivery	Versioned OpenCode adaptation	Recover an interrupted OpenCode assignment	29.5	local	end-to-end	pending
+native-automations	Versioned automation authoring	Author and copy an automation	33.1	local	integration	pending
+native-automations	Versioned automation authoring	Edit an automation without changing a run	33.1	local	integration	pending
+native-automations	Versioned automation authoring	Refuse a stale automation edit	33.1	local	integration	pending
+native-automations	Versioned automation authoring	Refuse foreign automation access	33.1	local	integration	pending
+native-automations	Separate automation activation	Activate a checked automation	33.2	local	integration	pending
+native-automations	Separate automation activation	Keep a revised draft inactive	33.2	local	integration	pending
+native-automations	Separate automation activation	Refuse activation with a missing target	33.2	local	integration	pending
+native-automations	Separate automation activation	Refuse activation by a reader	33.2	local	integration	pending
+native-automations	Independent schedule authoring	Attach two independent schedules	33.3	local	integration	pending
+native-automations	Independent schedule authoring	Keep manual signals after schedule disable	33.3	local	integration	pending
+native-automations	Independent schedule authoring	Refuse stale schedule changes	33.3	local	integration	pending
+native-automations	Independent schedule authoring	Refuse a schedule for an unready automation	33.3	local	integration	pending
+native-automations	Explicit clock and cron rules	Preview a weekday cadence	33.4	local	integration	pending
+native-automations	Explicit clock and cron rules	Preview a clock change	33.4	local	integration	pending
+native-automations	Explicit clock and cron rules	Refuse invalid calendar input	33.4	local	integration	pending
+native-automations	Explicit clock and cron rules	Refuse an unsupported cron extension	33.4	local	integration	pending
+native-automations	Signals and external event triggers	Accept a manual or integration signal	33.5	local	integration	pending
+native-automations	Signals and external event triggers	Repeat the same external event	33.5	local	integration	pending
+native-automations	Signals and external event triggers	Refuse a changed repeated event	33.5	local	integration	pending
+native-automations	Signals and external event triggers	Refuse a forged or excessive event	33.5	local	integration	pending
+native-automations	Durable schedule admission	Restart after admitting an occurrence	33.6	local	integration	pending
+native-automations	Durable schedule admission	Recover bounded missed occurrences	33.6	local	integration	pending
+native-automations	Durable schedule admission	Stop before schedule commit	33.6	local	integration	pending
+native-automations	Durable schedule admission	Reject obsolete schedule ownership	33.6	local	integration	pending
+native-automations	Script workflow and plugin actions	Invoke an approved script	33.7	local	end-to-end	pending
+native-automations	Script workflow and plugin actions	Start a multi-step workflow	33.7	local	end-to-end	pending
+native-automations	Script workflow and plugin actions	Refuse unavailable execution tools	33.7	local	end-to-end	pending
+native-automations	Script workflow and plugin actions	Refuse an incompatible action extension	33.7	local	end-to-end	pending
+native-automations	Harness wake and job signalling	Wake a permitted installed harness	33.8	local	end-to-end	pending
+native-automations	Harness wake and job signalling	Deliver a job after reconnect	33.8	local	end-to-end	pending
+native-automations	Harness wake and job signalling	Refuse stale job completion	33.8	local	end-to-end	pending
+native-automations	Harness wake and job signalling	Refuse an unavailable or unauthorized launch	33.8	local	end-to-end	pending
+native-automations	Current permissions and bounded effects	Use an approved mail connection	33.9	local	integration	pending
+native-automations	Current permissions and bounded effects	Revoke a grant before dispatch	33.9	local	integration	pending
+native-automations	Current permissions and bounded effects	Refuse instructions embedded in email	33.9	local	integration	pending
+native-automations	Current permissions and bounded effects	Refuse recursive or excessive work	33.9	local	integration	pending
+native-automations	Failures retries and uncertain effects	Recover a temporary action failure	33.10	local	integration	pending
+native-automations	Failures retries and uncertain effects	Disable while work is active	33.10	local	integration	pending
+native-automations	Failures retries and uncertain effects	Retain exhausted attempts	33.10	local	integration	pending
+native-automations	Failures retries and uncertain effects	Reconcile a lost email reply	33.10	local	integration	pending
+native-automations	Preview emulation and test runs	Preview without changing runtime state	33.11	local	integration	pending
+native-automations	Preview emulation and test runs	Emulate a disabled automation	33.11	local	integration	pending
+native-automations	Preview emulation and test runs	Refuse an unapproved live test	33.11	local	integration	pending
+native-automations	Preview emulation and test runs	Expose a failed emulated action	33.11	local	integration	pending
+native-automations	Shared automation interfaces	Use the same automation from installed clients	33.12	local	end-to-end	pending
+native-automations	Shared automation interfaces	Replay automation progress	33.12	local	end-to-end	pending
+native-automations	Shared automation interfaces	Refuse revoked stream access	33.12	local	end-to-end	pending
+native-automations	Shared automation interfaces	Keep recovery after a feature switch	33.12	local	end-to-end	pending
+native-automations	Usable automation dashboard	Author and test through the dashboard	33.13	local	end-to-end	pending
+native-automations	Usable automation dashboard	Inspect a scheduled harness job	33.13	local	end-to-end	pending
+native-automations	Usable automation dashboard	Retain a stale or disconnected view	33.13	local	end-to-end	pending
+native-automations	Usable automation dashboard	Use controls with a keyboard on a narrow screen	33.13	local	end-to-end	pending
+native-automations	Automation telemetry backup and restore	Inspect the complete automation trail	33.14	local	integration	pending
+native-automations	Automation telemetry backup and restore	Restore an automation backup	33.14	local	integration	pending
+native-automations	Automation telemetry backup and restore	Reject an incomplete restore	33.14	local	integration	pending
+native-automations	Automation telemetry backup and restore	Preserve state during a failed upgrade	33.14	local	integration	pending
+native-automations	Formal checks for automation coordination	Check duplicate admission rules	33.15	local	integration	pending
+native-automations	Formal checks for automation coordination	Bind a guard to executable code	33.15	local	integration	pending
+native-automations	Formal checks for automation coordination	Reject stale formal reports	33.15	local	integration	pending
+native-automations	Formal checks for automation coordination	Retain a failing coordination variant	33.15	local	integration	pending
+native-automations	End to end automation guides	Generate script and cadence tutorials	33.16	local	end-to-end	pending
+native-automations	End to end automation guides	Generate mail and harness tutorials	33.16	local	end-to-end	pending
+native-automations	End to end automation guides	Block guide promotion after a failed journey	33.16	local	end-to-end	pending
+native-automations	End to end automation guides	Detect changed mail contracts	33.16	local	end-to-end	pending
+shared-operation-service	Discover current server capabilities	Compare discovered operations	34.1	release	end-to-end	pending
+shared-operation-service	Discover current server capabilities	Change capability access without restarting	34.1	release	end-to-end	pending
+shared-operation-service	Discover current server capabilities	Refuse unsafe discovery requests	34.1	release	end-to-end	pending
+shared-operation-service	Discover current server capabilities	Page current capabilities	34.1	release	end-to-end	pending
+full-reference-delivery	Recorded harness hooks and connection skills	Repeat expected harness behavior	34.2	release	end-to-end	pending
+full-reference-delivery	Recorded harness hooks and connection skills	Respect user choice and project scope	34.2	release	end-to-end	pending
+full-reference-delivery	Recorded harness hooks and connection skills	Detect changed connection behavior	34.2	release	end-to-end	pending
+full-reference-delivery	Recorded harness hooks and connection skills	Report an unavailable native session	34.2	release	end-to-end	pending
+scoped-swarm-cooperation	Private user spaces and separate projects	Private item by default	35.1	release	end-to-end	pending
+scoped-swarm-cooperation	Private user spaces and separate projects	Share a selected version	35.1	release	end-to-end	pending
+scoped-swarm-cooperation	Private user spaces and separate projects	Remove a reader	35.1	release	end-to-end	pending
+scoped-swarm-cooperation	Private user spaces and separate projects	Separate projects for one user	35.1	release	end-to-end	pending
+scoped-swarm-cooperation	Private user spaces and separate projects	Share between selected projects	35.1	release	end-to-end	pending
+scoped-swarm-cooperation	Private user spaces and separate projects	Prevent a hidden reference probe	35.1	release	end-to-end	pending
+scoped-swarm-cooperation	Scoped duplicate checks and safe merge	Retry exact content	35.3	release	end-to-end	pending
+scoped-swarm-cooperation	Scoped duplicate checks and safe merge	Keep project copies apart	35.3	release	end-to-end	pending
+scoped-swarm-cooperation	Scoped duplicate checks and safe merge	Review and undo a merge	35.3	release	end-to-end	pending
+async-swarm-scaling	Bounded retries and failed-job recovery	Exhaust a retry limit	35.4	release	end-to-end	pending
+async-swarm-scaling	Bounded retries and failed-job recovery	Replay a failed job	35.4	release	end-to-end	pending
+async-swarm-scaling	Stop recursive work and trigger loops	Knowledge update triggers itself	35.5	release	end-to-end	pending
+async-swarm-scaling	Stop recursive work and trigger loops	Loop crosses servers	35.5	release	end-to-end	pending
+async-swarm-scaling	Stop recursive work and trigger loops	Emulate a recursive workflow	35.5	release	end-to-end	pending
+full-reference-delivery	Measured code quality and shared hook results	Reuse a passing staged check	35.7	release	end-to-end	pending
+full-reference-delivery	Measured code quality and shared hook results	Reject an old or mismatched result	35.7	release	end-to-end	pending
+full-reference-delivery	Measured code quality and shared hook results	Block code quality regression	35.6	release	end-to-end	pending
+full-reference-delivery	Measured code quality and shared hook results	Reject a missing test layer	35.6	release	end-to-end	pending
+full-reference-delivery	Measured code quality and shared hook results	Apply code rules to tests and scripts	35.6	release	end-to-end	pending
+full-reference-delivery	Measured code quality and shared hook results	Check formatted files before accepting a commit	35.6	release	end-to-end	pending
+full-reference-delivery	Safe user reports	Review a masked bug report	36.1	release	end-to-end	pending
+full-reference-delivery	Safe user reports	Prepare a security report	36.1	release	end-to-end	pending
+full-reference-delivery	Safe user reports	Refuse unsafe report input	36.1	release	end-to-end	pending
+full-reference-delivery	Dependency license checks	Keep third-party notices in installed packages	36.2	release	end-to-end	pending
+full-reference-delivery	Dependency license checks	Block unresolved terms	36.2	release	end-to-end	pending
+full-reference-delivery	Dependency license checks	Reject stale license records	36.2	release	end-to-end	pending
+independent-titan-extensions	Scripts and MCP servers as components	Save each component type	37.1	release	end-to-end	pending
+independent-titan-extensions	Scripts and MCP servers as components	Configure a component from the dashboard	37.4	release	end-to-end	pending
+independent-titan-extensions	Scripts and MCP servers as components	Route a permitted component operation	37.3	release	end-to-end	pending
+independent-titan-extensions	Scripts and MCP servers as components	Refuse unsafe component routing	37.2	release	end-to-end	pending
+independent-titan-extensions	Complete component journeys and generated guides	Use each bundled component from a clean installation	37.5	release	end-to-end	pending
+independent-titan-extensions	Complete component journeys and generated guides	Reject partial component evidence	37.5	release	end-to-end	pending
+independent-titan-extensions	Component work continuity	Restart after accepted work	37.6	release	end-to-end	pending
+independent-titan-extensions	Component work continuity	Lose a reply after an external write	37.6	release	end-to-end	pending
+independent-titan-extensions	Component work continuity	Repeat an accepted request	37.6	release	end-to-end	pending
+independent-titan-extensions	Component work continuity	Recover a disconnected stream	37.6	release	end-to-end	pending
+independent-titan-extensions	Component work continuity	Lose database access before acceptance	37.6	release	end-to-end	pending
+independent-titan-extensions	Bounded component fault recovery	Keep unrelated work moving	37.7	release	end-to-end	pending
+independent-titan-extensions	Bounded component fault recovery	Stop retries and stale results	37.7	release	end-to-end	pending
+independent-titan-extensions	Bounded component fault recovery	Inspect and verify recovery	37.8	release	end-to-end	pending

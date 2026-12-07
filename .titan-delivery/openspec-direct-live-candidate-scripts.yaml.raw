@@ -1,0 +1,112 @@
+name: Bind scripts to candidate files read in the live tree
+goal: Deliver the live script review and generation proof required by OpenSpec task 22.8.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 45, max_steps: 3 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  developer:
+    description: Implements live script review through the runner and script sandbox
+    role: Follow DEV_RULES.md and reuse the existing release and script entry points.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Checks that a direct live read proves the exact candidate input
+    role: Stay read-only and verify the evidence at the daemon boundary.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: cover_candidate_contract
+      needs: []
+      files:
+        - testing/cases
+        - testing/factories
+        - testing/integration
+        - testing/unit
+      do:
+        persona: developer
+        task: >
+          Continue only the retained test changes from Titan run
+          b1dab395-f9fb-4edf-8bd3-c7f9c4c977a8. Its worker reached review
+          before the run's deadline. The staged gate found a spelling
+          violation at testing/factories/candidate-commitment.ts:303.
+          Use the real malformed-judgment diagnostic and retain the
+          refusal assertion. Read the handoff and last coverage result
+          from that run. Address any specific previously reported line
+          gaps the focused normal test command can reproduce. Keep the
+          test rule, real process cases and production files unchanged.
+          Run changed-file type and format checks and the focused normal
+          offline command. Report any remaining gaps explicitly.
+      falsify:
+        - persona: reviewer
+          task: >
+            Verify the retained tests run candidate selection and recovery
+            in process, assert the kept bytes and exact diagnostic, and
+            preserve the original daemon cases and coverage gate. Check
+            only the changed fixtures and recorded results for this node.
+    - id: live_script_generation
+      needs: [cover_candidate_contract]
+      files:
+        - packages/runner/src
+        - packages/process/src
+        - packages/workflow/src
+        - packages/constants/src
+        - packages/types/src
+        - packages/messages/src
+        - testing/cases
+        - testing/factories
+        - testing/fixtures/vendors
+        - testing/e2e
+        - testing/integration
+        - testing/unit
+      do:
+        persona: developer
+        task: >
+          The owner requires scripts to read candidate inputs directly
+          from the shared live project. Read the exact OpenSpec task 22.8
+          and the host probe record at /tmp/titan-openspec-journals.SskYdir8/direct-live-script-design.md.
+          Implement the supported, fail-closed guard for the approved
+          script path. The shell must keep the actual project cwd and
+          read the actual project files. Do not remap, copy for execution
+          or substitute a checkout. Reuse script approval, separate
+          candidate phase keys, retained evidence and native file claims.
+          Verify the candidate hash and live file identities after the
+          guard has started and before child dispatch. Protect the exact
+          guarded input paths and their ancestor names for the entire
+          check. A live write or namespace change invalidates the result.
+          Release an overlapping external write promptly, preserving its
+          data. Unrelated live work must continue. Detect open writable
+          descriptors and mappings, in-place writes, pathname replacement,
+          watch loss and unsupported enforcement. If an input can change
+          and be restored undetected, report the concrete gap rather than
+          claiming success. An exit code and matching before and after
+          content alone are insufficient. Keep ordinary scripts compatible.
+          Bind requests and results to the exact phase, run, claimant,
+          command and generation. Recover verified completed results only.
+          Exercise separate approvals, direct live reads, conflict and
+          rollback preservation, a disjoint writer, and saved evidence
+          through the real daemon and script sandbox. Include in-process
+          verification for coverage. Keep both SDK paths usable. Do not
+          weaken checks or mark the OpenSpec task before a full gate.
+      falsify:
+        - persona: reviewer
+          task: >
+            Trace the actual script invocation and exact saved generation.
+            Confirm the test opens the live file. Refute even a transient
+            edit that can affect a saved passing result. Verify separate
+            approvals, capture/restart, newer external edit preservation,
+            and independent scope progress. Check unsupported or exhausted
+            guards fail without accepting evidence. State any proven
+            platform constraints and remaining gaps.
+    - id: run_approved_verification
+      needs: [live_script_generation]
+      do:
+        script: bun run typecheck && bun run check:specs && git diff --check
+      falsify:
+        - persona: reviewer
+          task: >
+            Confirm this exact script ran with the recorded person approval
+            and inspect its saved exit code. The final host package and
+            offline coverage gates remain separate.

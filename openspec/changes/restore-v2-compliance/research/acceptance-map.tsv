@@ -1,0 +1,8 @@
+capability	requirement	scenario	task	stage	test_level	status
+honest-delivery-gates	Task state reflects proof	Task without passing scenario	1.1	release	integration	pending
+honest-delivery-gates	Gates are not loosened to pass	Ignore pattern added	1.2	release	integration	pending
+real-qa-tooling	External tools back mutation, SAST and property layers	Layer without command	2.1	release	integration	pending
+real-components-and-seeds	Real component protocol	Plug a GitHub MCP server	4.1	release	end-to-end	pending
+real-components-and-seeds	Seeded v1 workflows	Fresh start	3.2	release	end-to-end	pending
+react-dashboard-ux	React dashboard	Page without data	5.2	release	end-to-end	pending
+restored-legacy-assets	V1 assets are retained	Deleted asset	1.5	release	integration	pending

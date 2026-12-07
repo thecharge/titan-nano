@@ -1,0 +1,50 @@
+name: Verify retained workspaces without mutating a frozen run
+goal: Cover the one remaining branch in the full local gate using the established candidate fixture.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 7, max_steps: 1 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  builder:
+    description: Add the exact missing candidate regression
+    role: Use Titan managed writes on the two test files. Keep the product unchanged.
+    skills: [titan]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  checker:
+    description: Verify the regression reaches the uncovered branch
+    role: Inspect the test wiring and reject if the approved script never reaches the retained workspace branch.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: exercise_retained_generated_workspace
+      needs: []
+      files:
+        - testing/cases/candidate-commitment.ts
+        - testing/factories/candidate-commitment.ts
+      do:
+        persona: builder
+        task: >
+          Fix the single retain-generated case from the previous run.
+          Host execution reported corrupt_board because the test changed
+          the frozen field omit_generated_workspace in the real run after
+          Engine.create committed its header. Never change the engine's Run.
+          Keep the existing real script assertions. For the new case only,
+          call the public verifyCandidateScriptInputs export directly on
+          a shallow copy of the run, with omit_generated_workspace false,
+          after engine.start has sealed the first candidate and is waiting
+          for approval. Pass the live deliver step, node and exact part-0.1
+          phase candidate_hash from the actual engine, and the exact absolute
+          input path. Assert the input is returned. Then exercise the
+          original approval flow with the original run. Cover precisely
+          packages/runner/src/live.ts line 113. No production changes.
+          Run only changed-file Biome and typecheck. Leave time for review.
+      falsify:
+        - persona: checker
+          task: >
+            Verify in the actual source that this added test reaches the false
+            branch of omit_generated_workspace in verifyCandidateScriptInputs
+            and that it leaves the durable Run unchanged. Inspect
+            only. Report observed source evidence quickly and leave host tests
+            to the repository gate.

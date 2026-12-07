@@ -1,0 +1,41 @@
+name: Register Linux interface names in the spelling policy
+goal: Clear the verified spelling findings without skipping any maintained file or weakening the check.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 6, max_steps: 1 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  implementer:
+    description: Adds the exact Linux API names to the mirrored dictionary
+    role: Use Titan's managed file tools, inspect the established spelling policy and make a two-file edit.
+    skills: [titan]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Independently checks the two files and spelling command
+    role: Confirm exact changes and do not treat spelling as offline product verification.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: register_interface_names
+      needs: []
+      files: [cspell.json, packages/constants/src/spelling.ts]
+      do:
+        persona: implementer
+        task: >
+          The previous static run fixed Biome and the abbreviated assertion.
+          The repository spelling command now reports 18 instances of two
+          legitimate kernel interface names, fanotify and fcntl. Read
+          docs/development.md for the mirrored dictionary requirement.
+          Add exactly those two words where existing technical terms are
+          stored, via titan_file_read and titan_file_write. Keep the mirror,
+          ordering and rules intact. Run bun run check:spelling and report
+          its exit status. Do not edit anything else or run the offline suite.
+      falsify:
+        - persona: reviewer
+          task: >
+            Inspect the two files, confirm the only dictionary additions
+            are fanotify and fcntl, then repeat bun run check:spelling.
+            This is a spelling acceptance only. Keep the failing offline
+            candidate test and full acceptance open.

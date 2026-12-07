@@ -1,0 +1,78 @@
+name: Add defensive live input checks to candidate script approval
+goal: Allow an approved candidate check to read the live project and save evidence only for the declared generation.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 40, max_steps: 2 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  implementer:
+    description: Develops defensive file consistency checks and stored approval binding
+    role: Follow DEV_RULES.md. Work through the current Titan runner, server and CLI contracts.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Checks generation identity and controlled live editing at the normal entry point
+    role: Check the declared acceptance scope and report unsupported cases accurately.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: approved_live_inputs
+      needs: []
+      files:
+        - packages/runner/src
+        - packages/server/src
+        - packages/process/src
+        - packages/workflow/src
+        - packages/constants/src
+        - packages/types/src
+        - packages/messages/src
+        - testing/cases
+        - testing/factories
+        - testing/fixtures/vendors
+        - testing/e2e
+        - testing/integration
+        - testing/unit
+      do:
+        persona: implementer
+        task: >
+          Implement the direct live-script part of OpenSpec task 22.8.
+          Open the existing code at packages/server/src/scripts.ts,
+          packages/runner/src/steps.ts and packages/workflow/src/features.ts.
+          Allow an explicitly approved multi-candidate script check. Bind
+          its exact run, claimant, phase, command and candidate hash to
+          both the approval and the completed result. The owner selected
+          direct reads of the normal live files at their regular paths.
+          Add defensive read consistency using the ordinary Linux file
+          lease and directory change APIs documented in
+          /tmp/titan-openspec-journals.SskYdir8/direct-live-script-design.md.
+          A regular same-file editor save should invalidate the verification
+          and proceed. Independent edits must keep working. Decline to
+          save evidence if any protected input is unverifiable. Preserve
+          the existing ordinary script behavior and approval process.
+          Cover the actual daemon paths with local fixtures for approved
+          read success, ordinary editor save, unrelated edits and restart.
+          Confirm the result matches the exact saved generation. The host
+          runs the final install and offline gates. Leave the spec task open
+          until those gates pass. If full consistency needs more work,
+          implement and verify the defensive approval binding and identify
+          the precise remaining part. Do not use exploits or attack tests.
+      falsify:
+        - persona: reviewer
+          task: >
+            Check the exact submitted contract for this node. Follow a
+            direct approved read from the live project through the public
+            daemon, request ledger and result. Verify that a normal editor
+            save causes a clear retry without loss of the edited file, and
+            unrelated editors can continue. Verify exact generation and
+            distinguish completed behavior from known platform limits.
+    - id: check_approved_change
+      needs: [approved_live_inputs]
+      do:
+        script: bun run typecheck && bun run check:specs && git diff --check
+      falsify:
+        - persona: reviewer
+          task: >
+            Inspect the recorded person approval and saved script exit code.
+            Confirm the exact command and do not infer a full package pass.

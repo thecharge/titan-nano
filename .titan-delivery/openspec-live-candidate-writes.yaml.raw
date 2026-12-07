@@ -1,0 +1,85 @@
+name: Keep live candidate writes and preserve external edits
+goal: >
+  Implement the live writer and restoration part of OpenSpec task 22.8.
+  Start from the eight passing candidate process cases.
+harness: codex
+workspace: { mode: live }
+limits: { max_parallel: 1, max_minutes: 30, max_steps: 1 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+approvals: { tool: human }
+personas:
+  developer:
+    description: Implements shared live writer candidates and safe restoration
+    role: >
+      Read DEV_RULES.md and the workflow-run specification. Use the existing
+      file access and restoration services. Edit declared paths only. Preserve
+      the kept run evidence and unrelated user changes. Keep OpenSpec open.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Challenges the actual live writer and restoration behavior
+    role: >
+      Stay read-only. Check the same live file, claim order, retained bytes
+      and concurrent external edit. Name a concrete failing assertion or
+      trace for each refutation. Script proof admission is a later step.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: implement_live_candidates
+      needs: []
+      files:
+        - packages/runner/src
+        - packages/board/src
+        - packages/workflow/src
+        - packages/workspace/src
+        - packages/types/src
+        - packages/constants/src
+        - packages/messages/src
+        - testing/cases/candidate-commitment.ts
+        - testing/e2e/candidate-commitment.test.ts
+        - testing/factories/candidate-commitment-process.ts
+        - testing/factories/live-workspace.ts
+        - testing/fixtures/vendors
+      do:
+        persona: developer
+        task: >
+          Keep the passing audit implementation. Titan rolled it back
+          after a recovery finding. Restore only candidates.ts,
+          native-audit.ts, native-files.ts and usage.ts from
+          .titan/runs/b0972656-a31a-4f5c-b9cc-b48093ef8412/steps/recover_dispatch/attempt-1/candidate/packages/runner/src
+          after checking the retained diff. Require explicit handling of
+          completed candidates on replay. A completed review uses its
+          retained snapshot and verdict. It must not compare A's snapshot
+          with the live tree after B reaches the later capture. Use the
+          existing receive and restore protocol for candidate phases so
+          restart immediately after PhaseCaptured keeps the saved result
+          without another native dispatch. Verify both recovery cases.
+          Change production behavior first. The existing worker and review
+          capture now retains each candidate tree and its hash. Ordinary
+          candidate process cases passed 8/8 through the host runner,
+          including the native audit fix. The remaining defect is the
+          supportsCandidates admission guard for live writers, and
+          selection lacks scoped restoration and winner materialization.
+          Use shared project paths and existing leases. Candidate A and
+          B each change the same orders.ts under their own execution
+          identities. Order their conflicting writes. While the conflict
+          waits, a third step with another path must be able to finish.
+          Preserve newer bytes written outside Titan when restoring a
+          rejected candidate. Publish a stable winner generation which a
+          declared dependency can read after the live tree changes again.
+          Exercise the normal CLI or server with strict SDK fixtures and
+          distinct bytes. Keep the four existing dispatch assertions.
+          This checkpoint covers writer claims, rollback and the kept
+          generation. Script proof mode and installed package acceptance
+          have separate gates. Run typecheck and formatting. The host
+          invokes the unchanged offline test runner after review.
+      falsify:
+        - persona: reviewer
+          task: >
+            Trace the conflicting-write order and a disjoint step through
+            the shared runner. Show that rollback cannot replace the
+            external bytes and that B's committed generation actually
+            contains B's bytes. Verify the dependent uses saved evidence.

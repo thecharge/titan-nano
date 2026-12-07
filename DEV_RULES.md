@@ -16,7 +16,7 @@ V2 extensions use stable versioned contracts, restricted execution, and independ
 
 Provider acceptance uses isolated mocked servers and services with pinned provider documentation, schemas, and installed SDK clients. Reject contract drift and external connections. Live accounts, sandboxes, credentials, approvals, and marketplace distribution are not delivery prerequisites. Reports label live provider use as untested.
 
-V2 adopts the complete scratch-pad end-to-end delivery flow under Docker and PostgreSQL. All shipped or published documentation is generated from passing scenarios and checked source inputs. Failed scenarios or document checks block publication. OpenSpec artifacts and scenario narratives remain authored inputs.
+V2 adopts the complete scratch-pad end-to-end delivery flow under Docker and PostgreSQL. All shipped or published documentation is generated from passing scenarios and checked source inputs. Failed scenarios or document checks block publication. OpenSpec artifacts and scenario narratives remain authored inputs. The earlier separation between documentation and end-to-end generation applies only to the retained legacy runtime.
 
 The root product README and package READMEs are checked documentation outputs. Their registered end-to-end producers check authoring inputs, public quick start examples, guide links, and browser rendering. The pre-commit hook refreshes them before staged verification and stages only declared README outputs. Failed refreshes restore prior pages and block the commit. Unstaged authoring inputs and page edits must remain intact. Documentation-only commits run these scenarios too. Documentation authoring through MCP, API, SDK, streams, and dashboard remains required; a repository command alone does not complete that runtime capability.
 
@@ -26,7 +26,7 @@ Skills are capabilities of the same MCP service. The operation registry supplies
 
 V2 owns the complete specification, priority, backlog, delivery, and operations lifecycle through its MCP. Channels, per-problem blackboards, people, and distributed harness teams use that same service. OpenSpec is used to record this repository change; it is not a required Titan runtime dependency.
 
-Every scratch-pad capability and layer and every Titan engineering practice remains mandatory. Use TypeScript for the whole Titan-owned stack in one monorepo. This includes server, ingestion, dashboard, CLI, SDK, plugins, tests, document generation, and release tooling. Do not add separate Python, Go, or Rust application services or delivery scripts. SQL migrations, declarative infrastructure, formal models, and vendor solver or inference engines remain checked dependencies. Historical research is not a production dependency. Apply every ownership, type, boundary, hook, coverage, and coding rule to v2, including tests and delivery scripts.
+Every scratch-pad capability and layer and every Titan engineering practice remains mandatory. Use TypeScript for the whole Titan-owned stack in one monorepo. This includes server, ingestion, dashboard, CLI, SDK, plugins, tests, document generation, and release tooling. Do not add separate Python, Go, or Rust application services or delivery scripts. SQL migrations, declarative infrastructure, formal models, and vendor solver or inference engines remain checked dependencies. Historical research is not a production dependency. Apply every ownership, type, boundary, hook, coverage, and coding rule to v2 and the retained legacy tree.
 
 Isolated local authentication is optional. Distributed access requires Dex or a checked JWT layer and encrypted ingress. Async work, streams, SSE, durable recovery, and measured scaling are required. The dashboard includes authorized human collaboration controls. The generated SDK requires private local npm installation and end-to-end acceptance; external publication remains separately authorized. No partial slice establishes complete delivery.
 
@@ -66,7 +66,7 @@ Package direction includes runtime and development manifests. Core uses only sha
 
 GitHub Actions requires explicit user authorization. Keep repository Actions disabled and verify that setting before each push. The local hook-policy gate rejects injected workflow files. General commit and push authorization does not authorize Actions.
 
-V1 workflow examples and answer files are removed. V2 skills and workflows belong to the MCP catalog. Test registrations, case tables, factories and support remain under testing.
+Public offline example answer documents live under tests/*.answers.yaml to preserve the specified first-use commands. They ship with the examples. Test registrations, case tables, factories and support remain under testing.
 
 User homes and project spaces remain required under Docker. Preserve distinct user and project knowledge scopes, explicit local state folders, and checked volume mounts. PostgreSQL data, knowledge files, artifacts, backups, telemetry, and configuration survive container replacement. Parent-directory mounts cannot bypass scope.
 

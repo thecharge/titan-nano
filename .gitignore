@@ -1,5 +1,12 @@
 node_modules/
-.titan/
+.titan/runs/*/base/
+.titan/runs/*/artifacts/
+.titan/runs/*/events.jsonl
+.titan/runs/*/board.jsonl
+.titan/runs/*/steps/*/attempt-*/candidate/
+.titan/runs/*/steps/*/attempt-*/input/
+.titan/runs/*/steps/*/attempt-*/work/
+.titan/runs/*/steps/*/attempt-*/review-*/
 coverage/
 dist/
 *.tgz
@@ -9,6 +16,13 @@ dist/
 
 .bun/
 
+.titan/*
+!.titan/plugin/
+.titan/plugin/*
+!.titan/plugin/.claude-plugin/
+!.titan/plugin/.mcp.json
+!.titan/plugin/commands/
+!.titan/plugin/main.ts
 .titan-delivery/
 .claude/worktrees/
 .claude/settings.local.json

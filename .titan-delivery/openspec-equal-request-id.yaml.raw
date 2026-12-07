@@ -1,0 +1,60 @@
+name: Verify identical native request IDs across runs
+goal: Finish the missing OpenSpec 26.5 acceptance case for repeated local IDs.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 15, max_steps: 1 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  developer:
+    description: Implements the exact native request collision fixture
+    role: Follow DEV_RULES.md and reuse the existing live server and SDK fixtures.
+    skills: [titan, openspec-apply-change]
+    tools: [Read, Glob, Grep, Write, Edit]
+    outputs:
+      handoff: { type: string }
+  reviewer:
+    description: Checks the equal-ID test through the real request router
+    role: Stay read-only and check the assertions against the persona-board scenarios.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+graph:
+  nodes:
+    - id: repeated_local_id
+      needs: []
+      files:
+        - testing/cases/request-turn-parallel.ts
+        - testing/e2e/request-turn-parallel.test.ts
+        - testing/factories/request-turn-parallel.ts
+        - testing/factories/sdk-process.ts
+        - testing/fixtures/vendors
+        - packages/runner/src/phases.ts
+      do:
+        persona: developer
+        task: >
+          Fix the exact identity gap found by run
+          4d41645e-7d9e-424c-9b56-b1c08a3ef8c7. Existing native
+          request-turn code allocates fresh UUIDs, so two real provider
+          stubs returning identical scopes do not yield equal request IDs.
+          Add a bounded fixture that forces a repeated ID only at request
+          creation for the two independent test runs. Use an existing
+          test-only daemon wrapper pattern if suitable and describe the
+          injection plainly in the test. Keep the actual ledger, journal,
+          CLI, native continuation, server streams and SDK stubs in the
+          path. Never edit a retained journal to fabricate the case.
+          Assert repeated request ID and distinct run, execution and
+          native session identities, exact origin fields, B continuing
+          with its actual answer while A remains waiting, then A receiving
+          its distinct answer. Keep the working generated-ID wrong-run
+          refusals and the two restart cursor cases. Preserve installed
+          probe support. Fix a product defect only if the fixture exposes
+          it. Run typecheck and changed-file format checks only. The
+          operator runs the standard offline suite. Leave OpenSpec boxes
+          open pending final acceptance.
+      falsify:
+        - persona: reviewer
+          task: >
+            Verify only the repeated native request ID case and retained
+            identity coverage. Check that the test input injection does
+            not replace routing, continuations or journal behavior.
+            Check a real equal ID, exact run and execution fields and
+            distinct SDK sessions. Independently inspect what would make
+            the fixture fail if answers were routed by the local ID alone.

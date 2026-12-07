@@ -1,0 +1,39 @@
+name: Review live candidate directory capture
+goal: Independently test the last recorded directory capture counterexample in the code written by Titan.
+harness: codex
+limits: { max_parallel: 1, max_minutes: 6, max_steps: 1 }
+defaults: { backend: codex-sdk, max_attempts: 1 }
+personas:
+  checker:
+    description: Independent reviewer of the two inventory scans
+    role: Read the working tree and judge the exact counterexample.
+    skills: [titan]
+    tools: [Read, Glob, Grep]
+    outputs:
+      verdict: { type: string }
+graph:
+  nodes:
+    - id: review_directory_capture
+      needs: []
+      files: [packages/workspace/src/tree.ts, packages/runner/src/live.ts, testing/factories/candidate-commitment.ts]
+      do:
+        script: bun run typecheck && bun run check:specs && git diff --check
+      falsify:
+        - persona: checker
+          task: >
+            Perform a read-only independent review of the changes in
+            packages/workspace/src/tree.ts and the regression in
+            testing/factories/candidate-commitment.ts. Fix nothing.
+            The prior reviewer found that a nested empty directory deleted
+            after the first inventory and before the second could enter a
+            sealed candidate because only file entries were compared.
+            Establish whether the current capture rejects that exact change,
+            whether it guards the name set rather than just the count, and
+            whether the regression would have caught the previous bug.
+            Follow the current code through packages/runner/src/live.ts to
+            verify that the approved script still reads the live tree.
+            Review only those claims. Rely on the actual source and the
+            previous worker's journal, which is archived under
+            .titan-delivery/records/825f0d1e-214e-4f34-a60e-6f3f542b4ba5/.
+            Do not run a build or test. The host runs full checks separately.
+            Start verdict with PASS or REFUTED and cite paths and lines.
