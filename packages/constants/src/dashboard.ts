@@ -366,7 +366,6 @@ export const DashboardDocCategories = [
     ids: [
       "quality-checks",
       "lease-formal-check",
-      "dashboard-mutations",
       "dependency-licenses",
       "capability-discovery",
       "service-controls",

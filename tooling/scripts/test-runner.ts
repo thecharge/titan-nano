@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { copyFile, mkdir } from "node:fs/promises";
+import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { DeliverySettings, HookFile, ShardSettings, Text } from "@titan/constants";
 import { DeliveryMessages } from "@titan/messages";
@@ -71,9 +72,9 @@ async function inputsHash(root: string): Promise<string> {
     .digest(Text.hex);
 }
 
-function receiptPath(root: string, inputs: string, group: readonly string[]): string {
+function receiptPath(inputs: string, group: readonly string[]): string {
   const key = createHash(Text.sha256).update(inputs).update(group.join(ShardSettings.comma));
-  return join(root, ShardSettings.receipts, key.digest(Text.hex) + ShardSettings.report);
+  return join(homedir(), ShardSettings.receipts, key.digest(Text.hex) + ShardSettings.report);
 }
 
 function shardReport(root: string, index: number): string {
@@ -93,7 +94,7 @@ async function runCachedShard(
   index: number,
   inputs: string,
 ): Promise<number> {
-  const receipt = receiptPath(root, inputs, group);
+  const receipt = receiptPath(inputs, group);
   if (await restoreShard(root, receipt, index)) return 0;
   const code = await runShard(root, group, index);
   if (code) return code;
@@ -106,7 +107,7 @@ async function runShards(root: string, files: readonly string[], count: number):
   const groups = await balancedGroups(root, files, count);
   const inputs = await inputsHash(root);
   for (const [index, group] of groups.entries()) {
-    if (await Bun.file(receiptPath(root, inputs, group)).exists()) continue;
+    if (await Bun.file(receiptPath(inputs, group)).exists()) continue;
     const prepared = await prepareShard(root, index);
     if (prepared) return prepared;
   }

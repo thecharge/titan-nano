@@ -79,13 +79,6 @@
       "promotion": "blocked-until-complete-documentation-gate"
     },
     {
-      "id": "dashboard-mutations",
-      "scenario": "testing/e2e/commands/mutation.test.ts",
-      "input": "documentation/inputs/dashboard-mutations.md",
-      "stage": ".titan-delivery/documentation-stage/dashboard-mutations.md",
-      "promotion": "blocked-until-complete-documentation-gate"
-    },
-    {
       "id": "about-and-startup",
       "scenario": "testing/e2e/commands/lifecycle.test.ts",
       "input": "documentation/inputs/about-and-startup.md",

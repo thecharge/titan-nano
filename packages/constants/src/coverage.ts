@@ -40,7 +40,7 @@ export const ShardSettings = {
   junit: "--reporter=junit",
   junitFile: "--reporter-outfile=coverage/junit-",
   junitSuffix: ".xml",
-  receipts: ".titan-delivery/shard-receipts/",
+  receipts: ".cache/titan-shard-receipts/",
   inputs: [
     "ls-files",
     "-s",

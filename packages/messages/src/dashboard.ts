@@ -495,7 +495,6 @@ export function dashboardGuideName(id: string): string {
     "native-client-codex": "Use Codex",
     "native-client-claude": "Use Claude Code",
     "native-client-antigravity": "Use Antigravity",
-    "dashboard-mutations": "Check dashboard tests",
   };
   return labels[id] ?? id;
 }

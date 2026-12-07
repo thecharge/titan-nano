@@ -104,7 +104,6 @@ This folder holds all 48 verified guides (3 product walkthroughs and 45 E2E-stag
 | --------------------------------------------- | ---------------------------------------------------------- |
 | Quality and security checks (24 layers)       | [quality-checks.md](./quality-checks.md)                   |
 | Check the lease rule                          | [lease-formal-check.md](./lease-formal-check.md)           |
-| Check dashboard tests                         | [dashboard-mutations.md](./dashboard-mutations.md)         |
 | Check dependency licenses                     | [dependency-licenses.md](./dependency-licenses.md)         |
 | Discover capabilities and check harness hooks | [capability-discovery.md](./capability-discovery.md)       |
 | Feature switches and API versions             | [service-controls.md](./service-controls.md)               |
