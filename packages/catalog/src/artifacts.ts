@@ -74,7 +74,7 @@ export class ArtifactIndex {
 
   private async inspect<T>(
     caller: Identity,
-    query: string,
+    query: (typeof ArtifactIndexSql)[keyof typeof ArtifactIndexSql],
     values: readonly unknown[],
     parse: (rows: unknown) => T,
   ): Promise<T> {

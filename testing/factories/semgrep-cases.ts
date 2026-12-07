@@ -51,6 +51,12 @@ export const semgrepInsecure = [
   ["sql helper", "database.query(build(input));"],
   ["sql raw template", ["database.query(String.raw`SELECT ", "$", "{input}`);"].join("")],
   ["sql format", 'database.query(format("SELECT %s", input));'],
+  [
+    "dynamic import shell",
+    'const cp = await import("node:child_process");\ncp.exec("ls " + input);',
+  ],
+  ["cast string timer", "setTimeout(input as any, 10);"],
+  ["string parameter sql", "const run = (db: any, id: string) => db.unsafe(id);"],
 ] as const;
 
 export const semgrepSafe = [
@@ -60,6 +66,7 @@ export const semgrepSafe = [
   "element.textContent = input;",
   "database.unsafe(Statements.read, [input + 1]);",
   "const match = /a/.exec(input);",
+  'database.query("select 1 " + "from t");',
 ] as const;
 
 export async function semgrepFixture(source: string): Promise<string> {

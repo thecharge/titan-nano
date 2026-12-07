@@ -32,6 +32,7 @@
   "words": [
     "writeln",
     "Hmac",
+    "encodedcommand",
     "hardlink",
     "FNDA",
     "mountinfo",

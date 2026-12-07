@@ -51,6 +51,7 @@ export const SpellingConfiguration = {
   words: [
     "writeln",
     "Hmac",
+    "encodedcommand",
     "hardlink",
     "FNDA",
     "mountinfo",

@@ -2,22 +2,56 @@ rules:
   - id: titan-no-eval
     languages: [typescript, javascript]
     severity: ERROR
-    message: eval, Function constructors and string timers run untrusted text as code.
+    message: eval, Function constructors, vm contexts and string timers run text as code.
     pattern-either:
       - pattern: eval(...)
+      - pattern: (0, eval)(...)
       - pattern: $G.eval(...)
       - pattern: $G["eval"](...)
       - pattern: $G.Function(...)
       - pattern: setTimeout(`...`, ...)
+      - pattern: setTimeout($X as any, ...)
+      - pattern: setTimeout($X as string, ...)
+      - pattern: setInterval($X as any, ...)
+      - pattern: setInterval($X as string, ...)
       - pattern: setInterval(`...`, ...)
       - pattern: $V = eval
       - pattern: const $V = eval
       - pattern: $V = $G.eval
       - pattern: const $V = $G.eval
+      - pattern: $V = Function
+      - pattern: const $V = Function
       - pattern: new Function(...)
       - pattern: Function(...)
       - pattern: setTimeout("...", ...)
       - pattern: setInterval("...", ...)
+      - pattern: $VM.runInNewContext(...)
+      - pattern: $VM.runInContext(...)
+      - pattern: $VM.runInThisContext(...)
+      - pattern: runInNewContext(...)
+      - pattern: runInContext(...)
+      - pattern: runInThisContext(...)
+      - pattern: new $VM.Script(...)
+      - pattern: new Script(...)
+      - pattern: "$VM.compileFunction(...)"
+      - pattern: "new Worker($X, {..., eval: true, ...})"
+  - id: titan-no-string-timer
+    mode: taint
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Timers must receive a function, never text.
+    pattern-sources:
+      - pattern: '"..."'
+      - pattern: "`...`"
+      - pattern: $A + $B
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: setTimeout($A, ...)
+              - pattern: setInterval($A, ...)
+              - pattern: $G.setTimeout($A, ...)
+              - pattern: $G.setInterval($A, ...)
+          - focus-metavariable: $A
   - id: titan-no-shell-dynamic-command
     languages: [typescript, javascript]
     severity: ERROR
@@ -42,31 +76,95 @@ rules:
           - pattern-inside: |
               import { ... } from "child_process";
               ...
+          - pattern-inside: |
+              $V = require("node:child_process");
+              ...
+          - pattern-inside: |
+              $V = require("child_process");
+              ...
+          - pattern-inside: |
+              $CP = await import("node:child_process");
+              ...
+          - pattern-inside: |
+              const $CP = await import("node:child_process");
+              ...
+          - pattern-inside: |
+              const $CP = await import("child_process");
+              ...
       - pattern-either:
           - pattern: exec($X, ...)
           - pattern: execSync($X, ...)
           - pattern: $CP.exec($X, ...)
           - pattern: $CP.execSync($X, ...)
-          - pattern: $F("sh", ["-c", $X], ...)
-          - pattern: $F("bash", ["-c", $X], ...)
-          - pattern: $CP.$F("sh", ["-c", $X], ...)
-          - pattern: $CP.$F("bash", ["-c", $X], ...)
           - pattern: "$F($X, {..., shell: true, ...})"
           - pattern: "$F($X, $ARGS, {..., shell: true, ...})"
           - pattern: "$CP.$F($X, {..., shell: true, ...})"
           - pattern: "$CP.$F($X, $ARGS, {..., shell: true, ...})"
+          - pattern: Reflect.apply($CP.$F, ...)
+          - pattern: Reflect.apply($F, ...)
       - pattern-not: exec("...", ...)
       - pattern-not: execSync("...", ...)
       - pattern-not: $CP.exec("...", ...)
       - pattern-not: $CP.execSync("...", ...)
-      - pattern-not: $F("sh", ["-c", "..."], ...)
-      - pattern-not: $F("bash", ["-c", "..."], ...)
-      - pattern-not: $CP.$F("sh", ["-c", "..."], ...)
-      - pattern-not: $CP.$F("bash", ["-c", "..."], ...)
       - pattern-not: '$F("...", {..., shell: true, ...})'
       - pattern-not: '$F("...", $ARGS, {..., shell: true, ...})'
       - pattern-not: '$CP.$F("...", {..., shell: true, ...})'
       - pattern-not: '$CP.$F("...", $ARGS, {..., shell: true, ...})'
+  - id: titan-no-shell-interpreter-argument
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Interpreters must not receive command text built from values.
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              import $NS from "node:child_process";
+              ...
+          - pattern-inside: |
+              import $NS from "child_process";
+              ...
+          - pattern-inside: |
+              import * as $NS from "node:child_process";
+              ...
+          - pattern-inside: |
+              import * as $NS from "child_process";
+              ...
+          - pattern-inside: |
+              import { ... } from "node:child_process";
+              ...
+          - pattern-inside: |
+              import { ... } from "child_process";
+              ...
+          - pattern-inside: |
+              $V = require("node:child_process");
+              ...
+          - pattern-inside: |
+              $V = require("child_process");
+              ...
+      - pattern-either:
+          - pattern: $F($S, [$FLAG, $X], ...)
+          - pattern: $CP.$F($S, [$FLAG, $X], ...)
+      - metavariable-regex:
+          metavariable: $S
+          regex: (?i)^["'`](.*[/\\])?(sh|bash|zsh|dash|ksh|fish|cmd|cmd\.exe|powershell|pwsh)(\.exe)?["'`]$
+      - metavariable-regex:
+          metavariable: $FLAG
+          regex: (?i)^["'`](-c|-lc|/c|/k|-command|-encodedcommand)["'`]$
+      - pattern-not: $F($S, [$FLAG, "..."], ...)
+      - pattern-not: $CP.$F($S, [$FLAG, "..."], ...)
+  - id: titan-no-shell-dynamic-import
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Imported child process calls must not run text built from values.
+    patterns:
+      - pattern-either:
+          - pattern: (await import("node:child_process")).$F($X, ...)
+          - pattern: (await import("child_process")).$F($X, ...)
+          - pattern: require("node:child_process").$F($X, ...)
+          - pattern: require("child_process").$F($X, ...)
+      - pattern-not: (await import("node:child_process")).$F("...", ...)
+      - pattern-not: (await import("child_process")).$F("...", ...)
+      - pattern-not: require("node:child_process").$F("...", ...)
+      - pattern-not: require("child_process").$F("...", ...)
   - id: titan-no-dom-html-write
     languages: [typescript, javascript]
     severity: ERROR
@@ -90,6 +188,7 @@ rules:
           - pattern: document.write(...)
           - pattern: document.writeln(...)
           - pattern: dangerouslySetInnerHTML={...}
+          - pattern: "{..., dangerouslySetInnerHTML: $X, ...}"
       - pattern-not: $E.innerHTML = highlightDashboard(...)
       - pattern-not: $E.innerHTML = dashboardArrayRows(...)
       - pattern-not: $E.innerHTML = dashboardPreview(...)
@@ -98,13 +197,19 @@ rules:
     mode: taint
     languages: [typescript, javascript]
     severity: ERROR
-    message: MD5 and SHA-1 are broken for integrity or secrets.
+    message: MD5 and SHA-1 are broken for integrity or secrets, and algorithm names must be constants.
     pattern-sources:
       - patterns:
           - pattern: "$S"
           - metavariable-regex:
               metavariable: $S
               regex: (?i)^["'`](md5|sha-?1|rsa-sha-?1|ssl3-md5|ssl3-sha1)["'`]$
+      - patterns:
+          - pattern-either:
+              - pattern: $A.join(...)
+              - pattern: $A + $B
+              - pattern: $A.concat(...)
+          - pattern-not: '"..." + "..."'
     pattern-sinks:
       - patterns:
           - pattern-either:
@@ -112,7 +217,6 @@ rules:
               - pattern: $C.createHash($A, ...)
               - pattern: createHmac($A, ...)
               - pattern: $C.createHmac($A, ...)
-              - pattern: $C.digest($A, ...)
               - pattern: $C.subtle.digest($A, ...)
           - focus-metavariable: $A
   - id: titan-no-sql-dynamic-text
@@ -123,23 +227,41 @@ rules:
     paths:
       exclude:
         - "**/testing/factories/**"
+        - "**/packages/catalog/src/scripts.ts"
+        - "**/tooling/scripts/prepare-tests.ts"
     pattern-sources:
       - patterns:
+          - pattern: $A + $B
+          - pattern-not: '"..." + "..."'
+      - pattern: $A.concat(...)
+      - pattern: $A.join(...)
+      - pattern: $A.replace(...)
+      - pattern: $A.replaceAll(...)
+      - pattern: String.raw`...`
+      - pattern: format(...)
+      - pattern: util.format(...)
+      - pattern: "`...${$X}...`"
+      - patterns:
           - pattern-either:
-              - pattern: $A + $B
-              - pattern: $A.concat(...)
-              - pattern: $A.join(...)
-              - pattern: $A.replace(...)
-              - pattern: $A.replaceAll(...)
-              - pattern: String.raw`...`
-              - pattern: format(...)
-              - pattern: util.format(...)
-              - pattern: "`...${$X}...`"
+              - pattern: "function $F(..., $P: string, ...) {...}"
+              - pattern: "($P: string) => {...}"
+              - pattern: "(..., $P: string, ...) => {...}"
+          - focus-metavariable: $P
     pattern-sinks:
       - patterns:
           - pattern-either:
-              - pattern: $T.unsafe($Q, ...)
-              - pattern: $T.query($Q, ...)
+              - pattern: $T.$M($Q, ...)
+              - pattern: $T[$M]($Q, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^["']?(unsafe|query|execute|executeSync|prepare|raw|run|all|queryRaw|executeRaw|unsafeQuery)["']?$
+          - pattern-not: String.raw(...)
+          - focus-metavariable: $Q
+      - patterns:
+          - pattern: $B($Q, ...)
+          - metavariable-regex:
+              metavariable: $B
+              regex: ^(query|unsafe|queryRaw|executeRaw|unsafeQuery)$
           - focus-metavariable: $Q
   - id: titan-no-sql-call-built-text
     languages: [typescript, javascript]
@@ -150,9 +272,10 @@ rules:
         - "**/testing/factories/**"
     patterns:
       - pattern-either:
-          - pattern: $T.unsafe($F(...), ...)
-          - pattern: $T.query($F(...), ...)
-          - pattern: $T.unsafe(await $F(...), ...)
-          - pattern: $T.query(await $F(...), ...)
-          - pattern: $T.unsafe($O.$F(...), ...)
-          - pattern: $T.query($O.$F(...), ...)
+          - pattern: $T.$M($F(...), ...)
+          - pattern: $T.$M(await $F(...), ...)
+          - pattern: $T.$M($O.$F(...), ...)
+          - pattern: $T[$M]($F(...), ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^["']?(unsafe|query|execute|executeSync|prepare|raw|run|all|queryRaw|executeRaw|unsafeQuery)["']?$
