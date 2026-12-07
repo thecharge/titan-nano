@@ -49,6 +49,8 @@ export const SpellingConfiguration = {
     "openspec/changes/*/research/user-instructions-*.md",
   ],
   words: [
+    "writeln",
+    "Hmac",
     "hardlink",
     "FNDA",
     "mountinfo",

@@ -39,11 +39,12 @@ export const DeliveryDatabase = {
   schemaPattern: /^titan_verify_[a-z0-9]{1,32}$/,
   schemaOption: "options",
   searchPath: "-c search_path=",
-  createSchema: "CREATE SCHEMA IF NOT EXISTS ",
+  createSchema: "SELECT format('CREATE SCHEMA IF NOT EXISTS %I', $1::text) AS statement",
   databaseExists: "SELECT 1 FROM pg_database WHERE datname=$1",
-  createDatabase: "CREATE DATABASE ",
-  grantDatabase: "GRANT CREATE ON DATABASE ",
-  grantTo: " TO titan_fixture",
+  createDatabase: "SELECT format('CREATE DATABASE %I', $1::text) AS statement",
+  grantDatabase:
+    "SELECT format('GRANT CREATE ON DATABASE %I TO titan_fixture', $1::text) AS statement",
+  statementColumn: "statement",
   path: "/",
   administrator: "postgres://titan_test@127.0.0.1:65439/titan_test",
   prepare: `DO $$ BEGIN

@@ -5,12 +5,29 @@ import { join } from "node:path";
 export const semgrepInsecure = [
   ["eval", "eval(input);"],
   ["function constructor", "new Function(input)();"],
-  ["shell interpolation", ["execSync(`ls ", "$", "{input}`);"].join("")],
+  [
+    "shell interpolation",
+    ['import { execSync } from "node:child_process";\nexecSync(`ls ', "$", "{input}`);"].join(""),
+  ],
   ["html write", "element.innerHTML = input;"],
   ["document write", "document.write(input);"],
   ["md5", 'createHash("md5");'],
   ["sha1", 'createHash("sha1");'],
   ["sql interpolation", ["database.unsafe(`SELECT ", "$", "{input}`);"].join("")],
+  ["aliased eval", "const run = globalThis.eval;"],
+  ["window eval", "window.eval(input);"],
+  ["string timer", 'setTimeout("run()", 1);'],
+  ["child process concatenation", 'import cp from "node:child_process";\ncp.exec("ls " + input);'],
+  ["shell argument", 'import { spawn } from "node:child_process";\nspawn("sh", ["-c", input]);'],
+  ["outer html", "element.outerHTML = input;"],
+  ["adjacent html", 'element.insertAdjacentHTML("beforeend", input);'],
+  ["bracket html", 'element["innerHTML"] = input;'],
+  ["document writeln", "document.writeln(input);"],
+  ["namespace md5", 'crypto.createHash("md5");'],
+  ["upper case md5", 'createHash("MD5");'],
+  ["sql concatenation", 'database.unsafe("SELECT " + input);'],
+  ["query concatenation", 'database.query("SELECT " + input);'],
+  ["sql in variable", ["const text = `SELECT ", "$", "{input}`;\ndatabase.unsafe(text);"].join("")],
 ] as const;
 
 export const semgrepSafe = [
@@ -18,6 +35,8 @@ export const semgrepSafe = [
   'Bun.spawn(["git", "status"]);',
   "database.unsafe(statement, [input]);",
   "element.textContent = input;",
+  "database.unsafe(Statements.read, [input + 1]);",
+  "const match = /a/.exec(input);",
 ] as const;
 
 export async function semgrepFixture(source: string): Promise<string> {
