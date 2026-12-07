@@ -5,6 +5,7 @@ import {
   HookFailureMark,
   HookParallelism,
   HookTestCommand,
+  ShardSettings,
   TextSymbol,
 } from "@titan/constants";
 import { HookMessage, hookCheckResult } from "@titan/messages";
@@ -50,6 +51,7 @@ export async function checkHookSnapshot(
   for (const line of results) report(line);
   if (results.some((line) => line.endsWith(HookFailureMark))) return 1;
   if (commands.includes(HookTestCommand)) {
+    process.env[ShardSettings.environment] ??= HookParallelism.testShards;
     const started = performance.now();
     const code = await run(HookTestCommand, directory);
     report(hookCheckResult(HookTestCommand, code, performance.now() - started));

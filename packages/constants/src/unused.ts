@@ -21,6 +21,7 @@ const rootWorkspace = {
     "dprint-plugin-yaml",
     "secretlint",
     "@stryker-mutator/command-runner",
+    "@stryker-mutator/core",
   ],
 } as const;
 const sourceWorkspace = { project: ["src/**/*.{ts,tsx,mts,cts}"] } as const;

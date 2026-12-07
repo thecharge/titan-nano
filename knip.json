@@ -12,7 +12,8 @@
         "cspell",
         "dprint-plugin-yaml",
         "secretlint",
-        "@stryker-mutator/command-runner"
+        "@stryker-mutator/command-runner",
+        "@stryker-mutator/core"
       ]
     },
     "apps/*": {

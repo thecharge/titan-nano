@@ -257,7 +257,6 @@ export * from "./licenses.ts";
 export * from "./lifecycle.ts";
 export * from "./mcp-client-model.ts";
 export * from "./mcp-clients.ts";
-export * from "./mutation.ts";
 export * from "./offline-selection.ts";
 export * from "./operations.ts";
 export * from "./organizations.ts";
@@ -281,3 +280,11 @@ export * from "./support.ts";
 export * from "./unused.ts";
 export * from "./upgrades.ts";
 export * from "./verification.ts";
+
+export const MergedCoverageSchema = z.object({
+  lines: z.map(z.string(), z.number()),
+  functions: z.map(z.string(), z.number()),
+});
+export type MergedCoverage = z.infer<typeof MergedCoverageSchema>;
+
+export const WeightsSchema = z.record(z.string(), z.number());

@@ -152,7 +152,6 @@ export * from "./licenses.ts";
 export * from "./lifecycle.ts";
 export * from "./locales.ts";
 export * from "./markdown.ts";
-export * from "./mutation.ts";
 export * from "./organizations.ts";
 export * from "./people.ts";
 export * from "./platform.ts";

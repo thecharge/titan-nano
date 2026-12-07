@@ -117,7 +117,7 @@ export const HandChange = {
   Staged: ["diff", "--cached", "--name-only", "-z", "--no-renames"],
 } as const;
 
-export const HookParallelism = { checks: 6 } as const;
+export const HookParallelism = { checks: 6, testShards: "6" } as const;
 export const HookFailureMark = " [failed]";
 export const HookTestCommand = ["bun", "run", "test"] as const;
 

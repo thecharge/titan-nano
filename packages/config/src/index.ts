@@ -33,6 +33,7 @@ export function verificationDatabaseUrl(schema = verificationDatabaseSchema()): 
   if (!DeliveryDatabase.schemaPattern.test(schema))
     throw new Error(DeliveryMessages.verificationSchema);
   const url = new URL(DeliverySettings.database);
+  url.pathname = DeliveryDatabase.path + schema;
   url.searchParams.set(DeliveryDatabase.schemaOption, DeliveryDatabase.searchPath + schema);
   return url.href;
 }

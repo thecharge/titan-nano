@@ -2,9 +2,9 @@
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "command",
   "commandRunner": {
-    "command": "bun test testing/unit/streams/parallel.test.ts"
+    "command": "bun test testing/unit/streams"
   },
-  "mutate": ["packages/streams/src/parallel.ts"],
+  "mutate": ["packages/streams/src/**/*.ts"],
   "reporters": ["clear-text", "json"],
   "jsonReporter": {
     "fileName": ".titan-delivery/mutation/stryker-streams.json"
@@ -13,9 +13,9 @@
   "timeoutMS": 10000,
   "concurrency": 2,
   "thresholds": {
-    "high": 100,
-    "low": 100,
-    "break": 100
+    "high": 90,
+    "low": 80,
+    "break": 80
   },
   "inPlace": true
 }

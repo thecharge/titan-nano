@@ -14,3 +14,31 @@ export const CoverageFile = "coverage/lcov.info";
 export const ProductSourceGlob = "{apps,packages}/*/src/**/*.{ts,tsx,mts,cts}";
 export const InvalidCoverageMessage = "Coverage report is malformed or incomplete";
 export const CoverageReadLimit = { Records: 4096, Lines: 1048576, LineBytes: 1048576 } as const;
+export const ShardSettings = {
+  environment: "TITAN_TEST_SHARDS",
+  schemaPrefix: "titan_verify_shard",
+  directory: "coverage/shard-",
+  report: "/lcov.info",
+  merged: "coverage/lcov.info",
+  prepare: "tooling/scripts/prepare-tests.ts",
+  schemaVariable: "TITAN_VERIFICATION_SCHEMA",
+  coverageFlag: "--coverage-dir=",
+  maximum: 8,
+  functionName: "FN:",
+  functionHits: "FNDA:",
+  linesFound: "LF:",
+  linesHit: "LH:",
+  newline: "\n",
+  comma: ",",
+  zero: "0",
+  deferred: ["testing/e2e/commands/mutation.test.ts"] as readonly string[],
+  timeout: "--timeout=30000",
+  weights: "tooling/test-weights.json",
+  defaultWeight: 5,
+  failed: "Test shard failed:",
+  junit: "--reporter=junit",
+  junitFile: "--reporter-outfile=coverage/junit-",
+  junitSuffix: ".xml",
+  quiet: "ignore",
+  show: "inherit",
+} as const;

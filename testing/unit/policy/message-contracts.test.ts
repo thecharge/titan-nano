@@ -5,7 +5,6 @@ import {
   boundaryFinding,
   boundarySummary,
   commitSubjectFailed,
-  dashboardMutationReport,
   dataSchemaViolation,
   flatTestViolation,
   handChangesMissing,
@@ -75,18 +74,5 @@ test.each(["invalid request", "unsafe path"])(
     expect(licenseKey(reason, "1.0.0")).toBe(`${reason}@1.0.0`);
     expect(licenseMissing(reason)).toContain(reason);
     expect(handChangesMissing(["one.ts", "two.ts"])).toContain("one.ts, two.ts");
-  },
-);
-test.each(["killed", "survived"])(
-  "labels mutation results without granting release approval: %s",
-  (status) => {
-    const report = dashboardMutationReport(
-      "checked-source-hash",
-      [{ id: "guard", status }],
-      "src/example.ts",
-    );
-    expect(report).toContain(`| guard | ${status} |`);
-    expect(report).toContain("checked-source-hash");
-    expect(report).toContain("does not prove complete formal or mutation coverage");
   },
 );

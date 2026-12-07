@@ -30,6 +30,8 @@
     "openspec/changes/*/research/user-instructions-*.md"
   ],
   "words": [
+    "hardlink",
+    "FNDA",
     "mountinfo",
     "fdinfo",
     "ACMRT",

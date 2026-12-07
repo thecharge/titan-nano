@@ -40,6 +40,11 @@ export const DeliveryDatabase = {
   schemaOption: "options",
   searchPath: "-c search_path=",
   createSchema: "CREATE SCHEMA IF NOT EXISTS ",
+  databaseExists: "SELECT 1 FROM pg_database WHERE datname=$1",
+  createDatabase: "CREATE DATABASE ",
+  grantDatabase: "GRANT CREATE ON DATABASE ",
+  grantTo: " TO titan_fixture",
+  path: "/",
   administrator: "postgres://titan_test@127.0.0.1:65439/titan_test",
   prepare: `DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='titan_fixture') THEN

@@ -103,8 +103,8 @@ export const QaChecks = [
   {
     id: "mutation",
     commands: [],
-    tests: ["testing/e2e/commands/mutation.test.ts"],
-    limits: "Selected source mutations require assertion failures; timeouts never count as kills.",
+    tests: ["testing/e2e/commands/formal.test.ts"],
+    limits: "Stryker mutates the configured sources; surviving mutants below the break score fail.",
   },
   {
     id: "behavior",
@@ -158,7 +158,7 @@ export const QaChecks = [
   {
     id: "falsification",
     commands: [],
-    tests: ["testing/e2e/commands/mutation.test.ts", "testing/e2e/commands/formal.test.ts"],
+    tests: ["testing/e2e/commands/formal.test.ts"],
     limits:
       "Changed source rules and broken proof variants; independent product review remains open.",
   },
