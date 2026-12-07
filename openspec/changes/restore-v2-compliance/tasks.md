@@ -10,7 +10,7 @@
 
 - [ ] 2.1 Map each of the 24 spec layers to an external tool, a blocking command, a negative fixture and a report; the plan check fails any layer without a command.
 - [ ] 2.2 Replace custom mutation script with the confirmed tool; kills require assertion failures.
-- [ ] 2.3 Replace custom SAST script with the confirmed tool.
+- [x] 2.3 Replace custom SAST script with the confirmed tool. Proof: Semgrep 1.188.0 with `tooling/semgrep/rules.yml` (30 rules), 102 passing cases, and Titan run f26ea47f-bed5-4a7d-a3c0-7cf33bdebb5b, where the independent falsifier passed round 8 and the owner accepted it. Known limits are enum-held algorithm names, call and bind forms of database methods, and SQL built from a placeholder list or a constant table name.
 - [ ] 2.4 Introduce the confirmed ORM and migrate raw `transaction.unsafe` access.
 - [ ] 2.5 Add property, fuzz and the remaining layer tools; delete `QaLayers` entries with `commands: []` unless a tool-backed command exists.
 
