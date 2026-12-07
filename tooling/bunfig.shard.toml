@@ -1,0 +1,5 @@
+[test]
+root = "."
+preload = ["./testing/support/guard.ts"]
+coverageThreshold = { lines = 0, functions = 0 }
+coverageSkipTestFiles = true

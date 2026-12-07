@@ -1,5 +1,7 @@
-import { join, resolve } from "node:path";
-import { DeliverySettings, HookFile, ShardSettings } from "@titan/constants";
+import { createHash } from "node:crypto";
+import { copyFile, mkdir } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { DeliverySettings, HookFile, ShardSettings, Text } from "@titan/constants";
 import { DeliveryMessages } from "@titan/messages";
 import { mapCapped } from "@titan/streams";
 import { type HookRunner, WeightsSchema } from "@titan/types";
@@ -28,6 +30,7 @@ async function runShard(root: string, group: readonly string[], index: number): 
         : option,
     ),
     ShardSettings.timeout,
+    ShardSettings.config,
     ShardSettings.junit,
     `${ShardSettings.junitFile}${index}${ShardSettings.junitSuffix}`,
   ];
@@ -58,20 +61,63 @@ async function balancedGroups(
   return groups;
 }
 
+async function inputsHash(root: string): Promise<string> {
+  const listing = Bun.spawn([ShardSettings.git, ...ShardSettings.inputs], {
+    cwd: root,
+    stdout: ShardSettings.pipe,
+  });
+  return createHash(Text.sha256)
+    .update(await new Response(listing.stdout).text())
+    .digest(Text.hex);
+}
+
+function receiptPath(root: string, inputs: string, group: readonly string[]): string {
+  const key = createHash(Text.sha256).update(inputs).update(group.join(ShardSettings.comma));
+  return join(root, ShardSettings.receipts, key.digest(Text.hex) + ShardSettings.report);
+}
+
+function shardReport(root: string, index: number): string {
+  return join(root, `${ShardSettings.directory}${index}${ShardSettings.report}`);
+}
+
+async function restoreShard(root: string, receipt: string, index: number): Promise<boolean> {
+  if (!(await Bun.file(receipt).exists())) return false;
+  await mkdir(dirname(shardReport(root, index)), { recursive: true });
+  await copyFile(receipt, shardReport(root, index));
+  return true;
+}
+
+async function runCachedShard(
+  root: string,
+  group: readonly string[],
+  index: number,
+  inputs: string,
+): Promise<number> {
+  const receipt = receiptPath(root, inputs, group);
+  if (await restoreShard(root, receipt, index)) return 0;
+  const code = await runShard(root, group, index);
+  if (code) return code;
+  await mkdir(dirname(receipt), { recursive: true });
+  await copyFile(shardReport(root, index), receipt);
+  return 0;
+}
+
 async function runShards(root: string, files: readonly string[], count: number): Promise<number> {
   const groups = await balancedGroups(root, files, count);
-  for (const index of groups.keys()) {
+  const inputs = await inputsHash(root);
+  for (const [index, group] of groups.entries()) {
+    if (await Bun.file(receiptPath(root, inputs, group)).exists()) continue;
     const prepared = await prepareShard(root, index);
     if (prepared) return prepared;
   }
   const codes = await mapCapped(groups, groups.length, (group, index) =>
-    runShard(root, group, index),
+    runCachedShard(root, group, index, inputs),
   );
   codes.forEach((code, index) => {
     if (code) console.error(ShardSettings.failed, index, code);
   });
   const reports = await mapCapped(groups, groups.length, (_group, index) =>
-    Bun.file(join(root, `${ShardSettings.directory}${index}${ShardSettings.report}`)).text(),
+    Bun.file(shardReport(root, index)).text(),
   );
   await Bun.write(join(root, ShardSettings.merged), mergeCoverage(reports));
   return codes.find((code) => code !== 0) ?? 0;
