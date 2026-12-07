@@ -57,6 +57,32 @@ export const semgrepInsecure = [
   ],
   ["cast string timer", "setTimeout(input as any, 10);"],
   ["string parameter sql", "const run = (db: any, id: string) => db.unsafe(id);"],
+  [
+    "flag combined shell",
+    'import { spawn } from "node:child_process";\nspawn("sh", ["-ec", input]);',
+  ],
+  ["node eval flag", 'import { spawn } from "node:child_process";\nspawn("node", ["-e", input]);'],
+  ["bun spawn shell", 'Bun.spawn(["sh", "-c", input]);'],
+  [
+    "promisified exec",
+    'import { promisify } from "node:util";\nimport { exec } from "node:child_process";\nconst run = promisify(exec);',
+  ],
+  [
+    "shell argument variable",
+    'import { execFile } from "node:child_process";\nexecFile("sh", args);',
+  ],
+  ["iframe srcdoc", "frame.srcdoc = input;"],
+  ["reflect html", 'Reflect.set(element, "innerHTML", input);'],
+  ["exec command html", 'document.execCommand("insertHTML", false, input);'],
+  ["pbkdf2 sha1", 'import { pbkdf2Sync } from "node:crypto";\npbkdf2Sync(a, b, 1000, 20, "sha1");'],
+  ["destructured subtle sha1", 'const { subtle } = crypto;\nsubtle.digest("SHA-1", input);'],
+  ["crypto js md5", "CryptoJS.MD5(input);"],
+  ["md4", "createHash('md4');"],
+  ["sql exec concatenation", 'database.exec("delete from t where id=" + id);'],
+  ["prisma unsafe", 'prisma.$queryRawUnsafe("select " + id);'],
+  ["request body sql", "database.query(req.body.sql);"],
+  ["string parameter timer", "const run = (code: string) => setTimeout(code, 10);"],
+  ["constructor chain", "value.constructor.constructor(input)();"],
 ] as const;
 
 export const semgrepSafe = [
@@ -67,6 +93,10 @@ export const semgrepSafe = [
   "database.unsafe(Statements.read, [input + 1]);",
   "const match = /a/.exec(input);",
   'database.query("select 1 " + "from t");',
+  "bus.execute(command);",
+  "registry.query(key);",
+  'database.prepare("select * from t where id = ?").all(id);',
+  "queue.all(name);",
 ] as const;
 
 export async function semgrepFixture(source: string): Promise<string> {

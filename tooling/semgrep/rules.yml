@@ -35,6 +35,12 @@ rules:
       - pattern: new Script(...)
       - pattern: "$VM.compileFunction(...)"
       - pattern: "new Worker($X, {..., eval: true, ...})"
+      - pattern: new $VM.SourceTextModule(...)
+      - pattern: new SourceTextModule(...)
+      - pattern: new (require($M).SourceTextModule)(...)
+      - pattern: $A.constructor.constructor(...)
+      - pattern: $A.constructor["constructor"](...)
+      - pattern: $A["constructor"]["constructor"](...)
   - id: titan-no-string-timer
     mode: taint
     languages: [typescript, javascript]
@@ -44,6 +50,12 @@ rules:
       - pattern: '"..."'
       - pattern: "`...`"
       - pattern: $A + $B
+      - patterns:
+          - pattern-either:
+              - pattern: "function $F(..., $P: string, ...) {...}"
+              - pattern: "($P: string) => {...}"
+              - pattern: "(..., $P: string, ...) => {...}"
+          - focus-metavariable: $P
     pattern-sinks:
       - patterns:
           - pattern-either:
@@ -203,7 +215,7 @@ rules:
           - pattern: "$S"
           - metavariable-regex:
               metavariable: $S
-              regex: (?i)^["'`](md5|sha-?1|rsa-sha-?1|ssl3-md5|ssl3-sha1)["'`]$
+              regex: (?i)^["'`](md2|md4|md5|sha-?1|rsa-sha-?1|rsa-md5|ssl3-md5|ssl3-sha1|ripemd|ripemd160|rc4)["'`]$
       - patterns:
           - pattern-either:
               - pattern: $A.join(...)
@@ -235,6 +247,15 @@ rules:
           - pattern-not: '"..." + "..."'
       - pattern: $A.concat(...)
       - pattern: $A.join(...)
+      - pattern: process.argv[...]
+      - patterns:
+          - pattern-either:
+              - pattern: $R.body
+              - pattern: $R.params
+              - pattern: $R.query
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(req|request|ctx|event)$
       - pattern: $A.replace(...)
       - pattern: $A.replaceAll(...)
       - pattern: String.raw`...`
@@ -254,7 +275,19 @@ rules:
               - pattern: $T[$M]($Q, ...)
           - metavariable-regex:
               metavariable: $M
-              regex: ^["']?(unsafe|query|execute|executeSync|prepare|raw|run|all|queryRaw|executeRaw|unsafeQuery)["']?$
+              regex: ^["']?(unsafe|unsafeQuery|executeSync|queryRaw|executeRaw|\$queryRaw|\$executeRaw|\$queryRawUnsafe|\$executeRawUnsafe)["']?$
+          - pattern-not: String.raw(...)
+          - focus-metavariable: $Q
+      - patterns:
+          - pattern-either:
+              - pattern: $T.$M($Q, ...)
+              - pattern: $T[$M]($Q, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^["']?(query|execute|prepare|raw|run|all|exec|get|any|each|one|many|none|oneOrNone|manyOrNone|select)["']?$
+          - metavariable-regex:
+              metavariable: $T
+              regex: (?i)^(this\.)?([a-z0-9_]+\.)*(db|database|sql|pool|client|connection|conn|tx|trx|transaction|knex|prisma|sequelize|stmt|statement|queryrunner|manager|repo|repository|pg|mysql|sqlite|orm)[a-z0-9_]*$
           - pattern-not: String.raw(...)
           - focus-metavariable: $Q
       - patterns:
@@ -278,4 +311,163 @@ rules:
           - pattern: $T[$M]($F(...), ...)
       - metavariable-regex:
           metavariable: $M
-          regex: ^["']?(unsafe|query|execute|executeSync|prepare|raw|run|all|queryRaw|executeRaw|unsafeQuery)["']?$
+          regex: ^["']?(unsafe|unsafeQuery|executeSync|queryRaw|executeRaw|\$queryRaw|\$executeRaw|\$queryRawUnsafe|\$executeRawUnsafe|query|execute|prepare|raw|run|all|exec|get|any|each|one|many|none|oneOrNone|manyOrNone|select)["']?$
+      - metavariable-regex:
+          metavariable: $T
+          regex: (?i)^(this\.)?([a-z0-9_]+\.)*(db|database|sql|pool|client|connection|conn|tx|trx|transaction|knex|prisma|sequelize|stmt|statement|queryrunner|manager|repo|repository|pg|mysql|sqlite|orm)[a-z0-9_]*$
+  - id: titan-no-interpreter-code-argument
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Interpreters must not receive code or command text as an argument built from values.
+    patterns:
+      - pattern-either:
+          - pattern: $F($S, [..., $FLAG, $X, ...], ...)
+          - pattern: $F($ENV, [$S, ..., $FLAG, $X, ...], ...)
+          - pattern: $F([$S, ..., $FLAG, $X, ...], ...)
+          - pattern: $CP.$F($S, [..., $FLAG, $X, ...], ...)
+      - metavariable-regex:
+          metavariable: $S
+          regex: (?i)^["'`](.*[/\\])?(sh|bash|zsh|dash|ksh|fish|cmd|powershell|pwsh|node|nodejs|bun|deno|python|python2|python3|ruby|perl|php|lua|osascript)(\.exe)?["'`]$
+      - metavariable-regex:
+          metavariable: $FLAG
+          regex: (?i)^["'`]-+(c|e|ec|lc|ce|p|r|command|eval|encodedcommand|exec)["'`]$
+      - pattern-not: $F($S, [..., $FLAG, "...", ...], ...)
+      - pattern-not: $F($ENV, [$S, ..., $FLAG, "...", ...], ...)
+      - pattern-not: $F([$S, ..., $FLAG, "...", ...], ...)
+      - pattern-not: $CP.$F($S, [..., $FLAG, "...", ...], ...)
+  - id: titan-no-shell-argument-variable
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: A shell interpreter must not receive an argument list held in a variable.
+    patterns:
+      - pattern-either:
+          - pattern: $F($S, $ARGS, ...)
+          - pattern: $CP.$F($S, $ARGS, ...)
+      - metavariable-regex:
+          metavariable: $S
+          regex: (?i)^["'`](.*[/\\])?(sh|bash|zsh|dash|ksh|fish|cmd|powershell|pwsh)(\.exe)?["'`]$
+      - metavariable-regex:
+          metavariable: $ARGS
+          regex: ^[A-Za-z_$][A-Za-z0-9_$.]*$
+  - id: titan-no-promisified-exec
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Do not promisify exec; run commands as argument lists.
+    pattern-either:
+      - pattern: promisify(exec)
+      - pattern: promisify($CP.exec)
+      - pattern: $U.promisify(exec)
+      - pattern: $U.promisify($CP.exec)
+      - pattern: "execa($C, {..., shell: true, ...})"
+      - pattern: execaCommand(...)
+      - pattern: "execaSync($C, {..., shell: true, ...})"
+  - id: titan-no-dom-code-sink
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Unsafe DOM sinks must not receive values.
+    paths:
+      exclude:
+        - "**/testing/**"
+    patterns:
+      - pattern-either:
+          - pattern: $X.srcdoc = $V
+          - pattern: $X["srcdoc"] = $V
+          - pattern: $D["write"](...)
+          - pattern: $D["writeln"](...)
+          - pattern: $A.document.write(...)
+          - pattern: $A.document.writeln(...)
+          - pattern: $A.contentDocument.write(...)
+          - pattern: $A.contentDocument.writeln(...)
+          - pattern: $A.contentDocument!.write(...)
+          - pattern: $A.contentWindow.document.write(...)
+          - pattern: $A.execCommand("insertHTML", ...)
+          - pattern: $A.execCommand("insertText", ...)
+  - id: titan-no-weak-crypto-api
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Weak digest algorithms are forbidden in every crypto API.
+    patterns:
+      - pattern-either:
+          - pattern: pbkdf2Sync($P, $S, $I, $L, $H)
+          - pattern: pbkdf2($P, $S, $I, $L, $H, ...)
+          - pattern: $C.pbkdf2Sync($P, $S, $I, $L, $H)
+          - pattern: $C.pbkdf2($P, $S, $I, $L, $H, ...)
+          - pattern: hkdfSync($H, ...)
+          - pattern: $C.hkdfSync($H, ...)
+          - pattern: "$C.subtle.sign({..., hash: $H, ...}, ...)"
+          - pattern: "$C.subtle.generateKey({..., hash: $H, ...}, ...)"
+          - pattern: "$C.subtle.importKey($FORMAT, $KEY, {..., hash: $H, ...}, ...)"
+          - pattern: subtle.digest($H, ...)
+          - pattern: "subtle.sign({..., hash: $H, ...}, ...)"
+          - pattern: createVerify($H)
+          - pattern: createSign($H)
+          - pattern: $C.createVerify($H)
+          - pattern: $C.createSign($H)
+          - pattern: createHmac($H, ...)
+      - metavariable-regex:
+          metavariable: $H
+          regex: (?i)^["'`]?(md2|md4|md5|sha1|sha-1|rsa-sha1|rsa-md5|ripemd|ripemd160|rc4)["'`]?$
+  - id: titan-no-weak-hash-package
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Weak digest packages are forbidden.
+    pattern-either:
+      - pattern: import $M from "md5"
+      - pattern: import $M from "js-md5"
+      - pattern: import $M from "blueimp-md5"
+      - pattern: import $M from "sha1"
+      - pattern: import $M from "js-sha1"
+  - id: titan-no-reflect-html
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Reflect.set must not write HTML properties.
+    paths:
+      exclude:
+        - "**/testing/**"
+    patterns:
+      - pattern: Reflect.set($E, $K, $V)
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i)^["'`]?(innerHTML|outerHTML|srcdoc)["'`]?$
+  - id: titan-no-script-text
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Script element text runs as code.
+    paths:
+      exclude:
+        - "**/testing/**"
+    patterns:
+      - pattern-either:
+          - pattern: $S.text = $V
+          - pattern: $S.textContent = $V
+      - metavariable-regex:
+          metavariable: $S
+          regex: (?i)^[a-z0-9_]*script[a-z0-9_]*$
+      - pattern-not: $S.text = "..."
+      - pattern-not: $S.textContent = "..."
+  - id: titan-no-weak-hash-library
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Weak digest library calls are forbidden.
+    pattern-either:
+      - pattern: CryptoJS.MD5(...)
+      - pattern: CryptoJS.SHA1(...)
+      - pattern: CryptoJS.HmacMD5(...)
+      - pattern: CryptoJS.HmacSHA1(...)
+      - pattern: md5(...)
+      - pattern: sha1(...)
+  - id: titan-no-typed-script-text
+    languages: [typescript]
+    severity: ERROR
+    message: Script element text runs as code.
+    paths:
+      exclude:
+        - "**/testing/**"
+    patterns:
+      - pattern-inside: |
+          ($S: HTMLScriptElement, ...) => {...}
+      - pattern-either:
+          - pattern: $S.text = $V
+          - pattern: $S.textContent = $V
+      - pattern-not: $S.text = "..."
+      - pattern-not: $S.textContent = "..."
