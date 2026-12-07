@@ -83,6 +83,37 @@ export const semgrepInsecure = [
   ["request body sql", "database.query(req.body.sql);"],
   ["string parameter timer", "const run = (code: string) => setTimeout(code, 10);"],
   ["constructor chain", "value.constructor.constructor(input)();"],
+  [
+    "python minor interpreter",
+    'import { spawn } from "node:child_process";\nspawn("python3.12", ["-c", input]);',
+  ],
+  ["deno eval", 'Deno.run({ cmd: ["deno", "eval", input] });'],
+  [
+    "docker exec shell",
+    'import { spawn } from "node:child_process";\nspawn("docker", ["exec", "c", "sh", "-c", input]);',
+  ],
+  [
+    "shell option variable",
+    'import { spawn } from "node:child_process";\nspawn(input, [], { shell: "/bin/bash" });',
+  ],
+  ["data url import", 'await import("data:text/javascript," + input);'],
+  ["script element text", 'const el = document.createElement("script");\nel.text = input;'],
+  ["string cast timer", "setTimeout(String(input), 10);"],
+  ["crypto sign sha1", 'crypto.sign("sha1", data, key);'],
+  ["hkdf sha1", 'hkdf("sha1", key, salt, info, 16, done);'],
+  ["bun hasher md5", 'new Bun.CryptoHasher("md5");'],
+  ["forge sha1", "forge.md.sha1.create();"],
+  ["algorithm option md5", 'hash(value, { algorithm: "md5" });'],
+  ["md5 library call", "MD5(input);"],
+  ["spark md5", "SparkMD5.hash(input);"],
+  [
+    "private field sql",
+    'class A { #db: any; run(id: string) { return this.#db.query("select " + id); } }',
+  ],
+  ["optional chain sql", 'db?.query("select * from t where id=" + id);'],
+  ["entity manager sql", 'entityManager.query("select " + id);'],
+  ["promise connection sql", 'conn.promise().query("select " + id);'],
+  ["database get sql", 'db.get("select * from t where id=" + id);'],
 ] as const;
 
 export const semgrepSafe = [
@@ -97,6 +128,8 @@ export const semgrepSafe = [
   "registry.query(key);",
   'database.prepare("select * from t where id = ?").all(id);',
   "queue.all(name);",
+  'database.query(["select a", "from t where id = $1"].join(" "), [id]);',
+  'spawn("git", ["-c", "core.pager=cat", "log"]);',
 ] as const;
 
 export async function semgrepFixture(source: string): Promise<string> {

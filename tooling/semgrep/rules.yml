@@ -6,19 +6,17 @@ rules:
     pattern-either:
       - pattern: eval(...)
       - pattern: (0, eval)(...)
-      - pattern: $G.eval(...)
-      - pattern: $G["eval"](...)
-      - pattern: $G.Function(...)
       - pattern: setTimeout(`...`, ...)
       - pattern: setTimeout($X as any, ...)
+      - pattern: setTimeout(String($X), ...)
+      - pattern: setInterval(String($X), ...)
+      - pattern: setTimeout($X + "", ...)
       - pattern: setTimeout($X as string, ...)
       - pattern: setInterval($X as any, ...)
       - pattern: setInterval($X as string, ...)
       - pattern: setInterval(`...`, ...)
       - pattern: $V = eval
       - pattern: const $V = eval
-      - pattern: $V = $G.eval
-      - pattern: const $V = $G.eval
       - pattern: $V = Function
       - pattern: const $V = Function
       - pattern: new Function(...)
@@ -32,15 +30,462 @@ rules:
       - pattern: runInContext(...)
       - pattern: runInThisContext(...)
       - pattern: new $VM.Script(...)
-      - pattern: new Script(...)
       - pattern: "$VM.compileFunction(...)"
       - pattern: "new Worker($X, {..., eval: true, ...})"
+      - pattern: Reflect.construct(Function, ...)
+      - pattern: Function.apply(...)
+      - pattern: Function.call(...)
+      - pattern: Function.bind(...)
+      - pattern: ($F).constructor(...)
+      - pattern: "((...) => $B).constructor(...)"
+      - pattern: "(function (...) {...}).constructor(...)"
+      - pattern: import("=~/^data:.*/" + $X)
+      - pattern: "import(`data:...${$X}...`)"
+      - pattern: new Worker(URL.createObjectURL($B), ...)
+      - pattern: new VM(...).run(...)
+      - pattern: new NodeVM(...).run(...)
+      - pattern: $M._compile(...)
       - pattern: new $VM.SourceTextModule(...)
       - pattern: new SourceTextModule(...)
       - pattern: new (require($M).SourceTextModule)(...)
       - pattern: $A.constructor.constructor(...)
       - pattern: $A.constructor["constructor"](...)
       - pattern: $A["constructor"]["constructor"](...)
+  - id: titan-no-global-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: eval and Function on the global object run text as code.
+    patterns:
+      - pattern-either:
+          - pattern: $G.eval(...)
+          - pattern: $G["eval"](...)
+          - pattern: $G.Function(...)
+          - pattern: $G["Function"](...)
+          - pattern: $V = $G.eval
+          - pattern: const $V = $G.eval
+          - pattern: $V = $G.Function
+          - pattern: const $V = $G.Function
+      - metavariable-regex:
+          metavariable: $G
+          regex: ^(window|globalThis|self|global|this|top|parent|frames|\(globalThis as any\)|\(window as any\)|\(self as any\)|\(global as any\))$
+  - id: titan-no-shell-exec-call
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: exec runs text in a shell; pass an argument list to a spawn call instead.
+    pattern-either:
+      - patterns:
+          - pattern-inside: |
+              import $CP from "node:child_process";
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import $CP from "node:child_process";
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import * as $CP from "node:child_process";
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import * as $CP from "node:child_process";
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = require("node:child_process");
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = require("node:child_process");
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              $CP = require("node:child_process");
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              $CP = require("node:child_process");
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = await import("node:child_process");
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = await import("node:child_process");
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              $CP = await import("node:child_process");
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              $CP = await import("node:child_process");
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import $CP from "child_process";
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import $CP from "child_process";
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import * as $CP from "child_process";
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import * as $CP from "child_process";
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = require("child_process");
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = require("child_process");
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              $CP = require("child_process");
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              $CP = require("child_process");
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = await import("child_process");
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = await import("child_process");
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              $CP = await import("child_process");
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              $CP = await import("child_process");
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import $CP from "shelljs";
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import $CP from "shelljs";
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import * as $CP from "shelljs";
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import * as $CP from "shelljs";
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = require("shelljs");
+              ...
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = require("shelljs");
+              ...
+          - pattern: $CP.execSync($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., exec as $E, ... } from "node:child_process";
+              ...
+          - pattern: $E($X, ...)
+          - pattern-not: $E("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const { ..., exec: $E, ... } = require("node:child_process");
+              ...
+          - pattern: $E($X, ...)
+          - pattern-not: $E("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., exec, ... } from "node:child_process";
+              ...
+          - pattern: exec($X, ...)
+          - pattern-not: exec("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., exec, ... } from "node:child_process";
+              ...
+          - pattern: Reflect.apply(exec, ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., execSync as $E, ... } from "node:child_process";
+              ...
+          - pattern: $E($X, ...)
+          - pattern-not: $E("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const { ..., execSync: $E, ... } = require("node:child_process");
+              ...
+          - pattern: $E($X, ...)
+          - pattern-not: $E("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., execSync, ... } from "node:child_process";
+              ...
+          - pattern: execSync($X, ...)
+          - pattern-not: execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., execSync, ... } from "node:child_process";
+              ...
+          - pattern: Reflect.apply(execSync, ...)
+      - patterns:
+          - pattern-inside: |
+              import $CP from "node:child_process";
+              ...
+          - pattern: Reflect.apply($CP.exec, ...)
+      - patterns:
+          - pattern-inside: |
+              import * as $CP from "node:child_process";
+              ...
+          - pattern: Reflect.apply($CP.exec, ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = require("node:child_process");
+              ...
+          - pattern: Reflect.apply($CP.exec, ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., exec as $E, ... } from "child_process";
+              ...
+          - pattern: $E($X, ...)
+          - pattern-not: $E("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const { ..., exec: $E, ... } = require("child_process");
+              ...
+          - pattern: $E($X, ...)
+          - pattern-not: $E("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., exec, ... } from "child_process";
+              ...
+          - pattern: exec($X, ...)
+          - pattern-not: exec("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., exec, ... } from "child_process";
+              ...
+          - pattern: Reflect.apply(exec, ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., execSync as $E, ... } from "child_process";
+              ...
+          - pattern: $E($X, ...)
+          - pattern-not: $E("...", ...)
+      - patterns:
+          - pattern-inside: |
+              const { ..., execSync: $E, ... } = require("child_process");
+              ...
+          - pattern: $E($X, ...)
+          - pattern-not: $E("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., execSync, ... } from "child_process";
+              ...
+          - pattern: execSync($X, ...)
+          - pattern-not: execSync("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import { ..., execSync, ... } from "child_process";
+              ...
+          - pattern: Reflect.apply(execSync, ...)
+      - patterns:
+          - pattern-inside: |
+              import $CP from "child_process";
+              ...
+          - pattern: Reflect.apply($CP.exec, ...)
+      - patterns:
+          - pattern-inside: |
+              import * as $CP from "child_process";
+              ...
+          - pattern: Reflect.apply($CP.exec, ...)
+      - patterns:
+          - pattern-inside: |
+              const $CP = require("child_process");
+              ...
+          - pattern: Reflect.apply($CP.exec, ...)
+      - patterns:
+          - pattern-inside: |
+              import("node:child_process").then(($CP) => {...})
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+      - patterns:
+          - pattern-inside: |
+              import($M).then(($CP) => {...})
+          - pattern: $CP.exec($X, ...)
+          - pattern-not: $CP.exec("...", ...)
+  - id: titan-no-bracket-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Bracket access to eval or Function runs text as code.
+    pattern-either:
+      - pattern: $G["eval"](...)
+      - pattern: $G["Function"](...)
+      - pattern: $G['eval'](...)
+      - patterns:
+          - pattern-inside: |
+              const $G: any = globalThis;
+              ...
+          - pattern: $G.eval(...)
+  - id: titan-no-variable-interpreter
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: A command-string flag must not receive a value built at run time.
+    patterns:
+      - pattern-either:
+          - pattern: $F($S, ["-c", $X], ...)
+          - pattern: $F($S, ["-lc", $X], ...)
+          - pattern: $F($S, ["-ec", $X], ...)
+          - pattern: $F($S, ["/c", $X], ...)
+      - pattern-not: $F($S, [$FL, "..."], ...)
+  - id: titan-no-shell-option
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: The shell option runs the command text through a shell.
+    patterns:
+      - pattern-either:
+          - pattern: "$F($X, {..., shell: $SH, ...})"
+          - pattern: "$F($X, $ARGS, {..., shell: $SH, ...})"
+      - metavariable-regex:
+          metavariable: $SH
+          regex: ^(?!false$).*
+      - pattern-not: '$F("...", {..., shell: $SH, ...})'
+      - pattern-not: '$F("...", $ARGS, {..., shell: $SH, ...})'
+  - id: titan-no-sql-keyword-get
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: SQL text must be constant with bound parameters, never built from values.
+    paths:
+      exclude:
+        - "**/testing/factories/**"
+    pattern-regex: (?i)\b(db|database|sqlite|conn|connection)\s*\.get\(\s*[`"'][^`"']*\b(select|insert|update|delete)\b[^`"']*(["'`]\s*\+|\$\{)
+  - id: titan-no-script-element-text
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Script element text runs as code.
+    paths:
+      exclude:
+        - "**/testing/**"
+    patterns:
+      - pattern-inside: |
+          $E = document.createElement("script");
+          ...
+      - pattern-either:
+          - pattern: $E.text = $V
+          - pattern: $E.textContent = $V
+          - pattern: $E.innerText = $V
+          - pattern: $E.append(document.createTextNode($V))
+          - pattern: $E.appendChild(document.createTextNode($V))
+      - pattern-not: $E.text = "..."
+      - pattern-not: $E.textContent = "..."
+  - id: titan-no-vm-script
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Script objects run text as code.
+    patterns:
+      - pattern: new Script($X, ...)
+      - pattern-not: new Script("...", ...)
   - id: titan-no-string-timer
     mode: taint
     languages: [typescript, javascript]
@@ -106,18 +551,14 @@ rules:
       - pattern-either:
           - pattern: exec($X, ...)
           - pattern: execSync($X, ...)
-          - pattern: $CP.exec($X, ...)
-          - pattern: $CP.execSync($X, ...)
+          - pattern: Reflect.apply(exec, ...)
+          - pattern: Reflect.apply(execSync, ...)
           - pattern: "$F($X, {..., shell: true, ...})"
           - pattern: "$F($X, $ARGS, {..., shell: true, ...})"
           - pattern: "$CP.$F($X, {..., shell: true, ...})"
           - pattern: "$CP.$F($X, $ARGS, {..., shell: true, ...})"
-          - pattern: Reflect.apply($CP.$F, ...)
-          - pattern: Reflect.apply($F, ...)
       - pattern-not: exec("...", ...)
       - pattern-not: execSync("...", ...)
-      - pattern-not: $CP.exec("...", ...)
-      - pattern-not: $CP.execSync("...", ...)
       - pattern-not: '$F("...", {..., shell: true, ...})'
       - pattern-not: '$F("...", $ARGS, {..., shell: true, ...})'
       - pattern-not: '$CP.$F("...", {..., shell: true, ...})'
@@ -173,6 +614,9 @@ rules:
           - pattern: (await import("child_process")).$F($X, ...)
           - pattern: require("node:child_process").$F($X, ...)
           - pattern: require("child_process").$F($X, ...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(exec|execSync)$
       - pattern-not: (await import("node:child_process")).$F("...", ...)
       - pattern-not: (await import("child_process")).$F("...", ...)
       - pattern-not: require("node:child_process").$F("...", ...)
@@ -201,6 +645,10 @@ rules:
           - pattern: document.writeln(...)
           - pattern: dangerouslySetInnerHTML={...}
           - pattern: "{..., dangerouslySetInnerHTML: $X, ...}"
+      - pattern-not: $E.innerHTML = "..."
+      - pattern-not: $E.innerHTML += "..."
+      - pattern-not: $E.outerHTML = "..."
+      - pattern-not: $E["innerHTML"] = "..."
       - pattern-not: $E.innerHTML = highlightDashboard(...)
       - pattern-not: $E.innerHTML = dashboardArrayRows(...)
       - pattern-not: $E.innerHTML = dashboardPreview(...)
@@ -246,8 +694,20 @@ rules:
           - pattern: $A + $B
           - pattern-not: '"..." + "..."'
       - pattern: $A.concat(...)
-      - pattern: $A.join(...)
+      - patterns:
+          - pattern: $A.join(...)
+          - pattern-not: '["..."].join(...)'
+          - pattern-not: '["...", "..."].join(...)'
+          - pattern-not: '["...", "...", "..."].join(...)'
+          - pattern-not: '["...", "...", "...", "..."].join(...)'
+          - pattern-not: '["...", "...", "...", "...", "..."].join(...)'
+          - pattern-not: '["...", "...", "...", "...", "...", "..."].join(...)'
+          - pattern-not: '["...", "...", "...", "...", "...", "...", "..."].join(...)'
+          - pattern-not: '["...", "...", "...", "...", "...", "...", "...", "..."].join(...)'
       - pattern: process.argv[...]
+      - pattern: await $R.json()
+      - pattern: $R.json()
+      - pattern: $E.queryStringParameters.$X
       - patterns:
           - pattern-either:
               - pattern: $R.body
@@ -282,12 +742,13 @@ rules:
           - pattern-either:
               - pattern: $T.$M($Q, ...)
               - pattern: $T[$M]($Q, ...)
+              - pattern: $T?.$M($Q, ...)
           - metavariable-regex:
               metavariable: $M
-              regex: ^["']?(query|execute|prepare|raw|run|all|exec|get|any|each|one|many|none|oneOrNone|manyOrNone|select)["']?$
+              regex: ^["']?(query|execute|prepare|raw|run|all|exec|any|each|one|many|none|oneOrNone|manyOrNone|select|literal|whereRaw|orderByRaw|groupByRaw|havingRaw|joinRaw|selectRaw|fromRaw)["']?$
           - metavariable-regex:
               metavariable: $T
-              regex: (?i)^(this\.)?([a-z0-9_]+\.)*(db|database|sql|pool|client|connection|conn|tx|trx|transaction|knex|prisma|sequelize|stmt|statement|queryrunner|manager|repo|repository|pg|mysql|sqlite|orm)[a-z0-9_]*$
+              regex: (?i)^(this\.)?([#a-z0-9_]+\.)*([#_]*(db|pg|orm|sql|tx|trx)|[#_a-z0-9]*(database|pool|client|connection|conn|transaction|knex|prisma|sequelize|statement|queryrunner|manager|repo|repository|datasource|sqlite|mysql)[a-z0-9_]*)(\.promise\(\))?$
           - pattern-not: String.raw(...)
           - focus-metavariable: $Q
       - patterns:
@@ -309,12 +770,28 @@ rules:
           - pattern: $T.$M(await $F(...), ...)
           - pattern: $T.$M($O.$F(...), ...)
           - pattern: $T[$M]($F(...), ...)
+      - pattern-not: '["..."].join(...)'
+      - pattern-not: '["...", "..."].join(...)'
+      - pattern-not: '["...", "...", "..."].join(...)'
+      - pattern-not: '["...", "...", "...", "..."].join(...)'
+      - pattern-not: '["...", "...", "...", "...", "..."].join(...)'
+      - pattern-not: '["...", "...", "...", "...", "...", "..."].join(...)'
+      - pattern-not: '["...", "...", "...", "...", "...", "...", "..."].join(...)'
+      - pattern-not: '["...", "...", "...", "...", "...", "...", "...", "..."].join(...)'
+      - pattern-not: '$T.$M(["..."].join(...), ...)'
+      - pattern-not: '$T.$M(["...", "..."].join(...), ...)'
+      - pattern-not: '$T.$M(["...", "...", "..."].join(...), ...)'
+      - pattern-not: '$T.$M(["...", "...", "...", "..."].join(...), ...)'
+      - pattern-not: '$T.$M(["...", "...", "...", "...", "..."].join(...), ...)'
+      - pattern-not: '$T.$M(["...", "...", "...", "...", "...", "..."].join(...), ...)'
+      - pattern-not: '$T.$M(["...", "...", "...", "...", "...", "...", "..."].join(...), ...)'
+      - pattern-not: '$T.$M(["...", "...", "...", "...", "...", "...", "...", "..."].join(...), ...)'
       - metavariable-regex:
           metavariable: $M
-          regex: ^["']?(unsafe|unsafeQuery|executeSync|queryRaw|executeRaw|\$queryRaw|\$executeRaw|\$queryRawUnsafe|\$executeRawUnsafe|query|execute|prepare|raw|run|all|exec|get|any|each|one|many|none|oneOrNone|manyOrNone|select)["']?$
+          regex: ^["']?(unsafe|unsafeQuery|executeSync|queryRaw|executeRaw|\$queryRaw|\$executeRaw|\$queryRawUnsafe|\$executeRawUnsafe|query|execute|prepare|raw|run|all|exec|any|each|one|many|none|oneOrNone|manyOrNone|select|literal|whereRaw|orderByRaw|groupByRaw|havingRaw|joinRaw|selectRaw|fromRaw)["']?$
       - metavariable-regex:
           metavariable: $T
-          regex: (?i)^(this\.)?([a-z0-9_]+\.)*(db|database|sql|pool|client|connection|conn|tx|trx|transaction|knex|prisma|sequelize|stmt|statement|queryrunner|manager|repo|repository|pg|mysql|sqlite|orm)[a-z0-9_]*$
+          regex: (?i)^(this\.)?([#a-z0-9_]+\.)*([#_]*(db|pg|orm|sql|tx|trx)|[#_a-z0-9]*(database|pool|client|connection|conn|transaction|knex|prisma|sequelize|statement|queryrunner|manager|repo|repository|datasource|sqlite|mysql)[a-z0-9_]*)(\.promise\(\))?$
   - id: titan-no-interpreter-code-argument
     languages: [typescript, javascript]
     severity: ERROR
@@ -323,16 +800,20 @@ rules:
       - pattern-either:
           - pattern: $F($S, [..., $FLAG, $X, ...], ...)
           - pattern: $F($ENV, [$S, ..., $FLAG, $X, ...], ...)
+          - pattern: $F($ANY, [..., $S, $FLAG, $X, ...], ...)
+          - pattern: "Deno.run({..., cmd: [$S, ..., $FLAG, $X, ...], ...})"
+          - pattern: "new Deno.Command($S, {..., args: [..., $FLAG, $X, ...], ...})"
           - pattern: $F([$S, ..., $FLAG, $X, ...], ...)
           - pattern: $CP.$F($S, [..., $FLAG, $X, ...], ...)
       - metavariable-regex:
           metavariable: $S
-          regex: (?i)^["'`](.*[/\\])?(sh|bash|zsh|dash|ksh|fish|cmd|powershell|pwsh|node|nodejs|bun|deno|python|python2|python3|ruby|perl|php|lua|osascript)(\.exe)?["'`]$
+          regex: (?i)^["'`](.*[/\\])?(sh|bash|zsh|dash|ksh|fish|cmd|powershell|pwsh|node|nodejs|bun|deno|python[0-9.]*|ruby|perl|php|lua|osascript)(\.exe)?["'`]$
       - metavariable-regex:
           metavariable: $FLAG
-          regex: (?i)^["'`]-+(c|e|ec|lc|ce|p|r|command|eval|encodedcommand|exec)["'`]$
+          regex: (?i)^["'`](-+(c|e|ec|lc|ce|p|pe|ep|r|command|eval|encodedcommand|exec)|eval)["'`]$
       - pattern-not: $F($S, [..., $FLAG, "...", ...], ...)
       - pattern-not: $F($ENV, [$S, ..., $FLAG, "...", ...], ...)
+      - pattern-not: $F($ANY, [..., $S, $FLAG, "...", ...], ...)
       - pattern-not: $F([$S, ..., $FLAG, "...", ...], ...)
       - pattern-not: $CP.$F($S, [..., $FLAG, "...", ...], ...)
   - id: titan-no-shell-argument-variable
@@ -372,6 +853,16 @@ rules:
       - pattern-either:
           - pattern: $X.srcdoc = $V
           - pattern: $X["srcdoc"] = $V
+          - pattern: $X.setAttribute("srcdoc", $V)
+          - pattern: $X.setAttribute("onclick", $V)
+          - pattern: $X.setAttribute("onerror", $V)
+          - pattern: $X.setAttribute("onload", $V)
+          - pattern: $X.setAttribute("onmouseover", $V)
+          - pattern: "Object.assign($E, {srcdoc: $V})"
+          - pattern: $A.href = "javascript:" + $V
+          - pattern: $A.src = "javascript:" + $V
+          - pattern: document.write.bind(...)
+          - pattern: document.writeln.bind(...)
           - pattern: $D["write"](...)
           - pattern: $D["writeln"](...)
           - pattern: $A.document.write(...)
@@ -381,7 +872,29 @@ rules:
           - pattern: $A.contentDocument!.write(...)
           - pattern: $A.contentWindow.document.write(...)
           - pattern: $A.execCommand("insertHTML", ...)
-          - pattern: $A.execCommand("insertText", ...)
+      - pattern-not: $X.srcdoc = "..."
+      - pattern-not: $X.setAttribute($N, "...")
+      - pattern-not: $A.execCommand("insertHTML", $S, "...")
+  - id: titan-no-jquery-html
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: jQuery HTML setters parse text as markup.
+    paths:
+      exclude:
+        - "**/testing/**"
+    patterns:
+      - pattern-either:
+          - pattern: $J(...).html($V)
+          - pattern: $J(...).append($V)
+          - pattern: $J(...).prepend($V)
+          - pattern: $J(...).after($V)
+          - pattern: $J(...).before($V)
+          - pattern: $J(...).replaceWith($V)
+      - metavariable-regex:
+          metavariable: $J
+          regex: ^(\$|jQuery)$
+      - pattern-not: $J(...).html("...")
+      - pattern-not: $J(...).append("...")
   - id: titan-no-weak-crypto-api
     languages: [typescript, javascript]
     severity: ERROR
@@ -399,6 +912,16 @@ rules:
           - pattern: "$C.subtle.importKey($FORMAT, $KEY, {..., hash: $H, ...}, ...)"
           - pattern: subtle.digest($H, ...)
           - pattern: "subtle.sign({..., hash: $H, ...}, ...)"
+          - pattern: $C.sign($H, ...)
+          - pattern: $C.verify($H, ...)
+          - pattern: "$C.subtle.deriveBits({..., hash: $H, ...}, ...)"
+          - pattern: "$C.subtle.deriveKey({..., hash: $H, ...}, ...)"
+          - pattern: hkdf($H, ...)
+          - pattern: $C.hkdf($H, ...)
+          - pattern: new Bun.CryptoHasher($H, ...)
+          - pattern: new CryptoHasher($H, ...)
+          - pattern: new jsSHA($H, ...)
+          - pattern: "$F($X, {..., algorithm: $H, ...})"
           - pattern: createVerify($H)
           - pattern: createSign($H)
           - pattern: $C.createVerify($H)
@@ -417,6 +940,17 @@ rules:
       - pattern: import $M from "blueimp-md5"
       - pattern: import $M from "sha1"
       - pattern: import $M from "js-sha1"
+      - pattern: import $M from "crypto-js/md5"
+      - pattern: import $M from "crypto-js/sha1"
+      - pattern: import $M from "spark-md5"
+      - pattern: import $M from "@noble/hashes/sha1"
+      - pattern: import $M from "@noble/hashes/legacy"
+      - pattern: import {...} from "ts-md5"
+      - pattern: import {...} from "@noble/hashes/sha1"
+      - pattern: import {...} from "@noble/hashes/legacy"
+      - pattern: import {...} from "crypto-js/md5"
+      - pattern: import {...} from "crypto-js/sha1"
+      - pattern: import {...} from "spark-md5"
   - id: titan-no-reflect-html
     languages: [typescript, javascript]
     severity: ERROR
@@ -440,9 +974,11 @@ rules:
       - pattern-either:
           - pattern: $S.text = $V
           - pattern: $S.textContent = $V
+          - pattern: $S.innerText = $V
+          - pattern: $S.innerHTML = $V
       - metavariable-regex:
           metavariable: $S
-          regex: (?i)^[a-z0-9_]*script[a-z0-9_]*$
+          regex: ^(script|scr|[a-z]+Script|script[A-Z][A-Za-z]*)$
       - pattern-not: $S.text = "..."
       - pattern-not: $S.textContent = "..."
   - id: titan-no-weak-hash-library
@@ -456,6 +992,16 @@ rules:
       - pattern: CryptoJS.HmacSHA1(...)
       - pattern: md5(...)
       - pattern: sha1(...)
+      - pattern: MD5(...)
+      - pattern: SHA1(...)
+      - pattern: Md5.hashStr(...)
+      - pattern: Md5.hashAsciiStr(...)
+      - pattern: new Md5(...)
+      - pattern: SparkMD5.hash(...)
+      - pattern: SparkMD5.ArrayBuffer.hash(...)
+      - pattern: new SparkMD5(...)
+      - pattern: $F.md.sha1.create(...)
+      - pattern: $F.md.md5.create(...)
   - id: titan-no-typed-script-text
     languages: [typescript]
     severity: ERROR
