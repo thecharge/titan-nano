@@ -119,6 +119,14 @@ export const semgrepInsecure = [
   ["eval call", "eval.call(null, input);"],
   ["prototype constructor call", "Function.prototype.constructor.call(null, input)();"],
   ["jquery concatenated markup", 'jQuery("<div>" + input + "</div>").appendTo("body");'],
+  ["windows shell flags", 'spawn("cmd.exe", ["/d", "/s", "/c", input]);'],
+  ["jquery variable html", "$el.html(input);"],
+  ["subtle verify sha1", 'crypto.subtle.verify({ name: "HMAC", hash: "SHA-1" }, key, sig, data);'],
+  ["template algorithm name", ["createHash(`md", "$", "{5}`);"].join("")],
+  [
+    "update statement template",
+    ["client.query(`update users set name='", "$", "{input}' where id=1`);"].join(""),
+  ],
 ] as const;
 
 export const semgrepSafe = [
@@ -133,6 +141,7 @@ export const semgrepSafe = [
   "registry.query(key);",
   'database.prepare("select * from t where id = ?").all(id);',
   "queue.all(name);",
+  'database.query({ text: "select * from t where name = $1", values: [name] });',
   'database.query(["select a", "from t where id = $1"].join(" "), [id]);',
   'spawn("git", ["-c", "core.pager=cat", "log"]);',
 ] as const;

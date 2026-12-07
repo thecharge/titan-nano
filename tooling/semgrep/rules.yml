@@ -445,7 +445,11 @@ rules:
           - pattern: $F($S, ["-lc", $X], ...)
           - pattern: $F($S, ["-ec", $X], ...)
           - pattern: $F($S, ["/c", $X], ...)
+          - pattern: $F($S, [..., "/c", $X], ...)
+          - pattern: $F($S, [..., "/k", $X], ...)
+          - pattern: $F($S, [..., "-Command", $X], ...)
       - pattern-not: $F($S, [$FL, "..."], ...)
+      - pattern-not: $F($S, [..., $FL, "..."], ...)
   - id: titan-no-shell-option
     languages: [typescript, javascript]
     severity: ERROR
@@ -679,6 +683,7 @@ rules:
               - pattern: $A.join(...)
               - pattern: $A + $B
               - pattern: $A.concat(...)
+              - pattern: "`...${$X}...`"
           - pattern-not: '"..." + "..."'
     pattern-sinks:
       - patterns:
@@ -760,6 +765,19 @@ rules:
               metavariable: $T
               regex: (?i)^(this\.)?([#a-z0-9_]+\.)*([#_]*(db|pg|orm|sql|tx|trx)|[#_a-z0-9]*(database|pool|client|connection|conn|transaction|knex|prisma|sequelize|statement|queryrunner|manager|repo|repository|datasource|sqlite|mysql)[a-z0-9_]*)(\.promise\(\))?$
           - pattern-not: String.raw(...)
+          - pattern-not: $T.$M({...}, ...)
+          - focus-metavariable: $Q
+      - patterns:
+          - pattern-either:
+              - pattern: "$T.$M({..., text: $Q, ...}, ...)"
+              - pattern: "$T.$M({..., sql: $Q, ...}, ...)"
+              - pattern: "$T.$M({..., query: $Q, ...}, ...)"
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^["']?(query|execute|prepare|raw|run|all|exec|any|each|one|many|none|oneOrNone|manyOrNone|select)["']?$
+          - metavariable-regex:
+              metavariable: $T
+              regex: (?i)^(this\.)?([#a-z0-9_]+\.)*([#_]*(db|pg|orm|sql|tx|trx)|[#_a-z0-9]*(database|pool|client|connection|conn|transaction|knex|prisma|sequelize|statement|queryrunner|manager|repo|repository|datasource|sqlite|mysql)[a-z0-9_]*)(\.promise\(\))?$
           - focus-metavariable: $Q
       - patterns:
           - pattern: $B($Q, ...)
@@ -911,6 +929,37 @@ rules:
       - pattern-not: '$J("#" + $B)'
       - pattern-not: '$J("." + $B)'
       - pattern-not: '$J("[" + $B)'
+  - id: titan-no-jquery-variable-html
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: jQuery HTML setters parse text as markup.
+    paths:
+      exclude:
+        - "**/testing/**"
+    patterns:
+      - pattern-either:
+          - pattern: $J.html($V)
+          - pattern: $J.append($V)
+          - pattern: $J.prepend($V)
+          - pattern: $J.after($V)
+          - pattern: $J.before($V)
+          - pattern: $J.replaceWith($V)
+      - metavariable-regex:
+          metavariable: $J
+          regex: ^\$[A-Za-z0-9_]+$
+      - pattern-not: $J.html("...")
+      - pattern-not: $J.append("...")
+      - pattern-not: $J.prepend("...")
+  - id: titan-no-sql-statement-template
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: SQL statements must be constant text with bound parameters.
+    paths:
+      exclude:
+        - "**/testing/factories/**"
+        - "**/packages/catalog/src/scripts.ts"
+        - "**/tooling/scripts/prepare-tests.ts"
+    pattern-regex: (?is)\(\s*`\s*(select\s[^`]*\sfrom\s|insert\s+into\s|update\s+\w+\s+set\s|delete\s+from\s)[^`]*\$\{
   - id: titan-no-weak-crypto-api
     languages: [typescript, javascript]
     severity: ERROR
@@ -924,6 +973,9 @@ rules:
           - pattern: hkdfSync($H, ...)
           - pattern: $C.hkdfSync($H, ...)
           - pattern: "$C.subtle.sign({..., hash: $H, ...}, ...)"
+          - pattern: "$C.subtle.verify({..., hash: $H, ...}, ...)"
+          - pattern: "$C.subtle.verify({..., hash: $H, ...} as any, ...)"
+          - pattern: "$C.subtle.sign({..., hash: $H, ...} as any, ...)"
           - pattern: "$C.subtle.generateKey({..., hash: $H, ...}, ...)"
           - pattern: "$C.subtle.importKey($FORMAT, $KEY, {..., hash: $H, ...}, ...)"
           - pattern: subtle.digest($H, ...)
