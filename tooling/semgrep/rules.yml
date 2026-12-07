@@ -6,6 +6,10 @@ rules:
     pattern-either:
       - pattern: eval(...)
       - pattern: $G.eval(...)
+      - pattern: $G["eval"](...)
+      - pattern: $G.Function(...)
+      - pattern: setTimeout(`...`, ...)
+      - pattern: setInterval(`...`, ...)
       - pattern: $V = eval
       - pattern: const $V = eval
       - pattern: $V = $G.eval
@@ -43,18 +47,26 @@ rules:
           - pattern: execSync($X, ...)
           - pattern: $CP.exec($X, ...)
           - pattern: $CP.execSync($X, ...)
-          - pattern: spawn("sh", ["-c", $X], ...)
-          - pattern: spawn("bash", ["-c", $X], ...)
-          - pattern: $CP.spawn("sh", ["-c", $X], ...)
-          - pattern: $CP.spawn("bash", ["-c", $X], ...)
+          - pattern: $F("sh", ["-c", $X], ...)
+          - pattern: $F("bash", ["-c", $X], ...)
+          - pattern: $CP.$F("sh", ["-c", $X], ...)
+          - pattern: $CP.$F("bash", ["-c", $X], ...)
+          - pattern: "$F($X, {..., shell: true, ...})"
+          - pattern: "$F($X, $ARGS, {..., shell: true, ...})"
+          - pattern: "$CP.$F($X, {..., shell: true, ...})"
+          - pattern: "$CP.$F($X, $ARGS, {..., shell: true, ...})"
       - pattern-not: exec("...", ...)
       - pattern-not: execSync("...", ...)
       - pattern-not: $CP.exec("...", ...)
       - pattern-not: $CP.execSync("...", ...)
-      - pattern-not: spawn("sh", ["-c", "..."], ...)
-      - pattern-not: spawn("bash", ["-c", "..."], ...)
-      - pattern-not: $CP.spawn("sh", ["-c", "..."], ...)
-      - pattern-not: $CP.spawn("bash", ["-c", "..."], ...)
+      - pattern-not: $F("sh", ["-c", "..."], ...)
+      - pattern-not: $F("bash", ["-c", "..."], ...)
+      - pattern-not: $CP.$F("sh", ["-c", "..."], ...)
+      - pattern-not: $CP.$F("bash", ["-c", "..."], ...)
+      - pattern-not: '$F("...", {..., shell: true, ...})'
+      - pattern-not: '$F("...", $ARGS, {..., shell: true, ...})'
+      - pattern-not: '$CP.$F("...", {..., shell: true, ...})'
+      - pattern-not: '$CP.$F("...", $ARGS, {..., shell: true, ...})'
   - id: titan-no-dom-html-write
     languages: [typescript, javascript]
     severity: ERROR
@@ -70,6 +82,11 @@ rules:
           - pattern: $E["innerHTML"] = $X
           - pattern: $E["outerHTML"] = $X
           - pattern: $E.insertAdjacentHTML(...)
+          - pattern: $E["insertAdjacentHTML"](...)
+          - pattern: $E.setHTMLUnsafe(...)
+          - pattern: $E.createContextualFragment(...)
+          - pattern: "Object.assign($E, {innerHTML: ...})"
+          - pattern: "Object.assign($E, {outerHTML: ...})"
           - pattern: document.write(...)
           - pattern: document.writeln(...)
           - pattern: dangerouslySetInnerHTML={...}
@@ -78,18 +95,26 @@ rules:
       - pattern-not: $E.innerHTML = dashboardPreview(...)
       - pattern-not: $E.innerHTML = $LIST.map(($I) => dashboardPickerChoice(...)).join(...)
   - id: titan-no-weak-hash
+    mode: taint
     languages: [typescript, javascript]
     severity: ERROR
     message: MD5 and SHA-1 are broken for integrity or secrets.
-    patterns:
-      - pattern-either:
-          - pattern: createHash($A, ...)
-          - pattern: $C.createHash($A, ...)
-          - pattern: createHmac($A, ...)
-          - pattern: $C.createHmac($A, ...)
-      - metavariable-regex:
-          metavariable: $A
-          regex: (?i)^["'`]?(md5|sha-?1)["'`]?$
+    pattern-sources:
+      - patterns:
+          - pattern: "$S"
+          - metavariable-regex:
+              metavariable: $S
+              regex: (?i)^["'`](md5|sha-?1|rsa-sha-?1|ssl3-md5|ssl3-sha1)["'`]$
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: createHash($A, ...)
+              - pattern: $C.createHash($A, ...)
+              - pattern: createHmac($A, ...)
+              - pattern: $C.createHmac($A, ...)
+              - pattern: $C.digest($A, ...)
+              - pattern: $C.subtle.digest($A, ...)
+          - focus-metavariable: $A
   - id: titan-no-sql-dynamic-text
     mode: taint
     languages: [typescript, javascript]
@@ -103,6 +128,12 @@ rules:
           - pattern-either:
               - pattern: $A + $B
               - pattern: $A.concat(...)
+              - pattern: $A.join(...)
+              - pattern: $A.replace(...)
+              - pattern: $A.replaceAll(...)
+              - pattern: String.raw`...`
+              - pattern: format(...)
+              - pattern: util.format(...)
               - pattern: "`...${$X}...`"
     pattern-sinks:
       - patterns:
@@ -110,3 +141,18 @@ rules:
               - pattern: $T.unsafe($Q, ...)
               - pattern: $T.query($Q, ...)
           - focus-metavariable: $Q
+  - id: titan-no-sql-call-built-text
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: SQL text must be constant with bound parameters, never returned by a helper that builds it.
+    paths:
+      exclude:
+        - "**/testing/factories/**"
+    patterns:
+      - pattern-either:
+          - pattern: $T.unsafe($F(...), ...)
+          - pattern: $T.query($F(...), ...)
+          - pattern: $T.unsafe(await $F(...), ...)
+          - pattern: $T.query(await $F(...), ...)
+          - pattern: $T.unsafe($O.$F(...), ...)
+          - pattern: $T.query($O.$F(...), ...)

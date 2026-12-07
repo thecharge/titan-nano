@@ -28,6 +28,29 @@ export const semgrepInsecure = [
   ["sql concatenation", 'database.unsafe("SELECT " + input);'],
   ["query concatenation", 'database.query("SELECT " + input);'],
   ["sql in variable", ["const text = `SELECT ", "$", "{input}`;\ndatabase.unsafe(text);"].join("")],
+  ["bracket eval", 'globalThis["eval"](input);'],
+  ["template timer", ["setTimeout(`alert(", "$", "{input})`, 10);"].join("")],
+  [
+    "execFile shell",
+    'import { execFile } from "node:child_process";\nexecFile("sh", ["-c", input]);',
+  ],
+  [
+    "spawn shell option",
+    'import { spawn } from "node:child_process";\nspawn(input, { shell: true });',
+  ],
+  ["spawnSync shell", 'import cp from "node:child_process";\ncp.spawnSync("sh", ["-c", input]);'],
+  ["set html unsafe", "element.setHTMLUnsafe(input);"],
+  ["contextual fragment", "range.createContextualFragment(input);"],
+  ["assigned html", "Object.assign(element, { innerHTML: input });"],
+  ["bracket adjacent html", 'element["insertAdjacentHTML"]("beforeend", input);'],
+  ["hash in variable", 'const name = "md5";\ncrypto.createHash(name);'],
+  ["subtle sha1", 'crypto.subtle.digest("SHA-1", input);'],
+  ["rsa sha1", 'createHash("RSA-SHA1");'],
+  ["sql join", 'database.query(["SELECT ", input].join(""));'],
+  ["sql replace", 'database.query("SELECT $1".replace("$1", input));'],
+  ["sql helper", "database.query(build(input));"],
+  ["sql raw template", ["database.query(String.raw`SELECT ", "$", "{input}`);"].join("")],
+  ["sql format", 'database.query(format("SELECT %s", input));'],
 ] as const;
 
 export const semgrepSafe = [
