@@ -808,6 +808,7 @@ export * from "./scripts.ts";
 export * from "./spaces.ts";
 export * from "./specs.ts";
 export * from "./steering.ts";
+export * from "./stream-probe.ts";
 export * from "./support.ts";
 export * from "./upgrades.ts";
 export * from "./verification.ts";

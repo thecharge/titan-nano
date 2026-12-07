@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { StreamProbe } from "@titan/constants";
 import { atomicWrite, readFileBytes, readResponseBytes } from "@titan/streams";
 
 export async function temporaryRoot(): Promise<string> {
@@ -76,4 +77,16 @@ export async function readGrowth(file: string, rounds: number): Promise<number> 
   const before = await openDescriptors();
   for (let index = 0; index < rounds; index++) await readFileBytes(file, 8);
   return (await openDescriptors()) - before;
+}
+
+export async function probeExit(source: string, file = ""): Promise<number> {
+  const child = Bun.spawn([process.execPath, StreamProbe.evaluate, source], {
+    env: { ...process.env, [StreamProbe.fileVariable]: file },
+    stdout: StreamProbe.ignore,
+    stderr: StreamProbe.ignore,
+  });
+  const timer = setTimeout(() => child.kill(), StreamProbe.timeoutMilliseconds);
+  const code = await child.exited;
+  clearTimeout(timer);
+  return code === 0 ? 0 : code === null ? StreamProbe.killedCode : code;
 }

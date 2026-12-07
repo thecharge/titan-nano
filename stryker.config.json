@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "command",
   "commandRunner": {
-    "command": "bun tooling/scripts/mutation-test.ts testing/unit/streams"
+    "command": "bun tooling/scripts/mutation-test.ts --bail testing/unit/streams"
   },
   "mutate": ["packages/streams/src/**/*.ts"],
   "reporters": ["clear-text", "json"],
