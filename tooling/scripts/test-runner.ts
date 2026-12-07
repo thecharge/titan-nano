@@ -1,8 +1,14 @@
 import { createHash } from "node:crypto";
-import { copyFile, mkdir } from "node:fs/promises";
+import { copyFile, mkdir, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { DeliverySettings, HookFile, ShardSettings, Text } from "@titan/constants";
+import {
+  DashboardSettings,
+  DeliverySettings,
+  HookFile,
+  ShardSettings,
+  Text,
+} from "@titan/constants";
 import { DeliveryMessages } from "@titan/messages";
 import { mapCapped } from "@titan/streams";
 import { type HookRunner, WeightsSchema } from "@titan/types";
@@ -93,9 +99,13 @@ async function runCachedShard(
   group: readonly string[],
   index: number,
   inputs: string,
+  restored: Set<number>,
 ): Promise<number> {
   const receipt = receiptPath(inputs, group);
-  if (await restoreShard(root, receipt, index)) return 0;
+  if (await restoreShard(root, receipt, index)) {
+    restored.add(index);
+    return 0;
+  }
   const code = await runShard(root, group, index);
   if (code) return code;
   await mkdir(dirname(receipt), { recursive: true });
@@ -111,9 +121,12 @@ async function runShards(root: string, files: readonly string[], count: number):
     const prepared = await prepareShard(root, index);
     if (prepared) return prepared;
   }
+  const restored = new Set<number>();
   const codes = await mapCapped(groups, groups.length, (group, index) =>
-    runCachedShard(root, group, index, inputs),
+    runCachedShard(root, group, index, inputs, restored),
   );
+  if (restored.size > 0)
+    await rm(join(root, DashboardSettings.documentRoot), { recursive: true, force: true });
   codes.forEach((code, index) => {
     if (code) console.error(ShardSettings.failed, index, code);
   });
