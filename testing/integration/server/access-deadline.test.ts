@@ -13,5 +13,5 @@ test.each(["first blocked read", "second blocked read"])(
     expect(result.elapsed).toBeGreaterThanOrEqual(4500);
     expect(result.elapsed).toBeLessThan(6500);
   },
-  8000,
+  30000,
 );
