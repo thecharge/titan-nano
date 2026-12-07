@@ -9,6 +9,7 @@ import {
   DatabaseTimeoutRowsSchema,
 } from "@titan/types";
 import { SQL } from "bun";
+import { initializeCatalog } from "../../packages/catalog/src/migrations.ts";
 import { FixtureDatabase, newOwner, skill } from "./catalog.ts";
 import { saveHistoricalItem } from "./historical-catalog.ts";
 
@@ -272,4 +273,41 @@ async function obstructTelemetryIndex(database: SQL, blocker: SQL, schema: strin
 async function prepareBlockedTable(database: SQL, mode: string): Promise<void> {
   if (mode === "table") await database.unsafe(DatabaseSchema);
   else await new Catalog(database).initialize();
+}
+
+export async function newerRevisionMigration(mode: string) {
+  const database = new SQL(FixtureDatabase.url, { max: 1, connectionTimeout: 5 });
+  const schema = `titan_migration_${crypto.randomUUID().replaceAll("-", "")}`;
+  try {
+    await database.unsafe(`CREATE SCHEMA "${schema}"`);
+    await database.unsafe(`SET search_path TO "${schema}"`);
+    const next = [...DatabaseChanges, "ALTER TABLE titan_workspace ADD COLUMN extra_note text"];
+    const version = next.length;
+    await initializeCatalog(database, next, mode === "breaking" ? [] : [version]);
+    if (mode === "reader-too-high")
+      await database.unsafe("UPDATE titan_schema_migration SET reader_min=$2 WHERE version=$1", [
+        version,
+        version,
+      ]);
+    const before = await migrationRows(database);
+    const failure = await new Catalog(database).initialize().then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const identity = newOwner();
+    const written = failure
+      ? false
+      : await database.unsafe(FixtureDatabase.workspace, [identity.workspaceId]).then(() => true);
+    const after = await migrationRows(database);
+    return { failure, before, after, written, version };
+  } finally {
+    await database.unsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+    await database.close();
+  }
+}
+
+async function migrationRows(database: SQL) {
+  return database.unsafe(
+    "SELECT version,digest,reader_min FROM titan_schema_migration ORDER BY version",
+  );
 }

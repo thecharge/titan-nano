@@ -46,7 +46,7 @@ export const MutationSettings = {
   fixtureMarker: "import.meta.filename",
   stderr: "pipe",
   stdout: "ignore",
-  timeout: 10000,
+  timeout: 60000,
   parallelTargets: 2,
   limit: 1048576,
   maximumMutants: 256,

@@ -117,6 +117,8 @@ export const HandChange = {
   Staged: ["diff", "--cached", "--name-only", "-z", "--no-renames"],
 } as const;
 
+export const HookParallelism = { checks: 6 } as const;
+export const HookFailureMark = " [failed]";
 export const HookTestCommand = ["bun", "run", "test"] as const;
 
 export const HookCheckCommands = [
@@ -194,42 +196,17 @@ export const HookInvocation = {
   Commit: "bun tooling/scripts/check-hook.ts commit",
   Push: "bun tooling/scripts/check-hook.ts push",
   Message: 'bun tooling/scripts/check-message.ts "{1}"',
-  FormatCode: "bun tooling/scripts/prepare-staged.ts code",
-  FormatDocs: "bun tooling/scripts/prepare-staged.ts documents",
-  HydrateReadmes: "bun tooling/scripts/prepare-staged.ts readmes",
+  FormatCode:
+    "bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}",
+  FormatDocs: "bun run format:docs",
+  HydrateReadmes: "bun run docs:hydrate",
   ReadmeFiles:
     "git ls-files -- README.md apps/server/README.md packages/*/README.md testing/README.md",
 } as const;
 
-export const HookPreparation = {
-  modes: ["code", "documents", "readmes"],
-  inventory: ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z"],
-  clean: ["git", "diff", "--quiet", "--"],
-  stage: ["git", "add", "--"],
-  code: /\.(?:ts|tsx|js|json|jsonc)$/,
-  documents: /\.(?:md|yaml|yml|toml)$|(?:^|\/)(?:Dockerfile|Containerfile)$/,
-  formatCode: [
-    "bun",
-    "x",
-    "--no-install",
-    "biome",
-    "check",
-    "--write",
-    "--no-errors-on-unmatched",
-    "--files-ignore-unknown=true",
-  ],
-  formatDocuments: [
-    "bun",
-    "x",
-    "--no-install",
-    "dprint",
-    "fmt",
-    "--config",
-    "dprint.json",
-    "--config-discovery=false",
-    "--no-gitignore",
-  ],
-  batch: 128,
+export const HookGlob = {
+  Code: "*.{ts,tsx,js,json,jsonc}",
+  Documents: "*.{md,yaml,yml}",
 } as const;
 
 export const HookJob = {

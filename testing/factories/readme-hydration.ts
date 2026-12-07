@@ -12,8 +12,6 @@ export const readmeHookCases = [
   { mutation: "missing", accepted: false },
   { mutation: "unstaged", accepted: false },
   { mutation: "reordered", accepted: false },
-  { mutation: "continue-after-failure", accepted: false },
-  { mutation: "missing-failure-stop", accepted: false },
 ];
 
 export async function readmeHookAccepted(mutation: string): Promise<boolean> {
@@ -25,8 +23,6 @@ export async function readmeHookAccepted(mutation: string): Promise<boolean> {
   if (mutation === "missing") jobs.splice(2, 1);
   if (mutation === "unstaged") Object.assign(jobs[2] ?? {}, { stage_fixed: false });
   if (mutation === "reordered") jobs.reverse();
-  if (mutation === "continue-after-failure") Object.assign(policy["pre-commit"], { piped: false });
-  if (mutation === "missing-failure-stop") Reflect.deleteProperty(policy["pre-commit"], "piped");
   return HookPolicySchema.safeParse(policy).success;
 }
 

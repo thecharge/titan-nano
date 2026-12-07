@@ -37,4 +37,19 @@
 - [ ] 6.1 Generate all guides and screenshots from passing e2e scenarios only.
 - [ ] 6.2 Install scripts and plugins for Claude Code, Codex, Antigravity, OpenCode and T3, tested in isolated profiles.
 - [ ] 6.3 Docker and Podman clean start with PostgreSQL; macOS instructions.
-- [ ] 6.4 Requirement-by-requirement compliance table with proof for R1 to R8.
+- [ ] 6.4 Requirement-by-requirement compliance table with proof for R1 to R9.
+
+## 7. Titan delivers Titan with zero downtime
+
+- [ ] 7.1 Run every task of this change as a Titan run with a builder and an independent falsifier; the specs gate fails for a checked task without a passed round.
+- [ ] 7.2 Build falsification workflows with rounds bound to candidate digests and refuse a falsifier equal to the builder.
+- [ ] 7.3 Make run claims, leases, retries and results restart-safe; test restart during a claimed step.
+- [ ] 7.4 Make migrations journaled, resumable and compatible with the previous and next revision; test a crash and an old revision on the new schema.
+- [ ] 7.5 Implement self update with zero downtime. Prove it with a probe that sends requests during the update. Also test a failed health check, a crash between phases and a refused arbitrary command.
+- [ ] 7.6 Update Titan from one revision to the next through its own MCP and record the probe result as evidence.
+
+## 8. Fast hook chain (R10)
+
+- [ ] 8.1 Run the static checks in parallel at commit with a tree receipt cache. Measured: 40 s, down from about 1200 s.
+- [ ] 8.2 Move the full test suite, mutation run and proofs to push. Shard the tests across cores with an isolated schema per shard.
+- [ ] 8.3 Skip a push shard when its input hash already passed. Prove a second run with no change takes seconds and a changed file invalidates it.

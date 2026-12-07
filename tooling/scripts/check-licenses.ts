@@ -1,11 +1,12 @@
 import { join, resolve } from "node:path";
 import { HookFile, LicensePolicy } from "@titan/constants";
-import { LicenseMessages } from "@titan/messages";
+import { LicenseMessages, licenseKey } from "@titan/messages";
 import { atomicWrite, readFileBytes } from "@titan/streams";
 import {
   dependencyLicenses,
   dependencyNotices,
   licenseProblems,
+  readLicenseExceptions,
   readLicenseReviews,
 } from "./licenses.ts";
 
@@ -24,9 +25,14 @@ async function check(): Promise<void> {
   if (args[0] === LicensePolicy.write) await atomicWrite(file, output);
   else if (!(await readFileBytes(file, LicensePolicy.totalBytes)).equals(output))
     throw new Error(LicenseMessages.stale);
+  const product = new Set(
+    (await dependencyLicenses(root)).map((entry) => licenseKey(entry.name, entry.version)),
+  );
   const problems = licenseProblems(
     await dependencyLicenses(root, true),
     await readLicenseReviews(root),
+    await readLicenseExceptions(root),
+    product,
   );
   for (const problem of problems) console.error(problem);
   if (problems.length) process.exitCode = 1;

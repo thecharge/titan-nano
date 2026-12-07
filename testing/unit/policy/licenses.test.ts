@@ -82,3 +82,31 @@ test.each(["(MIT OR Apache-2.0)", "(MPL-2.0 OR Apache-2.0)"])(
     ).toEqual([]);
   },
 );
+
+const toolEntry = { name: "dev-tool", version: "1.0.0", license: "MIT", texts: [] };
+const toolException = { name: "dev-tool", version: "1.0.0", reason: "Development tool only." };
+
+test("exempts a listed development tool from license and text rules", () => {
+  expect(licenseProblems([toolEntry])).toHaveLength(1);
+  expect(licenseProblems([toolEntry], [], [toolException])).toEqual([]);
+  expect(licenseProblems([{ ...toolEntry, license: "GPL-3.0-only" }], [], [toolException])).toEqual(
+    [],
+  );
+});
+
+test("refuses an exception for a package that ships in the product", () => {
+  const problems = licenseProblems([toolEntry], [], [toolException], new Set(["dev-tool@1.0.0"]));
+  expect(problems.join("\n")).toContain("ships in the product");
+  expect(problems.length).toBeGreaterThan(1);
+});
+
+test.each(["absent", "version"])("refuses a stale exception: %s", (mode) => {
+  const entries = mode === "absent" ? [] : [{ ...toolEntry, version: "2.0.0" }];
+  const problems = licenseProblems(entries, [], [toolException]);
+  expect(problems.join("\n")).toContain("does not match an installed development package");
+});
+
+test("does not exempt other packages", () => {
+  const other = { ...toolEntry, name: "other-tool" };
+  expect(licenseProblems([toolEntry, other], [], [toolException])).toHaveLength(1);
+});

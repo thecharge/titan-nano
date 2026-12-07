@@ -28,6 +28,9 @@ export const DatabaseTimeoutRowsSchema = z.array(
 export const DatabaseMigrationRowsSchema = z.array(
   z.strictObject({ version: z.int().positive(), digest: z.string().regex(Text.digestPattern) }),
 );
+export const DatabaseReaderRowsSchema = z.array(
+  z.strictObject({ version: z.int().positive(), reader_min: z.int().nonnegative().nullable() }),
+);
 export type CancellableQuery<T> = PromiseLike<T> & { cancel(): void };
 export type Database = SQL;
 export type Transaction = TransactionSQL;

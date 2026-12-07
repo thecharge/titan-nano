@@ -637,6 +637,8 @@ $$;
 
 `;
 
+export const DatabaseExpandOnly: readonly number[] = [];
+
 export const DatabaseChanges = [
   DatabaseSchema,
   SettingsSql.schema,
@@ -686,6 +688,11 @@ export const CatalogSql = {
   )`,
   migrationRead: "SELECT version,digest FROM titan_schema_migration ORDER BY version LIMIT $1",
   migrationSave: "INSERT INTO titan_schema_migration(version,digest) VALUES ($1,$2)",
+  migrationReaderColumn:
+    "ALTER TABLE titan_schema_migration ADD COLUMN IF NOT EXISTS reader_min integer CHECK (reader_min >= 0)",
+  migrationReaderSave: "UPDATE titan_schema_migration SET reader_min=$2 WHERE version=$1",
+  migrationNewer:
+    "SELECT version,reader_min FROM titan_schema_migration WHERE version > $1 ORDER BY version",
   migrationTimeouts: "SET LOCAL lock_timeout = '5s'; SET LOCAL statement_timeout = '30s'",
   migrationLock: "SELECT pg_advisory_xact_lock(hashtextextended('titan-schema-v2', 0))",
   workspaceCreate:

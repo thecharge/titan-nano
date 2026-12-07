@@ -13,6 +13,7 @@ export const LicensePolicy = {
   dependencies: "node_modules",
   notices: "THIRD_PARTY_NOTICES",
   reviews: "tooling/license-reviews.json",
+  exceptions: "tooling/license-exceptions.json",
   securePrefix: "https://",
   errorCode: "code",
   missing: "ENOENT",

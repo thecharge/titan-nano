@@ -6,6 +6,8 @@ export const LicenseMessages = {
   checked: "Dependency license policy and retained texts checked.",
   missingText: "missing license text",
   staleReview: "saved review does not match the installed package",
+  staleException: "development tool exception does not match an installed development package",
+  productException: "development tool exception names a package that ships in the product",
   missing:
     "A required dependency is missing. Run the pinned frozen installation before checking licenses.",
   limit: "The dependency license scan exceeded its limit.",

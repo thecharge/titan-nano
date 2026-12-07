@@ -6,3 +6,14 @@ real-components-and-seeds	Real component protocol	Plug a GitHub MCP server	4.1	r
 real-components-and-seeds	Seeded v1 workflows	Fresh start	3.2	release	end-to-end	pending
 react-dashboard-ux	React dashboard	Page without data	5.2	release	end-to-end	pending
 restored-legacy-assets	V1 assets are retained	Deleted asset	1.5	release	integration	pending
+zero-downtime-self-delivery	Titan delivers its own change through its MCP	Task without a Titan run	7.1	release	end-to-end	pending
+zero-downtime-self-delivery	Falsification rounds are reproducible and bound to the candidate	Builder falsifies own work	7.2	release	integration	pending
+zero-downtime-self-delivery	Run handling survives restarts and upgrades	Restart during a claimed step	7.3	release	end-to-end	pending
+zero-downtime-self-delivery	Migrations support two revisions at once	Old revision after migration	7.4	release	integration	pending
+zero-downtime-self-delivery	Self update with zero downtime	Update under load	7.5	release	end-to-end	pending
+zero-downtime-self-delivery	Titan delivers its own change through its MCP	Task delivered through Titan	7.1	release	end-to-end	pending
+zero-downtime-self-delivery	Falsification rounds are reproducible and bound to the candidate	Candidate changes after falsification	7.2	release	integration	pending
+zero-downtime-self-delivery	Migrations support two revisions at once	Crash during migration	7.4	release	integration	pending
+zero-downtime-self-delivery	Self update with zero downtime	New revision fails its health check	7.5	release	end-to-end	pending
+zero-downtime-self-delivery	Self update with zero downtime	Crash between update phases	7.5	release	end-to-end	pending
+zero-downtime-self-delivery	Self update with zero downtime	Arbitrary updater command	7.5	release	integration	pending

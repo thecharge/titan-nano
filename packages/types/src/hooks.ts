@@ -6,6 +6,7 @@ import {
   GitRefPattern,
   HookCheckScope,
   HookDocumentation,
+  HookGlob,
   HookInvocation,
   HookJob,
   HookLimit,
@@ -106,20 +107,24 @@ export const HookWorkspaceSchema = z.strictObject({
 export type HookWorkspace = z.infer<typeof HookWorkspaceSchema>;
 
 const commitHook = z.strictObject({
-  piped: z.literal(true),
   jobs: z.tuple([
     z.strictObject({
       name: z.literal(HookJob.FormatCode),
       run: z.literal(HookInvocation.FormatCode),
+      glob: z.literal(HookGlob.Code),
+      stage_fixed: z.literal(true),
     }),
     z.strictObject({
       name: z.literal(HookJob.FormatDocs),
       run: z.literal(HookInvocation.FormatDocs),
+      glob: z.literal(HookGlob.Documents),
+      stage_fixed: z.literal(true),
     }),
     z.strictObject({
       name: z.literal(HookJob.HydrateReadmes),
       run: z.literal(HookInvocation.HydrateReadmes),
       files: z.literal(HookInvocation.ReadmeFiles),
+      stage_fixed: z.literal(true),
     }),
     z.strictObject({ name: z.literal(HookJob.Commit), run: z.literal(HookInvocation.Commit) }),
   ]),

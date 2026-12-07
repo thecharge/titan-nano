@@ -1,0 +1,17 @@
+[
+  {
+    "name": "caniuse-lite",
+    "version": "1.0.30001830",
+    "reason": "Development tool only. Reached through the Stryker mutation tool. Not shipped in the product."
+  },
+  {
+    "name": "des.js",
+    "version": "1.1.0",
+    "reason": "Development tool only. Reached through the Stryker mutation tool. Not shipped in the product."
+  },
+  {
+    "name": "weapon-regex",
+    "version": "2.0.6",
+    "reason": "Development tool only. Reached through the Stryker mutation tool. Not shipped in the product."
+  }
+]

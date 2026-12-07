@@ -15,6 +15,8 @@ import {
 import { readFileBytes } from "@titan/streams";
 import {
   type LicenseEntry,
+  type LicenseException,
+  LicenseExceptionsSchema,
   LicenseManifestSchema,
   type LicenseReview,
   LicenseReviewsSchema,
@@ -171,6 +173,25 @@ export async function readLicenseReviews(root: string): Promise<LicenseReview[]>
   }
 }
 
+export async function readLicenseExceptions(root: string): Promise<LicenseException[]> {
+  try {
+    return LicenseExceptionsSchema.parse(
+      JSON.parse(
+        (
+          await readFileBytes(join(root, LicensePolicy.exceptions), LicensePolicy.fileBytes)
+        ).toString(),
+      ),
+    );
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      Reflect.get(error, LicensePolicy.errorCode) === LicensePolicy.missing
+    )
+      return [];
+    throw error;
+  }
+}
+
 function reviewNotice(entry: LicenseEntry, reviews: readonly LicenseReview[]): string {
   const review = reviews.find(
     (item) =>
@@ -187,7 +208,20 @@ function reviewNotice(entry: LicenseEntry, reviews: readonly LicenseReview[]): s
 export function licenseProblems(
   entries: readonly LicenseEntry[],
   reviews: readonly LicenseReview[] = [],
+  exceptions: readonly LicenseException[] = [],
+  product: ReadonlySet<string> = new Set(),
 ): string[] {
+  const excepted = (entry: LicenseEntry): boolean =>
+    exceptions.some((item) => item.name === entry.name && item.version === entry.version) &&
+    !product.has(licenseKey(entry.name, entry.version));
+  const misplaced = exceptions.flatMap((item) => {
+    const key = licenseKey(item.name, item.version);
+    if (product.has(key))
+      return [licenseRefusal(item.name, item.version, LicenseMessages.productException)];
+    return entries.some((entry) => entry.name === item.name && entry.version === item.version)
+      ? []
+      : [licenseRefusal(item.name, item.version, LicenseMessages.staleException)];
+  });
   const stale = reviews
     .filter(
       (review) =>
@@ -200,14 +234,16 @@ export function licenseProblems(
         ),
     )
     .map((review) => licenseRefusal(review.name, review.version, LicenseMessages.staleReview));
-  return stale.concat(
-    entries.flatMap((entry) => {
-      const problems: string[] = [];
-      if (!LicensePolicy.allowed.has(entry.license) && !reviewNotice(entry, reviews))
-        problems.push(licenseRefusal(entry.name, entry.version, entry.license));
-      if (!entry.texts.length)
-        problems.push(licenseRefusal(entry.name, entry.version, LicenseMessages.missingText));
-      return problems;
-    }),
+  return stale.concat(misplaced).concat(
+    entries
+      .filter((entry) => !excepted(entry))
+      .flatMap((entry) => {
+        const problems: string[] = [];
+        if (!LicensePolicy.allowed.has(entry.license) && !reviewNotice(entry, reviews))
+          problems.push(licenseRefusal(entry.name, entry.version, entry.license));
+        if (!entry.texts.length)
+          problems.push(licenseRefusal(entry.name, entry.version, LicenseMessages.missingText));
+        return problems;
+      }),
   );
 }

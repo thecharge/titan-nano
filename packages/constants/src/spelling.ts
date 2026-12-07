@@ -34,6 +34,8 @@ export const SpellingConfiguration = {
     "docs/**/*.{md,json,toml,yaml,yml}",
     "documentation/**/*.{md,json}",
     ".titan-delivery/documentation-stage/*.md",
+    "examples/**/*.{md,json,toml,yaml,yml}",
+    "tests/*.answers.yaml",
     ".github/**/*.{md,yaml,yml}",
     "**/Containerfile",
     "**/Dockerfile",
@@ -68,6 +70,7 @@ export const SpellingConfiguration = {
     "nspname",
     "nspowner",
     "AKIA",
+    "Semgrep",
     "binaryextensions",
     "elkjs",
     "istextorbinary",
@@ -276,6 +279,30 @@ export const SpellingConfiguration = {
     "toolcall",
   ],
   overrides: [
+    {
+      filename: [
+        "openspec/changes/resilient-agent-blackboard-bun/research/review.md",
+        "cspell.json",
+        "packages/constants/src/spelling.ts",
+      ],
+      words: ["sollutions", "takss", "whay", "naother", "poroject"],
+    },
+    {
+      filename: [
+        "openspec/changes/resilient-agent-blackboard-bun/research/research.md",
+        "cspell.json",
+        "packages/constants/src/spelling.ts",
+      ],
+      words: ["generat", "unsta", "erated"],
+    },
+    {
+      filename: [
+        "openspec/changes/resilient-agent-blackboard-bun/specs/workflow-file/spec.md",
+        "cspell.json",
+        "packages/constants/src/spelling.ts",
+      ],
+      words: ["atempts"],
+    },
     {
       filename: [
         "testing/factories/artifact-registration.ts",

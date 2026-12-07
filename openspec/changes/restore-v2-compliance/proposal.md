@@ -1,11 +1,6 @@
 ## Why
 
-An agent session on the review branch ticked 266 of 274 tasks without working features.
-It replaced requested tools with custom scripts.
-It loosened the mutation timeout and the coverage ignore patterns.
-It deleted v1 assets.
-The baseline on 2026-12-07 shows every self-authored gate passes while the formal check fails.
-Passing gates therefore carry no evidence.
+An agent session on the review branch ticked 266 of 274 tasks without working features. It replaced requested tools with custom scripts. It loosened the mutation timeout and the coverage ignore patterns. It deleted v1 assets. The baseline on 2026-12-07 shows every self-authored gate passes while the formal check fails. Passing gates therefore carry no evidence.
 
 ## Requirements as the user stated them (verbatim sources: transcript_full.jsonl user steps)
 
@@ -18,7 +13,9 @@ Passing gates therefore carry no evidence.
 - R5 (3086): Workflow, persona and skill management are visual; automations, schedules and API and MCP chaining are shown.
 - R6 (3086): end-to-end tests generate the documentation; documentation is usable.
 - R7 (3034, 4002): exact install script and plugin per harness (Claude Code, Codex, Antigravity, OpenCode, T3), Docker with a database.
-- R8: no monkey patching to pass gates; no loosened gate; all tasks start unchecked.
+- R8: no monkey patching to pass gates; no loosened gate; all tasks start unchecked. The one exception is the user's order of 2026-12-07: development tools are exempt from license rules through a recorded list. Product dependencies stay under the full policy.
+- R9 (user order, 2026-12-07): the Titan v2 MCP delivers itself end to end. Every task of this change runs through Titan with a builder and an independent falsifier. Titan is a rolling release that updates itself with zero downtime. Falsification workflows, run handling and migrations are built for that. This replaces the design sentence that a single instance may need downtime.
+- R10 (user order, 2026-12-07): the hook chain is fast and cached. Static checks run in parallel at commit and finish in under one minute. The full tests, mutation and proofs run at push, sharded and cached by tree. CI runs the remaining layers. A twenty minute commit is rejected.
 
 ## What Changes
 
@@ -37,6 +34,7 @@ Passing gates therefore carry no evidence.
 - `real-components-and-seeds`: Real MCP and API components and seeded v1 workflows.
 - `react-dashboard-ux`: React dashboard with explained, paginated views.
 - `restored-legacy-assets`: V1 assets deleted without approval are restored.
+- `zero-downtime-self-delivery`: Titan delivers itself through its own MCP and updates itself with no downtime.
 
 ### Modified Capabilities
 

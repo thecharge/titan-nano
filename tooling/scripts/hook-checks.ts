@@ -2,8 +2,13 @@ import {
   HookCheckCommands,
   HookCheckScope,
   HookDocumentationCheckCommands,
+  HookFailureMark,
+  HookParallelism,
+  HookTestCommand,
+  TextSymbol,
 } from "@titan/constants";
 import { HookMessage, hookCheckResult } from "@titan/messages";
+import { mapCapped } from "@titan/streams";
 import {
   type HookChange,
   HookChangesSchema,
@@ -22,20 +27,32 @@ export async function checkHookSnapshot(
   run: HookRunner = verificationCommandStatus,
   report: HookReporter = console.log,
   changes: readonly HookChange[] | null = null,
+  staticOnly = false,
 ): Promise<number> {
   await checkHookPolicy(directory);
   const exitCode = await scanSnapshotFiles(directory, files);
   if (exitCode !== 0) return exitCode;
-  const scope = await snapshotScope(directory, changes);
+  const scope = staticOnly ? HookCheckScope.Documentation : await snapshotScope(directory, changes);
   report(
     scope === HookCheckScope.Documentation ? HookMessage.DocumentationScope : HookMessage.FullScope,
   );
   const commands =
     scope === HookCheckScope.Documentation ? HookDocumentationCheckCommands : HookCheckCommands;
-  for (const command of commands) {
+  const statics = commands.filter((command) => command !== HookTestCommand);
+  const results = await mapCapped(statics, HookParallelism.checks, async (command) => {
     const started = performance.now();
     const code = await run(command, directory);
-    report(hookCheckResult(command, code, performance.now() - started));
+    return (
+      hookCheckResult(command, code, performance.now() - started) +
+      (code ? HookFailureMark : TextSymbol.Empty)
+    );
+  });
+  for (const line of results) report(line);
+  if (results.some((line) => line.endsWith(HookFailureMark))) return 1;
+  if (commands.includes(HookTestCommand)) {
+    const started = performance.now();
+    const code = await run(HookTestCommand, directory);
+    report(hookCheckResult(HookTestCommand, code, performance.now() - started));
     if (code !== 0) return 1;
   }
   return exitCode;

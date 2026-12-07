@@ -24,7 +24,7 @@ Server archives, SDK packages, plugins, and the container build include `LICENSE
 
 ## Read failures
 
-Each finding names a package and version. Check that version's original terms and retained files. Some packages offer a license choice. Keep the chosen terms and their duties in the review record. The version, declared terms, retained notices, and their hash must match `tooling/license-reviews.json`. Each record keeps a source link, the chosen terms, and duties for distribution. A package update or changed notice needs a new review. The check refuses unused review records too.
+Each finding names a package and version. Check that version's original terms and retained files. Some packages offer a license choice. Keep the chosen terms and their duties in the review record. The version, declared terms, retained notices, and their hash must match `tooling/license-reviews.json`. Each record keeps a source link, the chosen terms, and duties for distribution. A package update or changed notice needs a new review. The check refuses unused review records too. Development tools that never ship in the product may be listed in `tooling/license-exceptions.json` with a reason. The check refuses stale entries and entries for packages that ship in the product.
 
 Two packages declare terms but omit the full standard text in their archives. Their patches retain the standard MIT or Apache text and explain its source. These files are reference copies. They do not claim a recovered original grant. They do not invent an author or copyright year. Check these limits before distribution.
 

@@ -3,6 +3,7 @@ import {
   GitHookArgument,
   GitHookFormat,
   GitZeroPattern,
+  HookCheckScope,
   HookCommand,
   HookFile,
   HookGitInputLimit,
@@ -38,6 +39,7 @@ async function checkTree(
   message?: Buffer,
   base: string | null = null,
   tip = true,
+  staticOnly = false,
 ): Promise<number> {
   const tree = GitObjectSchema.parse(
     await commandOutput(
@@ -57,12 +59,21 @@ async function checkTree(
     if (tip) await checkHookPolicy(snapshot);
     const metadata = message ? await checkCommitMessage(snapshot, message) : 0;
     if (!tip) return (await scanSnapshotFiles(snapshot, files)) || metadata;
-    const scope = await snapshotScope(snapshot, changes);
+    const scope = staticOnly
+      ? HookCheckScope.Documentation
+      : await snapshotScope(snapshot, changes);
     if (await treeVerified(root, tree, scope)) {
       console.log(HookMessage.AlreadyVerified);
       return (await scanSnapshotFiles(snapshot, files)) || metadata;
     }
-    const checks = await checkHookSnapshot(snapshot, files, undefined, undefined, changes);
+    const checks = await checkHookSnapshot(
+      snapshot,
+      files,
+      undefined,
+      undefined,
+      changes,
+      staticOnly,
+    );
     if (checks === 0) await markTreeVerified(root, tree, scope);
     return checks || metadata;
   });
@@ -73,7 +84,7 @@ export async function checkHook(mode: HookMode, root: string, input?: string): P
     const tree = await commandOutput([HookCommand.Git, ...GitHookArgument.IndexTree], {
       cwd: root,
     });
-    return checkTree(root, tree, undefined, GitHookArgument.Head);
+    return checkTree(root, tree, undefined, GitHookArgument.Head, true, true);
   }
   const updates = await parsePushUpdates(input ?? (await readInput()));
   const checked = new Set<string>();

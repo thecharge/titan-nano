@@ -34,3 +34,10 @@ export const LicenseReviewSchema = z.strictObject({
 });
 export const LicenseReviewsSchema = z.array(LicenseReviewSchema).max(LicensePolicy.packages);
 export type LicenseReview = z.infer<typeof LicenseReviewSchema>;
+export const LicenseExceptionSchema = z.strictObject({
+  name: z.string().regex(HookPackagePattern),
+  version: z.string().min(1),
+  reason: z.string().min(1),
+});
+export const LicenseExceptionsSchema = z.array(LicenseExceptionSchema).max(LicensePolicy.packages);
+export type LicenseException = z.infer<typeof LicenseExceptionSchema>;

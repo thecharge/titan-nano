@@ -11,7 +11,8 @@
         "@secretlint/secretlint-rule-preset-recommend",
         "cspell",
         "dprint-plugin-yaml",
-        "secretlint"
+        "secretlint",
+        "@stryker-mutator/command-runner"
       ]
     },
     "apps/*": {

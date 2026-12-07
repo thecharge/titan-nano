@@ -20,6 +20,7 @@ const rootWorkspace = {
     "cspell",
     "dprint-plugin-yaml",
     "secretlint",
+    "@stryker-mutator/command-runner",
   ],
 } as const;
 const sourceWorkspace = { project: ["src/**/*.{ts,tsx,mts,cts}"] } as const;
