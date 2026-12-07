@@ -34,6 +34,13 @@ rules:
       - pattern: "new Worker($X, {..., eval: true, ...})"
       - pattern: Reflect.construct(Function, ...)
       - pattern: Function.apply(...)
+      - pattern: eval.call(...)
+      - pattern: eval.apply(...)
+      - pattern: eval.bind(...)
+      - pattern: Function.prototype.constructor.call(...)
+      - pattern: Function.prototype.constructor.apply(...)
+      - pattern: $F.constructor.call(...)
+      - pattern: $F.constructor.apply(...)
       - pattern: Function.call(...)
       - pattern: Function.bind(...)
       - pattern: ($F).constructor(...)
@@ -446,12 +453,15 @@ rules:
     patterns:
       - pattern-either:
           - pattern: "$F($X, {..., shell: $SH, ...})"
-          - pattern: "$F($X, $ARGS, {..., shell: $SH, ...})"
+          - pattern: "$F($X, $ARGS, {..., shell: $SH, ...}, ...)"
       - metavariable-regex:
           metavariable: $SH
           regex: ^(?!false$).*
       - pattern-not: '$F("...", {..., shell: $SH, ...})'
-      - pattern-not: '$F("...", $ARGS, {..., shell: $SH, ...})'
+      - pattern-not: '$F("...", [], {..., shell: $SH, ...}, ...)'
+      - pattern-not: '$F("...", ["..."], {..., shell: $SH, ...}, ...)'
+      - pattern-not: '$F("...", ["...", "..."], {..., shell: $SH, ...})'
+      - pattern-not: '$F("...", ["...", "...", "..."], {..., shell: $SH, ...})'
   - id: titan-no-sql-keyword-get
     languages: [typescript, javascript]
     severity: ERROR
@@ -890,11 +900,17 @@ rules:
           - pattern: $J(...).after($V)
           - pattern: $J(...).before($V)
           - pattern: $J(...).replaceWith($V)
+          - pattern: $J($A + $B)
+          - pattern: "$J(`...${$X}...`)"
       - metavariable-regex:
           metavariable: $J
           regex: ^(\$|jQuery)$
       - pattern-not: $J(...).html("...")
       - pattern-not: $J(...).append("...")
+      - pattern-not: '$J("..." + "...")'
+      - pattern-not: '$J("#" + $B)'
+      - pattern-not: '$J("." + $B)'
+      - pattern-not: '$J("[" + $B)'
   - id: titan-no-weak-crypto-api
     languages: [typescript, javascript]
     severity: ERROR

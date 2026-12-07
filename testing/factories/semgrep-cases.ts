@@ -114,6 +114,11 @@ export const semgrepInsecure = [
   ["entity manager sql", 'entityManager.query("select " + id);'],
   ["promise connection sql", 'conn.promise().query("select " + id);'],
   ["database get sql", 'db.get("select * from t where id=" + id);'],
+  ["shell option with extra keys", 'spawn("ls", [input], { shell: true, stdio: "inherit" });'],
+  ["execFile shell option callback", 'execFile("ls", [input], { shell: true }, () => {});'],
+  ["eval call", "eval.call(null, input);"],
+  ["prototype constructor call", "Function.prototype.constructor.call(null, input)();"],
+  ["jquery concatenated markup", 'jQuery("<div>" + input + "</div>").appendTo("body");'],
 ] as const;
 
 export const semgrepSafe = [
