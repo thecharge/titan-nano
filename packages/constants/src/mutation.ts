@@ -19,5 +19,10 @@ export const MutationRun = {
   reportDirectory: "reports",
   source: "/",
   inherit: "inherit",
+  pipe: "pipe",
+  test: "test",
+  assertionMarker: "error: expect(",
+  ignored: "mutant failed without an assertion; counted as survived",
+  killExit: 1,
   remove: ["rm", "-rf"],
 } as const;

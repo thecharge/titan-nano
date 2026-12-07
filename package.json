@@ -67,7 +67,8 @@
     "licenses:write": "bun tooling/scripts/check-licenses.ts --write",
     "check:structure": "bun tooling/scripts/check-structure.ts",
     "check:qa": "bun tooling/scripts/check-qa.ts",
-    "test:mutation": "bun tooling/scripts/mutation.ts"
+    "test:mutation": "bun tooling/scripts/mutation.ts",
+    "test:mutation-runner": "bun tooling/scripts/mutation-test.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
