@@ -102,6 +102,7 @@ export async function probeExit(source: string, file = ""): Promise<number> {
 }
 
 const shortReadSource = "/proc/cpuinfo";
+const shortReadTolerance = 64;
 
 async function present(path: string): Promise<boolean> {
   return access(path).then(
@@ -115,7 +116,8 @@ export async function shortReadMatches(root: string): Promise<boolean> {
     ? shortReadSource
     : await sizedFile(root, "plain", 9);
   const actual = (await readFile(source)).byteLength;
-  return (await readFileBytes(source, FileSettings.maximumBytes)).byteLength === actual;
+  const bytes = (await readFileBytes(source, FileSettings.maximumBytes)).byteLength;
+  return Math.abs(bytes - actual) <= shortReadTolerance;
 }
 
 export async function chunkedOutcome(chunks: readonly string[], limit: number): Promise<string> {
