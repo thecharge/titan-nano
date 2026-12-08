@@ -6,6 +6,7 @@ import {
   DashboardSettings,
   DeliverySettings,
   HookFile,
+  PathPart,
   ShardSettings,
   Text,
 } from "@titan/constants";
@@ -68,14 +69,21 @@ async function balancedGroups(
   return groups;
 }
 
-async function inputsHash(root: string): Promise<string> {
-  const listing = Bun.spawn([ShardSettings.git, ...ShardSettings.inputs], {
-    cwd: root,
-    stdout: ShardSettings.pipe,
-  });
-  return createHash(Text.sha256)
-    .update(await new Response(listing.stdout).text())
-    .digest(Text.hex);
+async function inputNames(root: string, pattern: string): Promise<string[]> {
+  const names = await Array.fromAsync(new Bun.Glob(pattern).scan({ cwd: root, dot: true }));
+  return names.filter((name) => !name.split(PathPart.Separator).includes(ShardSettings.skipped));
+}
+
+export async function inputsHash(root: string): Promise<string> {
+  const groups = await mapCapped(
+    [...ShardSettings.inputs],
+    ShardSettings.inputs.length,
+    (pattern) => inputNames(root, pattern),
+  );
+  const hash = createHash(Text.sha256);
+  for (const name of groups.flat().sort())
+    hash.update(name).update(await Bun.file(join(root, name)).bytes());
+  return hash.digest(Text.hex);
 }
 
 function receiptPath(inputs: string, group: readonly string[]): string {

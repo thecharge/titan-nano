@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+  inputsHashes,
   invalidSelections,
   invalidTestPlan,
   packagePlan,
@@ -42,4 +43,11 @@ test.each(runnerCases)(
 
 test.each(invalidSelections)("refuses unchecked test selections: %j", async ({ selected }) => {
   await expect(invalidTestPlan(selected)).rejects.toThrow();
+});
+
+test("hashes input contents without a git repository", async () => {
+  const { first, ignored, changed } = await inputsHashes();
+  expect(first).toHaveLength(64);
+  expect(ignored).toBe(first);
+  expect(changed).not.toBe(first);
 });

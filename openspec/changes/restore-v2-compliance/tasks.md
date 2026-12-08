@@ -52,4 +52,4 @@
 
 - [ ] 8.1 Run the static checks in parallel at commit with a tree receipt cache. Measured: 40 s, down from about 1200 s.
 - [ ] 8.2 Move the full test suite, mutation run and proofs to push. Shard the tests across cores with an isolated schema per shard.
-- [ ] 8.3 Skip a push shard when its input hash already passed. Prove a second run with no change takes seconds and a changed file invalidates it.
+- [ ] 8.3 Skip a push shard when its input hash already passed. Prove a second run with no change takes seconds and a changed file invalidates it. Progress: the key was empty in the hook snapshot, so old receipts passed (run 4fb87788). It now hashes file contents. Still open: formal, documentation, README, tsconfig, patches, openspec and lefthook files are not in the key.
