@@ -1,8 +1,18 @@
-import { mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { StreamProbe } from "@titan/constants";
-import { atomicWrite, readFileBytes, readResponseBytes } from "@titan/streams";
+import { FileSettings, StreamProbe } from "@titan/constants";
+import { atomicWrite, closeResponseReader, readFileBytes, readResponseBytes } from "@titan/streams";
 
 export async function temporaryRoot(): Promise<string> {
   return realpath(await mkdtemp(join(tmpdir(), "titan-stream-survivors-")));
@@ -89,4 +99,68 @@ export async function probeExit(source: string, file = ""): Promise<number> {
   const code = await child.exited;
   clearTimeout(timer);
   return code === 0 ? 0 : code === null ? StreamProbe.killedCode : code;
+}
+
+const shortReadSource = "/proc/cpuinfo";
+
+async function present(path: string): Promise<boolean> {
+  return access(path).then(
+    () => true,
+    () => false,
+  );
+}
+
+export async function shortReadMatches(root: string): Promise<boolean> {
+  const source = (await present(shortReadSource))
+    ? shortReadSource
+    : await sizedFile(root, "plain", 9);
+  const actual = (await readFile(source)).byteLength;
+  return (await readFileBytes(source, FileSettings.maximumBytes)).byteLength === actual;
+}
+
+export async function chunkedOutcome(chunks: readonly string[], limit: number): Promise<string> {
+  try {
+    return String((await readResponseBytes(chunkedResponse(chunks), limit)).byteLength);
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
+export async function responseLimitOutcome(limit: number): Promise<string> {
+  return chunkedOutcome(["a"], limit);
+}
+
+export async function fileLimitOutcome(file: string, limit: number): Promise<string> {
+  try {
+    return String((await readFileBytes(file, limit)).byteLength);
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
+export async function writtenContent(root: string, name: string, text: string): Promise<string> {
+  await atomicWrite(join(root, name), text);
+  return readFile(join(root, name), "utf8");
+}
+
+export async function leftoverAfterFailedWrite(root: string): Promise<string[]> {
+  const parent = join(root, "failed-write");
+  await mkdir(join(parent, "target"), { recursive: true });
+  try {
+    await atomicWrite(join(parent, "target"), "data");
+  } catch {
+    return (await readdir(parent)).filter((name) => name.startsWith(FileSettings.temporaryPrefix));
+  }
+  return [FileSettings.temporaryPrefix];
+}
+
+export async function closedReader(): Promise<boolean[]> {
+  let cancelled = false;
+  const stream = new ReadableStream<Uint8Array>({
+    cancel() {
+      cancelled = true;
+    },
+  });
+  await closeResponseReader(stream.getReader());
+  return [cancelled, stream.locked];
 }
