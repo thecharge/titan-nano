@@ -115,6 +115,8 @@ test.each([
   [["abcdef"], 5, SdkMessages.limit],
   [["abc", "word"], 5, SdkMessages.limit],
   [["abc", "de"], 5, "5"],
+  [["a"], FileSettings.maximumBytes, "1"],
+  [[], 0, SdkMessages.limit],
 ])("response chunks %j with limit %d give %s", async (chunks, limit, expected) => {
   expect(await chunkedOutcome(chunks, limit)).toBe(expected);
 });

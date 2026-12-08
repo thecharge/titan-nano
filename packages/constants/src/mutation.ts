@@ -24,5 +24,8 @@ export const MutationRun = {
   assertionMarker: "error: expect(",
   ignored: "mutant failed without an assertion; counted as survived",
   killExit: 1,
+  separator: " -- ",
+  dashes: "--",
+  space: " ",
   remove: ["rm", "-rf"],
 } as const;
