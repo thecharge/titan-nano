@@ -62,9 +62,7 @@ export function dashboardQualityCard(
   tests: readonly string[],
   limits: string,
 ): string {
-  const commandText = commands.length
-    ? commands.map((entry) => entry.join(" ")).join("; ")
-    : "Covered by full offline test suite";
+  const commandText = commands.map((entry) => entry.join(" ")).join("; ");
   return `<article class="qa-card"><h3>${id}</h3><p>${limits}</p><p class="meta">Checks: ${commandText}</p><p class="meta">Tests: ${tests.join(", ")}</p></article>`;
 }
 
