@@ -12,11 +12,17 @@ export const QaPlanSchema = z
             .min(1)
             .max(QaSettings.maximumChecks),
         )
+        .min(1)
         .max(QaSettings.maximumChecks),
+      tool: z.string().min(1).max(QaSettings.maximumText),
       tests: z
         .array(z.string().min(1).max(QaSettings.maximumText))
         .min(1)
         .max(QaSettings.maximumChecks),
+      fixtures: z
+        .array(z.string().min(1).max(QaSettings.maximumText))
+        .max(QaSettings.maximumChecks),
+      report: z.string().min(1).max(QaSettings.maximumText),
       limits: z.string().min(1).max(QaSettings.maximumText),
     }),
   )
