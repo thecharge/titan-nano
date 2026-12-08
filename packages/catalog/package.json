@@ -9,6 +9,7 @@
   "dependencies": {
     "@titan/constants": "workspace:*",
     "@titan/messages": "workspace:*",
-    "@titan/types": "workspace:*"
+    "@titan/types": "workspace:*",
+    "drizzle-orm": "0.45.4"
   }
 }

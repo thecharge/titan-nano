@@ -112,3 +112,5 @@ export type SettingsState = z.infer<typeof SettingsStateSchema>;
 export type SettingsReadResult = z.infer<typeof SettingsReadResultSchema>;
 
 export type FeatureKey = keyof typeof FeatureFields;
+export const JsonColumnSchema = z.strictObject({ data: z.unknown() });
+export type JsonColumn = z.infer<typeof JsonColumnSchema>;

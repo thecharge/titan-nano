@@ -128,6 +128,7 @@
     "dprint-plugin-yaml@0.6.0": "patches/dprint-plugin-yaml@0.6.0.patch",
     "@msgpackr-extract/msgpackr-extract-linux-x64@3.0.7": "patches/@msgpackr-extract%2Fmsgpackr-extract-linux-x64@3.0.7.patch",
     "bun-types@1.4.5": "patches/bun-types@1.4.5.patch",
-    "kubernetes-types@1.30.0": "patches/kubernetes-types@1.30.0.patch"
+    "kubernetes-types@1.30.0": "patches/kubernetes-types@1.30.0.patch",
+    "drizzle-orm@0.45.4": "patches/drizzle-orm@0.45.4.patch"
   }
 }
