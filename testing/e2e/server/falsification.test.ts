@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { authenticatedReview } from "../../factories/authenticated-falsification.ts";
 import {
   arbitrationEdgeRefusals,
   cancelAcceptedStepRun,
@@ -10,6 +11,31 @@ import {
   roundBudgetExhaustion,
   workflowSelfFalsificationRefusal,
 } from "../../factories/falsification.ts";
+
+test.each(["ES256", "RS256"])(
+  "delivers authenticated reviewer verdicts live and after reconnect: %s",
+  async (algorithm) => {
+    expect(await authenticatedReview("independent", algorithm)).toEqual({
+      independent: true,
+      action: "runs.challenge",
+      eventMatches: true,
+      replayMatches: true,
+      digestMatches: true,
+      reviewerMatches: true,
+    });
+  },
+);
+
+test.each([
+  ["same-account", "ACCESS_DENIED"],
+  ["wrong-digest", "REVISION_CONFLICT"],
+])("refuses an invalid authenticated reviewer verdict: %s", async (mode, code) => {
+  expect(await authenticatedReview(mode, "ES256")).toMatchObject({
+    independent: mode !== "same-account",
+    error: expect.stringContaining(code),
+    events: 0,
+  });
+});
 
 test.each(["pinned", "flag"])(
   "enforces falsification, correction rounds, and Titan arbitration: %s",
