@@ -41,16 +41,8 @@ export const ShardSettings = {
   junitFile: "--reporter-outfile=coverage/junit-",
   junitSuffix: ".xml",
   receipts: ".cache/titan-shard-receipts/",
-  inputs: [
-    "packages/**",
-    "apps/**",
-    "testing/**",
-    "tooling/**",
-    "package.json",
-    "bun.lock",
-    "bunfig.toml",
-  ] as readonly string[],
-  skipped: "node_modules",
+  snapshotTree: "TITAN_TEST_SNAPSHOT_TREE",
+  receiptVersion: 2,
   quiet: "ignore",
   show: "inherit",
 } as const;

@@ -9,13 +9,14 @@ import {
   HookGitInputLimit,
   HookLimit,
   HookMode,
+  ShardSettings,
 } from "@titan/constants";
 import { HookMessage } from "@titan/messages";
 import { GitObjectSchema, type GitPushUpdate, HookRequestSchema } from "@titan/types";
 import { checkHookSnapshot, snapshotScope } from "./hook-checks.ts";
 import { linkOutgoingDependencies } from "./hook-dependencies.ts";
 import { checkHookPolicy } from "./hook-policy.ts";
-import { commandOutput, reportHookFailure } from "./hook-process.ts";
+import { commandOutput, reportHookFailure, verificationCommandStatus } from "./hook-process.ts";
 import { isOutgoingTip, outgoingCommits, parsePushUpdates } from "./hook-revisions.ts";
 import { readHookChanges } from "./hook-scope.ts";
 import { checkCommitMessage, scanSnapshotFiles } from "./hook-secrets.ts";
@@ -69,7 +70,11 @@ async function checkTree(
     const checks = await checkHookSnapshot(
       snapshot,
       files,
-      undefined,
+      (command, directory) =>
+        verificationCommandStatus(command, directory, {
+          ...process.env,
+          [ShardSettings.snapshotTree]: tree,
+        }),
       undefined,
       changes,
       staticOnly,

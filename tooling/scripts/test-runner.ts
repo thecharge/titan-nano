@@ -6,13 +6,12 @@ import {
   DashboardSettings,
   DeliverySettings,
   HookFile,
-  PathPart,
   ShardSettings,
   Text,
 } from "@titan/constants";
 import { DeliveryMessages } from "@titan/messages";
 import { mapCapped } from "@titan/streams";
-import { type HookRunner, WeightsSchema } from "@titan/types";
+import { GitObjectSchema, type HookRunner, WeightsSchema } from "@titan/types";
 import { commandStatus } from "./hook-process.ts";
 import { mergeCoverage } from "./merge-coverage.ts";
 import { selectOfflineTests } from "./offline-selection.ts";
@@ -69,25 +68,19 @@ async function balancedGroups(
   return groups;
 }
 
-async function inputNames(root: string, pattern: string): Promise<string[]> {
-  const names = await Array.fromAsync(new Bun.Glob(pattern).scan({ cwd: root, dot: true }));
-  return names.filter((name) => !name.split(PathPart.Separator).includes(ShardSettings.skipped));
-}
-
-export async function inputsHash(root: string): Promise<string> {
-  const groups = await mapCapped(
-    [...ShardSettings.inputs],
-    ShardSettings.inputs.length,
-    (pattern) => inputNames(root, pattern),
+export function receiptPath(tree: string | undefined, group: readonly string[]): string | null {
+  const parsed = GitObjectSchema.safeParse(tree);
+  if (!parsed.success) return null;
+  const key = createHash(Text.sha256).update(
+    JSON.stringify([
+      ShardSettings.receiptVersion,
+      parsed.data,
+      process.platform,
+      process.arch,
+      Bun.version,
+      group,
+    ]),
   );
-  const hash = createHash(Text.sha256);
-  for (const name of groups.flat().sort())
-    hash.update(name).update(await Bun.file(join(root, name)).bytes());
-  return hash.digest(Text.hex);
-}
-
-function receiptPath(inputs: string, group: readonly string[]): string {
-  const key = createHash(Text.sha256).update(inputs).update(group.join(ShardSettings.comma));
   return join(homedir(), ShardSettings.receipts, key.digest(Text.hex) + ShardSettings.report);
 }
 
@@ -106,16 +99,15 @@ async function runCachedShard(
   root: string,
   group: readonly string[],
   index: number,
-  inputs: string,
+  receipt: string | null,
   restored: Set<number>,
 ): Promise<number> {
-  const receipt = receiptPath(inputs, group);
-  if (await restoreShard(root, receipt, index)) {
+  if (receipt && (await restoreShard(root, receipt, index))) {
     restored.add(index);
     return 0;
   }
   const code = await runShard(root, group, index);
-  if (code) return code;
+  if (code || !receipt) return code;
   await mkdir(dirname(receipt), { recursive: true });
   await copyFile(shardReport(root, index), receipt);
   return 0;
@@ -123,15 +115,15 @@ async function runCachedShard(
 
 async function runShards(root: string, files: readonly string[], count: number): Promise<number> {
   const groups = await balancedGroups(root, files, count);
-  const inputs = await inputsHash(root);
-  for (const [index, group] of groups.entries()) {
-    if (await Bun.file(receiptPath(inputs, group)).exists()) continue;
+  const receipts = groups.map((group) => receiptPath(Bun.env[ShardSettings.snapshotTree], group));
+  for (const [index, receipt] of receipts.entries()) {
+    if (receipt && (await Bun.file(receipt).exists())) continue;
     const prepared = await prepareShard(root, index);
     if (prepared) return prepared;
   }
   const restored = new Set<number>();
   const codes = await mapCapped(groups, groups.length, (group, index) =>
-    runCachedShard(root, group, index, inputs, restored),
+    runCachedShard(root, group, index, receipts[index] ?? null, restored),
   );
   if (restored.size > 0)
     await rm(join(root, DashboardSettings.documentRoot), { recursive: true, force: true });

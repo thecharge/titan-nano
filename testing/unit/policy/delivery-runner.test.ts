@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
+import { receiptPath } from "../../../tooling/scripts/test-runner.ts";
 import {
-  inputsHashes,
   invalidSelections,
   invalidTestPlan,
   packagePlan,
   runnerCases,
+  shardInputPaths,
+  shardReceiptFor,
   testPlan,
 } from "../../factories/delivery-runner.ts";
 
@@ -45,9 +47,20 @@ test.each(invalidSelections)("refuses unchecked test selections: %j", async ({ s
   await expect(invalidTestPlan(selected)).rejects.toThrow();
 });
 
-test("hashes input contents without a git repository", async () => {
-  const { first, ignored, changed } = await inputsHashes();
-  expect(first).toHaveLength(64);
-  expect(ignored).toBe(first);
-  expect(changed).not.toBe(first);
+test.each(shardInputPaths)("changes the shard receipt when %s is staged", async (file) => {
+  const { first, unstaged, staged } = await shardReceiptFor(file);
+  expect(first).toEqual(expect.any(String));
+  expect(unstaged).toBe(first);
+  expect(staged).toEqual(expect.any(String));
+  expect(staged).not.toBe(first);
+});
+
+test.each([undefined, "invalid"])("keeps shard caching off for an invalid tree: %s", (tree) => {
+  expect(receiptPath(tree, ["case.test.ts"])).toBeNull();
+});
+
+test.each(["a", "b"])("separates shard selections for tree %s", (character) => {
+  const tree = character.repeat(40);
+  expect(receiptPath(tree, ["a", "b,c"])).not.toBe(receiptPath(tree, ["a,b", "c"]));
+  expect(receiptPath(tree, ["a", "b"])).not.toBe(receiptPath(tree, ["b", "a"]));
 });
