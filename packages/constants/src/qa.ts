@@ -29,8 +29,6 @@ export const QaLayers = [
 
 export const QaTestCommand = ["bun", "test"] as const;
 
-export const QaCiCommands = [["bun", "run", "test:mutation"]] as const;
-
 export const QaChecks = [
   {
     id: "formatting",

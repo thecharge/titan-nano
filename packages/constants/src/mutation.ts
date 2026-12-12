@@ -1,5 +1,5 @@
 export const MutationRun = {
-  copyName: ".titan-mutation-copy",
+  copyPrefix: "titan-mutation-",
   rsync: "rsync",
   rsyncArguments: [
     "-a",
@@ -27,5 +27,4 @@ export const MutationRun = {
   separator: " -- ",
   dashes: "--",
   space: " ",
-  remove: ["rm", "-rf"],
 } as const;

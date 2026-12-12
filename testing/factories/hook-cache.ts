@@ -1,7 +1,14 @@
 import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { HookCheckScope, HookVerification } from "@titan/constants";
+import {
+  HookCheckScope,
+  HookMutationCommand,
+  HookTestCommand,
+  HookVerification,
+  ShardSettings,
+} from "@titan/constants";
+import { checkHookSnapshot } from "../../tooling/scripts/hook-checks.ts";
 import { commandOutput, verificationCommandStatus } from "../../tooling/scripts/hook-process.ts";
 import { markTreeVerified, treeVerified } from "../../tooling/scripts/hook-verified.ts";
 import { workspaceRoot } from "./paths.ts";
@@ -73,4 +80,25 @@ async function changeReceipt(root: string, mode: string) {
   if (mode === "future") receipt.createdAt += HookVerification.lifetimeMs;
   if (mode === "runtime") receipt.runtime = "another runtime";
   await writeFile(path, mode === "corrupt" ? "broken" : JSON.stringify(receipt));
+}
+export async function hookMutationScope(staticOnly: boolean, mutationExit: number) {
+  const steps: (readonly string[])[] = [];
+  const previous = process.env[ShardSettings.environment];
+  try {
+    const result = await checkHookSnapshot(
+      workspaceRoot,
+      [],
+      async (command) => {
+        if (command === HookTestCommand || command === HookMutationCommand) steps.push(command);
+        return command === HookMutationCommand ? mutationExit : 0;
+      },
+      () => {},
+      null,
+      staticOnly,
+    );
+    return { result, steps };
+  } finally {
+    if (previous === undefined) delete process.env[ShardSettings.environment];
+    else process.env[ShardSettings.environment] = previous;
+  }
 }

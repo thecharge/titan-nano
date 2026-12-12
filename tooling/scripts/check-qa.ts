@@ -4,7 +4,6 @@ import {
   HookFile,
   HookTestCommand,
   QaChecks,
-  QaCiCommands,
   QaTestCommand,
 } from "@titan/constants";
 import { QualityMessages } from "@titan/messages";
@@ -20,7 +19,6 @@ export function validQaPlan(
   if (!parsed.success) return false;
   const availableCommands = new Set(commands.map((command) => JSON.stringify(command)));
   if (!availableCommands.has(JSON.stringify(HookTestCommand))) return false;
-  for (const command of QaCiCommands) availableCommands.add(JSON.stringify(command));
   const availableTests = new Set(files);
   const known = (file: string): boolean => availableTests.has(HookFile.RelativePrefix + file);
   const runnable = (command: readonly string[]): boolean =>

@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { HookCheckCommands, HookTestCommand, QaChecks } from "@titan/constants";
+import {
+  HookCheckCommands,
+  HookMutationCommand,
+  HookTestCommand,
+  QaChecks,
+} from "@titan/constants";
 import { validQaPlan } from "../../../tooling/scripts/check-qa.ts";
 
 const files = QaChecks.flatMap((row) => [...row.tests, ...row.fixtures].map((file) => `./${file}`));
@@ -30,6 +35,7 @@ test.each([{ selected: [] }, { selected: [...new Set(files)].slice(1) }])(
 test.each([
   { commands: [] },
   { commands: HookCheckCommands.filter((command) => command !== HookTestCommand) },
+  { commands: HookCheckCommands.filter((command) => command !== HookMutationCommand) },
   {
     commands: HookCheckCommands.filter(
       (command) => !command.some((part) => part === "check:structure"),

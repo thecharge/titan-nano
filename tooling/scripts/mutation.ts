@@ -1,3 +1,4 @@
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { HookFile, MutationRun, TextSymbol } from "@titan/constants";
 
@@ -10,30 +11,41 @@ async function run(command: readonly string[], cwd: string): Promise<number> {
   }).exited;
 }
 
+async function mutate(root: string, copy: string): Promise<number> {
+  const copied = await run(
+    [
+      MutationRun.rsync,
+      ...MutationRun.rsyncArguments,
+      root + MutationRun.source,
+      copy + MutationRun.source,
+    ],
+    root,
+  );
+  if (copied) return copied;
+  const linked = await run(
+    [...MutationRun.hardlink, join(root, MutationRun.modules), join(copy, MutationRun.modules)],
+    root,
+  );
+  if (linked) return linked;
+  const code = await run([process.execPath, ...MutationRun.stryker], copy);
+  if (code) return code;
+  await mkdir(join(root, MutationRun.report), { recursive: true });
+  const reported = await run(
+    [
+      MutationRun.rsync,
+      MutationRun.reportFlag,
+      join(copy, MutationRun.report) + MutationRun.source,
+      join(root, MutationRun.report) + MutationRun.source,
+    ],
+    root,
+  );
+  return reported;
+}
+
 const root = resolve(import.meta.dir, HookFile.RepositoryRoot);
-const copy = join(dirname(root), MutationRun.copyName);
-await run(
-  [
-    MutationRun.rsync,
-    ...MutationRun.rsyncArguments,
-    root + MutationRun.source,
-    copy + MutationRun.source,
-  ],
-  root,
-);
-await run([...MutationRun.remove, join(copy, MutationRun.modules)], root);
-await run(
-  [...MutationRun.hardlink, join(root, MutationRun.modules), join(copy, MutationRun.modules)],
-  root,
-);
-const code = await run([process.execPath, ...MutationRun.stryker], copy);
-await run(
-  [
-    MutationRun.rsync,
-    MutationRun.reportFlag,
-    join(copy, MutationRun.report) + MutationRun.source,
-    join(root, MutationRun.report) + MutationRun.source,
-  ],
-  root,
-);
-process.exitCode = code;
+const copy = await mkdtemp(join(dirname(root), MutationRun.copyPrefix));
+try {
+  process.exitCode = await mutate(root, copy);
+} finally {
+  await rm(copy, { recursive: true, force: true });
+}

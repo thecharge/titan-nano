@@ -3,6 +3,7 @@ import {
   HookCheckScope,
   HookDocumentationCheckCommands,
   HookFailureMark,
+  HookMutationCommand,
   HookParallelism,
   HookTestCommand,
   ShardSettings,
@@ -39,7 +40,9 @@ export async function checkHookSnapshot(
   );
   const commands =
     scope === HookCheckScope.Documentation ? HookDocumentationCheckCommands : HookCheckCommands;
-  const statics = commands.filter((command) => command !== HookTestCommand);
+  const statics = commands.filter(
+    (command) => command !== HookTestCommand && command !== HookMutationCommand,
+  );
   const results = await mapCapped(statics, HookParallelism.checks, async (command) => {
     const started = performance.now();
     const code = await run(command, directory);
@@ -50,11 +53,13 @@ export async function checkHookSnapshot(
   });
   for (const line of results) report(line);
   if (results.some((line) => line.endsWith(HookFailureMark))) return 1;
-  if (commands.includes(HookTestCommand)) {
-    process.env[ShardSettings.environment] ??= HookParallelism.testShards;
+  for (const command of [HookTestCommand, HookMutationCommand]) {
+    if (!commands.includes(command)) continue;
+    if (command === HookTestCommand)
+      process.env[ShardSettings.environment] ??= HookParallelism.testShards;
     const started = performance.now();
-    const code = await run(HookTestCommand, directory);
-    report(hookCheckResult(HookTestCommand, code, performance.now() - started));
+    const code = await run(command, directory);
+    report(hookCheckResult(command, code, performance.now() - started));
     if (code !== 0) return 1;
   }
   return exitCode;

@@ -120,6 +120,7 @@ export const HandChange = {
 export const HookParallelism = { checks: 6, testShards: "6" } as const;
 export const HookFailureMark = " [failed]";
 export const HookTestCommand = ["bun", "run", "test"] as const;
+export const HookMutationCommand = ["bun", "run", "test:mutation"] as const;
 
 export const HookCheckCommands = [
   [
@@ -159,10 +160,11 @@ export const HookCheckCommands = [
   ["bun", "run", "check:readmes"],
   ReadmeHydration.check,
   HookTestCommand,
+  HookMutationCommand,
 ] as const;
 
 export const HookDocumentationCheckCommands = HookCheckCommands.filter(
-  (command) => command !== HookTestCommand,
+  (command) => command !== HookTestCommand && command !== HookMutationCommand,
 );
 
 export const HookToolchain = {
