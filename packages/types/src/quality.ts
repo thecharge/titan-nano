@@ -41,3 +41,9 @@ export const FunctionQualitySchema = z.strictObject({
   digest: z.string(),
 });
 export type FunctionQuality = z.infer<typeof FunctionQualitySchema>;
+
+export const SemgrepReportSchema = z.object({
+  results: z.array(z.object({ path: z.string().min(1) })),
+  errors: z.array(z.unknown()).length(0),
+  paths: z.object({ scanned: z.array(z.string().min(1)) }),
+});

@@ -1,8 +1,13 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { expect } from "bun:test";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { ProcessIo, SemgrepRun } from "@titan/constants";
+import { SemgrepReportSchema } from "@titan/types";
+import { semgrepCommand } from "../../tooling/scripts/check-sast.ts";
+import { readOutput } from "../../tooling/scripts/hook-process.ts";
 
-export const semgrepInsecure = [
+const semgrepInsecure = [
   ["eval", "eval(input);"],
   ["function constructor", "new Function(input)();"],
   [
@@ -129,7 +134,7 @@ export const semgrepInsecure = [
   ],
 ] as const;
 
-export const semgrepSafe = [
+const semgrepSafe = [
   'createHash("sha256");',
   'Bun.spawn(["git", "status"]);',
   "database.unsafe(statement, [input]);",
@@ -146,8 +151,48 @@ export const semgrepSafe = [
   'spawn("git", ["-c", "core.pager=cat", "log"]);',
 ] as const;
 
-export async function semgrepFixture(source: string): Promise<string> {
+export const semgrepRejectedCases = semgrepInsecure.map(([name], index) => [name, index] as const);
+export const semgrepAcceptedCases = semgrepSafe.map(
+  (source, index) => [source, semgrepInsecure.length + index] as const,
+);
+const semgrepSources = [...semgrepInsecure.map(([, source]) => source), ...semgrepSafe];
+
+async function semgrepFindings(directory: string, root: string, files: readonly string[]) {
+  const command = semgrepCommand(root, [SemgrepRun.jsonFlag, ...files]);
+  const scanner = Bun.spawn(command, {
+    cwd: directory,
+    stdout: ProcessIo.Pipe,
+    stderr: ProcessIo.Inherit,
+  });
+  try {
+    const output = await readOutput(scanner.stdout);
+    const report = SemgrepReportSchema.parse(JSON.parse(output));
+    const status = await scanner.exited;
+    expect(status).toBe(report.results.length ? SemgrepRun.findingsExit : 0);
+
+    const scanned = new Set(report.paths.scanned.map((path) => resolve(directory, path)));
+    expect(scanned).toEqual(new Set(files));
+    const findings = new Set(report.results.map(({ path }) => resolve(directory, path)));
+    expect([...findings].every((file) => scanned.has(file))).toBe(true);
+    return findings;
+  } finally {
+    if (scanner.exitCode === null) scanner.kill();
+    await scanner.exited;
+  }
+}
+
+export async function scanSemgrepFixtures(root: string): Promise<boolean[]> {
   const directory = await mkdtemp(join(tmpdir(), "titan-semgrep-"));
-  await writeFile(join(directory, "sample.ts"), source);
-  return directory;
+  try {
+    const files: string[] = [];
+    for (const [index, source] of semgrepSources.entries()) {
+      const file = join(directory, `sample-${index}.ts`);
+      await writeFile(file, Buffer.from(source));
+      files.push(file);
+    }
+    const findings = await semgrepFindings(directory, root, files);
+    return files.map((file) => findings.has(file));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 }

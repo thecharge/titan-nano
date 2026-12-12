@@ -309,6 +309,8 @@ export const SemgrepRun = {
   rules: "tooling/semgrep/rules.yml",
   args: ["scan", "--metrics=off", "--disable-version-check", "--error", "--quiet"],
   configFlag: "--config",
+  jsonFlag: "--json",
+  findingsExit: 1,
   excludeFlag: "--exclude",
   excludes: ["node_modules", ".titan-delivery", "coverage"],
   targets: ["packages", "apps", "tooling", "testing"],

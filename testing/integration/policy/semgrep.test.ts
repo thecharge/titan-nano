@@ -1,22 +1,23 @@
-import { expect, test } from "bun:test";
-import { runSemgrep } from "../../../tooling/scripts/check-sast.ts";
-import { semgrepFixture, semgrepInsecure, semgrepSafe } from "../../factories/semgrep-cases.ts";
+import { beforeAll, expect, test } from "bun:test";
+import {
+  scanSemgrepFixtures,
+  semgrepAcceptedCases,
+  semgrepRejectedCases,
+} from "../../factories/semgrep-cases.ts";
 
 const patience = 60000;
 const root = new URL("../../../", import.meta.url).pathname;
 
-test.each(semgrepInsecure)(
-  "Semgrep rejects %s",
-  async (_name, source) => {
-    expect(await runSemgrep(root, [await semgrepFixture(source)])).not.toBe(0);
-  },
-  patience,
-);
+let findings: boolean[];
 
-test.each(semgrepSafe)(
-  "Semgrep accepts %s",
-  async (source) => {
-    expect(await runSemgrep(root, [await semgrepFixture(source)])).toBe(0);
-  },
-  patience,
-);
+beforeAll(async () => {
+  findings = await scanSemgrepFixtures(root);
+}, patience);
+
+test.each(semgrepRejectedCases)("Semgrep rejects %s", (_name, index) => {
+  expect(findings[index]).toBe(true);
+});
+
+test.each(semgrepAcceptedCases)("Semgrep accepts %s", (_source, index) => {
+  expect(findings[index]).toBe(false);
+});
