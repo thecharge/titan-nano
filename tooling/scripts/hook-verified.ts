@@ -8,9 +8,9 @@ import { GitObjectSchema, HookVerificationSchema } from "@titan/types";
 import { commandOutput } from "./hook-process.ts";
 import { checkedLeaseToolchain } from "./lease-proof-tool.ts";
 
-async function runtimeIdentity(root: string): Promise<string> {
+async function runtimeIdentity(root: string, scope: HookCheckScope): Promise<string> {
   const node = await commandOutput(HookVerification.nodeRuntime, { cwd: root });
-  await checkedLeaseToolchain(leaseProofConfiguration([]));
+  if (scope !== HookCheckScope.Commit) await checkedLeaseToolchain(leaseProofConfiguration([]));
   return JSON.stringify([
     process.platform,
     process.arch,
@@ -18,7 +18,7 @@ async function runtimeIdentity(root: string): Promise<string> {
     process.versions.node,
     process.execPath,
     node,
-    LeaseProof.toolManifest,
+    scope === HookCheckScope.Commit ? null : LeaseProof.toolManifest,
   ]);
 }
 
@@ -43,7 +43,7 @@ export async function treeVerified(
   scope = HookCheckScope.Full,
 ): Promise<boolean> {
   try {
-    const runtime = await runtimeIdentity(root);
+    const runtime = await runtimeIdentity(root, scope);
     const bytes = await readFileBytes(
       await receiptPath(root, tree, scope, runtime),
       HookVerification.maximumBytes,
@@ -67,7 +67,7 @@ export async function markTreeVerified(
   tree: string,
   scope = HookCheckScope.Full,
 ): Promise<void> {
-  const runtime = await runtimeIdentity(root);
+  const runtime = await runtimeIdentity(root, scope);
   const path = await receiptPath(root, tree, scope, runtime);
   const receipt = HookVerificationSchema.parse({
     version: HookVerification.version,

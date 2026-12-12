@@ -28,6 +28,8 @@ List each manually changed file with a `Written by hand` trailer in the commit m
 
 The commit hook exports the index into a temporary directory with a separate Git index. Checks read that exported content. An unstaged fix cannot hide a staged defect; an unstaged recreation cannot undo a staged deletion. The snapshot checks preserve the working files and index. Before that export, the commit hook formats staged source and documents, then stages its formatting changes. Temporary exports are removed when a check succeeds or throws.
 
+The push hook runs the formal proofs, including for documentation changes. Install the pinned Dafny toolchain before pushing. If a proof fails, the push stops. The commit hook runs its checks without Dafny and records a separate result for the staged tree.
+
 Workspace dependencies in the export resolve to exported workspace code. External dependencies come from the prepared cache and must match the declared pinned versions. The snapshot lockfile must match the prepared checkout. The hook checks skill links before export. A skill link must point to its checked-in definition under `.agents/skills/`. The hook rejects all other links and submodules.
 
 The message hook scans for secrets before checking Conventional Commits. The push hook reads Git's advertised updates and inventories every outgoing commit, including an earlier commit followed by a fix. It exports and checks each revision. A branch with no remote base includes its history; a missing advertised remote object requires fetching before retrying. A successful complete gate records its exact Git tree locally. The push hook can reuse that result for the identical tree after validating the hook policy and commit metadata. Changed content requires a new complete gate.

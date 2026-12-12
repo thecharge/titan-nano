@@ -19,6 +19,7 @@ export const HookMessage = {
   AlreadyVerified: "This exact tree already passed every check; checks are skipped",
   FullScope: "Full scope: all checks run",
   DocumentationScope: "Documentation scope: policy checks and README end-to-end checks run",
+  CommitScope: "Commit scope: policy checks and README checks run. Formal proofs run at push.",
   Incomplete: "Hook checks failed; no readiness claim or check receipt was created",
 } as const;
 

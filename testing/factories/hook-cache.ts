@@ -2,7 +2,10 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  GitChangeKind,
+  GitFileMode,
   HookCheckScope,
+  HookFormalCommand,
   HookMutationCommand,
   HookTestCommand,
   HookVerification,
@@ -16,6 +19,8 @@ import { workspaceRoot } from "./paths.ts";
 export const cacheCases = [
   { mode: "full", expected: true },
   { mode: "documentation", expected: true },
+  { mode: "commit", expected: true },
+  { mode: "commit-to-push", expected: false },
   { mode: "git-file", expected: true },
   { mode: "missing", expected: false },
   { mode: "scope", expected: false },
@@ -50,7 +55,7 @@ export async function cacheFixture(mode: string) {
   try {
     await commandOutput(["git", "init", "--quiet", root], { cwd: root });
     const tree = "a".repeat(40);
-    const scope = mode === "documentation" ? HookCheckScope.Documentation : HookCheckScope.Full;
+    const scope = receiptScope(mode);
     if (mode !== "missing") await markTreeVerified(root, tree, scope);
     if (["expired", "future", "runtime", "corrupt"].includes(mode)) await changeReceipt(root, mode);
     let reader = root;
@@ -62,12 +67,17 @@ export async function cacheFixture(mode: string) {
     const verified = await treeVerified(
       reader,
       mode === "tree" ? "b".repeat(40) : tree,
-      mode === "scope" ? HookCheckScope.Documentation : scope,
+      ["scope", "commit-to-push"].includes(mode) ? HookCheckScope.Documentation : scope,
     );
     return verified;
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+}
+
+function receiptScope(mode: string): HookCheckScope {
+  if (["commit", "commit-to-push"].includes(mode)) return HookCheckScope.Commit;
+  return mode === "documentation" ? HookCheckScope.Documentation : HookCheckScope.Full;
 }
 
 async function changeReceipt(root: string, mode: string) {
@@ -97,6 +107,41 @@ export async function hookMutationScope(staticOnly: boolean, mutationExit: numbe
       staticOnly,
     );
     return { result, steps };
+  } finally {
+    if (previous === undefined) delete process.env[ShardSettings.environment];
+    else process.env[ShardSettings.environment] = previous;
+  }
+}
+
+export async function hookFormalScope(mode: string, proofExit: number) {
+  const calls: (readonly string[])[] = [];
+  const previous = process.env[ShardSettings.environment];
+  try {
+    const result = await checkHookSnapshot(
+      workspaceRoot,
+      [],
+      async (command) => {
+        calls.push(command);
+        return command === HookFormalCommand ? proofExit : 0;
+      },
+      () => {},
+      mode === "documentation"
+        ? [
+            {
+              kind: GitChangeKind.Modified,
+              old_mode: GitFileMode.Regular,
+              new_mode: GitFileMode.Regular,
+              path: "docs/development.md",
+            },
+          ]
+        : null,
+      mode === "commit",
+    );
+    return {
+      result,
+      proofRan: calls.includes(HookFormalCommand),
+      testsRan: calls.includes(HookTestCommand),
+    };
   } finally {
     if (previous === undefined) delete process.env[ShardSettings.environment];
     else process.env[ShardSettings.environment] = previous;

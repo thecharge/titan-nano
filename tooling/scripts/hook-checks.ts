@@ -3,6 +3,7 @@ import {
   HookCheckScope,
   HookDocumentationCheckCommands,
   HookFailureMark,
+  HookFormalCommand,
   HookMutationCommand,
   HookParallelism,
   HookTestCommand,
@@ -35,13 +36,16 @@ export async function checkHookSnapshot(
   const exitCode = await scanSnapshotFiles(directory, files);
   if (exitCode !== 0) return exitCode;
   const scope = staticOnly ? HookCheckScope.Documentation : await snapshotScope(directory, changes);
-  report(
-    scope === HookCheckScope.Documentation ? HookMessage.DocumentationScope : HookMessage.FullScope,
-  );
+  const pushMessage =
+    scope === HookCheckScope.Documentation ? HookMessage.DocumentationScope : HookMessage.FullScope;
+  report(staticOnly ? HookMessage.CommitScope : pushMessage);
   const commands =
     scope === HookCheckScope.Documentation ? HookDocumentationCheckCommands : HookCheckCommands;
   const statics = commands.filter(
-    (command) => command !== HookTestCommand && command !== HookMutationCommand,
+    (command) =>
+      command !== HookTestCommand &&
+      command !== HookMutationCommand &&
+      !(staticOnly && command === HookFormalCommand),
   );
   const results = await mapCapped(statics, HookParallelism.checks, async (command) => {
     const started = performance.now();

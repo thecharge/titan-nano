@@ -60,9 +60,7 @@ async function checkTree(
     if (tip) await checkHookPolicy(snapshot);
     const metadata = message ? await checkCommitMessage(snapshot, message) : 0;
     if (!tip) return (await scanSnapshotFiles(snapshot, files)) || metadata;
-    const scope = staticOnly
-      ? HookCheckScope.Documentation
-      : await snapshotScope(snapshot, changes);
+    const scope = staticOnly ? HookCheckScope.Commit : await snapshotScope(snapshot, changes);
     if (await treeVerified(root, tree, scope)) {
       console.log(HookMessage.AlreadyVerified);
       return (await scanSnapshotFiles(snapshot, files)) || metadata;

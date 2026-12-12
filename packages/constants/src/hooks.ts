@@ -121,6 +121,7 @@ export const HookParallelism = { checks: 6, testShards: "6" } as const;
 export const HookFailureMark = " [failed]";
 export const HookTestCommand = ["bun", "run", "test"] as const;
 export const HookMutationCommand = ["bun", "run", "test:mutation"] as const;
+export const HookFormalCommand = ["bun", "run", "check:formal"] as const;
 
 export const HookCheckCommands = [
   [
@@ -149,7 +150,7 @@ export const HookCheckCommands = [
   ["bun", "run", "check:quality"],
   ["bun", "run", "check:structure"],
   ["bun", "run", "check:qa"],
-  ["bun", "run", "check:formal"],
+  HookFormalCommand,
   ["bun", "run", "check:boundaries"],
   ["bun", "run", "check:package-policy"],
   ["bun", "run", "check:licenses"],
@@ -226,6 +227,7 @@ export const HookPreset = {
 } as const;
 
 export enum HookCheckScope {
+  Commit = "commit",
   Full = "full",
   Documentation = "documentation",
 }

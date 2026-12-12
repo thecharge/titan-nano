@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { HookMutationCommand, HookTestCommand } from "@titan/constants";
-import { hookMutationScope } from "../../factories/hook-cache.ts";
+import { hookFormalScope, hookMutationScope } from "../../factories/hook-cache.ts";
 
 test.each([
   { staticOnly: false, mutationExit: 0, expected: 0 },
@@ -11,4 +11,15 @@ test.each([
   const { result, steps } = await hookMutationScope(staticOnly, mutationExit);
   expect(result).toBe(expected);
   expect(steps).toEqual(staticOnly ? [] : [HookTestCommand, HookMutationCommand]);
+});
+
+test.each([
+  ["commit", 0, { result: 0, proofRan: false, testsRan: false }],
+  ["commit", 1, { result: 0, proofRan: false, testsRan: false }],
+  ["documentation", 0, { result: 0, proofRan: true, testsRan: false }],
+  ["documentation", 1, { result: 1, proofRan: true, testsRan: false }],
+  ["full", 0, { result: 0, proofRan: true, testsRan: true }],
+  ["full", 1, { result: 1, proofRan: true, testsRan: false }],
+])("places formal checks in the push gate: %s (%s)", async (mode, proofExit, expected) => {
+  expect(await hookFormalScope(mode, proofExit)).toEqual(expected);
 });
